@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Global 1940 Strategiespiel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+/* VOICE: Kartentisch im Kriegsrat – sachlich, dicht, taktil.
+   IDEA: Ein bemaltes Spielbrett auf einem stählernen Lagetisch, Seitenleiste als Befehlsblock.
+   PICTURE: Die Weltkarte selbst, Gebiete in Machtfarben, Einheiten als Plaketten.
+   COLOUR and TYPE: Stahl-Oliv als Gehäuse, Papier-Ocker für Karten, Signalrot für Kämpfe; Barlow Condensed + Special Elite für Protokolle.
+   LAYOUT: Karte füllt die Fläche, rechts der Befehlsblock; unter 900px darunter gestapelt. */
+:root{color-scheme:dark;--bg:#1a1f1c;--panel:#232a26;--panel2:#2c3530;--line:#3f4a43;--ink:#ece6d6;--mute:#a9a690;--acc:#d8b25a;--red:#c8432f;--ok:#7fb069;--paper:#efe6cc}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 "Barlow Condensed",system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel2);border-radius:6px;padding:6px 12px;min-height:36px}
+button:hover:not(:disabled){border-color:var(--acc)}button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+button.pri{background:var(--acc);color:#1d1a10;border-color:var(--acc);font-weight:700}
+button.warn{background:#5a2620;border-color:var(--red)}
+#app{display:grid;grid-template-rows:auto auto 1fr;height:100vh}
+header{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#121614;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header h1{font-size:22px;margin:0;letter-spacing:.02em;font-weight:700;white-space:nowrap}
+header h1 span{color:var(--acc)}
+#turninfo{display:flex;align-items:center;gap:8px;font-size:17px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-weight:700;color:#fff;white-space:nowrap}
+.grow{flex:1}
+#order{display:flex;gap:4px;padding:6px 12px;background:#161b18;border-bottom:1px solid var(--line);overflow-x:auto}
+.ord{display:flex;flex-direction:column;align-items:center;padding:3px 8px;border-radius:6px;border:1px solid transparent;font-size:13px;line-height:1.15;white-space:nowrap;min-width:76px}
+.ord b{font-size:14px}.ord.cur{border-color:var(--acc);background:#2b2f22}.ord .sw{width:100%;height:4px;border-radius:2px;margin-bottom:3px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 370px;min-height:0}
+#mapwrap{position:relative;overflow:hidden;background:#7fa7bf;cursor:grab;touch-action:none;user-select:none}
+#mapwrap.drag{cursor:grabbing}
+#mapinner{position:relative}
+#base,#ov{position:absolute;left:0;top:0;image-rendering:auto}
+#side{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+#sidescroll{overflow-y:auto;flex:1;padding:12px}
+.sec{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:10px}
+.sec h3{margin:0 0 6px;font-size:18px;font-weight:700;display:flex;align-items:center;gap:8px}
+.sec h3 small{font-weight:500;color:var(--mute);font-size:14px}
+.hint{color:var(--mute);font-size:14px;margin:4px 0}
+.row{display:flex;align-items:center;gap:6px;padding:3px 0;border-bottom:1px dashed #3a443e}
+.row:last-child{border-bottom:0}
+.row .nm{flex:1}
+.row .num{width:28px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.row button{min-height:30px;padding:2px 9px}
+.stat{color:var(--mute);font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+#log{height:190px;overflow-y:auto;border-top:1px solid var(--line);padding:8px 12px;font:13px/1.35 "Special Elite",monospace;background:#1c211e;color:#cfc8b2}
+#log div{padding:1px 0}#log .war{color:#ff9f7a}#log .big{color:var(--acc);font-weight:bold}#log .battle{color:#e6b9a8}#log .inc{color:#a9cf95}#log .round{color:var(--acc);margin-top:4px}#log .cap{color:#e9d9a0}
+#tip{position:fixed;pointer-events:none;background:#121614ee;border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:14px;z-index:30;display:none;max-width:280px}
+.modal{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;z-index:40;padding:16px}
+.modal.on{display:flex}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;max-width:760px;width:100%;max-height:92vh;overflow:auto;padding:18px 20px;box-shadow:0 20px 60px #000a}
+.box h2{margin:0 0 8px;font-size:28px;line-height:1.05}
+.bcols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bside{background:var(--panel2);border-radius:8px;padding:8px 10px;border:1px solid var(--line)}
+.bside h4{margin:0 0 4px;font-size:17px}
+.blog{font:13px/1.4 "Special Elite",monospace;background:#1c211e;border-radius:6px;padding:8px;max-height:220px;overflow:auto;margin-top:10px}
+.odds{height:10px;border-radius:5px;background:#5a2620;overflow:hidden;margin:6px 0}.odds i{display:block;height:100%;background:var(--ok)}
+table.setup{width:100%;border-collapse:collapse}table.setup td{padding:4px 6px;border-bottom:1px solid var(--line)}
+select{font:inherit;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px 8px;min-height:34px}
+textarea{width:100%;height:120px;background:#1c211e;color:var(--ink);border:1px solid var(--line);border-radius:6px;font:12px monospace}
+.help p,.help li{font-size:15px}.help h4{margin:12px 0 4px;font-size:18px;color:var(--acc)}
+.utab{width:100%;border-collapse:collapse;font-size:14px}.utab td,.utab th{padding:2px 5px;border-bottom:1px solid var(--line);text-align:right}.utab td:first-child,.utab th:first-child{text-align:left}
+#loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg);z-index:50;font-size:22px}
+
+.box.wide{max-width:1100px}
+.ugroup{margin:10px 0 4px;font-size:14px;color:var(--mute);text-transform:none;font-weight:600;border-bottom:1px solid var(--line);padding-bottom:2px}
+.ugrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ucard{background:linear-gradient(#36413a,#2a322d);border:1px solid var(--line);border-radius:10px;padding:8px 8px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+.ucard.has{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.ucard .pic{background:radial-gradient(ellipse at 50% 70%,#e9dfc4,#c9bd9c);border-radius:8px;width:100%;display:flex;justify-content:center;padding:4px 0;cursor:pointer}
+.ucard .pic.sea{background:radial-gradient(ellipse at 50% 70%,#bfdbea,#8db4cc)}.ucard .pic.air{background:radial-gradient(ellipse at 50% 40%,#e8f1f6,#a9c6d8)}
+.ucard b{font-size:16px;line-height:1.1;text-align:center}
+.ucard .cost{color:var(--acc);font-weight:700}
+.ucard .st{display:flex;gap:4px;font-size:12px}.ucard .st span{background:#1c211e;border-radius:4px;padding:0 5px}
+.ucard .ctl{display:flex;align-items:center;gap:6px;margin-top:2px}.ucard .ctl button{min-height:32px;width:36px;padding:0}
+.ucard .ctl .num{font-size:20px;width:30px;text-align:center;font-weight:700}
+.ucard .badge,.bunit .badge{position:absolute;top:4px;right:6px;background:var(--acc);color:#1d1a10;border-radius:999px;padding:0 7px;font-weight:700}
+.buybar{position:sticky;bottom:-18px;background:var(--panel);padding:10px 0 4px;border-top:1px solid var(--line);margin-top:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.meter{flex:1;min-width:160px;height:12px;background:#1c211e;border-radius:6px;overflow:hidden}.meter i{display:block;height:100%;background:var(--acc)}
+.arena{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:start}
+.vs{align-self:center;font-size:30px;font-weight:700;color:var(--acc)}
+.bfield{border-radius:10px;padding:8px;min-height:120px;border:1px solid var(--line)}
+.bfield.land{background:linear-gradient(#cdbf98,#a99a6e)}.bfield.sea{background:linear-gradient(#9cc2d8,#5f8fae)}
+.bfield h4{margin:0 0 6px;color:#1b1a14;font-size:17px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.bunits{display:flex;flex-wrap:wrap;gap:6px}
+.bunit{position:relative;background:#fff6;border-radius:8px;padding:3px 4px 0;text-align:center;color:#1b1a14;font-size:12px;font-weight:600}
+.bunit.dmg::after{content:"beschädigt";position:absolute;left:2px;bottom:14px;background:#b0302a;color:#fff;font-size:10px;padding:0 4px;border-radius:3px}
+.bunit.lost{opacity:.55;filter:grayscale(1)}.bunit.lost::before{content:"✕";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:40px;color:#c8432f;font-weight:700;z-index:2;filter:none}
+.tray{margin-top:8px;background:#1c211e;border-radius:10px;padding:8px;min-height:52px}
+.trow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:2px 0}
+.trow .lbl{font-size:13px;color:var(--mute);min-width:84px;display:flex;align-items:center;gap:4px}
+.pl *{vector-effect:non-scaling-stroke}
+.die{width:30px;height:30px;perspective:240px;display:inline-block}
+.cube{display:block;width:100%;height:100%;position:relative;transform-style:preserve-3d}
+.face{position:absolute;inset:0;background:#f7f2e4;border:1px solid #b9ae92;border-radius:6px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:3px;backface-visibility:hidden}
+.face i{display:block}.face i.pip{width:5px;height:5px;border-radius:50%;background:#1f1b14;place-self:center}
+.f1{transform:translateZ(15px)}.f6{transform:rotateY(180deg) translateZ(15px)}.f2{transform:rotateY(90deg) translateZ(15px)}.f5{transform:rotateY(-90deg) translateZ(15px)}.f3{transform:rotateX(90deg) translateZ(15px)}.f4{transform:rotateX(-90deg) translateZ(15px)}
+.die.hit .face{background:#ffe9a6;border-color:#d8b25a;box-shadow:0 0 10px #f3c94f}.die.hit .face i.pip{background:#8d1a12}
+.die.miss .face{background:#cfc9b8;opacity:.8}
+.choose{margin-top:10px;background:#3a2f1c;border:1px solid var(--acc);border-radius:10px;padding:10px}.choose h4{margin:0 0 4px;font-size:18px}.choose h4 small{color:var(--mute);font-weight:500}
+.bunit.picked{outline:3px solid #c8432f;background:#ffd9cf}.bunit.nohit{opacity:.45}.bunit .ctl{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:2px}.bunit .ctl button{min-height:28px;width:30px;padding:0}
+.qbtn{position:absolute;right:4px;bottom:4px;width:24px;height:24px;min-height:0;padding:0;border-radius:50%;background:#1f8fe0;border:2px solid #fff;color:#fff;font-weight:700;font-size:14px;line-height:18px;box-shadow:0 1px 3px #0008}.qbtn:hover{background:#1677c0;border-color:#fff}.qbtn.sm{width:18px;height:18px;font-size:11px;line-height:13px;right:2px;bottom:16px;border-width:1.5px}
+#infopop{position:fixed;z-index:80;width:280px;background:var(--panel);border:1px solid var(--acc);border-radius:10px;padding:10px 12px;box-shadow:0 12px 30px #000a}
+.lostrow{margin-top:6px;font-size:14px;color:#ffcfbf;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+@media(max-width:700px){.arena{grid-template-columns:1fr}.vs{display:none}}
+@media(max-width:900px){body{overflow:auto}#app{height:auto}main{grid-template-columns:1fr}#mapwrap{height:62vh}#side{border-left:0}#log{height:160px}}
+</style>
+</head>
+<body>
+<div id="loading">Karte wird gezeichnet …</div>
+<div id="app">
+ <header>
+  <h1>Global <span>1940</span></h1>
+  <div id="turninfo"></div>
+  <div class="grow"></div>
+  <button id="bUndo" title="Letzten Zug zurücknehmen">↶ Rückgängig</button>
+  <button id="bNext" class="pri">Phase beenden →</button>
+  <button id="zOut" title="Herauszoomen">−</button><button id="zIn" title="Hineinzoomen">+</button>
+  <button id="bMenu">Menü</button>
+ </header>
+ <div id="order"></div>
+ <main>
+  <div id="mapwrap"><div id="mapinner"><canvas id="base"></canvas><canvas id="ov"></canvas></div></div>
+  <aside id="side"><div id="sidescroll"><div id="phasebox"></div><div id="selbox"></div></div><div id="log"></div></aside>
+ </main>
+</div>
+<div id="tip"></div>
+<div id="infopop" style="display:none"></div>
+<div class="modal" id="mBattle"><div class="box" id="battlebox"></div></div>
+<div class="modal" id="mBuy"><div class="box wide" id="buybox"></div></div>
+<div class="modal" id="mMenu"><div class="box" id="menubox"></div></div>
+<script>
+/*CODE*/
+</script>
+</body>
+</html>
