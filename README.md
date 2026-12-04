@@ -38,6 +38,27 @@ Inoffizielles Fan-Projekt ohne Verbindung zu Hasbro oder Avalon Hill. Karte, Ein
 - Kein Abtauchen von U-Booten, keine Kamikaze, kein Scramble, keine Begleitjäger
 - Neutrale verteidigen sich ohne politische Folgen
 
+## Online: global-1940.tonisteiner.com
+
+Läuft auf demselben Server wie „Die Erben 1980“ (194.164.203.140) als kleiner Caddy-Container `global-1940` im Docker-Netz `web`; HTTPS macht der zentrale Caddy.
+
+| Pfad | Zweck |
+|---|---|
+| `Dockerfile`, `Caddyfile`, `compose.yml` | Container `global-1940`, liefert `index.html` aus, kein Port nach außen |
+| `deploy/caddy-add.sh` | Trägt `global-1940.tonisteiner.com` einmalig in `/opt/caddy/conf/Caddyfile` ein (mit Sicherung und Prüfung) |
+| `deploy/server-deploy.sh` | Empfangsskript am Server (`/opt/apps/global-1940/`) |
+| `deploy.ps1` | Ersteinrichtung vom eigenen Rechner (Windows, SSH-Zugang `tonisteiner`) |
+| `setup-autodeploy.ps1` | Einmalige Einrichtung des Deploy-Schlüssels für GitHub Actions |
+| `.github/workflows/deploy.yml` | Automatischer Deploy bei jedem Push auf `main` |
+
+Einrichtung, einmalig:
+
+1. DNS: A-Eintrag `global-1940.tonisteiner.com` → `194.164.203.140` (falls es keinen Wildcard-Eintrag `*.tonisteiner.com` gibt).
+2. `powershell -ExecutionPolicy Bypass -File .\deploy.ps1` – kopiert die Dateien, startet den Container, trägt die Subdomain im Caddy ein.
+3. `powershell -ExecutionPolicy Bypass -File .\setup-autodeploy.ps1` – danach die Werte `DEPLOY_KEY` und `KNOWN_HOSTS` unter **Settings → Secrets and variables → Actions** speichern.
+
+Ab dann geht jede neue `index.html` auf `main` automatisch online (Ergebnis unter **Actions**). Ohne hinterlegte Secrets überspringt der Workflow den Deploy.
+
 ## Aufbau
 
 ```

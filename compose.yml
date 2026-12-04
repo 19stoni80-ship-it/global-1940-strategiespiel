@@ -1,0 +1,12 @@
+services:
+  global-1940:
+    build: .
+    container_name: global-1940
+    restart: unless-stopped
+    networks:
+      - web
+    # Keine ports: – der Zugriff läuft ausschließlich über den Caddy-Container (Netzwerk "web").
+
+networks:
+  web:
+    external: true

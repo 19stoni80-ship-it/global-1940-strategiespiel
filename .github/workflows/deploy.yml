@@ -1,0 +1,61 @@
+name: Deploy auf global-1940.tonisteiner.com
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "Caddyfile"
+      - "Dockerfile"
+      - "compose.yml"
+      - ".github/workflows/deploy.yml"
+  workflow_dispatch: {}
+
+concurrency:
+  group: deploy-global-1940
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Code holen
+        uses: actions/checkout@v5
+
+      - name: Deploy-Zugang vorhanden?
+        id: check
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+        run: |
+          if [ -z "$DEPLOY_KEY" ]; then
+            echo "Noch kein DEPLOY_KEY hinterlegt – setup-autodeploy.ps1 einmal ausführen. Deploy übersprungen."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: SSH-Zugang vorbereiten
+        if: steps.check.outputs.ok == 'true'
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+          KNOWN_HOSTS: ${{ secrets.KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Auf den Server übertragen und neu starten
+        if: steps.check.outputs.ok == 'true'
+        run: |
+          tar -czf - index.html Caddyfile Dockerfile compose.yml \
+            | ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+                thomas@194.164.203.140
+
+      - name: Seite prüfen
+        if: steps.check.outputs.ok == 'true'
+        continue-on-error: true
+        run: |
+          sleep 5
+          curl -fsSI https://global-1940.tonisteiner.com | head -n 5
