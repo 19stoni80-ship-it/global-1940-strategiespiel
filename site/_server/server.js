@@ -245,7 +245,7 @@ function serveStatic(req, res, url) {
     if (cache.has(key)) { res.writeHead(200, h); return res.end(req.method === 'HEAD' ? undefined : cache.get(key)); }
     fs.readFile(f, (e2, buf) => {
       if (e2) { res.writeHead(404, SEC); return res.end('Nicht gefunden'); }
-      if (rel === '/spiel.html') buf = konto.inject(buf); // Spielzeit mitzählen
+      if (rel === '/spiel.html' || rel === '/index.html') buf = konto.inject(buf); // Spielzeit und Jugendschutz
       const out = gz ? require('node:zlib').gzipSync(buf, { level: 6 }) : buf;
       if (out.length < 20e6) cache.set(key, out);
       res.writeHead(200, h); res.end(req.method === 'HEAD' ? undefined : out);

@@ -18,6 +18,9 @@ module.exports = function sso(db, opt) {
 
   // Sitzungen, die über die gemeinsame Anmeldung entstanden sind, merken sich deren Kennung
   for (const c of ['sso TEXT', 'sso_checked INTEGER']) { try { db.exec(`ALTER TABLE sessions ADD COLUMN ${c}`); } catch {} }
+  // Jugendschutz vom Konto-Dienst: Mehrspieler und Bestenliste für dieses Konto ausgeschaltet
+  try { db.exec('ALTER TABLE users ADD COLUMN mp_off INTEGER NOT NULL DEFAULT 0'); } catch {}
+  const syncFlags = cu => { try { db.prepare('UPDATE users SET mp_off=? WHERE username=?').run(cu && cu.mpAus ? 1 : 0, String(cu.username || '').toLowerCase()); } catch {} };
 
   const neg = new Map(); // kurz merken, wenn eine gemeinsame Sitzung hier nicht gilt
   const negHit = t => { const x = neg.get(t); return x && now() - x < 20e3; };
@@ -69,6 +72,7 @@ module.exports = function sso(db, opt) {
           if (!r) return;                                     // Dienst nicht erreichbar: Sitzung behalten
           if (r.gone || !allowed(r.user)) { dropLocal(req, res, sid); neg.set(t, now()); return; }
           db.prepare('UPDATE sessions SET sso_checked=? WHERE token=?').run(now(), sid);
+          syncFlags(r.user);
           return;
         }
       }
@@ -90,6 +94,7 @@ module.exports = function sso(db, opt) {
       if (u.disabled) { neg.set(t, now()); return; }          // im Spiel gesperrt bleibt gesperrt
       if (u.must_change) db.prepare('UPDATE users SET must_change=0 WHERE id=?').run(u.id); // Passwort wurde zentral festgelegt
     }
+    syncFlags(cu);
     const token = crypto.randomBytes(32).toString('base64url');
     db.prepare('INSERT INTO sessions(token,user_id,created,expires,sso,sso_checked) VALUES(?,?,?,?,?,?)')
       .run(token, u.id, now(), now() + sessionDays * 864e5, t, now());

@@ -4,6 +4,9 @@
 //   Das kleine Skript dafür hängt der Server beim Ausliefern von spiel.html an (inject).
 // - Das Benutzerkonto (andere Subdomain) liest GET /api/konto mit den Cookies der Person
 //   (gleiche Website tonisteiner.com, CORS nur für KONTO_ORIGIN): Spielzeit und Spielstände.
+// - Jugendschutz: Bei jedem Lebenszeichen meldet das Spiel die heutige Spielzeit an den Konto-Dienst
+//   und erfährt, ob die Person dieses Spiel noch spielen darf (Mindestalter, Tageslimit der Eltern).
+//   Ist es gesperrt, zeigt das Spiel einen Hinweis und die Sitzung wird beim nächsten Aufruf beendet.
 'use strict';
 
 module.exports = function konto(db, opt) {
@@ -15,6 +18,19 @@ module.exports = function konto(db, opt) {
     sek INTEGER NOT NULL DEFAULT 0, zuletzt INTEGER NOT NULL, PRIMARY KEY(user_id, tag));`);
   const tag = t => new Date(t).toLocaleDateString('sv-SE', { timeZone: 'Europe/Vienna' }); // JJJJ-MM-TT
   const last = new Map(); // user_id -> Zeit des letzten angenommenen Lebenszeichens
+  const SSO = String(process.env.SSO_URL || 'http://abo-sale').replace(/\/+$/, '');
+  const KONTO = ORIGINS[0] + '/konto';
+  const tsidOf = req => { const m = /(?:^|;\s*)tsid=([^;]+)/.exec(req.headers.cookie || ''); return m ? decodeURIComponent(m[1]) : null; };
+  // beim Konto-Dienst nachfragen (meldet optional die heutige Spielzeit in diesem Spiel); null = nicht erreichbar
+  async function central(req, heute) {
+    const t = tsidOf(req); if (!t || process.env.SSO_URL === 'off') return null;
+    try {
+      const q = heute == null ? '' : `?spiel=${encodeURIComponent(game)}&heute=${heute}`;
+      const r = await fetch(SSO + '/api/me' + q, { headers: { cookie: 'tsid=' + encodeURIComponent(t) }, signal: AbortSignal.timeout(2500) });
+      if (!r.ok) return null; const j = await r.json(); return j && j.user || null;
+    } catch { return null; }
+  }
+  const sperre = cu => cu && cu.gesperrt && cu.gesperrt[game] || null;
 
   function cors(req) {
     const o = req.headers.origin;
@@ -50,20 +66,36 @@ module.exports = function konto(db, opt) {
       last.set(u.id, t);
       db.prepare('INSERT INTO spielzeit(user_id,tag,sek,zuletzt) VALUES(?,?,?,?) ON CONFLICT(user_id,tag) DO UPDATE SET sek=sek+excluded.sek, zuletzt=excluded.zuletzt')
         .run(u.id, tag(t), sek, t);
-      send(res, 200, { ok: true, sek });
+      // Tageslimit und Mindestalter beim Konto-Dienst prüfen
+      const heute = db.prepare('SELECT sek FROM spielzeit WHERE user_id=? AND tag=?').get(u.id, tag(t)).sek;
+      const cu = await central(req, heute), st = sperre(cu);
+      if (st) db.prepare('UPDATE sessions SET sso_checked=0 WHERE user_id=? AND sso IS NOT NULL').run(u.id); // beim nächsten Aufruf neu prüfen
+      send(res, 200, { ok: true, sek, sperre: st, rest: cu && cu.limit ? cu.limit.rest : null, konto: KONTO });
+      return true;
+    }
+    if (p === '/api/spielzeit/status' && m === 'GET') {
+      const cu = await central(req, null);
+      send(res, 200, { sperre: sperre(cu), rest: cu && cu.limit ? cu.limit.rest : null, konto: KONTO });
       return true;
     }
     return false;
   }
 
   // Lebenszeichen im Spiel: zählt nur, wenn das Fenster sichtbar ist und in den letzten 5 Minuten bedient wurde
-  const SCRIPT = `<script>/* Spielzeit für das Benutzerkonto */(function(){var act=Date.now(),acc=0,t=Date.now();
+  const SCRIPT = `<script>/* Spielzeit und Jugendschutz für das Benutzerkonto */(function(){var act=Date.now(),acc=0,t=Date.now(),warned=false,shown=false;
 function on(){act=Date.now()}['pointerdown','keydown','wheel','touchstart','mousemove'].forEach(function(e){addEventListener(e,on,{passive:true,capture:true})});
-function tick(){var n=Date.now(),d=Math.min(30,Math.round((n-t)/1000));t=n;if(document.visibilityState==='visible'&&n-act<3e5)acc+=d}
-function flush(k){tick();if(acc<1)return;var s=acc;acc=0;try{fetch('/api/spielzeit',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',keepalive:!!k,body:JSON.stringify({sek:s})}).catch(function(){})}catch(e){}}
+function tick(){var n=Date.now(),d=Math.min(30,Math.round((n-t)/1000));t=n;if(!shown&&document.visibilityState==='visible'&&n-act<3e5)acc+=d}
+function box(html,block){var o=document.createElement('div');o.setAttribute('role',block?'alertdialog':'status');o.setAttribute('aria-live','assertive');
+o.style.cssText=block?'position:fixed;inset:0;z-index:2147483647;background:rgba(20,18,15,.88);display:grid;place-items:center;padding:20px;font:17px/1.5 system-ui,sans-serif':'position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:2147483647;background:#1d1a16;color:#f4efe6;padding:12px 18px;border-radius:12px;font:15px/1.4 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:92vw';
+o.innerHTML=block?'<div style="background:#fffdf8;color:#1d1a16;max-width:440px;border-radius:16px;padding:26px 28px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5)">'+html+'</div>':html;document.body.appendChild(o);if(!block)setTimeout(function(){o.remove()},9000);return o}
+function stop(s,konto){if(shown||!s)return;shown=true;var h=s.grund==='limit'?'<div style="font-size:42px">🌙</div><h2 style="margin:6px 0 8px">Für heute ist Schluss</h2><p style="margin:0 0 16px">Die Spielzeit für heute ('+s.min+' Minuten) ist aufgebraucht. Morgen geht es weiter!</p>':s.grund==='alter'?'<div style="font-size:42px">🔒</div><h2 style="margin:6px 0 8px">Dieses Spiel ist ab '+s.ab+' Jahren</h2><p style="margin:0 0 16px">Es wird für dein Konto ab dem Jahr '+s.frei+' freigeschaltet.</p>':'<div style="font-size:42px">🔒</div><h2 style="margin:6px 0 8px">Jahrgang fehlt</h2><p style="margin:0 0 16px">Bitte zuerst im Familien-Abo den Jahrgang eintragen lassen.</p>';
+box(h+'<a href="'+konto+'" style="display:inline-block;background:#d63a2a;color:#fff;text-decoration:none;font-weight:700;padding:11px 18px;border-radius:10px">Zu „Mein Konto“</a>',true)}
+function check(j){if(!j)return;if(j.sperre)return stop(j.sperre,j.konto);if(j.rest!=null&&j.rest<=300&&!warned){warned=true;box('⏰ Noch '+Math.max(1,Math.ceil(j.rest/60))+' Minuten Spielzeit für heute – am besten jetzt speichern.')}}
+function flush(k){tick();if(acc<1)return;var s=acc;acc=0;try{fetch('/api/spielzeit',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',keepalive:!!k,body:JSON.stringify({sek:s})}).then(function(r){return r.ok?r.json():null}).then(check).catch(function(){})}catch(e){}}
 setInterval(tick,15e3);setInterval(function(){flush(false)},60e3);
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')flush(true);else{t=Date.now();on()}});
-addEventListener('pagehide',function(){flush(true)});})();</script>`;
+addEventListener('pagehide',function(){flush(true)});
+fetch('/api/spielzeit/status',{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null}).then(check).catch(function(){});})();</script>`;
   function inject(buf) {
     const s = buf.toString('utf8'), i = s.lastIndexOf('</body>');
     return Buffer.from(i < 0 ? s + SCRIPT : s.slice(0, i) + SCRIPT + s.slice(i), 'utf8');
