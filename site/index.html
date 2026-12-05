@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Global 1940 – Das Weltkriegs-Strategiespiel im Browser</title>
+<meta name="description" content="Global 1940: rundenbasiertes Strategiespiel im Browser. Neun Mächte, 191 Länder, 86 Seezonen. Gegen die KI oder abwechselnd am selben Gerät.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#121614;      /* Kartentisch bei Nacht */
+  --olive:#5d6b3a;
+  --acc:#d8b25a;        /* Messing, wie im Spiel */
+  --acc2:#b8923a;
+  --kick:#8a6a1f;
+  --gold:#d8b25a;
+  --paper:#f4f0e4;
+  --ink:#1f241f;
+  --mu:#5e6356;
+  --ln:#d9d2bd;
+  --disp:"Saira Condensed",Barlow,sans-serif;
+  --sans:Barlow,system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:4px}
+.wrap{width:min(1180px,100% - 48px);margin:0 auto}
+h1,h2,h3,h4{font-family:var(--disp);letter-spacing:.01em;line-height:1.05;margin:0}
+
+/* ---------- Kopf ---------- */
+.top{position:absolute;inset:0 0 auto 0;z-index:5;padding:20px 0}
+.top .wrap{display:flex;align-items:center;gap:24px}
+.brand{font:800 26px/1 var(--disp);color:#fff;text-decoration:none;letter-spacing:.02em}
+.brand b{color:var(--acc)}
+.top nav{margin-left:auto;display:flex;gap:26px;align-items:center}
+.top nav a{color:rgba(255,255,255,.82);text-decoration:none;font-weight:600;font-size:15.5px}
+.top nav a:hover{color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;padding:12px 22px;font:700 16px/1.2 var(--sans);text-decoration:none;cursor:pointer;border:1.5px solid transparent;background:#fff;color:var(--ink)}
+.btn[disabled]{opacity:.6;cursor:default}
+.btn.red{background:linear-gradient(180deg,#e2bd62,var(--acc2));color:#1d1a10;border-color:#a8842e;box-shadow:0 6px 18px rgba(216,178,90,.3)}
+.btn.red:hover{filter:brightness(1.07)}
+.btn.line{background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
+.btn.line:hover{border-color:#fff;background:rgba(255,255,255,.07)}
+.btn.ghost{background:#fff;border-color:var(--ln)}
+.btn.ghost:hover{border-color:#9aa7b6}
+.top .btn{padding:9px 18px;font-size:15px}
+
+/* ---------- Bühne ---------- */
+.hero{position:relative;min-height:100vh;min-height:100svh;background:var(--night);color:#fff;overflow:hidden;display:flex;align-items:flex-end}
+.hero::before{content:"";position:absolute;inset:0;background:url(img/buehne.jpg) center 40%/cover;opacity:.5}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,9,13,.96) 0%,rgba(7,9,13,.88) 45%,rgba(7,9,13,.35) 80%,rgba(7,9,13,.2) 100%),linear-gradient(180deg,rgba(7,9,13,.7) 0%,transparent 30%,transparent 62%,var(--night) 100%)}
+.hero .wrap{position:relative;z-index:2;padding:140px 0 70px}
+.kick{display:inline-block;font:700 14px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:#1d1a10;background:var(--acc);padding:7px 10px;border-radius:4px;margin-bottom:22px}
+.hero h1{font-size:clamp(68px,12vw,168px);font-weight:800;line-height:.86;margin:0 0 22px;text-transform:uppercase;text-shadow:0 6px 40px rgba(0,0,0,.45)}
+.hero h1 b{color:var(--acc);display:block}
+.hero .lead{font-size:clamp(18px,2vw,21px);line-height:1.55;max-width:34em;color:rgba(255,255,255,.9);margin:0 0 32px}
+.hero .cta{display:flex;gap:14px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:64px;border-top:1px solid rgba(255,255,255,.18)}
+.stats div{padding:18px 18px 0 0}
+.stats b{display:block;font:800 clamp(36px,4.6vw,58px)/1 var(--disp);color:#fff}
+.stats span{color:rgba(255,255,255,.7);font-size:15px;font-weight:500}
+
+/* ---------- Abschnitte ---------- */
+section{padding:110px 0}
+.kicker{font:700 13px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--kick);margin:0 0 14px}
+.sec{font-size:clamp(40px,5.2vw,64px);font-weight:800;text-transform:uppercase;margin:0 0 18px}
+.intro{font-size:19px;color:var(--mu);max-width:40em;margin:0 0 54px}
+.feat{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:64px;align-items:center;margin-bottom:110px}
+.feat:last-child{margin-bottom:0}
+.feat.flip{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.feat.flip .txt{order:2}
+.feat h3{font-size:clamp(32px,3.4vw,44px);text-transform:uppercase;margin:0 0 14px}
+.feat p{margin:0 0 16px;color:#334050}
+.feat ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.feat li{padding-left:26px;position:relative;color:#334050}
+.feat li::before{content:"";position:absolute;left:0;top:.55em;width:12px;height:12px;border-radius:50%;background:var(--olive);box-shadow:inset 0 0 0 3px #d9dcc0}
+.shot{border-radius:14px;overflow:hidden;box-shadow:0 30px 60px -20px rgba(16,24,40,.35),0 0 0 1px rgba(16,24,40,.08);background:#fff}
+.shot img{width:100%}
+
+.dark{background:var(--night);color:#fff}
+.dark .intro{color:rgba(255,255,255,.72)}
+.comps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.comp{border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:24px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.01))}
+.comp b{display:block;font:800 26px/1.05 var(--disp);text-transform:uppercase;margin:12px 0 8px}
+.comp p{margin:0;color:rgba(255,255,255,.72);font-size:15.5px}
+.comp .ic{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;font-size:22px;background:rgba(255,255,255,.08)}
+.wide{margin-top:56px;border-radius:14px;overflow:hidden;box-shadow:0 30px 70px -20px rgba(0,0,0,.7);border:1px solid rgba(255,255,255,.12)}
+
+.photos{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:10px}
+.photos figure{margin:0;border-radius:12px;overflow:hidden;position:relative;aspect-ratio:4/3;background:#ccd}
+.photos figure:first-child{grid-column:span 2;grid-row:span 2;aspect-ratio:auto}
+.photos img{width:100%;height:100%;object-fit:cover}
+.photos figcaption{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 10px;color:#fff;font:700 18px/1.1 var(--disp);text-transform:uppercase;letter-spacing:.03em;background:linear-gradient(transparent,rgba(0,0,0,.72))}
+
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card3{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:26px}
+.card3 b{display:block;font:800 24px/1.1 var(--disp);text-transform:uppercase;margin-bottom:8px}
+.card3 p{margin:0;color:var(--mu);font-size:16px}
+
+/* ---------- Anmeldung ---------- */
+.login{background:linear-gradient(180deg,#e7e1cf,var(--paper))}
+.login .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:72px;align-items:start}
+.steps{list-style:none;margin:30px 0 0;padding:0;display:grid;gap:22px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:52px 1fr;gap:16px;align-items:start;counter-increment:s}
+.steps li::before{content:counter(s);width:52px;height:52px;border-radius:12px;background:var(--ink);color:#fff;display:grid;place-items:center;font:800 26px/1 var(--disp)}
+.steps b{display:block;font:800 22px/1.1 var(--disp);text-transform:uppercase;margin:4px 0 4px}
+.steps span{color:var(--mu)}
+.card{background:#fff;border:1px solid var(--ln);border-radius:16px;padding:32px;box-shadow:0 24px 50px -24px rgba(16,24,40,.3)}
+.card h3{font-size:34px;text-transform:uppercase;margin:0 0 6px}
+.card .sub{color:var(--mu);margin:0 0 22px}
+.field{display:block;font-weight:600;font-size:15px;margin-bottom:16px}
+.field input{display:block;width:100%;margin-top:6px;font:500 17px/1.3 var(--sans);padding:12px 14px;border:1.5px solid var(--ln);border-radius:10px;background:#fbfcfd;color:var(--ink)}
+.field input:focus{border-color:var(--ink);outline:none;background:#fff}
+.pw{position:relative;display:block}
+.pw input{padding-right:50px}
+.pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);margin-top:3px;border:0;background:none;cursor:pointer;padding:8px;color:var(--mu)}
+.err{color:#b3261e;font-weight:600;min-height:1.6em;margin:0 0 10px}
+.ok{color:var(--olive);font-weight:600}
+.card .btn{width:100%}
+.card .row{display:flex;gap:10px;flex-wrap:wrap}
+.card .row .btn{flex:1 1 170px;width:auto;white-space:nowrap}
+.small{font-size:14.5px;color:var(--mu);margin:18px 0 0}
+.who,.pwc{display:none}
+.card.in #lform{display:none}.card.in .who{display:block}
+.card.pwmode .who,.card.pwmode #lform{display:none}.card.pwmode .pwc{display:block}
+.who p{margin:0 0 18px;font-size:18px}
+.note{background:#fff7e0;border:1px solid #f0d58a;border-radius:10px;padding:12px 14px;font-size:15px;margin:0 0 18px}
+
+footer{background:var(--night);color:rgba(255,255,255,.65);padding:36px 0;font-size:15px}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+footer .brand{font-size:22px}
+
+@media (max-width:980px){
+  .feat,.feat.flip{grid-template-columns:1fr;gap:30px}.feat.flip .txt{order:0}
+  .comps{grid-template-columns:1fr 1fr}.cards{grid-template-columns:1fr}
+  .login .grid{grid-template-columns:1fr;gap:40px}
+  .photos{grid-template-columns:1fr 1fr}
+}
+@media (max-width:640px){
+  .wrap{width:calc(100% - 32px)}
+  .top nav a:not(.btn){display:none}
+  section{padding:76px 0}.feat{margin-bottom:76px}
+  .stats{grid-template-columns:1fr 1fr}.comps{grid-template-columns:1fr}
+  .photos{grid-template-columns:1fr}.photos figure:first-child{grid-column:auto;grid-row:auto;aspect-ratio:4/3}
+  .card{padding:24px}
+}
+.powers{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.pw3{border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:22px 24px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.01))}
+.pw3 b{display:block;font:800 26px/1.05 var(--disp);text-transform:uppercase;margin:0 0 10px}
+.pw3 ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.pw3 li{padding:4px 10px;border-radius:999px;font-weight:600;font-size:15px;color:#fff;background:var(--c)}
+@media (max-width:980px){.powers{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/">GLOBAL <b>1940</b></a>
+    <nav aria-label="Hauptmenü">
+      <a href="#spiel">Das Spiel</a>
+      <a href="#maechte">Die Mächte</a>
+      <a href="#schlacht">Schlachten</a>
+      <a class="btn red" href="#anmelden">Anmelden</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero" aria-label="Global 1940">
+  <div class="wrap">
+    <span class="kick">Frühjahr 1940</span>
+    <h1>Global <b>1940</b></h1>
+    <p class="lead">Das Weltkriegs-Strategiespiel im Browser. Neun Mächte, eine Weltkarte, Runde für Runde: Du kaufst Truppen, schiebst Armeen und Flotten über Land und Meer und entscheidest Schlachten mit dem Würfel – gegen die KI oder abwechselnd mit Freunden am selben Gerät.</p>
+    <div class="cta">
+      <a class="btn red" href="#anmelden">Anmelden und spielen</a>
+      <a class="btn line" href="#spiel">Mehr über das Spiel</a>
+    </div>
+    <div class="stats">
+      <div><b>9</b><span>Mächte</span></div>
+      <div><b>191</b><span>Länder</span></div>
+      <div><b>86</b><span>Seezonen</span></div>
+      <div><b>14</b><span>Einheitentypen</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="spiel">
+  <div class="wrap">
+    <p class="kicker">Das Spiel</p>
+    <h2 class="sec">Jede Runde zählt</h2>
+    <p class="intro">Nach den Regeln des großen Brettspiel-Klassikers für zwei Fronten: Jede Macht kauft, greift an, verlegt Truppen und stellt Nachschub auf. Wer genug Siegesstädte hält, gewinnt den Krieg.</p>
+
+    <div class="feat">
+      <div class="txt">
+        <h3>Die Weltkarte</h3>
+        <p>Von Alaska bis Australien: Jedes Land zeigt seine Einheiten als Bild mit der Anzahl darunter. Mit dem Mausrad zoomen, mit der rechten Maustaste die Karte verschieben.</p>
+        <ul>
+          <li>Einheiten per Drag &amp; Drop auf ein gültiges Ziel ziehen</li>
+          <li>Neutrale Länder gestrichelt, Hauptstädte und Siegesstädte markiert</li>
+          <li>Jeder Zug lässt sich bis zum Ende der Phase zurücknehmen</li>
+        </ul>
+      </div>
+      <div class="shot"><img src="img/europa.jpg" alt="Karte von Europa mit Einheitenbildern in den Ländern und dem Bewegungsmenü" width="1600" height="1000" loading="lazy"></div>
+    </div>
+
+    <div class="feat flip">
+      <div class="txt">
+        <h3>Einkauf und Nachschub</h3>
+        <p>Am Beginn jedes Zugs steht der Einkauf. Jede Einheit mit Bild, Kosten sowie Angriffs-, Verteidigungs- und Bewegungswert – ein Klick auf das Fragezeichen erklärt sie.</p>
+        <ul>
+          <li>Infanterie, Artillerie, Panzer, Flugzeuge und Kriegsschiffe</li>
+          <li>Industriekomplexe bauen und reparieren</li>
+          <li>Transporter für Landungen – mit den richtigen Ladungen</li>
+        </ul>
+      </div>
+      <div class="shot"><img src="img/kauf.jpg" alt="Einkaufsfenster mit allen Einheiten als Bild, Kosten und Kampfwerten" width="1600" height="1000" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<section class="dark" id="maechte">
+  <div class="wrap">
+    <p class="kicker" style="color:var(--acc)">Die Mächte</p>
+    <h2 class="sec">Achse gegen Alliierte</h2>
+    <p class="intro">Spiele eine Seite, alle Mächte oder schau der KI beim Krieg gegen sich selbst zu. Mehrere Menschen ziehen abwechselnd am selben Gerät.</p>
+    <div class="powers">
+      <div class="pw3"><b>Achsenmächte</b><ul><li style="--c:#5d615f">Deutschland</li><li style="--c:#d4962a">Japan</li><li style="--c:#7a5634">Italien</li></ul></div>
+      <div class="pw3"><b>Alliierte</b><ul><li style="--c:#9e2f2a">Sowjetunion</li><li style="--c:#5b7a37">USA</li><li style="--c:#8c9440">China</li><li style="--c:#b8925a">Großbritannien</li><li style="--c:#4f7d8c">ANZAC</li><li style="--c:#3b67ad">Frankreich</li></ul></div>
+      <div class="pw3"><b>Neutrale</b><p style="margin:0;color:rgba(255,255,255,.72)">Spanien, die Türkei, Schweden und viele mehr – wer sie angreift, bringt die andere Seite gegen sich auf.</p></div>
+    </div>
+    <div class="wide"><img src="img/welt.jpg" alt="Weltkarte mit allen Mächten in ihren Farben" width="1230" height="640" loading="lazy"></div>
+  </div>
+</section>
+
+<section id="schlacht">
+  <div class="wrap">
+    <div class="feat">
+      <div class="txt">
+        <p class="kicker">Schlachten</p>
+        <h3>Die Würfel entscheiden</h3>
+        <p>Jede Schlacht läuft in einem eigenen Fenster: Angreifer und Verteidiger als Bilder, die Würfel rollen sichtbar, Treffer leuchten auf.</p>
+        <ul>
+          <li>Deine Verluste wählst du selbst – oder lässt sie automatisch wählen</li>
+          <li>Rückzug nach jeder Runde möglich</li>
+          <li>Schlachtschiffe und Träger halten einen Treffer aus</li>
+        </ul>
+      </div>
+      <div class="shot"><img src="img/schlacht.jpg" alt="Schlachtfenster mit Angreifer, Verteidiger, Würfeln und Verlustauswahl" width="1600" height="1000" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<section class="login" id="anmelden">
+  <div class="wrap grid">
+    <div>
+      <p class="kicker">Mitspielen</p>
+      <h2 class="sec">Zum Kartentisch</h2>
+      <ol class="steps">
+        <li><div><b>Zugang erhalten</b><span>Deinen Benutzernamen und ein Erst-Passwort bekommst du vom Spielleiter.</span></div></li>
+        <li><div><b>Anmelden</b><span>Beim ersten Mal legst du ein eigenes Passwort fest.</span></div></li>
+        <li><div><b>Seite wählen</b><span>Starte ein neues Spiel oder spiele weiter. Bis zu 5 Spielstände und ein automatischer Stand werden auf dem Server gespeichert – auf jedem Gerät abrufbar.</span></div></li>
+      </ol>
+    </div>
+    <div class="card" id="lcard">
+      <form id="lform" novalidate>
+        <h3>Anmelden</h3>
+        <p class="sub">Mit deinem Zugang geht es direkt ins Spiel.</p>
+        <label class="field">Benutzername<input id="lu" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+        <label class="field">Passwort<span class="pw"><input id="lp" name="password" type="password" autocomplete="current-password" required><button type="button" class="eye" data-for="lp" aria-label="Passwort anzeigen" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
+        <p class="err" id="lerr" role="alert"></p>
+        <button class="btn red" type="submit" id="lbtn">Anmelden und spielen</button>
+        <p class="small">Noch keinen Zugang? Den vergibt der Spielleiter.</p>
+      </form>
+
+      <div class="who">
+        <h3>Hallo, <span id="wname"></span></h3>
+        <p class="sub">Du bist angemeldet.</p>
+        <div class="row"><a class="btn red" href="/spiel">Weiter zum Spiel</a></div>
+        <div class="row" style="margin-top:10px"><button class="btn ghost" type="button" id="topw">Passwort ändern</button><a class="btn ghost" href="/verwaltung" id="tadm" hidden>Verwaltung</a><button class="btn ghost" type="button" id="lout">Abmelden</button></div>
+      </div>
+
+      <form class="pwc" id="pform" novalidate>
+        <h3>Passwort festlegen</h3>
+        <p class="note" id="pnote" hidden>Du meldest dich zum ersten Mal an (oder dein Passwort wurde zurückgesetzt). Bitte lege jetzt ein eigenes Passwort fest.</p>
+        <label class="field">Bisheriges Passwort<span class="pw"><input id="po" type="password" autocomplete="current-password" required><button type="button" class="eye" data-for="po" aria-label="Passwort anzeigen" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
+        <label class="field">Neues Passwort <span style="font-weight:500;color:var(--mu)">(mindestens 8 Zeichen)</span><span class="pw"><input id="pn" type="password" autocomplete="new-password" minlength="8" required><button type="button" class="eye" data-for="pn" aria-label="Passwort anzeigen" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
+        <label class="field">Neues Passwort wiederholen<input id="pn2" type="password" autocomplete="new-password" required></label>
+        <p class="err" id="perr" role="alert"></p>
+        <div class="row"><button class="btn red" type="submit" id="pbtn">Passwort speichern</button><button class="btn ghost" type="button" id="pcancel">Abbrechen</button></div>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brand">GLOBAL <b>1940</b></span>
+    <span>Strategiespiel im Browser · nach den Regeln von Global 1940, 2. Edition</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const card=$('#lcard');let me=null;
+  async function api(path,opt){
+    opt=opt||{};
+    const r=await fetch(path,{method:opt.method||'GET',credentials:'same-origin',headers:opt.body?{'Content-Type':'application/json'}:{},body:opt.body?JSON.stringify(opt.body):undefined});
+    let j={};try{j=await r.json()}catch(_){}
+    if(!r.ok){const e=new Error(j.error||'Der Spielserver ist gerade nicht erreichbar.');e.status=r.status;throw e}
+    return j;
+  }
+  function show(u,pw){
+    me=u;$('#wname').textContent=u.display||u.username;$('#tadm').hidden=!u.admin;
+    card.classList.add('in');card.classList.toggle('pwmode',!!(u.mustChange||pw));
+    $('#pnote').hidden=!u.mustChange;$('#pcancel').hidden=!!u.mustChange;
+  }
+  const q=new URLSearchParams(location.search);
+  if(q.has('anmelden')||q.has('passwort'))setTimeout(()=>document.getElementById('anmelden').scrollIntoView(),50);
+  api('/api/me').then(j=>{if(j&&j.user){show(j.user,q.has('passwort'));if(q.has('passwort'))$('#po').focus()}}).catch(()=>{if(q.has('anmelden'))$('#lu').focus()});
+  document.querySelectorAll('.eye').forEach(b=>b.addEventListener('click',()=>{const i=document.getElementById(b.dataset.for),on=i.type==='password';i.type=on?'text':'password';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Passwort verbergen':'Passwort anzeigen')}));
+  $('#lform').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const u=$('#lu').value.trim(),p=$('#lp').value,err=$('#lerr');
+    if(!u||!p){err.textContent='Bitte Benutzername und Passwort eingeben.';return}
+    err.textContent='';$('#lbtn').disabled=true;$('#lbtn').textContent='Anmeldung läuft …';
+    try{const j=await api('/api/login',{method:'POST',body:{username:u,password:p}});
+      if(j.user.mustChange){show(j.user);$('#po').value=p;$('#pn').focus()}else location.href='/spiel'}
+    catch(x){err.textContent=x.status===404||x.status===405?'Der Spielserver ist gerade nicht erreichbar.':x.message}
+    $('#lbtn').disabled=false;$('#lbtn').textContent='Anmelden und spielen';
+  });
+  $('#topw').addEventListener('click',()=>{card.classList.add('pwmode');$('#po').focus()});
+  $('#pcancel').addEventListener('click',()=>{card.classList.remove('pwmode');$('#perr').textContent=''});
+  $('#pform').addEventListener('submit',async e=>{
+    e.preventDefault();const err=$('#perr');const o=$('#po').value,n=$('#pn').value,n2=$('#pn2').value;
+    if(n.length<8){err.textContent='Das neue Passwort braucht mindestens 8 Zeichen.';return}
+    if(n!==n2){err.textContent='Die beiden neuen Passwörter stimmen nicht überein.';return}
+    err.textContent='';$('#pbtn').disabled=true;
+    try{await api('/api/password',{method:'POST',body:{old:o,new:n}});me.mustChange=false;
+      ['#po','#pn','#pn2'].forEach(s=>$(s).value='');card.classList.remove('pwmode');
+      $('.who .sub').innerHTML='<span class="ok">Passwort gespeichert.</span> Viel Spaß beim Spielen!';$('#pnote').hidden=true;$('#pcancel').hidden=false;
+      history.replaceState(null,'',location.pathname+'#anmelden')}
+    catch(x){err.textContent=x.message}
+    $('#pbtn').disabled=false;
+  });
+  $('#lout').addEventListener('click',async()=>{try{await api('/api/logout',{method:'POST',body:{}})}catch(_){}location.href='/'});
+})();
+</script>
+</body>
+</html>

@@ -3,9 +3,14 @@ services:
     build: .
     container_name: global-1940
     restart: unless-stopped
+    volumes:
+      - global1940-data:/data    # Datenbank: Zugänge und Spielstände
     networks:
       - web
     # Keine ports: – der Zugriff läuft ausschließlich über den Caddy-Container (Netzwerk "web").
+
+volumes:
+  global1940-data:
 
 networks:
   web:

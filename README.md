@@ -1,14 +1,15 @@
 # Global 1940 – Strategiespiel im Browser
 
-Ein Strategiespiel für den Browser nach den Regeln von *Axis & Allies Global 1940 (2. Edition)*. Neun Mächte, eine Weltkarte mit echten Kontinentformen, KI-Gegner und Hot-Seat für mehrere Spieler am selben Gerät. Das ganze Spiel steckt in einer einzigen Datei: `index.html` im Browser öffnen und loslegen.
+Ein Strategiespiel für den Browser nach den Regeln von *Axis & Allies Global 1940 (2. Edition)*. Neun Mächte, eine Weltkarte mit echten Kontinentformen, KI-Gegner und Hot-Seat für mehrere Spieler am selben Gerät. Das Spiel selbst steckt in einer einzigen Datei (`site/spiel.html`); online läuft es hinter einem kleinen Spielserver mit Anmeldung und Spielständen auf dem Server.
 
 Inoffizielles Fan-Projekt ohne Verbindung zu Hasbro oder Avalon Hill. Karte, Einheitenzeichnungen und Code sind eigene Arbeiten; die Bilder der deutschen Infanterie und Artillerie stammen vom Projektinhaber.
 
 ## Spielen
 
-- `index.html` herunterladen und im Browser öffnen, oder GitHub Pages für dieses Repository einschalten (Settings → Pages → Branch `main`, Ordner `/`).
+- Online: https://global-1940.tonisteiner.com – anmelden (Zugang vergibt der Admin), dann „Weiter zum Spiel“.
 - Beim Start wählen, welche Mächte Mensch oder KI sind.
-- Der Spielstand wird automatisch im Browser gespeichert und lässt sich im Menü als Text exportieren und importieren.
+- Angemeldet: 5 Spielstände + ein automatischer Stand je Zugang auf dem Server (bei jedem Machtwechsel und alle 3 Minuten) – auf jedem Gerät abrufbar. Zusätzlich ein Text-Export/-Import im Menü.
+- Ohne Server (Datei `site/spiel.html` direkt geöffnet oder `?offline`): Spielstände im Browser.
 
 ### Bedienung
 
@@ -40,30 +41,31 @@ Inoffizielles Fan-Projekt ohne Verbindung zu Hasbro oder Avalon Hill. Karte, Ein
 
 ## Online: global-1940.tonisteiner.com
 
-Läuft auf demselben Server wie „Die Erben 1980“ (194.164.203.140) als kleiner Caddy-Container `global-1940` im Docker-Netz `web`; HTTPS macht der zentrale Caddy.
+Läuft auf demselben Server wie „Die Erben 1980“ und „Der Ankick“ (194.164.203.140) als Container `global-1940` (Node 24) im Docker-Netz `web`; HTTPS macht der zentrale Caddy.
+
+- Spielserver `site/_server/server.js`: Anmeldung, Zugänge, Spielstände in SQLite im Volume `global1940-data` (`/data/global1940.db`). Öffentlich ist nur die Startseite `/`; `/spiel` und `/verwaltung` (nur Admin) gibt es nur angemeldet.
+- Admin `thomas`. Beim allerersten Start legt der Server ein Erst-Passwort an: `ssh tonisteiner "docker exec global-1940 cat /data/admin-erstpasswort.txt"`. Beim ersten Login muss es geändert werden; die Datei verschwindet dann.
+- Neue Zugänge legt der Admin unter `/verwaltung` an.
 
 | Pfad | Zweck |
 |---|---|
-| `Dockerfile`, `Caddyfile`, `compose.yml` | Container `global-1940`, liefert `index.html` aus, kein Port nach außen |
+| `site/index.html` | Startseite mit Vorstellung und Anmeldung, Bilder in `site/img/` |
+| `site/spiel.html` | das Spiel (gebaut von `build.py`), `site/_build.txt` = Versionskennung |
+| `site/verwaltung.html` | Zugangsverwaltung (nur Admin) |
+| `site/_server/server.js` | Spielserver (node:http, node:sqlite, keine Abhängigkeiten) |
+| `Dockerfile`, `compose.yml` | Container `global-1940`, Volume `global1940-data`, kein Port nach außen |
 | `deploy/caddy-add.sh` | Trägt `global-1940.tonisteiner.com` einmalig in `/opt/caddy/conf/Caddyfile` ein (mit Sicherung und Prüfung) |
 | `deploy/server-deploy.sh` | Empfangsskript am Server (`/opt/apps/global-1940/`) |
-| `deploy.ps1` | Ersteinrichtung vom eigenen Rechner (Windows, SSH-Zugang `tonisteiner`) |
-| `setup-autodeploy.ps1` | Einmalige Einrichtung des Deploy-Schlüssels für GitHub Actions |
-| `.github/workflows/deploy.yml` | Automatischer Deploy bei jedem Push auf `main` |
+| `einrichten.ps1` | Einrichtung vom eigenen Rechner (Windows, SSH-Zugang `tonisteiner`) inkl. Deploy-Schlüssel |
+| `.github/workflows/deploy.yml` | Automatischer Deploy bei jedem Push auf `main`, der `site/`, `Dockerfile` oder `compose.yml` ändert |
 
-Einrichtung, einmalig:
-
-1. DNS: A-Eintrag `global-1940.tonisteiner.com` → `194.164.203.140` (falls es keinen Wildcard-Eintrag `*.tonisteiner.com` gibt).
-2. `powershell -ExecutionPolicy Bypass -File .\deploy.ps1` – kopiert die Dateien, startet den Container, trägt die Subdomain im Caddy ein.
-3. `powershell -ExecutionPolicy Bypass -File .\setup-autodeploy.ps1` – danach die Werte `DEPLOY_KEY` und `KNOWN_HOSTS` unter **Settings → Secrets and variables → Actions** speichern.
-
-Ab dann geht jede neue `index.html` auf `main` automatisch online (Ergebnis unter **Actions**). Ohne hinterlegte Secrets überspringt der Workflow den Deploy.
+Einrichtung bzw. Umstellung, einmalig: `powershell -ExecutionPolicy Bypass -File .\einrichten.ps1` – lädt alles hoch, startet den Container, prüft den Caddy-Eintrag und zeigt das Erst-Passwort. Ohne hinterlegte Secrets überspringt der Workflow den Deploy.
 
 ## Aufbau
 
 ```
-index.html        fertiges Spiel (gebaut, eigenständig)
-build.py          baut index.html aus src/
+site/             was online geht (Startseite, Spiel, Verwaltung, Server)
+build.py          baut site/spiel.html aus src/
 src/
   shell.html      HTML/CSS-Gerüst
   data2.js        Küsten-Polygone, Gebiete, Seezonen, Startaufstellung
@@ -81,6 +83,7 @@ tools/sim.js      KI-gegen-KI-Testlauf in Node
 ## Entwickeln
 
 ```bash
-python3 build.py          # index.html neu bauen
+python3 build.py          # site/spiel.html neu bauen
+PORT=8080 DATA_DIR=/tmp/g40 node site/_server/server.js   # lokal mit Server testen
 node tools/sim.js 5       # 5 Runden KI gegen KI simulieren
 ```

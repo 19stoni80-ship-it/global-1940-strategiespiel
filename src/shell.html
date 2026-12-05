@@ -49,6 +49,10 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 370px;min-height:0}
 .row button{min-height:30px;padding:2px 9px}
 .stat{color:var(--mute);font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit;border:1px solid var(--line);background:var(--panel2);border-radius:6px;padding:6px 12px;min-height:36px;box-sizing:border-box}
+.acct{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}
+table.slots td{vertical-align:middle;padding:6px 6px}table.slots button{min-height:30px;padding:2px 9px;margin:2px}
+.newver{position:fixed;left:50%;transform:translateX(-50%);top:10px;z-index:80;display:flex;gap:10px;align-items:center;background:var(--panel);border:2px solid var(--acc);border-radius:10px;padding:10px 14px;box-shadow:0 10px 30px #000a;max-width:calc(100% - 20px);flex-wrap:wrap}
 #log{height:190px;overflow-y:auto;border-top:1px solid var(--line);padding:8px 12px;font:13px/1.35 "Special Elite",monospace;background:#1c211e;color:#cfc8b2}
 #log div{padding:1px 0}#log .war{color:#ff9f7a}#log .big{color:var(--acc);font-weight:bold}#log .battle{color:#e6b9a8}#log .inc{color:#a9cf95}#log .round{color:var(--acc);margin-top:4px}#log .cap{color:#e9d9a0}
 #tip{position:fixed;pointer-events:none;background:#121614ee;border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:14px;z-index:30;display:none;max-width:280px}

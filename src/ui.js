@@ -425,25 +425,84 @@ function showMenu(mode){
   const m=$('menubox');$('mMenu').classList.add('on');
   if(mode==='win'){m.innerHTML=`<h2>${G.winner==='X'?'Sieg der Achsenmächte':'Sieg der Alliierten'}</h2><p>${G.winner==='X'?'Die Achse hält genug Siegesstädte und eine eigene Hauptstadt.':'Berlin, Rom und Tokio sind in alliierter Hand.'} Nach ${G.round} Runden.</p><div class="btns"><button class="pri" data-mact="cont">Weiterspielen</button><button data-mact="setup">Neues Spiel</button></div>`;return;}
   if(mode==='setup'){
-    let has=false;try{has=!!localStorage.getItem(SAVEKEY);}catch(e){}
+    const has=hasLocal()||!!SRV.auto;
     m.innerHTML=`<h2>Neues Spiel</h2><p class="hint">Wähle, welche Mächte du selbst steuerst. Alle anderen übernimmt die KI. Mehrere Menschen spielen abwechselnd am selben Gerät.</p>
     <div class="btns"><button data-preset="X">Ich spiele die Achse</button><button data-preset="A">Ich spiele die Alliierten</button><button data-preset="all">Alle Mächte selbst</button><button data-preset="none">Nur zuschauen (KI gegen KI)</button></div>
     <table class="setup">${ORDER.map(p=>`<tr><td>${chip(p)}</td><td class="stat">${POWERS[p].side==='X'?'Achse':'Alliierte'}</td><td><select id="pl_${p}"><option value="human">Mensch</option><option value="ai">KI</option></select></td></tr>`).join('')}</table>
-    <div class="btns"><button class="pri" data-mact="start">Spiel starten</button>${has?'<button data-mact="resume">Gespeichertes Spiel fortsetzen</button>':''}<button data-mact="help">Spielregeln</button></div>`;
+    <div class="btns"><button class="pri" data-mact="start">Spiel starten</button>${has?'<button data-mact="resume">Gespeichertes Spiel fortsetzen</button>':''}<button data-mact="slots">Spielstand laden …</button><button data-mact="help">Spielregeln</button></div>${accountHTML()}`;
     const pre=mode2preset;setPreset(pre);return;}
   if(mode==='help'){m.innerHTML=HELP+`<div class="btns"><button class="pri" data-mact="close">Schließen</button></div>`;return;}
   if(mode==='io'){m.innerHTML=`<h2>Spielstand übertragen</h2><p class="hint">Kopiere den Text, um das Spiel auf einem anderen Gerät fortzusetzen, oder füge einen Spielstand ein.</p><textarea id="ioText">${esc(JSON.stringify({...G,undo:[]}))}</textarea><div class="btns"><button data-mact="copy">Kopieren</button><button data-mact="import">Eingefügten Stand laden</button><button data-mact="close">Schließen</button></div>`;return;}
   m.innerHTML=`<h2>Menü</h2>
-   <div class="btns"><button data-mact="close" class="pri">Weiterspielen</button><button data-mact="setup">Neues Spiel</button><button data-mact="help">Spielregeln</button><button data-mact="io">Spielstand exportieren/importieren</button></div>
+   <div class="btns"><button data-mact="close" class="pri">Weiterspielen</button><button data-mact="setup">Neues Spiel</button><button data-mact="help">Spielregeln</button><button data-mact="slots">Spielstände …</button><button data-mact="io">Spielstand exportieren/importieren</button></div>
    <p style="margin-top:14px">KI-Tempo: <select id="speed"><option value="700">langsam</option><option value="350">normal</option><option value="80">schnell</option><option value="0">sofort</option></select></p>
-   <p class="hint">Der Spielstand wird nach jeder Phase automatisch in diesem Browser gespeichert.</p>
-   <h3 style="margin:10px 0 4px">Spieler</h3><table class="setup">${ORDER.map(p=>`<tr><td>${chip(p)}</td><td><select data-pl="${p}"><option value="human" ${G.players[p]==='human'?'selected':''}>Mensch</option><option value="ai" ${G.players[p]==='ai'?'selected':''}>KI</option></select></td></tr>`).join('')}</table>`;
+   <p class="hint">${SRV.on?'Der Spielstand wird automatisch auf dem Server gespeichert (bei jedem Machtwechsel und alle paar Minuten) – du kannst auf jedem Gerät weiterspielen.':'Der Spielstand wird nach jeder Phase automatisch in diesem Browser gespeichert.'}</p>
+   <h3 style="margin:10px 0 4px">Spieler</h3><table class="setup">${ORDER.map(p=>`<tr><td>${chip(p)}</td><td><select data-pl="${p}"><option value="human" ${G.players[p]==='human'?'selected':''}>Mensch</option><option value="ai" ${G.players[p]==='ai'?'selected':''}>KI</option></select></td></tr>`).join('')}</table>${accountHTML()}`;
   $('speed').value=String(UI.speed);
 }
 let mode2preset='X';
 function setPreset(pr){for(const p of ORDER){const s=$('pl_'+p);if(!s)continue;s.value=pr==='all'?'human':pr==='none'?'ai':(POWERS[p].side===pr?'human':'ai');}}
-function save(){try{localStorage.setItem(SAVEKEY,JSON.stringify({...G,undo:[]}));}catch(e){}}
-function loadSaved(){try{const s=localStorage.getItem(SAVEKEY);if(!s)return false;G=JSON.parse(s);G.undo=[];return true;}catch(e){return false;}}
+// ---------- Spielserver: Anmeldung, Spielstände (5 Plätze + Autosave), Versionsprüfung ----------
+const SRV={on:false,user:null,last:0,busy:false,turnKey:'',auto:null};const BUILD='__BUILD__';const SLOTS=5;
+const LKEY=()=>SAVEKEY+(SRV.user?'_'+SRV.user.username:'');
+async function srvApi(path,opt={}){const r=await fetch(path,{method:opt.method||'GET',credentials:'same-origin',keepalive:!!opt.keepalive,headers:opt.body?{'Content-Type':'application/json'}:{},body:opt.body?JSON.stringify(opt.body):undefined});let j={};try{j=await r.json();}catch(_){}
+  if(r.status===401||(r.status===403&&j.mustChange)){location.href=j.mustChange?'/?passwort=1':'/?anmelden=1';throw new Error('abgemeldet');}
+  if(!r.ok)throw new Error(j.error||'Der Spielserver ist gerade nicht erreichbar.');return j;}
+async function srvInit(){if(!/^https?:$/.test(location.protocol)||/[?&]offline\b/.test(location.search))return;
+  try{const r=await fetch('/api/me',{credentials:'same-origin',cache:'no-store'});if(!/json/.test(r.headers.get('content-type')||''))return;const j=await r.json().catch(()=>({}));
+    if(r.status===401){location.href='/?anmelden=1';await new Promise(()=>{});}
+    if(!r.ok||!j.user)return;SRV.on=true;SRV.user=j.user;if(j.user.mustChange){location.href='/?passwort=1';await new Promise(()=>{});}
+    setInterval(verCheck,180000);document.addEventListener('visibilitychange',()=>{if(document.hidden)srvAutosave(true,true);else verCheck();});
+  }catch(e){}}
+async function verCheck(){if(!SRV.on||$('newver'))return;try{const j=await (await fetch('/api/version',{cache:'no-store'})).json();if(j.build&&j.build!==BUILD){const d=document.createElement('div');d.id='newver';d.className='newver';
+  d.innerHTML='<span><b>Neue Version von Global 1940 ist online.</b> Dein Spielstand wird vor dem Neuladen gesichert.</span><button class="pri" type="button">Jetzt neu laden</button><button type="button">Später</button>';document.body.appendChild(d);
+  const[b1,b2]=d.querySelectorAll('button');b1.onclick=async()=>{b1.disabled=true;b1.textContent='Wird gesichert …';try{save();await srvPut(0,saveStr(),slotMeta('Automatisch'));}catch(e){}setTimeout(()=>location.reload(),300);};b2.onclick=()=>d.remove();}}catch(e){}}
+async function gz64(str){const blob=await new Response(new Blob([str]).stream().pipeThrough(new CompressionStream('gzip'))).blob();return await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]);fr.onerror=no;fr.readAsDataURL(blob);});}
+async function ungz64(b64){const bl=await (await fetch('data:application/octet-stream;base64,'+b64)).blob();return await new Response(bl.stream().pipeThrough(new DecompressionStream('gzip'))).text();}
+async function srvPut(n,str,meta,keepalive){return srvApi('/api/slots/'+n,{method:'PUT',body:{data:await gz64(str),meta},keepalive});}
+const saveStr=()=>JSON.stringify({...G,undo:[]});
+function slotMeta(label){const hum=ORDER.filter(p=>G.players[p]==='human');return{label:String(label||'').trim().slice(0,40),round:G.round,power:POWERS[ORDER[G.turn]].n,phase:G.phase,
+  side:hum.length===ORDER.length?'Alle Mächte':!hum.length?'KI gegen KI':hum.every(p=>POWERS[p].side==='X')?'Achse':hum.every(p=>POWERS[p].side==='A')?'Alliierte':hum.map(p=>POWERS[p].n).join(', '),winner:G.winner||'',at:Date.now()};}
+function srvAutosave(force,keepalive){if(!SRV.on||SRV.busy||!G)return;if(!force&&Date.now()-SRV.last<180000)return;SRV.busy=true;SRV.last=Date.now();
+  srvPut(0,saveStr(),slotMeta('Automatisch'),keepalive).then(()=>{SRV.auto={updated:Date.now()};}).catch(()=>{}).finally(()=>{SRV.busy=false;});}
+function save(){if(!G)return;try{localStorage.setItem(LKEY(),saveStr());localStorage.setItem(LKEY()+'_at',String(Date.now()));}catch(e){}
+  const tk=G.round+'-'+G.turn;const turnChanged=tk!==SRV.turnKey;SRV.turnKey=tk;srvAutosave(turnChanged);}
+function useState(str){const g=JSON.parse(str);if(!g||!g.units||!g.ctrl)throw new Error('ungültig');G=g;G.undo=[];SRV.turnKey=G.round+'-'+G.turn;return true;}
+function localAt(){try{return +(localStorage.getItem(LKEY()+'_at')||0);}catch(e){return 0;}}
+function hasLocal(){try{return !!localStorage.getItem(LKEY());}catch(e){return false;}}
+// Lädt den neuesten automatisch gespeicherten Stand (Server oder dieses Gerät)
+async function loadSaved(){
+  if(SRV.on&&SRV.auto&&SRV.auto.updated>localAt()){try{const j=await srvApi('/api/slots/0');return useState(await ungz64(j.data));}catch(e){}}
+  try{const s=localStorage.getItem(LKEY());if(s)return useState(s);}catch(e){}
+  if(SRV.on&&SRV.auto){try{const j=await srvApi('/api/slots/0');return useState(await ungz64(j.data));}catch(e){}}
+  return false;}
+// Spielstände 1–5 (auf dem Server; ohne Server in diesem Browser)
+const slotLS=n=>'g40-slot'+n+'-v2',slotLSM=n=>'g40-slotmeta'+n+'-v2';
+async function slotsRead(){const out=new Array(SLOTS).fill(null);
+  if(SRV.on){try{const j=await srvApi('/api/slots');SRV.auto=null;for(const x of j.slots){if(x.n===0)SRV.auto={...x.meta,updated:x.updated};else if(x.n<=SLOTS)out[x.n-1]={...x.meta,at:x.updated};}}catch(e){}return out;}
+  for(let n=1;n<=SLOTS;n++){try{out[n-1]=JSON.parse(localStorage.getItem(slotLSM(n))||'null');}catch(e){}}return out;}
+async function slotWrite(n,label){const s=saveStr(),m=slotMeta(label);if(SRV.on){try{await srvPut(n,s,m);return true;}catch(e){toast(e.message);return false;}}
+  try{localStorage.setItem(slotLS(n),s);localStorage.setItem(slotLSM(n),JSON.stringify(m));return true;}catch(e){return false;}}
+async function slotReadData(n){if(SRV.on){const j=await srvApi('/api/slots/'+n);return await ungz64(j.data);}return localStorage.getItem(slotLS(n));}
+async function slotDelete(n){if(SRV.on){try{await srvApi('/api/slots/'+n,{method:'DELETE'});}catch(e){toast(e.message);}return;}try{localStorage.removeItem(slotLS(n));localStorage.removeItem(slotLSM(n));}catch(e){}}
+function fmtAt(t){if(!t)return '';const d=new Date(t);return d.toLocaleDateString('de-AT',{day:'2-digit',month:'2-digit',year:'numeric'})+' '+d.toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'});}
+function metaLine(m){return m?`Runde ${m.round} · ${esc(m.power||'')} am Zug · ${esc(m.side||'')}${m.winner?' · beendet':''}<br><span class="stat">${fmtAt(m.at)}</span>`:'<span class="stat">— leer —</span>';}
+async function showSlots(){UI.svc='';UI.svm=await slotsRead();renderSlots();}
+function renderSlots(){const m=$('menubox');$('mMenu').classList.add('on');const ms=UI.svm||[];const cf=UI.svc||'';
+  m.innerHTML=`<h2>Spielstände</h2><p class="hint">Bis zu ${SLOTS} Spielstände ${SRV.on?'auf dem Server – auf jedem Gerät abrufbar, auf dem du dich anmeldest':'in diesem Browser'}. Zusätzlich speichert das Spiel automatisch${SRV.on?' (bei jedem Machtwechsel und alle paar Minuten auf dem Server)':''}. Beim Laden geht der Fortschritt seit dem letzten Speichern verloren.</p>
+  <table class="setup slots">${SRV.auto?`<tr><td><b>Auto</b></td><td>${metaLine({...SRV.auto,at:SRV.auto.updated})}</td><td>${cf==='l0'?'<button class="pri" data-sv="load" data-n="0">Wirklich laden?</button>':'<button data-sv="load" data-n="0">Laden</button>'}</td></tr>`:''}
+  ${ms.map((x,i)=>{const n=i+1;return `<tr><td><b>${n}</b>${x&&x.label?'<br><span class="stat">'+esc(x.label)+'</span>':''}</td><td>${metaLine(x)}</td><td style="white-space:nowrap">
+   <button data-sv="save" data-n="${n}" ${cf==='s'+n?'class="pri"':''}>${cf==='s'+n?'Überschreiben?':'Speichern'}</button>
+   ${x?`<button data-sv="load" data-n="${n}" ${cf==='l'+n?'class="pri"':''}>${cf==='l'+n?'Wirklich laden?':'Laden'}</button><button data-sv="del" data-n="${n}" ${cf==='d'+n?'class="pri"':''}>${cf==='d'+n?'Wirklich löschen?':'Löschen'}</button>`:''}</td></tr>`;}).join('')}</table>
+  <p style="margin:8px 0 0">Bezeichnung beim Speichern: <input id="svLabel" maxlength="40" placeholder="z. B. Achse Runde ${G.round}" style="width:220px"></p>
+  <div class="btns"><button class="pri" data-mact="close">Zurück zum Spiel</button><button data-mact="menu">Menü</button></div>`;}
+async function slotAction(act,n){const cf=UI.svc||'';
+  if(act==='save'){const x=UI.svm[n-1];if(x&&cf!=='s'+n){UI.svc='s'+n;return renderSlots();}UI.svc='';const lbl=($('svLabel')||{}).value||'';save();const ok=await slotWrite(n,lbl);toast(ok?'In Speicherplatz '+n+' gespeichert.':'Speichern nicht möglich.');return showSlots();}
+  if(act==='load'){if(cf!=='l'+n){UI.svc='l'+n;return renderSlots();}UI.svc='';
+    try{const str=await slotReadData(n);if(!str)throw 0;useState(str);UI.sel=null;UI.pick={};UI.winShown=!!G.winner;$('mMenu').classList.remove('on');afterChange();toast(n?'Spielstand '+n+' geladen.':'Automatisch gespeicherten Stand geladen.');}catch(e){toast('Spielstand konnte nicht geladen werden.');}return;}
+  if(act==='del'){if(cf!=='d'+n){UI.svc='d'+n;return renderSlots();}UI.svc='';await slotDelete(n);toast('Speicherplatz '+n+' gelöscht.');return showSlots();}}
+async function logout(){try{save();if(SRV.on)await srvPut(0,saveStr(),slotMeta('Automatisch'));}catch(e){}try{await fetch('/api/logout',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:'{}'});}catch(e){}location.href='/';}
+function accountHTML(){return SRV.on?`<div class="acct"><span>Angemeldet als <b>${esc(SRV.user.display||SRV.user.username)}</b></span><span class="btns" style="margin:0"><a class="btn" href="/?passwort=1">Passwort ändern</a>${SRV.user.admin?'<a class="btn" href="/verwaltung">Verwaltung</a>':''}<button data-mact="logout">Abmelden</button></span></div>`:'';}
 function startNew(players){newGame(DATA,players);startTurn();log('===== Runde 1 =====','round');UI.sel=null;UI.pick={};UI.winShown=false;$('mMenu').classList.remove('on');afterChange();}
 const HELP=`<div class="help"><h2>Spielregeln (Kurzfassung)</h2>
 <p>Umsetzung der Regeln von <i>Axis &amp; Allies Global 1940, 2. Edition</i> auf einer verbundenen, stilisierten Weltkarte (Europa und Pazifik). Zugreihenfolge: Deutschland, Sowjetunion, Japan, USA, China, Großbritannien, Italien, ANZAC, Frankreich.</p>
@@ -509,9 +568,13 @@ function bind(){
     if(a==='help')showMenu('help');
     if(a==='io')showMenu('io');
     if(a==='start'){const pl={};for(const p of ORDER)pl[p]=$('pl_'+p).value;startNew(pl);}
-    if(a==='resume'){if(loadSaved()){UI.winShown=!!G.winner;$('mMenu').classList.remove('on');afterChange();}}
+    if(a==='resume'){loadSaved().then(ok=>{if(ok){UI.winShown=!!G.winner;$('mMenu').classList.remove('on');afterChange();}else toast('Kein gespeicherter Stand gefunden.');});}
+    if(a==='slots')showSlots();
+    if(a==='menu')showMenu('menu');
+    if(a==='logout')logout();
+    if(b.dataset.sv)slotAction(b.dataset.sv,+b.dataset.n);
     if(a==='copy'){const t=$('ioText');t.select();navigator.clipboard?.writeText(t.value).then(()=>toast('Kopiert'),()=>toast('Bitte manuell kopieren (Strg+C)'));}
-    if(a==='import'){try{const g=JSON.parse($('ioText').value);if(!g.units||!g.ctrl)throw 0;G=g;G.undo=[];UI.winShown=!!G.winner;$('mMenu').classList.remove('on');afterChange();toast('Spielstand geladen');}catch(err){toast('Ungültiger Spielstand');}}
+    if(a==='import'){try{const g=JSON.parse($('ioText').value);if(!g.units||!g.ctrl)throw 0;G=g;G.undo=[];SRV.turnKey='';UI.winShown=!!G.winner;$('mMenu').classList.remove('on');afterChange();toast('Spielstand geladen');}catch(err){toast('Ungültiger Spielstand');}}
   });
   $('menubox').addEventListener('change',e=>{if(e.target.id==='speed')UI.speed=+e.target.value;if(e.target.dataset.pl){G.players[e.target.dataset.pl]=e.target.value;save();renderPanels();}});
   $('bNext').onclick=nextPhase;
@@ -573,12 +636,14 @@ function tipHTML(id){const t=T[id];let s=`<b>${esc(t.name)}</b>`;
   const c={};for(const u of G.units.filter(u=>u.loc===id)){const k=u.o+' '+UT[u.t].s+(u.onT?'*':'');c[k]=(c[k]||0)+1;}
   const e=Object.entries(c);if(e.length)s+='<br>'+e.map(([k,n])=>`${n} ${esc(k)}`).join(', ');
   if(UI.hi.has(id))s+='<br><span style="color:#f5e98a">gültiges Ziel</span>';return s;}
-function boot(){
+async function boot(){
   M=buildMap(DATA,8);initStatic(M,DATA);V=vectorize(M);V.adjS=M.cells.map(c=>new Set(c.adj.map(id=>M.idx[id])));
   const b=$('base');baseCtx=b.getContext('2d');$('ov').style.display='none';$('mapwrap').addEventListener('scroll',scheduleDraw);window.addEventListener('resize',scheduleDraw);
   const tst=document.createElement('div');tst.id='toast';tst.style.cssText='position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#121614f2;border:1px solid var(--acc);padding:8px 14px;border-radius:8px;z-index:60;display:none;max-width:90vw';document.body.appendChild(tst);
   bind();
-  let ok=loadSaved();
+  await srvInit();
+  if(SRV.on)await slotsRead();
+  let ok=await loadSaved();
   if(!ok){newGame(DATA,Object.fromEntries(ORDER.map(p=>[p,POWERS[p].side==='X'?'human':'ai'])));startTurn();}
   const wr=$('mapwrap');setZoom(1);
   wr.scrollLeft=Math.max(0,T.ger.lx*UI.zoom-wr.clientWidth*0.45);

@@ -4,8 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "index.html"
-      - "Caddyfile"
+      - "site/**"
       - "Dockerfile"
       - "compose.yml"
       - ".github/workflows/deploy.yml"
@@ -29,7 +28,7 @@ jobs:
           DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
         run: |
           if [ -z "$DEPLOY_KEY" ]; then
-            echo "Noch kein DEPLOY_KEY hinterlegt – setup-autodeploy.ps1 einmal ausführen. Deploy übersprungen."
+            echo "Noch kein DEPLOY_KEY hinterlegt – einrichten.ps1 einmal ausführen. Deploy übersprungen."
             echo "ok=false" >> "$GITHUB_OUTPUT"
           else
             echo "ok=true" >> "$GITHUB_OUTPUT"
@@ -49,7 +48,7 @@ jobs:
       - name: Auf den Server übertragen und neu starten
         if: steps.check.outputs.ok == 'true'
         run: |
-          tar -czf - index.html Caddyfile Dockerfile compose.yml \
+          tar -czf - site Dockerfile compose.yml \
             | ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
                 thomas@194.164.203.140
 

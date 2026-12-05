@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verwaltung – Global 1940</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--acc:#d8b25a;--acc2:#8a6a1f;--ink:#1f241f;--mu:#5e6356;--ln:#d9d2bd;--bg:#f4f0e4;--ok:#5d6b3a;--night:#121614;--disp:"Saira Condensed",Barlow,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+:focus-visible{outline:3px solid #f0a500;outline-offset:2px;border-radius:4px}
+h1,h2{font-family:var(--disp);text-transform:uppercase;letter-spacing:.01em;margin:0;line-height:1.05}
+.top{background:var(--night);color:#fff;box-shadow:0 3px 0 var(--acc)}
+.top .wrap{display:flex;align-items:center;gap:18px;padding:14px 0}
+.brand{font:800 24px/1 var(--disp);color:#fff;text-decoration:none}.brand b{color:var(--acc)}
+.top nav{margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.top .me{color:rgba(255,255,255,.75);font-size:14.5px;margin-right:6px}
+.wrap{width:min(1180px,100% - 40px);margin:0 auto}
+main{padding:34px 0 60px}
+h1{font-size:44px;margin:0 0 6px}
+.lead{color:var(--mu);margin:0 0 26px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:9px;padding:9px 16px;font:700 15px/1.2 Barlow,sans-serif;text-decoration:none;cursor:pointer;border:1.5px solid var(--ln);background:#fff;color:var(--ink);white-space:nowrap}
+.btn:hover{border-color:#9aa7b6}
+.btn.red{background:linear-gradient(180deg,#e2bd62,#b8923a);color:#1d1a10;border-color:#a8842e}
+.btn.dark{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
+.btn.sm{padding:6px 11px;font-size:14px}
+.btn.warn{color:var(--acc2)}
+.btn[disabled]{opacity:.5;cursor:default}
+.card{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:24px;margin-bottom:22px}
+.card h2{font-size:28px;margin:0 0 14px}
+form.new{display:grid;grid-template-columns:1fr 1fr auto auto;gap:12px;align-items:end}
+label{font-weight:600;font-size:14.5px}
+label input[type=text]{display:block;width:100%;margin-top:5px;font:500 16px Barlow,sans-serif;padding:10px 12px;border:1.5px solid var(--ln);border-radius:9px}
+label.chk{display:flex;gap:8px;align-items:center;padding-bottom:10px;white-space:nowrap}
+.err{color:var(--acc2);font-weight:600;min-height:1.4em;margin:10px 0 0}
+.pwbox{display:none;margin-top:16px;background:#eef8f0;border:1.5px solid #9fd3ab;border-radius:12px;padding:16px 18px}
+.pwbox.on{display:block}
+.pwbox code{font:700 22px/1.3 ui-monospace,Consolas,monospace;letter-spacing:.04em;background:#fff;border:1px solid #cfe6d4;border-radius:8px;padding:6px 12px;display:inline-block;margin:6px 10px 6px 0;user-select:all}
+.pwbox p{margin:0}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu);padding:8px 10px;border-bottom:1px solid var(--ln);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid #edf0f4;vertical-align:middle}
+tr.off td{color:#98a3b0}
+.tag{display:inline-block;font-size:12.5px;font-weight:700;border-radius:5px;padding:2px 7px;background:#eef1f5;color:var(--mu);white-space:nowrap}
+.tag.a{background:#fde8e8;color:var(--acc2)}.tag.g{background:#e3f3e6;color:var(--ok)}.tag.y{background:#fff2d6;color:#8a5a00}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.mu{color:var(--mu)}.sm{font-size:13.5px}
+@media (max-width:760px){form.new{grid-template-columns:1fr}h1{font-size:36px}.top .me{display:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/">GLOBAL <b>1940</b></a>
+  <nav><span class="me" id="me"></span><a class="btn dark" href="/spiel">Zum Spiel</a><button class="btn dark" id="lout" type="button">Abmelden</button></nav>
+</div></header>
+<main class="wrap">
+  <h1>Verwaltung · Zugänge</h1>
+  <p class="lead">Lege Zugänge für Mitspieler an. Das Erst-Passwort wird nur einmal angezeigt – gib es weiter; beim ersten Anmelden muss es geändert werden.</p>
+
+  <div class="card">
+    <h2>Neuer Zugang</h2>
+    <form class="new" id="nform" novalidate>
+      <label>Benutzername <span class="mu sm">(3–24 Zeichen: a–z, 0–9, . _ -)</span><input type="text" id="nu" autocapitalize="none" spellcheck="false" maxlength="24" required></label>
+      <label>Anzeigename <span class="mu sm">(z. B. Vorname)</span><input type="text" id="nd" maxlength="40"></label>
+      <label class="chk"><input type="checkbox" id="na"> Admin</label>
+      <button class="btn red" type="submit" id="nbtn" style="margin-bottom:2px">Zugang anlegen</button>
+    </form>
+    <p class="err" id="nerr" role="alert"></p>
+    <div class="pwbox" id="pwbox" role="status"></div>
+  </div>
+
+  <div class="card">
+    <h2>Alle Zugänge <span class="mu sm" id="cnt" style="font-family:Barlow;text-transform:none;letter-spacing:0;font-weight:600"></span></h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Name</th><th>Benutzer</th><th>Status</th><th>Zuletzt angemeldet</th><th>Spielstände</th><th>Letzter Stand</th><th></th></tr></thead>
+      <tbody id="ulist"><tr><td colspan="7" class="mu">Wird geladen …</td></tr></tbody>
+    </table></div>
+  </div>
+</main>
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const dt=t=>t?new Date(t).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'–';
+  let meId=null,confirmKey='';
+  async function api(path,opt){opt=opt||{};
+    const r=await fetch(path,{method:opt.method||'GET',credentials:'same-origin',headers:opt.body?{'Content-Type':'application/json'}:{},body:opt.body?JSON.stringify(opt.body):undefined});
+    let j={};try{j=await r.json()}catch(_){}
+    if(r.status===401){location.href='/?anmelden=1';throw new Error('abgemeldet')}
+    if(!r.ok)throw new Error(j.error||'Der Spielserver ist gerade nicht erreichbar.');return j}
+  function pwShow(title,user,pw){const b=$('#pwbox');b.innerHTML=`<p><b>${esc(title)}</b></p><p>Benutzername: <code>${esc(user)}</code><br>Erst-Passwort: <code id="pwc">${esc(pw)}</code><button class="btn sm" type="button" id="pwcopy">Kopieren</button></p><p class="mu sm">Wird nur jetzt angezeigt. Anmelden unter ${esc(location.origin)} – beim ersten Login legt die Person ein eigenes Passwort fest.</p>`;b.classList.add('on');
+    $('#pwcopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(`Global 1940 – ${location.origin}\nBenutzername: ${user}\nErst-Passwort: ${pw}`);$('#pwcopy').textContent='Kopiert ✓'}catch(_){$('#pwcopy').textContent='Bitte markieren und kopieren'}});
+    b.scrollIntoView({behavior:'smooth',block:'center'})}
+  async function load(){
+    const j=await api('/api/admin/users');$('#cnt').textContent='('+j.users.length+')';
+    $('#ulist').innerHTML=j.users.map(u=>{const self=u.id===meId;const m=u.lastMeta;
+      const st=[u.admin?'<span class="tag a">Admin</span>':'',u.disabled?'<span class="tag">gesperrt</span>':'<span class="tag g">aktiv</span>',u.mustChange?'<span class="tag y">Erst-Passwort</span>':''].join(' ');
+      const k=x=>x+':'+u.id;const lbl=(x,t,c)=>confirmKey===k(x)?c:t;
+      return `<tr class="${u.disabled?'off':''}"><td><b>${esc(u.display)}</b>${self?' <span class="mu sm">(du)</span>':''}</td><td>${esc(u.username)}</td><td>${st}</td><td class="sm">${dt(u.lastLogin)}</td><td>${u.slots} / 5</td>
+      <td class="sm">${m?`${esc(m.side||'')}<br><span class="mu">Runde ${esc(String(m.round||''))} · ${esc(m.power||'')} · ${dt(u.saved)}</span>`:'<span class="mu">–</span>'}</td>
+      <td><div class="acts"><button class="btn sm" data-act="reset" data-id="${u.id}">${lbl('reset','Passwort zurücksetzen','Wirklich zurücksetzen?')}</button>${self?'':`<button class="btn sm" data-act="toggle" data-id="${u.id}">${u.disabled?'Entsperren':lbl('toggle','Sperren','Wirklich sperren?')}</button><button class="btn sm" data-act="admin" data-id="${u.id}">${u.admin?lbl('admin','Admin entziehen','Wirklich entziehen?'):lbl('admin','Zum Admin machen','Wirklich Admin?')}</button><button class="btn sm warn" data-act="delete" data-id="${u.id}">${lbl('delete','Löschen','Endgültig löschen – mit allen Spielständen?')}</button>`}</div></td></tr>`}).join('');
+  }
+  $('#ulist').addEventListener('click',async e=>{const b=e.target.closest('button[data-act]');if(!b)return;const act=b.dataset.act,id=b.dataset.id,key=act+':'+id;
+    const tr=b.closest('tr');const unlock=act==='toggle'&&tr.classList.contains('off');
+    if(!unlock&&confirmKey!==key){confirmKey=key;return load()}confirmKey='';
+    try{const j=await api(`/api/admin/users/${id}/${act}`,{method:'POST',body:{}});if(act==='reset')pwShow('Neues Erst-Passwort',j.username,j.password)}catch(x){alert(x.message)}
+    load()});
+  $('#nform').addEventListener('submit',async e=>{e.preventDefault();const err=$('#nerr');err.textContent='';
+    const username=$('#nu').value.trim().toLowerCase(),display=$('#nd').value.trim();
+    if(!/^[a-z0-9._-]{3,24}$/.test(username)){err.textContent='Benutzername: 3–24 Zeichen, nur a–z, 0–9, Punkt, Minus, Unterstrich.';return}
+    $('#nbtn').disabled=true;
+    try{const j=await api('/api/admin/users',{method:'POST',body:{username,display,admin:$('#na').checked}});pwShow('Zugang angelegt für '+(j.display||j.username),j.username,j.password);$('#nu').value='';$('#nd').value='';$('#na').checked=false;load()}
+    catch(x){err.textContent=x.message}
+    $('#nbtn').disabled=false});
+  $('#lout').addEventListener('click',async()=>{try{await api('/api/logout',{method:'POST',body:{}})}catch(_){}location.href='/'});
+  api('/api/me').then(j=>{meId=j.user.id;$('#me').textContent='Angemeldet als '+(j.user.display||j.user.username);if(!j.user.admin){location.href='/';return}load()}).catch(()=>{});
+})();
+</script>
+</body>
+</html>
