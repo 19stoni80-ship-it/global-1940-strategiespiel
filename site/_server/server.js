@@ -121,13 +121,20 @@ async function api(req, res, url) {
     if (tooMany(ip)) return send(res, 429, { error: 'Zu viele Versuche – bitte 10 Minuten warten.' });
     const b = await readBody(req);
     const u = db.prepare('SELECT * FROM users WHERE username=?').get(String(b.username || '').trim().toLowerCase());
-    if (!u || !checkPw(String(b.password || ''), u.pass)) { noteFail(ip); return send(res, 401, { error: 'Benutzername oder Passwort falsch.' }); }
+    if (!u || !checkPw(String(b.password || ''), u.pass)) {
+      // nicht hier bekannt oder anderes Passwort: mit dem Konto von spiele.tonisteiner.com anmelden
+      const c = await sso.login(req, res, String(b.username || '').trim().toLowerCase(), String(b.password || ''), ip);
+      if (c.user) return send(res, 200, { user: pub(c.user) });
+      if (!c.wrong) return send(res, 403, { error: c.error });
+      noteFail(ip); return send(res, 401, { error: 'Benutzername oder Passwort falsch.' });
+    }
     if (u.disabled) return send(res, 403, { error: 'Dieser Zugang ist gesperrt.' });
     const token = crypto.randomBytes(32).toString('base64url');
     db.prepare('INSERT INTO sessions(token,user_id,created,expires) VALUES(?,?,?,?)').run(token, u.id, now(), now() + SESSION_DAYS * 864e5);
     db.prepare('UPDATE users SET last_login=? WHERE id=?').run(now(), u.id);
     db.prepare('DELETE FROM sessions WHERE expires<?').run(now());
     fails.delete(ip);
+    sso.localLogin(req, token);
     return send(res, 200, { user: pub(u) }, { 'Set-Cookie': sessionCookie(req, token, SESSION_DAYS * 86400) });
   }
   if (p === '/api/logout' && m === 'POST') {
