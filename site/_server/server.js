@@ -103,6 +103,9 @@ const noteFail = ip => { const f = fails.get(ip); if (!f || now() - f.t > 10 * 6
 
 // ---------- Gemeinsame Anmeldung (spiele.tonisteiner.com) ----------
 const sso = require('./sso.js')(db, { game: 'global', cookies, sessionCookie, isHttps, hashPw, sessionDays: SESSION_DAYS });
+// ---------- Spielzeit und Konto-Übersicht (Benutzerkonto auf spiele.tonisteiner.com) ----------
+const konto = require('./konto.js')(db, { game: 'global', currentUser, send, readBody,
+  slotInfo: uid => { const r = db.prepare('SELECT SUM(n>0) belegt, MAX(n=0) auto, MAX(updated) zuletzt FROM slots WHERE user_id=?').get(uid); return { belegt: r.belegt || 0, max: SLOTS, autosave: !!r.auto, zuletzt: r.zuletzt || null }; } });
 
 // ---------- API ----------
 async function api(req, res, url) {
@@ -112,6 +115,7 @@ async function api(req, res, url) {
     if (o && new URL(o).host !== req.headers.host) return send(res, 403, { error: 'Fremde Herkunft' });
     if (m !== 'DELETE' && !(req.headers['content-type'] || '').includes('application/json')) return send(res, 415, { error: 'JSON erwartet' });
   }
+  if (await konto.handle(req, res, url)) return;
   if (p === '/api/login' && m === 'POST') {
     const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
     if (tooMany(ip)) return send(res, 429, { error: 'Zu viele Versuche – bitte 10 Minuten warten.' });
@@ -241,6 +245,7 @@ function serveStatic(req, res, url) {
     if (cache.has(key)) { res.writeHead(200, h); return res.end(req.method === 'HEAD' ? undefined : cache.get(key)); }
     fs.readFile(f, (e2, buf) => {
       if (e2) { res.writeHead(404, SEC); return res.end('Nicht gefunden'); }
+      if (rel === '/spiel.html') buf = konto.inject(buf); // Spielzeit mitzählen
       const out = gz ? require('node:zlib').gzipSync(buf, { level: 6 }) : buf;
       if (out.length < 20e6) cache.set(key, out);
       res.writeHead(200, h); res.end(req.method === 'HEAD' ? undefined : out);
