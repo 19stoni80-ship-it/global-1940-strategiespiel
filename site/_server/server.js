@@ -219,7 +219,7 @@ async function api(req, res, url) {
 }
 
 // ---------- Seiten und Dateien ----------
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.webp': 'image/webp' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.webp': 'image/webp', '.pdf': 'application/pdf' };
 const PROTECTED = { '/spiel.html': 'user', '/verwaltung.html': 'admin' };
 const cache = new Map(); // fertig gepackte Dateien
 function serveStatic(req, res, url) {

@@ -49,7 +49,8 @@ Läuft auf demselben Server wie „Die Erben 1980“ und „Der Ankick“ (194.1
 
 | Pfad | Zweck |
 |---|---|
-| `site/index.html` | Startseite mit Vorstellung und Anmeldung, Bilder in `site/img/` |
+| `site/index.html` | Startseite mit Vorstellung, vollständigem Handbuch und Anmeldung; Bilder in `site/img/` (Einheiten in `img/einheiten/`, Abzeichen in `img/maechte/`) |
+| `site/handbuch/Global-1940-Handbuch.pdf` | Handbuch als PDF – erzeugt aus dem Handbuch-Teil der Startseite mit `tools/handbuch-pdf.py` (nach Textänderungen neu erzeugen) |
 | `site/spiel.html` | das Spiel (gebaut von `build.py`), `site/_build.txt` = Versionskennung |
 | `site/verwaltung.html` | Zugangsverwaltung (nur Admin) |
 | `site/_server/server.js` | Spielserver (node:http, node:sqlite, keine Abhängigkeiten) |
