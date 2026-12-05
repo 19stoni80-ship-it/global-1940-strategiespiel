@@ -101,6 +101,9 @@ const fails = new Map();
 const tooMany = ip => { const f = fails.get(ip); return f && f.n >= 10 && now() - f.t < 10 * 60e3; };
 const noteFail = ip => { const f = fails.get(ip); if (!f || now() - f.t > 10 * 60e3) fails.set(ip, { n: 1, t: now() }); else f.n++; };
 
+// ---------- Gemeinsame Anmeldung (spiele.tonisteiner.com) ----------
+const sso = require('./sso.js')(db, { game: 'global', cookies, sessionCookie, isHttps, hashPw, sessionDays: SESSION_DAYS });
+
 // ---------- API ----------
 async function api(req, res, url) {
   const m = req.method, p = url.pathname;
@@ -125,7 +128,8 @@ async function api(req, res, url) {
   }
   if (p === '/api/logout' && m === 'POST') {
     const t = cookies(req).sid; if (t) db.prepare('DELETE FROM sessions WHERE token=?').run(t);
-    return send(res, 200, { ok: true }, { 'Set-Cookie': sessionCookie(req, '', 0) });
+    const central = await sso.logout(req); // auch die gemeinsame Anmeldung beenden
+    return send(res, 200, { ok: true }, { 'Set-Cookie': [sessionCookie(req, '', 0), central] });
   }
   if (p === '/api/version' && m === 'GET') {
     let build = ''; try { build = fs.readFileSync(path.join(SITE_DIR, '_build.txt'), 'utf8').trim(); } catch {}
@@ -247,6 +251,7 @@ function serveStatic(req, res, url) {
 http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   try {
+    if (url.pathname !== '/api/logout') await sso.prepare(req, res);
     if (url.pathname.startsWith('/api/')) return await api(req, res, url);
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405, SEC); return res.end(); }
     serveStatic(req, res, url);
