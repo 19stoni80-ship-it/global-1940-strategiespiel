@@ -62,9 +62,19 @@ function drawMap(){
 }
 let ovPending=false;
 const IMG={};
+// Kartenbild einer Einheit. Eigene Bilder (PNG in der SVG) werden direkt als PNG geladen –
+// manche Browser laden ein PNG innerhalb eines SVG-Bildes nicht, dann erschien nur ein grauer Balken.
 function unitImg(t,o){const k=t+'|'+o;let im=IMG[k];if(im)return im.complete&&im.naturalWidth?im:null;
   im=new Image();IMG[k]=im;im.onload=()=>scheduleDraw();
-  im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(unitSVG(t,o,200).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '));return null;}
+  let svg=unitSVG(t,o,200);
+  const m=svg.match(/<image href="(data:image\/png;base64,[^"]+)" x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"/);
+  if(m){im.box=[+m[2]/80,+m[3]/48,+m[4]/80,+m[5]/48];im.src=m[1];return null;}
+  if(!/xmlns=/.test(svg))svg=svg.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ');
+  im.onerror=()=>{im.failed=true;};
+  im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);return null;}
+function drawUnitImg(ctx,im,x,y,w,h){if(!im.box){ctx.drawImage(im,x,y,w,h);return;}
+  const [bx,by,bw,bh]=im.box;let dw=bw*w,dh=bh*h;const r=im.naturalWidth/im.naturalHeight;
+  if(dw/dh>r)dw=dh*r;else dh=dw/r;ctx.drawImage(im,x+bx*w+(bw*w-dw)/2,y+by*h+(bh*h-dh)/2,dw,dh);}
 function renderOv(){scheduleDraw();}
 function drawLabels(ctx,vx0,vy0,vx1,vy1){
   ctx.lineJoin='round';
@@ -89,7 +99,7 @@ function drawLabels(ctx,vx0,vy0,vx1,vy1){
       const sel=UI.sel===c.id&&it.o===cur()&&groups().some(g=>g.t===it.t&&g.cargo===it.c&&UI.pick[g.k]);
       if(sel){ctx.fillStyle='#ffe27a';ctx.strokeStyle='#8a6a10';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(x-1.5,y-1.5,iw+3,ih+nf+3,3);ctx.fill();ctx.stroke();}
       ctx.globalAlpha=it.c?0.7:1;
-      if(im)ctx.drawImage(im,x,y,iw,ih);else{ctx.fillStyle=POWERS[it.o].col;ctx.fillRect(x+iw*0.2,y+ih*0.3,iw*0.6,ih*0.5);}
+      if(im)drawUnitImg(ctx,im,x,y,iw,ih);else{ctx.fillStyle=POWERS[it.o].col;ctx.fillRect(x+iw*0.2,y+ih*0.3,iw*0.6,ih*0.5);}
       ctx.globalAlpha=1;
       const txt=String(it.n)+(it.c?'*':'');
       ctx.font=`700 ${nf}px "Barlow Condensed",sans-serif`;ctx.textAlign='center';ctx.textBaseline='top';
@@ -298,27 +308,47 @@ document.addEventListener('click',e=>{const q=e.target.closest('.qbtn');if(q){e.
 function openBuy(){UI.buyKey=G.round+'-'+G.turn;$('mBuy').classList.add('on');renderBuy();}
 function closeBuy(){$('mBuy').classList.remove('on');refresh();save();}
 function renderBuy(){
-  const p=cur();const box=$('buybox');
+  const p=cur();const box=$('buybox');box.classList.add('buy2');
   if(!canBuy(p)){box.innerHTML=`<h2>Einkauf · ${esc(POWERS[p].n)}</h2><p>Die Hauptstadt ist besetzt – es kann nichts gekauft werden.</p><div class="btns"><button class="pri" data-bb="close">Schließen</button></div>`;return;}
   let cap=0;for(const id in G.fac)cap+=prodCap(id,p);
   const cost=buyCost(),bud=G.ipc[p],left=bud-cost;
   const nUnits=Object.values(G.buy).reduce((a,b)=>a+b,0);
-  const card=(t,n,isFac)=>{const u=isFac?FAC[t]:UT[t];const k=isFac?'':UT[t].k;const can=u.c<=left;
-    return `<div class="ucard ${n?'has':''}">${n?`<span class="badge">${n}</span>`:''}<div class="pic ${k}" style="position:relative" data-bb="${isFac?'fac+':'buy+'}" data-t="${t}" title="${esc(u.n)} hinzufügen">${unitSVG(t,p,96)}<button class="qbtn" data-info="${t}" data-o="${p}" aria-label="Info zu ${esc(u.n)}">?</button></div>
-      <b>${esc(u.n)}</b>${!isFac&&modelName(t,p)?`<span class="stat" style="font-size:12px">${esc(modelName(t,p))}</span>`:''}<span class="cost">${u.c} IPC</span>${isFac?'':`<span class="st"><span title="Angriff">A ${u.a}</span><span title="Verteidigung">V ${u.d}</span><span title="Bewegung">B ${u.m}</span></span>`}
-      <span class="ctl"><button data-bb="${isFac?'fac-':'buy-'}" data-t="${t}" ${n?'':'disabled'} aria-label="weniger">−</button><span class="num">${n}</span><button data-bb="${isFac?'fac+':'buy+'}" data-t="${t}" ${can?'':'disabled'} aria-label="mehr">+</button></span></div>`;};
-  let h=`<h2>Einkauf · ${chip(p)}</h2><p class="hint">${p==='C'?`China kauft nur Infanterie${chinaBurma()?' und Artillerie (Burmastraße offen)':''}; bis zu 3 Einheiten pro chinesischem Gebiet.`:`Produktionskapazität diese Runde: <b>${cap}</b> Einheiten an deinen Industriekomplexen. Auf ein Bild klicken fügt eine Einheit hinzu.`}</p>`;
-  for(const [k,lbl] of [['land','Landeinheiten'],['air','Luftwaffe'],['sea','Marine']]){
-    const ts=UNIT_ORDER.filter(t=>UT[t].k===k&&buyAllowed(p,t));if(!ts.length)continue;
-    h+=`<div class="ugroup">${lbl}</div><div class="ugrid">${ts.map(t=>card(t,G.buy[t]||0,false)).join('')}</div>`;}
-  if(p!=='C'){h+=`<div class="ugroup">Einrichtungen</div><div class="ugrid">${Object.keys(FAC).map(f=>card(f,G.facBuy.filter(x=>x===f).length,true)).join('')}</div>`;
+  const capOK=p==='C'||nUnits<cap;
+  const row=(t,n,isFac)=>{const u=isFac?FAC[t]:UT[t];const k=isFac?'fac':UT[t].k;const can=u.c<=left&&(isFac||capOK);const mdl=!isFac&&modelName(t,p);
+    const why=!can&&!n?(u.c>left?'zu teuer':'Kapazität voll'):'';
+    return `<div class="brow ${n?'has':''} ${!can&&!n?'off':''}">
+      <span class="bpic ${k}" data-bb="${isFac?'fac+':'buy+'}" data-t="${t}" title="${esc(u.n)} hinzufügen">${unitSVG(t,p,80)}<button class="qbtn" data-info="${t}" data-o="${p}" aria-label="Info zu ${esc(u.n)}">?</button></span>
+      <span class="bname"><b>${esc(u.n)}</b><small>${isFac?esc(FAC_HINT[t]||''):`A ${u.a} · V ${u.d} · B ${u.m}${mdl?' · '+esc(mdl):''}`}</small>${why?`<em>${why}</em>`:''}</span>
+      <b class="bcost">${u.c} IPC</b>
+      <span class="bctl"><button data-bb="${isFac?'fac-':'buy-'}" data-t="${t}" ${n?'':'disabled'} aria-label="${esc(u.n)} weniger">−</button><span class="num">${n}</span><button data-bb="${isFac?'fac+':'buy+'}" data-t="${t}" ${can?'':'disabled'} aria-label="${esc(u.n)} mehr">+</button></span></div>`;};
+  const grp=(lbl,rows)=>rows?`<h3 class="bgrp">${lbl}</h3>${rows}`:'';
+  const tsOf=k=>UNIT_ORDER.filter(t=>UT[t].k===k&&buyAllowed(p,t));
+  const rowsOf=k=>tsOf(k).map(t=>row(t,G.buy[t]||0,false)).join('');
+  let col2=grp('Marine',rowsOf('sea'));
+  if(p!=='C'){col2+=grp('Einrichtungen',Object.keys(FAC).map(f=>row(f,G.facBuy.filter(x=>x===f).length,true)).join(''));
     const dm=Object.keys(G.fac).filter(id=>G.fac[id].ic&&G.ctrl[id]===p&&G.fac[id].dmg);
-    if(dm.length)h+=`<div class="ugroup">Reparaturen</div>${dm.map(id=>`<div class="row"><span class="nm">${esc(T[id].name)}: ${G.fac[id].dmg} Schaden (1 IPC je Punkt)</span><button data-bb="repair" data-t="${id}">Reparieren</button></div>`).join('')}`;}
-  h+=`<div class="buybar"><span>Ausgegeben <b>${cost}</b> von ${bud} IPC · Rest <b>${left}</b>${p!=='C'?` · ${nUnits}/${cap} Einheiten`:''}</span><span class="meter"><i style="width:${bud?Math.min(100,cost/bud*100):0}%"></i></span>
-    ${nUnits>cap&&p!=='C'?'<span style="color:#ffb08f">Mehr Einheiten als Kapazität!</span>':''}
-    <button data-bb="reset">Zurücksetzen</button><button data-bb="close">Später</button><button class="pri" data-bb="confirm">Kauf bestätigen →</button></div>`;
-  box.innerHTML=h;
+    if(dm.length)col2+=grp('Reparaturen',dm.map(id=>`<div class="brow"><span class="bname"><b>${esc(T[id].name)}</b><small>${G.fac[id].dmg} Schaden · 1 IPC je Punkt, wird sofort bezahlt</small></span><button data-bb="repair" data-t="${id}">Reparieren</button></div>`).join(''));}
+  // Bestellzettel
+  const GC={land:'#c9a24a',air:'#6f9fc4',sea:'#5a8a7a',fac:'#a58fc0'};
+  const lines=[];for(const t of UNIT_ORDER){const n=G.buy[t]||0;if(n)lines.push([GC[UT[t].k],n+'× '+UT[t].n,n*UT[t].c]);}
+  for(const f of Object.keys(FAC)){const n=G.facBuy.filter(x=>x===f).length;if(n)lines.push([GC.fac,n+'× '+FAC[f].n,n*FAC[f].c]);}
+  const restPct=bud?Math.max(0,Math.min(100,left/bud*100)):0;const warn=left<3;
+  const hint=p==='C'?`China kauft nur Infanterie${chinaBurma()?' und Artillerie (Burmastraße offen)':''}; bis zu 3 Einheiten pro chinesischem Gebiet.`:'Auf ein Bild klicken fügt eine Einheit hinzu. Ausgegraut = mit dem Rest gerade nicht leistbar.';
+  box.innerHTML=`<div class="bhead"><h2>Einkauf · ${chip(p)}</h2><p class="hint">${hint}</p></div>
+  <div class="bwrap"><div class="blist"><div class="bcol">${grp('Landeinheiten',rowsOf('land'))}${grp('Luftwaffe',rowsOf('air'))}</div><div class="bcol">${col2}</div></div>
+  <aside class="bside"><span class="blbl">Kriegskasse</span>
+    <div class="bkasse"><div class="bring ${warn?'warn':''}" style="--p:${restPct.toFixed(1)}%"><div><b>${left}</b><small>IPC übrig</small></div></div>
+      <dl><div><dt>Verfügbar</dt><dd>${bud} IPC</dd></div><div><dt>Ausgegeben</dt><dd>${cost} IPC</dd></div><div class="rest"><dt>Rest</dt><dd class="${warn?'warn':''}">${left} IPC</dd></div></dl></div>
+    ${p!=='C'?`<div class="bcap"><div><span>Aufstellen an Fabriken</span><b class="${nUnits>cap?'warn':''}">${nUnits} / ${cap}</b></div><span class="bbar"><i style="width:${cap?Math.min(100,nUnits/cap*100):0}%"></i></span></div>`:''}
+    <div class="border"><span class="blbl">Bestellzettel</span>
+      ${lines.length?lines.map(([c,l,v])=>`<div class="bline"><i style="background:${c}"></i><span>${esc(l)}</span><b>${v} IPC</b></div>`).join(''):'<p class="hint" style="margin:0">Noch nichts gewählt.</p>'}
+      <div class="bsum"><span>Summe</span><b>${cost} IPC</b></div></div>
+    ${nUnits>cap&&p!=='C'?'<p class="bwarn">Mehr Einheiten als Aufstellplätze!</p>':''}
+    <button class="pri bgo" data-bb="confirm">Kauf bestätigen →</button>
+    <div class="bbtn2"><button data-bb="reset">Zurücksetzen</button><button data-bb="close">Später</button></div>
+  </aside></div>`;
 }
+const FAC_HINT={icm:'bis 3 Einheiten je Runde',icM:'bis 10 Einheiten je Runde',icu:'klein → groß',ab:'Flugzeuge +1 Reichweite',nb:'Schiffe +1 Bewegung, Reparatur'};
 function maybeOpenBuy(){if(isHuman()&&G.phase==='purchase'&&UI.buyKey!==G.round+'-'+G.turn&&!$('mMenu').classList.contains('on'))openBuy();}
 // ---------- Kampfdialog ----------
 function openBattle(id){UI.battle=G.battles.find(b=>b.id===id);$('mBattle').classList.add('on');renderBattle();}
