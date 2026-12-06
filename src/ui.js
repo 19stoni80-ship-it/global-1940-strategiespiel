@@ -63,6 +63,50 @@ function drawMap(){
   if(G.phase==='combat')drawAttackPlan(ctx);
   drawFlash(ctx);
 }
+
+// ---------- Kampfkarten (Phase „Kämpfe austragen“) ----------
+function unitStrip(list,o){const g={};for(const u of list)g[u.o+'|'+u.t]=(g[u.o+'|'+u.t]||0)+1;
+  return Object.entries(g).sort((a,b)=>UNIT_ORDER.indexOf(a[0].split('|')[1])-UNIT_ORDER.indexOf(b[0].split('|')[1])).map(([k,n])=>{const [ow,t]=k.split('|');return `<span class="kun" title="${n}× ${esc(UT[t].n)} (${esc(POWERS[ow].n)})">${unitSVG(t,ow,34)}<b>${n}</b></span>`;}).join('');}
+function battleCard(b,lock){const p=cur();const kn={land:'Landschlacht',sea:'Seeschlacht',sbr:'Bombenangriff'}[b.kind];
+  if(b.done){const col=b.ok?'#3f9a4f':'#c8432f';
+    return `<div class="kcard done" style="--c:${col}"><div class="kh"><b>${esc(T[b.loc].name)}</b><small>${kn}</small></div><div class="kres" style="color:${b.ok?'#7fd08a':'#ff9c86'}">${esc(b.msg||'Erledigt')}</div><button data-act="battle" data-t="${b.id}" class="kbtn2">Bericht</button></div>`;}
+  const att=G.units.filter(u=>u.loc===b.loc&&u.o===p&&!u.onT&&u.t!=='aaa'),def=enemyAt(b.loc,p);
+  const o=battleOdds(b.loc,b.kind),col=oddsCol(o);
+  return `<div class="kcard" style="--c:${col}"><div class="kh"><b>${esc(T[b.loc].name)}</b><small>${kn}</small>${o==null?'':`<span class="kodds" style="background:${col}">${Math.round(o*100)} %</span>`}</div>
+    <div class="kvs"><span class="kside">${unitStrip(att)}</span><span class="kgg">gegen</span><span class="kside r">${unitStrip(def)}</span></div>
+    <div class="kft"><button class="pri" data-act="battle" data-t="${b.id}" ${lock?'disabled title="Erst Seeschlachten austragen"':''}>Austragen</button>${lock?'<span class="stat">erst Seeschlachten</span>':''}</div></div>`;}
+// ---------- Kriegstagebuch (unten im Seitenfeld) ----------
+const JICON={buy:'<path d="M3 4h2l2 11h11l2-8H6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="19" r="1.6" fill="currentColor"/><circle cx="17" cy="19" r="1.6" fill="currentColor"/>',
+  win:'<path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+  lose:'<path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>',
+  cap:'<path d="M6 21V4M6 4h11l-2 4 2 4H6" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/>',
+  inc:'<circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 8v8M9 11l3-3 3 3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>',
+  war:'<path d="M4 20L16 8M8 20L20 8M14 6l4-2-2 4M6 18l-2 2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>',
+  info:'<circle cx="12" cy="12" r="2.2" fill="currentColor"/>'};
+const JCOL={buy:'#d8b25a',win:'#7fd08a',lose:'#ff9c86',cap:'#e9d9a0',inc:'#d8b25a',war:'#ff9f7a',info:'#9c9a8c'};
+const jic=(k,s=16)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true" style="color:${JCOL[k]};flex:none">${JICON[k]}</svg>`;
+function journalEntry(l){const m=l.m;let r;
+  if((r=m.match(/^Kauf \((\d+) IPC\): (.*)$/)))return {k:'buy',t:`Kauf ${r[1]} IPC`,s:r[2],v:+r[1]};
+  if((r=m.match(/^Einkommen [^:]+: (.*) = (\d+) IPC$/)))return {k:'inc',t:`Einkommen +${r[2]} IPC`,s:r[1],v:+r[2]};
+  if(/^Sieg in|gewonnen/.test(m))return {k:'win',t:m};
+  if(/erobert/.test(m)||l.c==='cap')return {k:'cap',t:m};
+  if(/gescheitert|verloren|Rückzug|abgestürzt/.test(m))return {k:'lose',t:m};
+  if(l.c==='war'||/Krieg/.test(m))return {k:'war',t:m};
+  return {k:'info',t:m};}
+function journalHTML(){const R=UI.logRound||G.round;const maxR=G.round;
+  const es=G.log.filter(l=>l.r===R&&l.c!=='round');
+  const by=[];const idx={};let prev=null;for(const l of es){if(prev&&prev.p===l.p&&prev.m===l.m)continue;prev=l;if(!(l.p in idx)){idx[l.p]=by.length;by.push({p:l.p,es:[]});}by[idx[l.p]].es.push(journalEntry(l));}
+  by.reverse();UI.logOpen=UI.logOpen||{};
+  let h=`<div class="jhead"><b>Kriegstagebuch</b><span class="jnav"><button data-j="prev" ${R<=1?'disabled':''} aria-label="Runde davor">◀</button><span>Runde ${R}</span><button data-j="next" ${R>=maxR?'disabled':''} aria-label="Runde danach">▶</button></span></div>`;
+  if(!by.length)h+=`<p class="hint" style="margin:6px 0">Noch keine Ereignisse in dieser Runde.</p>`;
+  for(const g of by){const P=POWERS[g.p]||POWERS.N;const now=R===G.round&&g.p===cur();const key=R+'|'+g.p;const open=key in UI.logOpen?UI.logOpen[key]:now;
+    const buy=g.es.filter(e=>e.k==='buy').reduce((a,e)=>a+e.v,0),inc=g.es.filter(e=>e.k==='inc').reduce((a,e)=>a+e.v,0);
+    const win=g.es.filter(e=>e.k==='win').length,lose=g.es.filter(e=>e.k==='lose').length,cap=g.es.filter(e=>e.k==='cap').length;
+    const chips=[buy?jic('buy',13)+buy:'',win?jic('win',13)+win:'',cap?jic('cap',13)+cap:'',lose?jic('lose',13)+lose:'',inc?jic('inc',13)+'+'+inc:''].filter(Boolean).map(c=>`<span class="jchip">${c}</span>`).join('');
+    h+=`<div class="jgrp" style="--c:${P.col}"><button class="jgh" data-j="tog" data-k="${key}" aria-expanded="${open}">${markSVG(g.p,22)}<b>${esc(P.n)}</b>${now?'<span class="jnow">am Zug</span>':''}<span class="jchips">${chips}</span><span class="jar">${open?'▾':'▸'}</span></button>`;
+    if(open)h+=`<div class="jbody">${g.es.slice().reverse().map(e=>`<div class="jrow">${jic(e.k)}<span><b>${esc(e.t)}</b>${e.s?`<small>${esc(e.s)}</small>`:''}</span></div>`).join('')}</div>`;
+    h+=`</div>`;}
+  return h;}
 // ---------- Kampfbewegung sichtbar machen: Pfeile, Ringe, Siegchance ----------
 const ODDS={};
 function updFights(){UI.fights=null;if(G.phase==='combat'&&G.units){UI.fights={};for(const b of planBattles())UI.fights[b.loc]=b;}}
@@ -104,9 +148,13 @@ function drawFlash(ctx){const f=UI.flash;if(!f)return;const el=performance.now()
   ctx.strokeStyle=`rgba(255,211,106,${0.35*(1-k)})`;ctx.lineWidth=14/z;ctx.stroke();requestAnimationFrame(()=>scheduleDraw());}
 // ---------- Nächste Einheit ----------
 function pendingLocs(){const p=cur(),ph=G.phase;if(!['combat','noncombat'].includes(ph))return [];const key=G.round+'-'+G.turn+'-'+ph;if(UI.stayKey!==key){UI.stayKey=key;UI.stay={};}
-  const by={};for(const u of G.units){if(u.o!==p||u.onT||u.ml<=0)continue;if(ph==='combat'&&(u.t==='aaa'||u.org!==undefined))continue;if(ph==='noncombat'&&(u.mvn||u.cmb))continue;
+  const by={};for(const u of G.units){if(u.o!==p||u.onT||u.ml<=0)continue;if(ph==='combat'&&(u.t==='aaa'||u.org!==undefined))continue;if(ph==='noncombat'&&(u.mvn||(!isAir(u)&&(u.cmb||u.cm))))continue;
     if(u.t==='tr'&&u.unloadedTo)continue;if(UI.stay[u.loc])continue;(by[u.loc]=by[u.loc]||[]).push(u);}
   return Object.keys(by).sort((a,b)=>cellOf(a).lx-cellOf(b).lx||cellOf(a).ly-cellOf(b).ly).map(l=>({loc:l,n:by[l].length}));}
+// Karte auf ein Gebiet zentrieren und kurz aufleuchten lassen (ohne Auswahl zu ändern)
+function focusLoc(loc){const wr=$('mapwrap'),c=cellOf(loc);if(!c)return;
+  if(UI.zoom<1.3)setZoom(1.6);
+  wr.scrollLeft=Math.max(0,c.lx*UI.zoom-wr.clientWidth/2);wr.scrollTop=Math.max(0,c.ly*UI.zoom-wr.clientHeight/2);UI.flash={loc,t:performance.now()};scheduleDraw();}
 function gotoLoc(loc){const wr=$('mapwrap'),c=cellOf(loc);if(!c)return;UI.sel=loc;UI.pick={};
   wr.scrollLeft=Math.max(0,c.lx*UI.zoom-wr.clientWidth/2);wr.scrollTop=Math.max(0,c.ly*UI.zoom-wr.clientHeight/2);UI.flash={loc,t:performance.now()};refresh();scheduleDraw();}
 function nextUnit(d=1){const L=pendingLocs();if(!L.length){toast('Alle Einheiten sind bewegt oder bleiben stehen.');return;}
@@ -209,9 +257,7 @@ function renderPanels(){
   updFights();$('selbox').innerHTML=selHTML(h);
   renderNextBar(h);
   if(UI.sel!==UI._lastSel){UI._lastSel=UI.sel;if(UI.sel&&UI.fights&&UI.fights[UI.sel]){const sc=$('sidescroll');sc.scrollTop=Math.max(0,$('selbox').offsetTop-sc.offsetTop-6);}}
-  const lg=$('log');const atBottom=lg.scrollHeight-lg.scrollTop-lg.clientHeight<30;
-  lg.innerHTML=G.log.slice(-160).map(l=>`<div class="${l.c}"><span style="color:${(POWERS[l.p]||POWERS.N).lt}">[${l.r}·${l.p}]</span> ${esc(l.m)}</div>`).join('');
-  if(atBottom)lg.scrollTop=lg.scrollHeight;
+  const lg=$('log');if(UI._logR!==G.round){UI._logR=G.round;UI.logRound=G.round;}const st=lg.scrollTop;lg.innerHTML=journalHTML();lg.scrollTop=st;
 }
 function phaseHTML(h){
   const p=cur();
@@ -231,17 +277,18 @@ function phaseHTML(h){
     return s;
   }
   if(G.phase==='battle'){
-    s+=`<div class="sec"><h3>Kämpfe <small>${G.battles.filter(b=>b.done).length}/${G.battles.length} erledigt</small></h3>`;
-    if(!G.battles.length)s+=`<p class="hint">Keine Kämpfe.</p>`;
+    const nd=G.battles.filter(b=>b.done).length,nb=G.battles.length;
+    s+=`<div class="sec"><h3>Kämpfe <small>${nd} von ${nb} erledigt</small></h3>`;
+    if(!nb)s+=`<p class="hint">Keine Kämpfe.</p>`;
+    else s+=`<span class="kprog"><i style="width:${Math.round(nd/nb*100)}%"></i></span>`;
     const seaOpen=G.battles.some(b=>b.kind==='sea'&&!b.done);
-    for(const b of G.battles){const lock=b.kind==='land'&&seaOpen&&!b.done;
-      s+=`<div class="row"><span class="nm">${{land:'Landschlacht',sea:'Seeschlacht',sbr:'Bombenangriff'}[b.kind]}: ${esc(T[b.loc].name)}</span><button data-act="battle" data-t="${b.id}" ${lock?'disabled title="Erst Seeschlachten austragen"':''}>${b.done?'Bericht':'Austragen'}</button></div>`;}
+    for(const b of G.battles)s+=battleCard(b,b.kind==='land'&&seaOpen&&!b.done);
     if(G.battles.some(b=>!b.done))s+=`<div class="btns"><button data-act="autobattles">Alle automatisch austragen</button></div>`;
     return s+`</div>`;
   }
   if(G.phase==='noncombat'){
     const st=strandedAir(p);
-    s+=`<div class="sec"><h3>Nichtkampfbewegung</h3><p class="hint">Einheiten in eigene oder verbündete Gebiete verlegen. Flugzeuge müssen auf eigenem Gebiet (nicht in dieser Runde erobert) oder auf einem Träger landen.</p>`;
+    s+=`<div class="sec"><h3>Nichtkampfbewegung</h3><p class="hint">Einheiten in eigene oder verbündete Gebiete verlegen. Einheiten, die im Kampfzug gezogen oder gekämpft haben, bleiben stehen – nur Flugzeuge fliegen weiter und müssen auf eigenem oder verbündetem Gebiet (nicht in dieser Runde erobert) oder auf einem Träger landen.</p>`;
     if(st.length)s+=`<p class="hint" style="color:#ffb08f">${st.length} Flugzeug(e) ohne gültigen Landeplatz: ${[...new Set(st.map(u=>T[u.loc].name))].map(esc).join(', ')} – sie stürzen am Zugende ab.</p>`;
     return s+`</div>`;
   }
@@ -258,7 +305,7 @@ function phaseHTML(h){
 }
 function groups(){
   if(!UI.sel)return [];const p=cur();const gs={};
-  for(const u of G.units){if(u.loc!==UI.sel||u.o!==p)continue;const k=`${u.t}|${u.ml}|${u.onT?'c':''}|${u.dmg}`;(gs[k]=gs[k]||{k,t:u.t,ml:u.ml,cargo:!!u.onT,dmg:u.dmg,us:[]}).us.push(u);}
+  for(const u of G.units){if(u.loc!==UI.sel||u.o!==p)continue;const lk=G.phase==='noncombat'&&!isAir(u)&&(u.cmb||u.cm)?1:0;const k=`${u.t}|${u.ml}|${u.onT?'c':''}|${u.dmg}|${lk}`;(gs[k]=gs[k]||{k,t:u.t,ml:u.ml,cargo:!!u.onT,dmg:u.dmg,lock:!!lk,fought:!!u.cmb,us:[]}).us.push(u);}
   return Object.values(gs).sort((a,b)=>UNIT_ORDER.indexOf(a.t)-UNIT_ORDER.indexOf(b.t)||a.cargo-b.cargo);
 }
 function pickedIds(){const out=[];for(const g of groups()){const n=UI.pick[g.k]||0;out.push(...g.us.slice(0,n).map(u=>u.id));}return out;}
@@ -283,6 +330,7 @@ function selHTML(h){
   if(gs.length){
     s+=`<h3 style="margin-top:10px;font-size:16px">Einheiten bewegen</h3>`;
     for(const g of gs){const n=UI.pick[g.k]||0;
+      if(g.lock){s+=`<div class="row"><span class="nm">${UT[g.t].n}</span><span class="stat">${g.us.length}× · ${g.fought?'hat gekämpft':'hat im Kampfzug gezogen'} – bleibt stehen</span></div>`;continue;}
       s+=`<div class="row"><span class="nm">${UT[g.t].n}${g.cargo?' <span class="stat">an Bord</span>':''}${g.dmg?' <span class="stat">beschädigt</span>':''}</span><span class="stat">${g.us.length}× · Bew. ${g.ml}</span><button data-act="pk-" data-t="${g.k}">−</button><span class="num">${n}</span><button data-act="pk+" data-t="${g.k}">+</button><button data-act="pkall" data-t="${g.k}">alle</button></div>`;}
     s+=`<div class="btns"><button data-act="pickall">Alle wählen</button><button data-act="picknone">Keine</button></div>`;
     const ids=pickedIds();
@@ -436,7 +484,7 @@ function renderBuy(){
 const FAC_HINT={icm:'bis 3 Einheiten je Runde',icM:'bis 10 Einheiten je Runde',icu:'klein → groß',ab:'Flugzeuge +1 Reichweite',nb:'Schiffe +1 Bewegung, Reparatur'};
 function maybeOpenBuy(){if(isHuman()&&G.phase==='purchase'&&UI.buyKey!==G.round+'-'+G.turn&&!$('mMenu').classList.contains('on'))openBuy();}
 // ---------- Kampfdialog ----------
-function openBattle(id){UI.battle=G.battles.find(b=>b.id===id);$('mBattle').classList.add('on');renderBattle();}
+function openBattle(id){UI.battle=G.battles.find(b=>b.id===id);if(UI.battle)focusLoc(UI.battle.loc);$('mBattle').classList.add('on');renderBattle();}
 function stacks(us,lostList){
   const g={};for(const u of us){const k=`${u.o}|${u.t}|${u.dmg?1:0}`;(g[k]=g[k]||{o:u.o,t:u.t,dmg:u.dmg,n:0}).n++;}
   const arr=Object.values(g).sort((a,b)=>UNIT_ORDER.indexOf(a.t)-UNIT_ORDER.indexOf(b.t));
@@ -529,6 +577,8 @@ async function animRound(fast){
 async function aiBattlesHuman(){
   for(const b of G.battles){if(b.done)continue;
     if(!sideHuman(b,'D')){let g=0;while(!b.done&&g++<30){battleRound(b);if(!b.done&&b.kind!=='sbr'){const S=battleSides(b);if(simBattle(S.A,S.D,b.kind,16).p<0.2&&retreatTarget(b))retreat(b);}}if(!b.done)finishBattle(b);continue;}
+    // Zum Schlachtfeld springen, damit man sieht, wo der Angriff stattfindet
+    focusLoc(b.loc);toast(`${POWERS[cur()].n} greift ${T[b.loc].name} an!`);await sleep(UI.speed>0?1500:700);
     UI.battle=b;UI.aiBattle=true;$('mBattle').classList.add('on');renderBattle();await sleep(700);
     let g=0;while(!b.done&&g++<30){await animRound(true);if(!b.done&&b.kind!=='sbr'){const S=battleSides(b);if(simBattle(S.A,S.D,b.kind,16).p<0.2&&retreatTarget(b)){retreat(b);}}}
     if(!b.done)finishBattle(b);
@@ -661,6 +711,10 @@ function bind(){
     if(a==='place'){UI.placing=UI.placing===t?null:t;UI.sel=null;}
     if(a==='autoplace'){aiMobilize(p);UI.placing=null;}
     refresh();save();});
+  $('log').addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(!b)return;const a=b.dataset.j;
+    if(a==='tog'){UI.logOpen=UI.logOpen||{};const k=b.dataset.k;const now=b.getAttribute('aria-expanded')==='true';UI.logOpen[k]=!now;}
+    if(a==='prev')UI.logRound=Math.max(1,(UI.logRound||G.round)-1);if(a==='next')UI.logRound=Math.min(G.round,(UI.logRound||G.round)+1);
+    $('log').innerHTML=journalHTML();});
   $('nextbar').addEventListener('click',e=>{const b=e.target.closest('[data-nb]');if(!b||!isHuman())return;const a=b.dataset.nb;if(a==='next')nextUnit(1);if(a==='prev')nextUnit(-1);if(a==='stay')stayHere();});
   $('selbox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!isHuman())return;const a=b.dataset.act,t=b.dataset.t;const gs=groups();const g=gs.find(x=>x.k===t);
     if(a&&a.startsWith('ret')){const loc=UI.sel,p=cur();let us=G.units.filter(u=>u.loc===loc&&u.o===p&&canReturn(u));
@@ -670,7 +724,7 @@ function bind(){
     if(a==='pk+'&&g)UI.pick[t]=Math.min(g.us.length,(UI.pick[t]||0)+1);
     if(a==='pk-'&&g)UI.pick[t]=Math.max(0,(UI.pick[t]||0)-1);
     if(a==='pkall'&&g)UI.pick[t]=g.us.length;
-    if(a==='pickall')for(const x of gs)if((!x.cargo||!gs.some(y=>y.t==='tr'))&&(x.ml>0||x.cargo)&&!(G.phase==='combat'&&x.t==='aaa')&&!(x.t==='tr'&&x.us.some(u=>u.unloadedTo)))UI.pick[x.k]=x.us.length;
+    if(a==='pickall')for(const x of gs)if(!x.lock&&(!x.cargo||!gs.some(y=>y.t==='tr'))&&(x.ml>0||x.cargo)&&!(G.phase==='combat'&&x.t==='aaa')&&!(x.t==='tr'&&x.us.some(u=>u.unloadedTo)))UI.pick[x.k]=x.us.length;
     if(a==='picknone')UI.pick={};
     refresh();});
   $('battlebox').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;

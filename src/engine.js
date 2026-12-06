@@ -202,6 +202,7 @@ function moveCheck(u,dst,phase,opts={}){
     if(tr&&tr.unloadedTo&&tr.unloadedTo!==dst)return {ok:false,why:'Transporter entlädt nur in ein Territorium'};
     return {ok:true,unload:true,path:[dst],steps:1};
   }
+  if(phase==='noncombat'&&!isAir(u)&&(u.cmb||u.cm))return {ok:false,why:u.cmb?'Hat in dieser Runde gekämpft – darf nicht mehr ziehen':'Hat im Kampfzug gezogen – darf nicht mehr ziehen'};
   if(k==='land'&&T[dst].sea){ // laden
     if(!T[u.loc].adj.includes(dst))return {ok:false,why:'Zu weit'};
     if(u.ml<1)return {ok:false,why:'Keine Bewegung übrig'};
@@ -209,6 +210,7 @@ function moveCheck(u,dst,phase,opts={}){
     if(!G.units.some(t=>t.loc===dst&&t.t==='tr'&&t.o===p&&trCanTake(t,u.t)&&!t.unloadedTo))return {ok:false,why:'Kein freier Transporter'};
     return {ok:true,load:true,path:[dst],steps:1};
   }
+  if(phase==='noncombat'&&!isAir(u)&&(u.cmb||u.cm))return {ok:false,why:u.cmb?'Hat in dieser Runde gekämpft – darf nicht mehr ziehen':'Hat im Kampfzug gezogen – darf nicht mehr ziehen'};
   if(phase==='combat'&&u.t==='aaa')return {ok:false,why:'Flak bewegt sich nur im Nichtkampfzug'};
   if(u.t==='tr'&&u.unloadedTo)return {ok:false,why:'Transporter hat bereits entladen'};
   const r=(opts.R||reach(u,phase,opts)).get(dst);
@@ -251,7 +253,7 @@ function moveUnits(ids,dst,phase){
   pushUndo();
   const p=cur();
   for(const [u,c] of checks){
-    if(phase==='combat'&&u.org===undefined){u.org=u.loc;u.orgMl=u.ml;}
+    if(phase==='combat'){u.cm=1;if(u.org===undefined){u.org=u.loc;u.orgMl=u.ml;}}
     if(phase==='noncombat')u.mvn=1;
     if(c.load){const tr=G.units.filter(t=>t.loc===dst&&t.t==='tr'&&t.o===p&&!t.unloadedTo).find(t=>trCanTake(t,u.t));
       u.from=u.loc;u.loc=dst;u.onT=tr.id;continue;}
@@ -292,7 +294,7 @@ function startTurn(){
   const p=cur();
   G.phase='purchase';G.buy={};G.facBuy=[];G.toPlace={};G.facPlace=[];G.battles=[];G.captured=[];G.placed={};G.undo=[];G.chinaPlaced={};
   for(const u of G.units){if(u.o!==p)continue;
-    u.ml=UT[u.t].m;delete u.org;delete u.orgMl;delete u.blz;delete u.mvn;delete u.from;delete u.amph;delete u.viaT;delete u.cmb;delete u.unloadedTo;delete u.bombarded;
+    u.ml=UT[u.t].m;delete u.cm;delete u.org;delete u.orgMl;delete u.blz;delete u.mvn;delete u.from;delete u.amph;delete u.viaT;delete u.cmb;delete u.unloadedTo;delete u.bombarded;
     if(isAir(u)&&!T[u.loc].sea&&G.fac[u.loc]&&G.fac[u.loc].ab&&allied(G.ctrl[u.loc],p))u.ml++;
     if(isSeaU(u)&&T[u.loc].adj.some(n=>!T[n].sea&&G.fac[n]&&G.fac[n].nb&&allied(G.ctrl[n],p))){u.ml++;if(UT[u.t].hp&&u.dmg){u.dmg=0;log(`${UT[u.t].n} in ${T[u.loc].name} repariert`);}}
   }
@@ -533,7 +535,7 @@ function finishBattle(b){
       if(land){u.loc=land;b.log.push(`${UT[u.t].n} weicht nach ${T[land].name} aus`);}
       else{G.units=G.units.filter(x=>x!==u);b.log.push(`${UT[u.t].n} ohne Landeplatz verloren`);}}
   }
-  b.log.push(msg);log(msg,'battle');
+  b.msg=msg;b.ok=/^Sieg|gewonnen/.test(msg);b.log.push(msg);log(msg,'battle');
 }
 function retreatTarget(b){
   const p=cur();const {A}=battleSides(b);
@@ -546,7 +548,7 @@ function retreatTarget(b){
 function retreat(b){
   const f=retreatTarget(b);if(!f)return false;const {A}=battleSides(b);
   for(const u of A){u.loc=f;if(isAir(u))u.ml=Math.max(0,u.ml-1);u.cmb=true;if(u.t==='tr')for(const c of cargoOf(u))c.loc=f;}
-  b.done=true;const m=`Rückzug aus ${T[b.loc].name} nach ${T[f].name}`;b.log.push(m);log(m,'battle');return true;
+  b.done=true;const m=`Rückzug aus ${T[b.loc].name} nach ${T[f].name}`;b.msg=m;b.ok=false;b.log.push(m);log(m,'battle');return true;
 }
 function endBattles(){if(G.battles.some(b=>!b.done))return false;G.phase='noncombat';G.undo=[];
   for(const u of G.units)if(u.o===cur()&&u.amph){delete u.amph;}return true;}

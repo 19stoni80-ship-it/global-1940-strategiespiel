@@ -53,7 +53,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit;
 .acct{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}
 table.slots td{vertical-align:middle;padding:6px 6px}table.slots button{min-height:30px;padding:2px 9px;margin:2px}
 .newver{position:fixed;left:50%;transform:translateX(-50%);top:10px;z-index:80;display:flex;gap:10px;align-items:center;background:var(--panel);border:2px solid var(--acc);border-radius:10px;padding:10px 14px;box-shadow:0 10px 30px #000a;max-width:calc(100% - 20px);flex-wrap:wrap}
-#log{height:190px;overflow-y:auto;border-top:1px solid var(--line);padding:8px 12px;font:13px/1.35 "Special Elite",monospace;background:#1c211e;color:#cfc8b2}
+#log{max-height:min(330px,38vh);min-height:90px;flex:none;overflow-y:auto;border-top:1px solid var(--line);padding:8px 12px 12px;font-size:14px;line-height:1.35;background:#161c18;color:var(--ink)}
 #log div{padding:1px 0}#log .war{color:#ff9f7a}#log .big{color:var(--acc);font-weight:bold}#log .battle{color:#e6b9a8}#log .inc{color:#a9cf95}#log .round{color:var(--acc);margin-top:4px}#log .cap{color:#e9d9a0}
 #tip{position:fixed;pointer-events:none;background:#121614ee;border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:14px;z-index:30;display:none;max-width:280px}
 .modal{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;z-index:40;padding:16px}
@@ -186,6 +186,26 @@ main{position:relative}
 .frow{display:flex;align-items:center;gap:6px;font-size:14px;padding:1px 0}.frow .fn{flex:1;min-width:0}.frow>b{min-width:30px}
 .fimg{width:44px;flex:none;display:flex}.fimg svg{width:44px;height:auto}
 .fx{min-height:28px;padding:2px 8px;font-size:12.5px;font-weight:700;border-radius:6px;border:1px solid #6b3a30;background:#3a2420;color:#ffcbbd;white-space:nowrap}.fx:hover{background:#4d2a24}
+
+.kprog{display:block;height:6px;border-radius:3px;background:#2b3530;overflow:hidden;margin:2px 0 8px}.kprog i{display:block;height:100%;background:var(--acc)}
+.kcard{border:1px solid var(--line);border-left:4px solid var(--c);border-radius:10px;background:#1e2621;padding:8px 10px;margin:0 0 8px;display:flex;flex-direction:column;gap:6px}
+.kcard.done{opacity:.85;flex-direction:row;flex-wrap:wrap;align-items:center}.kcard.done .kh{flex:1 1 100%}
+.kh{display:flex;align-items:baseline;gap:8px}.kh b{font-size:16px}.kh small{color:var(--mute);font-size:12px;flex:1}
+.kodds{color:#fff;font-weight:800;font-size:13px;padding:3px 7px;border-radius:6px}
+.kvs{display:flex;align-items:flex-end;gap:6px}.kside{display:flex;flex-wrap:wrap;gap:2px;flex:1;min-width:0}.kside.r{justify-content:flex-end}
+.kgg{font-size:12px;font-weight:800;color:var(--mute);padding-bottom:4px}
+.kun{display:inline-flex;flex-direction:column;align-items:center;min-width:30px}.kun svg{width:34px;height:auto}.kun b{font-size:12px;line-height:1}
+.kft{display:flex;align-items:center;gap:8px}.kft button{min-height:34px}
+.kres{flex:1;font-size:13.5px;font-weight:700}.kbtn2{min-height:30px;padding:2px 10px;font-size:13px}
+.jhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.jhead b{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--mute)}
+.jnav{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}.jnav button{min-height:26px;padding:0 8px;font-size:12px}
+.jgrp{border:1px solid #2c3530;border-left:4px solid var(--c);border-radius:9px;background:#1b221e;margin-bottom:6px}
+.jgh{display:flex;align-items:center;gap:7px;width:100%;background:none;border:0;color:var(--ink);padding:7px 8px;min-height:0;text-align:left;cursor:pointer}
+.jgh b{font-size:14.5px}.jnow{font-size:10.5px;font-weight:700;background:var(--acc);color:#1d1a10;border-radius:5px;padding:2px 6px}
+.jchips{margin-left:auto;display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.jchip{display:inline-flex;align-items:center;gap:2px;font-size:12.5px;font-weight:700;color:#cfcab9}
+.jar{color:var(--mute);width:12px}
+.jbody{border-top:1px solid #2c3530;padding:4px 8px 6px}
+.jrow{display:flex;gap:8px;align-items:flex-start;padding:4px 0;font-size:13.5px}.jrow svg{margin-top:1px}.jrow b{font-weight:600}.jrow small{display:block;color:var(--mute);font-size:12px}
 </style>
 </head>
 <body>
