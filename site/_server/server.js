@@ -104,7 +104,8 @@ const noteFail = ip => { const f = fails.get(ip); if (!f || now() - f.t > 10 * 6
 // ---------- Gemeinsame Anmeldung (spiele.tonisteiner.com) ----------
 const sso = require('./sso.js')(db, { game: 'global', cookies, sessionCookie, isHttps, hashPw, sessionDays: SESSION_DAYS });
 // ---------- Spielzeit und Konto-Übersicht (Benutzerkonto auf spiele.tonisteiner.com) ----------
-const konto = require('./konto.js')(db, { game: 'global', currentUser, send, readBody,
+const konto = require('./konto.js')(db, { loescheSpielstaende: uid => db.prepare('DELETE FROM slots WHERE user_id=?').run(uid),
+  game: 'global', currentUser, send, readBody,
   slotInfo: uid => { const r = db.prepare('SELECT SUM(n>0) belegt, MAX(n=0) auto, MAX(updated) zuletzt FROM slots WHERE user_id=?').get(uid); return { belegt: r.belegt || 0, max: SLOTS, autosave: !!r.auto, zuletzt: r.zuletzt || null }; } });
 
 // ---------- API ----------

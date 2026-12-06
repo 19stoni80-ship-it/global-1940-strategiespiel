@@ -234,6 +234,15 @@ ul.obj li{margin:2px 0}
 .card .row{display:flex;gap:10px;flex-wrap:wrap}
 .card .row .btn{flex:1 1 170px;width:auto;white-space:nowrap}
 .small{font-size:14.5px;color:var(--mu);margin:18px 0 0}
+dialog#ldlg{border:0;padding:0;background:transparent;width:min(460px,calc(100vw - 32px));max-width:none;max-height:calc(100vh - 32px);overflow:auto}
+dialog#ldlg::backdrop{background:rgba(7,9,13,.66);backdrop-filter:blur(3px)}
+dialog#ldlg[open]{animation:lin .22s ease-out}@keyframes lin{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){dialog#ldlg[open]{animation:none}}
+[hidden]{display:none!important}
+dialog#ldlg .card{margin:0;position:relative}
+dialog#ldlg .card::before{display:none}
+.dx{position:absolute;top:14px;right:14px;z-index:2;width:40px;height:40px;border-radius:50%;border:1px solid var(--ln);background:#fff;color:#111;font:400 26px/1 sans-serif;cursor:pointer}
+.dx:hover{background:#f3f3f3}.dx:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .who,.pwc{display:none}
 .card.in #lform{display:none}.card.in .who{display:block}
 .card.pwmode .who,.card.pwmode #lform{display:none}.card.pwmode .pwc{display:block}
@@ -310,7 +319,7 @@ footer a{color:rgba(243,238,224,.8)}
       <a href="#spiel">Das Spiel</a>
       <a href="#maechte">Mächte</a>
       <a href="#handbuch">Handbuch</a>
-      <a class="btn red" href="#anmelden">Anmelden</a>
+      <a class="btn red" href="#anmelden" data-login>Anmelden</a>
     </nav>
   </div>
 </header>
@@ -323,7 +332,7 @@ footer a{color:rgba(243,238,224,.8)}
       <h1>Global<span>1940</span></h1>
       <p class="lead">Der Zweite Weltkrieg als Rundenstrategie – Europa und Pazifik auf einer einzigen Weltkarte. Du führst eine oder mehrere von neun Mächten, kaufst Truppen, schiebst Armeen und Flotten über Land und Meer und entscheidest jede Schlacht mit dem Würfel.</p>
       <div class="cta">
-        <a class="btn red" href="#anmelden">Anmelden und spielen</a>
+        <a class="btn red" href="#anmelden" data-login>Jetzt spielen</a>
         <a class="btn line" href="#handbuch">Handbuch lesen</a>
       </div>
       <div class="stats">
@@ -867,6 +876,8 @@ footer a{color:rgba(243,238,224,.8)}
 </section>
 </main>
 
+<dialog id="ldlg" aria-label="Anmelden"><button type="button" class="dx" id="ldx" aria-label="Schließen">×</button><div id="lslot"></div></dialog>
+
 <footer>
   <div class="wrap">
     <span class="brand"><span class="seal">40</span>GLOBAL <b>1940</b></span>
@@ -918,6 +929,16 @@ footer a{color:rgba(243,238,224,.8)}
     catch(x){err.textContent=x.message}
     $('#pbtn').disabled=false;
   });
+
+  /* „Jetzt spielen“ / „Anmelden“: Anmeldung im Fenster wie bei Die Erben; angemeldet direkt „Weiter zum Spiel“ */
+  const dlg=$('#ldlg'),home=card.parentNode,next=card.nextSibling;
+  function openLogin(){if(!dlg||!dlg.showModal)return false;$('#lslot').appendChild(card);dlg.showModal();
+    setTimeout(()=>{const f=card.classList.contains('pwmode')?$('#po'):card.classList.contains('in')?card.querySelector('.who .btn'):$('#lu');if(f)f.focus()},60);return true}
+  dlg.addEventListener('close',()=>{home.insertBefore(card,next)});
+  $('#ldx').addEventListener('click',()=>dlg.close());
+  dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+  document.querySelectorAll('[data-login]').forEach(a=>a.addEventListener('click',e=>{if(openLogin())e.preventDefault()}));
+  if(q.has('anmelden')&&!q.has('passwort'))api('/api/me').catch(()=>null).then(()=>openLogin()); // vom Spiel hierher geschickt: gleich das Anmeldefenster
   $('#lout').addEventListener('click',async()=>{try{await api('/api/logout',{method:'POST',body:{}})}catch(_){}location.href='/'});
 })();
 </script>

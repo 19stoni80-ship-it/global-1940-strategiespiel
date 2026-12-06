@@ -11,7 +11,7 @@
 
 module.exports = function konto(db, opt) {
   const ORIGINS = String(process.env.KONTO_ORIGIN || 'https://spiele.tonisteiner.com').split(',').map(s => s.trim()).filter(Boolean);
-  const { game, currentUser, send, readBody, slotInfo } = opt;
+  const { game, currentUser, send, readBody, slotInfo, loescheSpielstaende } = opt;
   const now = () => Date.now();
   db.exec(`CREATE TABLE IF NOT EXISTS spielzeit(
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, tag TEXT NOT NULL,
@@ -100,5 +100,45 @@ fetch('/api/spielzeit/status',{credentials:'same-origin'}).then(function(r){retu
     const s = buf.toString('utf8'), i = s.lastIndexOf('</body>');
     return Buffer.from(i < 0 ? s + SCRIPT : s.slice(0, i) + SCRIPT + s.slice(i), 'utf8');
   }
-  return { handle, inject };
+  // ---------- Aufbewahrung: jede Nacht (3 Uhr Wien) und kurz nach dem Start ----------
+  // Der Konto-Dienst nennt die Konten, deren Zugang zu diesem Spiel seit 6 Monaten beendet ist (oder die
+  // gelöscht wurden). Deren Spielstände werden hier gelöscht; gelöschte Konten werden zusätzlich anonymisiert.
+  async function aufraeumen() {
+    if (process.env.SSO_URL === 'off') return;
+    let j;
+    try { const r = await fetch(SSO + '/api/intern/loeschen?spiel=' + game, { signal: AbortSignal.timeout(10000) }); if (!r.ok) return; j = await r.json(); }
+    catch (e) { console.error('Aufräumen: Konto-Dienst nicht erreichbar', e.message); return; }
+    const done = [];
+    for (const f of j.faellig || []) {
+      const name = String(f.username || '').toLowerCase();
+      const u = db.prepare('SELECT id, is_admin FROM users WHERE username=?').get(name);
+      if (u && u.is_admin) continue; // Admin-Zugang des Spiels nie anfassen
+      if (u) {
+        db.exec('BEGIN');
+        try {
+          loescheSpielstaende(u.id);
+          if (f.sofort) {
+            db.prepare('DELETE FROM sessions WHERE user_id=?').run(u.id);
+            db.prepare('DELETE FROM spielzeit WHERE user_id=?').run(u.id);
+            db.prepare("UPDATE users SET username=?, display='Gelöschtes Konto', disabled=1, pass='-' WHERE id=?").run('del-' + u.id + '-' + Date.now().toString(36), u.id);
+          }
+          db.exec('COMMIT');
+        } catch (e) { db.exec('ROLLBACK'); console.error('Aufräumen:', name, e.message); continue; }
+      }
+      done.push(f.username);
+      console.log(`Aufräumen ${game}: Spielstände von ${name} gelöscht${f.sofort ? ' (Konto gelöscht)' : ' (6 Monate ohne Zugang)'}`);
+    }
+    if (done.length) {
+      try { await fetch(SSO + '/api/intern/geloescht?spiel=' + game, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ usernames: done }), signal: AbortSignal.timeout(10000) }); }
+      catch (e) { console.error('Aufräumen: Rückmeldung fehlgeschlagen', e.message); }
+    }
+  }
+  let lastRun = '';
+  setTimeout(() => { aufraeumen(); lastRun = tag(now()); }, +process.env.AUFRAEUMEN_START_MS || 120000).unref();
+  setInterval(() => {
+    const t = now(), h = +new Date(t).toLocaleString('en-GB', { timeZone: 'Europe/Vienna', hour: '2-digit', hour12: false });
+    if (h === 3 && lastRun !== tag(t)) { lastRun = tag(t); aufraeumen(); }
+  }, 10 * 60 * 1000).unref();
+
+  return { handle, inject, aufraeumen };
 };
