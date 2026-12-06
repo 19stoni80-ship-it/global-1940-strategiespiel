@@ -251,13 +251,15 @@ function moveUnits(ids,dst,phase){
   pushUndo();
   const p=cur();
   for(const [u,c] of checks){
+    if(phase==='combat'&&u.org===undefined){u.org=u.loc;u.orgMl=u.ml;}
+    if(phase==='noncombat')u.mvn=1;
     if(c.load){const tr=G.units.filter(t=>t.loc===dst&&t.t==='tr'&&t.o===p&&!t.unloadedTo).find(t=>trCanTake(t,u.t));
       u.from=u.loc;u.loc=dst;u.onT=tr.id;continue;}
     if(c.unload){const tr=G.units.find(x=>x.id===u.onT);u.from=u.loc;
       if(phase==='combat'){u.amph=u.loc;u.viaT=u.onT;}
       u.onT=null;u.loc=dst;u.ml=0;if(tr){tr.unloadedTo=dst;tr.ml=0;}continue;}
     // Blitz-Eroberungen unterwegs
-    if(isLand(u)&&phase==='combat'){for(const n of c.path.slice(0,-1)){if(hostileCtrl(n,p)&&enemyAt(n,p).length===0){capture(n,p,true);}}}
+    if(isLand(u)&&phase==='combat'){for(const n of c.path.slice(0,-1)){if(hostileCtrl(n,p)&&enemyAt(n,p).length===0){capture(n,p,true);u.blz=1;}}}
     u.from=c.path.length>1?c.path[c.path.length-2]:u.loc;
     u.loc=dst;u.ml-=c.steps;
     if(phase==='combat'&&isLand(u)&&isHostile(dst,p))u.ml=0;
@@ -290,7 +292,7 @@ function startTurn(){
   const p=cur();
   G.phase='purchase';G.buy={};G.facBuy=[];G.toPlace={};G.facPlace=[];G.battles=[];G.captured=[];G.placed={};G.undo=[];G.chinaPlaced={};
   for(const u of G.units){if(u.o!==p)continue;
-    u.ml=UT[u.t].m;delete u.from;delete u.amph;delete u.viaT;delete u.cmb;delete u.unloadedTo;delete u.bombarded;
+    u.ml=UT[u.t].m;delete u.org;delete u.orgMl;delete u.blz;delete u.mvn;delete u.from;delete u.amph;delete u.viaT;delete u.cmb;delete u.unloadedTo;delete u.bombarded;
     if(isAir(u)&&!T[u.loc].sea&&G.fac[u.loc]&&G.fac[u.loc].ab&&allied(G.ctrl[u.loc],p))u.ml++;
     if(isSeaU(u)&&T[u.loc].adj.some(n=>!T[n].sea&&G.fac[n]&&G.fac[n].nb&&allied(G.ctrl[n],p))){u.ml++;if(UT[u.t].hp&&u.dmg){u.dmg=0;log(`${UT[u.t].n} in ${T[u.loc].name} repariert`);}}
   }
@@ -309,6 +311,17 @@ function endPurchase(){
   G.phase='combat';G.undo=[];
   return {ok:true};
 }
+// Geplante Kämpfe während der Kampfbewegung (ohne Nebenwirkungen, nur zur Anzeige)
+function planBattles(p=cur()){const B=[];const locs=new Set(G.units.filter(u=>u.o===p&&!u.onT).map(u=>u.loc));
+  for(const l of locs){const mine=G.units.filter(u=>u.loc===l&&u.o===p&&!u.onT);const en=enemyAt(l,p);if(!en.length||!mine.length)continue;
+    if(T[l].sea)B.push({loc:l,kind:'sea'});
+    else{const land=mine.filter(isLand),air=mine.filter(isAir);if(!land.length&&!air.length)continue;
+      B.push({loc:l,kind:(!land.length&&air.every(u=>u.t==='bmb')&&G.fac[l]&&G.fac[l].ic&&hostileCtrl(l,p))?'sbr':'land'});}}
+  return B;}
+// Einzelne Einheiten aus der Kampfbewegung zurücknehmen
+function canReturn(u){return G.phase==='combat'&&u.o===cur()&&u.org!==undefined&&u.org!==u.loc&&!u.onT&&!u.amph&&!u.blz&&!(u.t==='tr'&&(cargoOf(u).length||u.unloadedTo));}
+function returnUnits(ids){const us=ids.map(i=>G.units.find(u=>u.id===i)).filter(u=>u&&canReturn(u));if(!us.length)return 0;pushUndo();
+  for(const u of us){u.loc=u.org;u.ml=u.orgMl;delete u.org;delete u.orgMl;delete u.from;}return us.length;}
 function computeBattles(){
   const p=cur();const B=[];const locs=new Set(G.units.filter(u=>u.o===p&&!u.onT).map(u=>u.loc));
   for(const l of locs){
@@ -329,7 +342,7 @@ function computeBattles(){
   B.forEach((b,i)=>b.id=i+1);
   return B;
 }
-function endCombatMove(){G.battles=computeBattles();G.phase='battle';G.undo=[];if(!G.battles.length)log('Keine Kämpfe in diesem Zug.');}
+function endCombatMove(){for(const u of G.units){delete u.org;delete u.orgMl;delete u.blz;}G.battles=computeBattles();G.phase='battle';G.undo=[];if(!G.battles.length)log('Keine Kämpfe in diesem Zug.');}
 
 // --- Kampfsystem (rein, auch für KI-Simulation) ---
 const PR_LD={aaa:0,inf:1,mech:2,art:3,bmb:4,arm:5,tac:6,ftr:7};

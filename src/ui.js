@@ -58,8 +58,64 @@ function drawMap(){
   stroke(groups.sea,'#7aa3bd',0.9);stroke(groups.strait,'#8fb6ce',3);stroke(groups.land,'#5f5646',1.1);stroke(groups.coast,'#2f3532',1.7);
   stroke(groups.neu,'#f2ead4',2.2);stroke(groups.neu,'#26221a',2.2,[5,4]);
   ctx.setLineDash([]);
+  updFights();UI.blocks={};
   drawLabels(ctx,vx0,vy0,vx1,vy1);
+  if(G.phase==='combat')drawAttackPlan(ctx);
+  drawFlash(ctx);
 }
+// ---------- Kampfbewegung sichtbar machen: Pfeile, Ringe, Siegchance ----------
+const ODDS={};
+function updFights(){UI.fights=null;if(G.phase==='combat'&&G.units){UI.fights={};for(const b of planBattles())UI.fights[b.loc]=b;}}
+function battleOdds(loc,kind){const p=cur();if(kind==='sbr')return null;
+  const att=G.units.filter(u=>u.loc===loc&&u.o===p&&!u.onT&&u.t!=='aaa'&&u.t!=='tr').map(u=>({t:u.t,dmg:u.dmg||0}));
+  const def=enemyAt(loc,p).map(u=>({t:u.t,dmg:u.dmg||0}));
+  const key=loc+'|'+att.map(a=>a.t+a.dmg).sort().join(',')+'|'+def.map(a=>a.t+a.dmg).sort().join(',');
+  if(!(key in ODDS)){try{ODDS[key]=att.length?simBattle(att,def,kind,300).p:0;}catch(e){ODDS[key]=null;}}
+  return ODDS[key];}
+function oddsCol(o){return o==null?'#8a8f8a':o>=0.75?'#3f9a4f':o>=0.45?'#e39a2b':'#c8432f';}
+function cellOf(id){UI._cells=UI._cells||Object.fromEntries(M.cells.map(c=>[c.id,c]));return UI._cells[id];}
+function drawAttackPlan(ctx){const p=cur(),z=UI.zoom;
+  // Pfeile vom Startgebiet zum Ziel
+  const fl={};for(const u of G.units){if(u.o!==p||u.org===undefined||u.org===u.loc||u.onT)continue;const k=u.org+'>'+u.loc;(fl[k]=fl[k]||{a:u.org,b:u.loc,n:0,air:true}).n++;if(!isAir(u))fl[k].air=false;}
+  for(const f of Object.values(fl)){const A=cellOf(f.a),B=cellOf(f.b);if(!A||!B)continue;
+    const dx=B.lx-A.lx,dy=B.ly-A.ly,d=Math.hypot(dx,dy)||1;const bb=UI.blocks&&UI.blocks[f.b];const rB=Math.min(d*0.4,bb?Math.min(bb.w,bb.h)/2+10:Math.max(14,Math.sqrt(B.area)*0.38));
+    const ex=B.lx-dx/d*rB,ey=B.ly-dy/d*rB,sx=A.lx+dx/d*Math.min(d*0.2,10),sy=A.ly+dy/d*Math.min(d*0.2,10);
+    const mx=(sx+ex)/2-dy/d*d*0.16,my=(sy+ey)/2+dx/d*d*0.16;
+    const lw=5/z;ctx.lineCap='round';ctx.setLineDash(f.air?[10/z,7/z]:[]);
+    ctx.strokeStyle='#000a';ctx.lineWidth=lw+3/z;ctx.beginPath();ctx.moveTo(sx,sy);ctx.quadraticCurveTo(mx,my,ex,ey);ctx.stroke();
+    ctx.strokeStyle='#e0533a';ctx.lineWidth=lw;ctx.beginPath();ctx.moveTo(sx,sy);ctx.quadraticCurveTo(mx,my,ex,ey);ctx.stroke();ctx.setLineDash([]);
+    const ang=Math.atan2(ey-my,ex-mx),ah=15/z;ctx.fillStyle='#e0533a';ctx.strokeStyle='#fff';ctx.lineWidth=1.5/z;ctx.beginPath();
+    ctx.moveTo(ex+Math.cos(ang)*ah*0.4,ey+Math.sin(ang)*ah*0.4);ctx.lineTo(ex-Math.cos(ang-0.5)*ah,ey-Math.sin(ang-0.5)*ah);ctx.lineTo(ex-Math.cos(ang+0.5)*ah,ey-Math.sin(ang+0.5)*ah);ctx.closePath();ctx.fill();ctx.stroke();
+    const tx=(sx+2*mx+ex)/4,ty=(sy+2*my+ey)/4,fs=12/z,txt=String(f.n);ctx.font=`800 ${fs}px "Barlow Condensed",sans-serif`;
+    const w=ctx.measureText(txt).width+12/z;ctx.fillStyle='#e0533a';ctx.strokeStyle='#fff';ctx.lineWidth=2/z;ctx.beginPath();ctx.roundRect(tx-w/2,ty-fs*0.75,w,fs*1.5,fs*0.75);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,tx,ty+fs*0.05);}
+  // Ringe mit Siegchance
+  for(const b of Object.values(UI.fights||{})){const c=cellOf(b.loc);if(!c)continue;const o=battleOdds(b.loc,b.kind);const col=oddsCol(o);
+    const bl=UI.blocks&&UI.blocks[b.loc];const r=bl?Math.max(18,Math.hypot(bl.w,bl.h)/2+6):Math.max(20,Math.min(110,Math.sqrt(c.area)*0.62));const cy0=bl?bl.y:c.ly;
+    const pd=7/z,bw2=bl?bl.w/2+pd:r,bh2=bl?bl.h/2+pd:r;ctx.setLineDash([9/z,6/z]);ctx.strokeStyle=col;ctx.lineWidth=3.5/z;ctx.beginPath();ctx.roundRect(c.lx-bw2,cy0-bh2,bw2*2,bh2*2,10/z);ctx.stroke();ctx.setLineDash([]);
+    const fs=12.5/z,txt=b.kind==='sbr'?'Bombenangriff':(o==null?'Kampf':'Sieg '+Math.round(o*100)+' %');ctx.font=`800 ${fs}px "Barlow Condensed",sans-serif`;
+    const w=ctx.measureText(txt).width+14/z,ty=cy0-bh2;ctx.fillStyle=col;ctx.strokeStyle='#fff';ctx.lineWidth=2/z;ctx.beginPath();ctx.roundRect(c.lx-w/2,ty-fs*0.8,w,fs*1.6,5/z);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,c.lx,ty+fs*0.05);}
+}
+// Kurzes Aufleuchten des Gebiets, zu dem „Nächste Einheit“ springt
+function drawFlash(ctx){const f=UI.flash;if(!f)return;const el=performance.now()-f.t;if(el>1800){UI.flash=null;return;}const c=cellOf(f.loc);if(!c)return;
+  const z=UI.zoom,k=el/1800,r=Math.max(22,Math.min(110,Math.sqrt(c.area)*0.6))*(1.25-0.25*Math.min(1,k*2));
+  ctx.strokeStyle=`rgba(255,211,106,${1-k*0.7})`;ctx.lineWidth=5/z;ctx.beginPath();ctx.arc(c.lx,c.ly,r,0,Math.PI*2);ctx.stroke();
+  ctx.strokeStyle=`rgba(255,211,106,${0.35*(1-k)})`;ctx.lineWidth=14/z;ctx.stroke();requestAnimationFrame(()=>scheduleDraw());}
+// ---------- Nächste Einheit ----------
+function pendingLocs(){const p=cur(),ph=G.phase;if(!['combat','noncombat'].includes(ph))return [];const key=G.round+'-'+G.turn+'-'+ph;if(UI.stayKey!==key){UI.stayKey=key;UI.stay={};}
+  const by={};for(const u of G.units){if(u.o!==p||u.onT||u.ml<=0)continue;if(ph==='combat'&&(u.t==='aaa'||u.org!==undefined))continue;if(ph==='noncombat'&&(u.mvn||u.cmb))continue;
+    if(u.t==='tr'&&u.unloadedTo)continue;if(UI.stay[u.loc])continue;(by[u.loc]=by[u.loc]||[]).push(u);}
+  return Object.keys(by).sort((a,b)=>cellOf(a).lx-cellOf(b).lx||cellOf(a).ly-cellOf(b).ly).map(l=>({loc:l,n:by[l].length}));}
+function gotoLoc(loc){const wr=$('mapwrap'),c=cellOf(loc);if(!c)return;UI.sel=loc;UI.pick={};
+  wr.scrollLeft=Math.max(0,c.lx*UI.zoom-wr.clientWidth/2);wr.scrollTop=Math.max(0,c.ly*UI.zoom-wr.clientHeight/2);UI.flash={loc,t:performance.now()};refresh();scheduleDraw();}
+function nextUnit(d=1){const L=pendingLocs();if(!L.length){toast('Alle Einheiten sind bewegt oder bleiben stehen.');return;}
+  let i=L.findIndex(x=>x.loc===UI.sel);i=i<0?(d>0?0:L.length-1):(i+d+L.length)%L.length;gotoLoc(L[i].loc);}
+function stayHere(){if(!UI.sel)return nextUnit(1);const L=pendingLocs();const i=L.findIndex(x=>x.loc===UI.sel);UI.stay[UI.sel]=true;const L2=pendingLocs();
+  if(!L2.length){UI.sel=null;refresh();toast('Alle Einheiten sind bewegt oder bleiben stehen.');return;}gotoLoc(L2[Math.max(0,Math.min(i,L2.length-1))].loc);}
+function renderNextBar(h){const nb=$('nextbar');if(!nb)return;const L=h?pendingLocs():[];
+  if(!L.length){nb.style.display='none';return;}const n=L.reduce((a,x)=>a+x.n,0);nb.style.display='flex';
+  nb.innerHTML=`<span class="nbt">Noch nicht bewegt: <b>${n} Einheit${n===1?'':'en'}</b> in <b>${L.length} Gebiet${L.length===1?'':'en'}</b></span><button data-nb="prev" aria-label="Vorherige Einheit">◀</button><button class="pri" data-nb="next">Nächste Einheit ▶</button>${UI.sel&&L.some(x=>x.loc===UI.sel)?'<button data-nb="stay">✓ Hier bleiben</button>':''}<span class="nbk">Taste N</span>`;}
 let ovPending=false;
 const IMG={};
 // Kartenbild einer Einheit. Eigene Bilder (PNG in der SVG) werden direkt als PNG geladen –
@@ -86,15 +142,24 @@ function drawLabels(ctx,vx0,vy0,vx1,vy1){
     const fs=Math.max(8.5,Math.min(15,sq/10));
     const us=byLoc[c.id]||[];
     const g={};for(const u of us){const k=u.o+'|'+u.t+'|'+(u.onT?1:0);(g[k]=g[k]||{o:u.o,t:u.t,c:!!u.onT,n:0}).n++;}
-    const items=Object.values(g).sort((a,b)=>ORDER.indexOf(a.o)-ORDER.indexOf(b.o)||UNIT_ORDER.indexOf(a.t)-UNIT_ORDER.indexOf(b.t)||a.c-b.c);
+    let items=Object.values(g).sort((a,b)=>ORDER.indexOf(a.o)-ORDER.indexOf(b.o)||UNIT_ORDER.indexOf(a.t)-UNIT_ORDER.indexOf(b.t)||a.c-b.c);
     const iw=Math.max(14,Math.min(32,sq/3.4)),ih=iw*0.6,nf=Math.max(7,iw*0.42),cw=iw+2,rh=ih+nf+1.5;
-    const cols=items.length?Math.max(1,Math.min(items.length,6,Math.floor(Math.max(cw*2,sq*1.15)/cw))):0;
+    let cols=items.length?Math.max(1,Math.min(items.length,6,Math.floor(Math.max(cw*2,sq*1.15)/cw))):0;
+    // Kampfgebiet in der Kampfbewegung: Angreifer oben (rot hinterlegt), Verteidiger darunter (blau)
+    const fight=UI.fights&&UI.fights[c.id];let split=null;
+    if(fight&&items.length){const att=items.filter(it=>it.o===cur()),def=items.filter(it=>it.o!==cur());
+      if(att.length&&def.length){cols=Math.max(1,Math.min(6,Math.max(att.length,def.length),Math.max(cols,3)));
+        const pad=(cols-att.length%cols)%cols;split={ar:Math.ceil(att.length/cols),dr:Math.ceil(def.length/cols)};items=[...att,...Array(pad).fill(null),...def];}}
     const rows=cols?Math.ceil(items.length/cols):0;
     const nameH=t.sea?fs*0.95:fs*1.15;const blockH=nameH+rows*rh;
     let y0=c.ly-blockH/2;
     labels.push({c,t,fs,y:y0+nameH/2});
-    for(let i=0;i<items.length;i++){const it=items[i];const r=Math.floor(i/cols),k=i%cols;const inRow=Math.min(cols,items.length-r*cols);
-      const x=c.lx-inRow*cw/2+k*cw+1,y=y0+nameH+r*rh;
+    if(UI.blocks)UI.blocks[c.id]={x:c.lx,y:c.ly,w:Math.max(cols*cw,fs*6),h:blockH};
+    if(split){const bw=cols*cw+6,bx=c.lx-bw/2,ya=y0+nameH-1.5;
+      ctx.fillStyle='#c8432f30';ctx.strokeStyle='#c8432fcc';ctx.lineWidth=1.2;ctx.beginPath();ctx.roundRect(bx,ya,bw,split.ar*rh+1,4);ctx.fill();ctx.stroke();
+      ctx.fillStyle='#3b67ad2a';ctx.strokeStyle='#3b67adcc';ctx.beginPath();ctx.roundRect(bx,ya+split.ar*rh+2,bw,split.dr*rh,4);ctx.fill();ctx.stroke();}
+    for(let i=0;i<items.length;i++){const it=items[i];if(!it)continue;const r=Math.floor(i/cols),k=i%cols;const rowIt=items.slice(r*cols,r*cols+cols);const inRow=rowIt.filter(Boolean).length;const kk=rowIt.slice(0,k).filter(Boolean).length;
+      const x=c.lx-inRow*cw/2+kk*cw+1,y=y0+nameH+r*rh;
       const im=unitImg(it.t,it.o);UI.icons.push({x,y,w:iw,h:ih+nf,loc:c.id,o:it.o,t:it.t,c:it.c});
       const sel=UI.sel===c.id&&it.o===cur()&&groups().some(g=>g.t===it.t&&g.cargo===it.c&&UI.pick[g.k]);
       if(sel){ctx.fillStyle='#ffe27a';ctx.strokeStyle='#8a6a10';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(x-1.5,y-1.5,iw+3,ih+nf+3,3);ctx.fill();ctx.stroke();}
@@ -141,7 +206,9 @@ function renderPanels(){
   $('bNext').textContent={purchase:'Kauf bestätigen →',combat:'Kampfbewegung beenden →',battle:'Weiter zur Nichtkampfbewegung →',noncombat:'Bewegung beenden →',mobilize:'Zug beenden →',income:'Weiter →'}[G.phase];
   $('bUndo').disabled=!h||!G.undo.length;
   $('phasebox').innerHTML=phaseHTML(h)+(h&&G.undo.length&&['combat','noncombat','mobilize'].includes(G.phase)?`<div class="sec"><h3>Rückgängig <small>${G.undo.length} Schritt${G.undo.length===1?'':'e'}</small></h3><p class="hint">Alle Züge, Beladungen und Aufstellungen dieser Phase lassen sich zurücknehmen, bis du die Phase beendest.</p><div class="btns"><button data-act="undo1">↶ Letzten Schritt</button><button class="warn" data-act="undoall">Alle zurücknehmen</button></div></div>`:'');
-  $('selbox').innerHTML=selHTML(h);
+  updFights();$('selbox').innerHTML=selHTML(h);
+  renderNextBar(h);
+  if(UI.sel!==UI._lastSel){UI._lastSel=UI.sel;if(UI.sel&&UI.fights&&UI.fights[UI.sel]){const sc=$('sidescroll');sc.scrollTop=Math.max(0,$('selbox').offsetTop-sc.offsetTop-6);}}
   const lg=$('log');const atBottom=lg.scrollHeight-lg.scrollTop-lg.clientHeight<30;
   lg.innerHTML=G.log.slice(-160).map(l=>`<div class="${l.c}"><span style="color:${(POWERS[l.p]||POWERS.N).lt}">[${l.r}·${l.p}]</span> ${esc(l.m)}</div>`).join('');
   if(atBottom)lg.scrollTop=lg.scrollHeight;
@@ -205,9 +272,11 @@ function selHTML(h){
     if(t.island)info.push('Insel');}
   else{if(t.conv)info.push('Konvoi-Zone');const cn=T._canals.filter(c=>c.a===UI.sel||c.b===UI.sel);for(const c of cn)info.push(`${c.n} (${c.need.map(n=>T[n].name).join(', ')})`);}
   s+=`<p class="hint">${info.map(esc).join(' · ')}</p>`;
+  const isFight=h&&G.phase==='combat'&&UI.fights&&UI.fights[UI.sel];
+  if(isFight)s+=fightHTML(UI.sel,UI.fights[UI.sel].kind);
   const all=G.units.filter(u=>u.loc===UI.sel);
   const owners=[...new Set(all.map(u=>u.o))];
-  for(const o of owners){const c={};for(const u of all.filter(u=>u.o===o)){const k=UT[u.t].n+(u.onT?' (an Bord)':'')+(u.dmg?' (beschädigt)':'');c[k]=(c[k]||0)+1;}
+  if(!isFight)for(const o of owners){const c={};for(const u of all.filter(u=>u.o===o)){const k=UT[u.t].n+(u.onT?' (an Bord)':'')+(u.dmg?' (beschädigt)':'');c[k]=(c[k]||0)+1;}
     s+=`<p style="margin:4px 0"><span class="chip" style="background:${POWERS[o].col};font-size:13px">${esc(POWERS[o].n)}</span> ${Object.entries(c).map(([k,n])=>`${n}× ${esc(k)}`).join(', ')}</p>`;}
   const mv=h&&(G.phase==='combat'||G.phase==='noncombat');
   const gs=mv?groups():[];
@@ -221,6 +290,22 @@ function selHTML(h){
   }
   return s+`</div>`;
 }
+function fightHTML(loc,kind){const p=cur();const o=battleOdds(loc,kind);const col=oddsCol(o);
+  const mine=G.units.filter(u=>u.loc===loc&&u.o===p&&!u.onT);const def=enemyAt(loc,p);
+  const grp={};for(const u of mine){const k=(u.org!==undefined&&u.org!==u.loc)?u.org:'_';(grp[k]=grp[k]||[]).push(u);}
+  let s=`<div class="fight"><div class="fhead"><span>${{land:'Angriff',sea:'Seeschlacht',sbr:'Bombenangriff'}[kind]}</span><b>${esc(T[loc].name)}</b></div>`;
+  if(kind!=='sbr')s+=`<div class="fodds"><div><span>Siegchance</span><b style="color:${col}">${o==null?'–':Math.round(o*100)+' %'}</b></div><span class="fbar"><i style="width:${o==null?0:Math.round(o*100)}%;background:${col}"></i></span><div><span class="fa">${mine.length} Angreifer</span><span class="fd">${def.length} Verteidiger</span></div></div>`;
+  s+=`<div class="flbl fa">Deine Angreifer</div>`;
+  for(const [k,us] of Object.entries(grp)){const back=us.filter(canReturn).length;
+    s+=`<div class="fgrp"><div class="fgh"><span>${k==='_'?'schon vor Ort':'aus <b>'+esc(T[k].name)+'</b>'} · ${us.length}</span>${k!=='_'&&back?`<button class="fx" data-act="retgrp" data-t="${k}">↩ alle zurück</button>`:''}</div>`;
+    const bt={};for(const u of us)(bt[u.t]=bt[u.t]||[]).push(u);
+    for(const t of UNIT_ORDER.filter(t=>bt[t])){const n=bt[t].length,r=bt[t].filter(canReturn).length;
+      s+=`<div class="frow"><span class="fimg">${unitSVG(t,p,44)}</span><span class="fn">${esc(UT[t].n)}</span><b>× ${n}</b>${k==='_'?'':r?`<button class="fx" data-act="ret1" data-t="${k}|${t}" aria-label="eine ${esc(UT[t].n)} zurück">−1</button><button class="fx" data-act="retall" data-t="${k}|${t}">alle</button>`:'<span class="stat" title="Geladene oder gelandete Einheiten nur über „Rückgängig“">Rückgängig</span>'}</div>`;}
+    s+=`</div>`;}
+  const dg={};for(const u of def){const k=u.o+'|'+u.t;dg[k]=(dg[k]||0)+1;}
+  s+=`<div class="flbl fd">Verteidiger</div><div class="fgrp def">${Object.entries(dg).sort((a,b)=>UNIT_ORDER.indexOf(a[0].split('|')[1])-UNIT_ORDER.indexOf(b[0].split('|')[1])).map(([k,n])=>{const [o,t]=k.split('|');return `<div class="frow"><span class="fimg">${unitSVG(t,o,44)}</span><span class="fn">${esc(UT[t].n)} <span class="stat">${esc(POWERS[o].n)}</span></span><b>× ${n}</b></div>`;}).join('')}</div>`;
+  if(mine.some(canReturn))s+=`<div class="btns"><button class="warn" data-act="retbattle" data-t="${loc}">Angriff abbrechen</button></div>`;
+  return s+`</div>`;}
 function legendHTML(){return `<p class="hint">✪ Hauptstadt · ★ Siegesstadt · ■ Industriekomplex (▌■ groß) · Einheitenbilder mit Anzahl darunter (* = an Bord eines Transporters) · gestrichelte Grenze: neutrales Land</p>`;}
 function computeHi(){
   UI.hi=new Set();
@@ -576,7 +661,12 @@ function bind(){
     if(a==='place'){UI.placing=UI.placing===t?null:t;UI.sel=null;}
     if(a==='autoplace'){aiMobilize(p);UI.placing=null;}
     refresh();save();});
+  $('nextbar').addEventListener('click',e=>{const b=e.target.closest('[data-nb]');if(!b||!isHuman())return;const a=b.dataset.nb;if(a==='next')nextUnit(1);if(a==='prev')nextUnit(-1);if(a==='stay')stayHere();});
   $('selbox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!isHuman())return;const a=b.dataset.act,t=b.dataset.t;const gs=groups();const g=gs.find(x=>x.k===t);
+    if(a&&a.startsWith('ret')){const loc=UI.sel,p=cur();let us=G.units.filter(u=>u.loc===loc&&u.o===p&&canReturn(u));
+      if(a==='retgrp')us=us.filter(u=>u.org===t);else if(a==='ret1'||a==='retall'){const [o,ty]=t.split('|');us=us.filter(u=>u.org===o&&u.t===ty);if(a==='ret1')us=us.slice(0,1);}
+      const n=returnUnits(us.map(u=>u.id));if(n){const back=[...new Set(us.map(u=>T[u.loc].name))];toast(`${n} Einheit${n===1?'':'en'} zurück nach ${back.join(', ')}`);}
+      UI.pick={};refresh();scheduleDraw();save();return;}
     if(a==='pk+'&&g)UI.pick[t]=Math.min(g.us.length,(UI.pick[t]||0)+1);
     if(a==='pk-'&&g)UI.pick[t]=Math.max(0,(UI.pick[t]||0)-1);
     if(a==='pkall'&&g)UI.pick[t]=g.us.length;
@@ -665,7 +755,7 @@ function bind(){
   wrap.addEventListener('pointerleave',()=>$('tip').style.display='none');
   wrap.addEventListener('wheel',e=>{e.preventDefault();const f=Math.exp(-Math.max(-120,Math.min(120,e.deltaY))*0.0015);setZoom(UI.zoom*f,e.clientX,e.clientY);},{passive:false});
   wrap.addEventListener('contextmenu',e=>{e.preventDefault();if(drag&&drag.moved)return;setTimeout(()=>{if(!suppress){UI.pick={};UI.placing=null;refresh();}},0);});
-  window.addEventListener('keydown',e=>{if(e.key==='Escape'){UI.pick={};UI.placing=null;UI.sel=null;refresh();}if((e.ctrlKey||e.metaKey)&&e.key==='z'&&isHuman()&&doUndo()){UI.pick={};refresh();}});
+  window.addEventListener('keydown',e=>{if((e.key==='n'||e.key==='N')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||''))&&isHuman()&&['combat','noncombat'].includes(G.phase)&&!document.querySelector('.modal.on')){nextUnit(e.shiftKey?-1:1);return;}if(e.key==='Escape'){UI.pick={};UI.placing=null;UI.sel=null;refresh();}if((e.ctrlKey||e.metaKey)&&e.key==='z'&&isHuman()&&doUndo()){UI.pick={};refresh();}});
 }
 function mapXY(e){const r=$('mapinner').getBoundingClientRect();return [(e.clientX-r.left)/UI.zoom,(e.clientY-r.top)/UI.zoom];}
 function iconAt(e){const [x,y]=mapXY(e);const hits=UI.icons.filter(h=>x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h);if(!hits.length)return null;const own=hits.filter(h=>h.o===cur());const pool=own.length?own:hits;let best=null,bd=1e9;for(const h of pool){const d=Math.hypot(x-(h.x+h.w/2),y-(h.y+h.h*0.4));if(d<bd){bd=d;best=h;}}return best;}
