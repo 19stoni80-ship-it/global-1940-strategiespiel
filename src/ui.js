@@ -93,11 +93,20 @@ function journalEntry(l){const m=l.m;let r;
   if(/gescheitert|verloren|Rückzug|abgestürzt/.test(m))return {k:'lose',t:m};
   if(l.c==='war'||/Krieg/.test(m))return {k:'war',t:m};
   return {k:'info',t:m};}
-function journalHTML(){const R=UI.logRound||G.round;const maxR=G.round;
+// Kriegstagebuch: einklappen und Höhe ziehen (wird im Browser gemerkt)
+const LOGUI_KEY='g40-logui';
+function logUI(){if(!UI.logUI){try{UI.logUI=JSON.parse(localStorage.getItem(LOGUI_KEY)||'{}');}catch(e){UI.logUI={};}}return UI.logUI;}
+function saveLogUI(){try{localStorage.setItem(LOGUI_KEY,JSON.stringify(UI.logUI||{}));}catch(e){}}
+function applyLogSize(){const lg=$('log'),L=logUI();lg.classList.toggle('col',!!L.col);$('loggrip').style.display=L.col?'none':'';
+  if(L.col||!L.h){lg.style.height='';lg.style.maxHeight='';}else{const mx=Math.max(120,$('side').clientHeight-160);lg.style.height=Math.min(L.h,mx)+'px';lg.style.maxHeight='none';}}
+function journalHTML(){if(logUI().col){const l=[...G.log].reverse().find(x=>x.c!=='round');
+    const e=l?journalEntry(l):null;
+    return `<div class="jhead jcol"><b>Kriegstagebuch</b>${e?`<span class="jlast">${jic(e.k,14)}<span>${esc(e.t)}</span>${markSVG(l.p,16)}</span>`:'<span class="jlast"></span>'}<button data-j="col" aria-label="Kriegstagebuch aufklappen" title="Aufklappen">▴</button></div>`;}
+  const R=UI.logRound||G.round;const maxR=G.round;
   const es=G.log.filter(l=>l.r===R&&l.c!=='round');
   const by=[];const idx={};let prev=null;for(const l of es){if(prev&&prev.p===l.p&&prev.m===l.m)continue;prev=l;if(!(l.p in idx)){idx[l.p]=by.length;by.push({p:l.p,es:[]});}by[idx[l.p]].es.push(journalEntry(l));}
   by.reverse();UI.logOpen=UI.logOpen||{};
-  let h=`<div class="jhead"><b>Kriegstagebuch</b><span class="jnav"><button data-j="prev" ${R<=1?'disabled':''} aria-label="Runde davor">◀</button><span>Runde ${R}</span><button data-j="next" ${R>=maxR?'disabled':''} aria-label="Runde danach">▶</button></span></div>`;
+  let h=`<div class="jhead"><b>Kriegstagebuch</b><span class="jnav"><button data-j="prev" ${R<=1?'disabled':''} aria-label="Runde davor">◀</button><span>Runde ${R}</span><button data-j="next" ${R>=maxR?'disabled':''} aria-label="Runde danach">▶</button><button data-j="col" aria-label="Kriegstagebuch einklappen" title="Einklappen">▾</button></span></div>`;
   if(!by.length)h+=`<p class="hint" style="margin:6px 0">Noch keine Ereignisse in dieser Runde.</p>`;
   for(const g of by){const P=POWERS[g.p]||POWERS.N;const now=R===G.round&&g.p===cur();const key=R+'|'+g.p;const open=key in UI.logOpen?UI.logOpen[key]:now;
     const buy=g.es.filter(e=>e.k==='buy').reduce((a,e)=>a+e.v,0),inc=g.es.filter(e=>e.k==='inc').reduce((a,e)=>a+e.v,0);
@@ -257,7 +266,7 @@ function renderPanels(){
   updFights();$('selbox').innerHTML=selHTML(h);
   renderNextBar(h);
   if(UI.sel!==UI._lastSel){UI._lastSel=UI.sel;if(UI.sel&&UI.fights&&UI.fights[UI.sel]){const sc=$('sidescroll');sc.scrollTop=Math.max(0,$('selbox').offsetTop-sc.offsetTop-6);}}
-  const lg=$('log');if(UI._logR!==G.round){UI._logR=G.round;UI.logRound=G.round;}const st=lg.scrollTop;lg.innerHTML=journalHTML();lg.scrollTop=st;
+  const lg=$('log');if(UI._logR!==G.round){UI._logR=G.round;UI.logRound=G.round;}const st=lg.scrollTop;lg.innerHTML=journalHTML();applyLogSize();lg.scrollTop=st;
 }
 function phaseHTML(h){
   const p=cur();
@@ -714,7 +723,14 @@ function bind(){
   $('log').addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(!b)return;const a=b.dataset.j;
     if(a==='tog'){UI.logOpen=UI.logOpen||{};const k=b.dataset.k;const now=b.getAttribute('aria-expanded')==='true';UI.logOpen[k]=!now;}
     if(a==='prev')UI.logRound=Math.max(1,(UI.logRound||G.round)-1);if(a==='next')UI.logRound=Math.min(G.round,(UI.logRound||G.round)+1);
-    $('log').innerHTML=journalHTML();});
+    if(a==='col'){const L=logUI();L.col=!L.col;saveLogUI();}
+    $('log').innerHTML=journalHTML();applyLogSize();});
+  {const gp=$('loggrip');let dr=null;
+    gp.addEventListener('pointerdown',e=>{dr={y:e.clientY,h:$('log').getBoundingClientRect().height};gp.setPointerCapture(e.pointerId);gp.classList.add('on');e.preventDefault();});
+    gp.addEventListener('pointermove',e=>{if(!dr)return;const L=logUI();L.h=Math.round(Math.max(70,dr.h+(dr.y-e.clientY)));applyLogSize();});
+    const end=()=>{if(!dr)return;dr=null;gp.classList.remove('on');saveLogUI();};gp.addEventListener('pointerup',end);gp.addEventListener('pointercancel',end);
+    gp.addEventListener('dblclick',()=>{const L=logUI();delete L.h;saveLogUI();applyLogSize();});
+    window.addEventListener('resize',()=>applyLogSize());}
   $('nextbar').addEventListener('click',e=>{const b=e.target.closest('[data-nb]');if(!b||!isHuman())return;const a=b.dataset.nb;if(a==='next')nextUnit(1);if(a==='prev')nextUnit(-1);if(a==='stay')stayHere();});
   $('selbox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!isHuman())return;const a=b.dataset.act,t=b.dataset.t;const gs=groups();const g=gs.find(x=>x.k===t);
     if(a&&a.startsWith('ret')){const loc=UI.sel,p=cur();let us=G.units.filter(u=>u.loc===loc&&u.o===p&&canReturn(u));

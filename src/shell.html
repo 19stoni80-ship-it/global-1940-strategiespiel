@@ -206,6 +206,16 @@ main{position:relative}
 .jar{color:var(--mute);width:12px}
 .jbody{border-top:1px solid #2c3530;padding:4px 8px 6px}
 .jrow{display:flex;gap:8px;align-items:flex-start;padding:4px 0;font-size:13.5px}.jrow svg{margin-top:1px}.jrow b{font-weight:600}.jrow small{display:block;color:var(--mute);font-size:12px}
+
+#loggrip{flex:none;height:9px;cursor:ns-resize;border-top:1px solid var(--line);background:#161c18;position:relative;touch-action:none}
+#loggrip::after{content:"";position:absolute;left:50%;top:3px;width:38px;height:3px;margin-left:-19px;border-radius:2px;background:#4a564f}
+#loggrip:hover::after,#loggrip.on::after{background:var(--acc)}
+#log.col{min-height:0;max-height:none;padding:6px 12px;overflow:hidden}
+#loggrip+#log{border-top:0}
+.jhead.jcol{margin:0;gap:8px}.jcol b{flex:none}
+.jlast{flex:1;min-width:0;display:flex;align-items:center;gap:6px;font-size:13px;color:#cfcab9;overflow:hidden}.jlast>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.jhead button[data-j="col"]{min-height:26px;padding:0 8px;font-size:13px}
+@media(max-width:900px){#loggrip{display:none!important}}
 </style>
 </head>
 <body>
@@ -223,7 +233,7 @@ main{position:relative}
  <div id="order"></div>
  <main>
   <div id="mapwrap"><div id="mapinner"><canvas id="base"></canvas><canvas id="ov"></canvas></div></div><div id="nextbar" class="nextbar" style="display:none"></div>
-  <aside id="side"><div id="sidescroll"><div id="phasebox"></div><div id="selbox"></div></div><div id="log"></div></aside>
+  <aside id="side"><div id="sidescroll"><div id="phasebox"></div><div id="selbox"></div></div><div id="loggrip" title="Ziehen ändert die Höhe · Doppelklick: Standardhöhe" aria-hidden="true"></div><div id="log"></div></aside>
  </main>
 </div>
 <div id="tip"></div>
