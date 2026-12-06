@@ -174,6 +174,14 @@ main{position:relative}
 .nextbar{position:absolute;left:calc((100% - 370px)/2);bottom:16px;transform:translateX(-50%);z-index:20;align-items:center;gap:8px;background:#141a16f2;border:1px solid var(--acc);border-radius:12px;padding:8px 10px;box-shadow:0 10px 30px #000b;max-width:calc(100% - 400px);flex-wrap:wrap}
 .nextbar .nbt{font-size:14px;color:#cfcab9;padding:0 4px}.nextbar .nbt b{color:var(--ink)}.nextbar .nbk{font-size:12px;color:var(--mute)}
 .nextbar button{min-height:36px}
+
+.fightbar{position:absolute;left:calc((100% - 370px)/2);top:10px;transform:translateX(-50%);z-index:20;align-items:center;gap:6px;background:#141a16ee;border:1px solid #ffffff22;border-radius:12px;padding:6px 8px;box-shadow:0 8px 24px #0009;max-width:calc(100% - 390px);width:max-content;flex-wrap:wrap;justify-content:center}
+.fightbar .fbt{font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;padding:0 4px}
+.fightbar .fchip{display:flex;align-items:center;gap:5px;min-height:30px;padding:2px 8px 2px 3px;font-size:14px;border-radius:999px;border:1px solid #ffffff2a;background:#ffffff0d;color:var(--ink)}
+.fightbar .fchip .fdot{background:var(--c);color:#fff;font-weight:800;border-radius:999px;padding:1px 7px;font-size:13px}
+.fightbar .fchip small{color:#cfcab9;font-size:13px}.fightbar .fchip.on{border-color:#ffd36a;background:#ffd36a22;box-shadow:0 0 0 1px #ffd36a}
+.fightbar .fall{min-height:32px;border-radius:999px;font-size:13px}.fightbar .fall.on{border-color:#ffd36a;color:#ffd36a}
+@media(max-width:900px){.fightbar{left:50%;max-width:calc(100% - 20px)}}
 @media(max-width:900px){.nextbar{left:50%;bottom:auto;top:calc(62vh - 70px);max-width:calc(100% - 20px)}}
 .fight{margin:10px 0;border:1px solid #6b3a30;border-radius:10px;padding:10px;background:#221b18}
 .fhead{display:flex;align-items:baseline;gap:8px}.fhead span{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#ff9c86}.fhead b{font-size:20px}
@@ -232,7 +240,7 @@ main{position:relative}
  </header>
  <div id="order"></div>
  <main>
-  <div id="mapwrap"><div id="mapinner"><canvas id="base"></canvas><canvas id="ov"></canvas></div></div><div id="nextbar" class="nextbar" style="display:none"></div>
+  <div id="mapwrap"><div id="mapinner"><canvas id="base"></canvas><canvas id="ov"></canvas></div></div><div id="nextbar" class="nextbar" style="display:none"></div><div id="fightbar" class="fightbar" style="display:none"></div>
   <aside id="side"><div id="sidescroll"><div id="phasebox"></div><div id="selbox"></div></div><div id="loggrip" title="Ziehen ändert die Höhe · Doppelklick: Standardhöhe" aria-hidden="true"></div><div id="log"></div></aside>
  </main>
 </div>

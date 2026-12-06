@@ -1,15 +1,17 @@
 // ===== Kartengenerator v2: Landmaske aus Polygonen, Voronoi pro Landmasse =====
 function buildMap(D, PX){
-  const LONSEG=[[-130,-60,0.75],[-60,-20,0.6],[-20,60,2.0],[60,100,1.0],[100,150,1.45],[150,230,0.75]];
+  // Kartenrand wie beim echten Spielbrett: Naht durch Nordamerika – Westküste, Westkanada und ein Teil Mexikos liegen rechts neben dem Pazifik
+  const L0=-105,L1=L0+360;
+  const LONSEG=[[L0,-60,0.75],[-60,-20,0.6],[-20,60,2.0],[60,100,1.0],[100,150,1.45],[150,L1,0.75]];
   const LATSEG=[[80,70,0.7],[70,25,1.5],[25,-10,1.1],[-10,-50,0.8]];
   const segX=[];{let u=0;for(const [a,b,w] of LONSEG){segX.push([a,b,w,u]);u+=(b-a)*w;}}
   const segY=[];{let u=0;for(const [a,b,w] of LATSEG){segY.push([a,b,w,u]);u+=(a-b)*w;}}
   const projX=lon=>{for(const [a,b,w,u] of segX)if(lon<=b)return (u+(Math.max(lon,a)-a)*w)*PX;const s=segX[segX.length-1];return (s[3]+(lon-s[0])*s[2])*PX;};
-  const projXu=lon=>{if(lon<-130)return projX(lon+360);if(lon>230)return projX(lon-360);return projX(lon);};
+  const projXu=lon=>{if(lon<L0)return projX(lon+360);if(lon>L1)return projX(lon-360);return projX(lon);};
   const projY=lat=>{for(const [a,b,w,u] of segY)if(lat>=b)return (u+(a-Math.min(lat,a))*w)*PX;const s=segY[segY.length-1];return (s[3]+(s[0]-lat)*s[2])*PX;};
-  const W=Math.round(projX(230)), H=Math.round(projY(-50));
-  // projX für Werte außerhalb [-130,230] (Wiederholungen der Polygone)
-  const pX=(lon,off)=>{const l=lon+off;if(l<-130)return projX(-130)-( -130-l)*0.75*PX;if(l>230)return projX(230)+(l-230)*0.75*PX;return projX(l);};
+  const W=Math.round(projX(L1)), H=Math.round(projY(-50));
+  // projX für Werte außerhalb [L0,L1] (Wiederholungen der Polygone)
+  const pX=(lon,off)=>{const l=lon+off;if(l<L0)return projX(L0)-(L0-l)*0.75*PX;if(l>L1)return projX(L1)+(l-L1)*0.75*PX;return projX(l);};
   const mask=new Int16Array(W*H).fill(-1); // >=0 Polygon, -1 Wasser
   const lakeOf=new Int16Array(W*H).fill(-1);
   function fill(xs,ys,fn){
@@ -58,7 +60,11 @@ function buildMap(D, PX){
   const own=new Int16Array(W*H);
   const A=0.9*PX;
   const dist=(x,y,c)=>{let dx=Math.abs(x-c.x);if(dx>W/2)dx=W-dx;const dy=y-c.y;return (dx*dx+dy*dy)*c.w*c.w;};
-  for(let y=0;y<H;y++){const v=y/PX;for(let x=0;x<W;x++){const p=y*W+x;const u=x/PX;
+  // Landgebiete wachsen nicht über den Kartenrand (sonst klebt ein Streifen am anderen Rand) – außer Mexiko, das wie auf dem Brett geteilt ist
+  const WRAPLAND=new Set(['mex']);
+  const distL=(x,y,c)=>{if(WRAPLAND.has(c.id))return dist(x,y,c);const dx=x-c.x,dy=y-c.y;return (dx*dx+dy*dy)*c.w*c.w;};
+  const NOFF=Math.round((L0+130)*0.75*PX); // Rauschen wie bei der alten Naht (-130°), damit die Grenzen gleich bleiben
+  for(let y=0;y<H;y++){const v=y/PX;for(let x=0;x<W;x++){const p=y*W+x;const u=((x+NOFF)%W)/PX;
     const wx=x+A*(Math.sin(v*0.35+Math.sin(u*0.12))+0.6*Math.sin(u*0.55+v*0.21));
     const wy=y+A*(Math.sin(u*0.31+1.7+Math.cos(v*0.15))+0.6*Math.sin(v*0.5-u*0.27));
     const m=mask[p];let best=-1,bd=Infinity;
@@ -67,7 +73,7 @@ function buildMap(D, PX){
       else for(const i of seaIdx){const d=dist(wx,wy,cells[i]);if(d<bd){bd=d;best=i;}}
     }else{
       const ss=seedsOf[m];
-      if(ss&&ss.length){if(ss.length===1)best=ss[0];else for(const i of ss){const d=dist(wx,wy,cells[i]);if(d<bd){bd=d;best=i;}}}
+      if(ss&&ss.length){if(ss.length===1)best=ss[0];else for(const i of ss){const d=distL(wx,wy,cells[i]);if(d<bd){bd=d;best=i;}}}
       else{const tag=m<polys.length?polys[m].tag:dotPoly[m];if(tag!==undefined&&idx[tag]!==undefined)best=idx[tag];
         else{for(const c of cells){if(c.sea||c.lake)continue;const d=dist(x,y,c);if(d<bd){bd=d;best=c.i;}}}}
     }
