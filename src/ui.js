@@ -426,11 +426,17 @@ function showMenu(mode){
   if(mode==='win'){m.innerHTML=`<h2>${G.winner==='X'?'Sieg der Achsenmächte':'Sieg der Alliierten'}</h2><p>${G.winner==='X'?'Die Achse hält genug Siegesstädte und eine eigene Hauptstadt.':'Berlin, Rom und Tokio sind in alliierter Hand.'} Nach ${G.round} Runden.</p><div class="btns"><button class="pri" data-mact="cont">Weiterspielen</button><button data-mact="setup">Neues Spiel</button></div>`;return;}
   if(mode==='setup'){
     const has=hasLocal()||!!SRV.auto;
-    m.innerHTML=`<h2>Neues Spiel</h2><p class="hint">Wähle, welche Mächte du selbst steuerst. Alle anderen übernimmt die KI. Mehrere Menschen spielen abwechselnd am selben Gerät.</p>
-    <div class="btns"><button data-preset="X">Ich spiele die Achse</button><button data-preset="A">Ich spiele die Alliierten</button><button data-preset="all">Alle Mächte selbst</button><button data-preset="none">Nur zuschauen (KI gegen KI)</button></div>
-    <table class="setup">${ORDER.map(p=>`<tr><td>${chip(p)}</td><td class="stat">${POWERS[p].side==='X'?'Achse':'Alliierte'}</td><td><select id="pl_${p}"><option value="human">Mensch</option><option value="ai">KI</option></select></td></tr>`).join('')}</table>
-    <div class="btns"><button class="pri" data-mact="start">Spiel starten</button>${has?'<button data-mact="resume">Gespeichertes Spiel fortsetzen</button>':''}<button data-mact="slots">Spielstand laden …</button><button data-mact="help">Spielregeln</button></div>${accountHTML()}`;
-    const pre=mode2preset;setPreset(pre);return;}
+    if(!UI.setupPl)setPreset(mode2preset);
+    $('menubox').classList.add('wide');
+    const card=p=>`<button type="button" class="pwc" data-pw="${p}" style="--c:${POWERS[p].col}">${markSVG(p,40)}<span class="pwt"><b>${esc(POWERS[p].n)}</b><small>${START_IPC[p]} IPC · ${CAPITAL[p]?'Hauptstadt '+esc(CAP_NAME[p]):'ohne Hauptstadt'}</small></span><span class="pwa"></span></button>`;
+    m.innerHTML=`<div class="suhead"><div><h2>Neues Spiel</h2><p class="hint">Klicke auf eine Macht, um sie selbst zu führen. Ein zweiter Klick übergibt sie wieder dem Computer.</p></div>
+    <div class="sulegend"><span>${AVA_H}Mensch</span><span>${AVA_C}Computer</span></div></div>
+    <div class="btns"><button data-preset="X">Ich spiele die Achse</button><button data-preset="A">Ich spiele die Alliierten</button><button data-preset="all">Alle Mächte selbst</button><button data-preset="none">Nur zuschauen</button></div>
+    <div class="sides"><section class="sidebox"><h3>Achse <small id="suX"></small></h3><div class="pwlist">${ORDER.filter(p=>POWERS[p].side==='X').map(card).join('')}</div></section>
+    <section class="sidebox"><h3>Alliierte <small id="suA"></small></h3><div class="pwlist two">${ORDER.filter(p=>POWERS[p].side==='A').map(card).join('')}</div></section></div>
+    <div class="sufoot"><p id="suSum"></p><div class="btns"><button data-mact="slots">Spielstand laden …</button>${has?'<button data-mact="resume">Gespeichertes Spiel fortsetzen</button>':''}<button data-mact="help">Spielregeln</button><button class="pri" data-mact="start">Spiel starten</button></div></div>${accountHTML()}`;
+    renderSetup();return;}
+  $('menubox').classList.remove('wide');
   if(mode==='help'){m.innerHTML=HELP+`<div class="btns"><button class="pri" data-mact="close">Schließen</button></div>`;return;}
   if(mode==='io'){m.innerHTML=`<h2>Spielstand übertragen</h2><p class="hint">Kopiere den Text, um das Spiel auf einem anderen Gerät fortzusetzen, oder füge einen Spielstand ein.</p><textarea id="ioText">${esc(JSON.stringify({...G,undo:[]}))}</textarea><div class="btns"><button data-mact="copy">Kopieren</button><button data-mact="import">Eingefügten Stand laden</button><button data-mact="close">Schließen</button></div>`;return;}
   m.innerHTML=`<h2>Menü</h2>
@@ -441,7 +447,18 @@ function showMenu(mode){
   $('speed').value=String(UI.speed);
 }
 let mode2preset='X';
-function setPreset(pr){for(const p of ORDER){const s=$('pl_'+p);if(!s)continue;s.value=pr==='all'?'human':pr==='none'?'ai':(POWERS[p].side===pr?'human':'ai');}}
+const START_IPC={G:30,R:37,J:26,U:52,C:12,B:45,I:10,A:10,F:19};
+const CAP_NAME={G:'Berlin',R:'Moskau',J:'Tokio',U:'Washington',B:'London',I:'Rom',A:'Sydney',F:'Paris'};
+const AVA_H='<i class="ava h" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 8.2c0-3 2.4-5.2 5.4-5.2s5.4 2.2 5.4 5.2H6.6z"/><rect x="5.6" y="8" width="12.8" height="1.6" rx=".8"/><circle cx="12" cy="12" r="3.3"/><path d="M4 21.5c.7-4.3 4-6.4 8-6.4s7.3 2.1 8 6.4z"/></svg></i>';
+const AVA_C='<i class="ava c" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><circle cx="9" cy="10" r="1.1" fill="currentColor"/><circle cx="15" cy="10" r="1.1" fill="currentColor"/></svg></i>';
+function setPreset(pr){UI.setupPl={};for(const p of ORDER)UI.setupPl[p]=pr==='all'?'human':pr==='none'?'ai':(POWERS[p].side===pr?'human':'ai');renderSetup();}
+function renderSetup(){const pl=UI.setupPl;if(!pl)return;
+  for(const b of document.querySelectorAll('#menubox .pwc')){const p=b.dataset.pw,h=pl[p]==='human';b.classList.toggle('on',h);b.setAttribute('aria-pressed',h?'true':'false');
+    b.setAttribute('aria-label',POWERS[p].n+': '+(h?'Mensch':'Computer')+' – klicken zum Wechseln');b.querySelector('.pwa').innerHTML=(h?AVA_H:AVA_C)+'<em>'+(h?'Mensch':'Computer')+'</em>';}
+  const cnt=sd=>{const all=ORDER.filter(p=>POWERS[p].side===sd),n=all.filter(p=>pl[p]==='human').length;return n?n+' von '+all.length+' selbst':'alle Computer';};
+  if($('suX'))$('suX').textContent=cnt('X');if($('suA'))$('suA').textContent=cnt('A');
+  const hum=ORDER.filter(p=>pl[p]==='human').map(p=>POWERS[p].n);
+  if($('suSum'))$('suSum').textContent=!hum.length?'Alle Mächte spielt der Computer – du schaust zu.':hum.length===ORDER.length?'Du führst alle neun Mächte. Mehrere Menschen ziehen abwechselnd am selben Gerät.':'Du führst: '+hum.join(', ')+'. Den Rest übernimmt der Computer.';}
 // ---------- Spielserver: Anmeldung, Spielstände (5 Plätze + Autosave), Versionsprüfung ----------
 const SRV={on:false,user:null,last:0,busy:false,turnKey:'',auto:null};const BUILD='__BUILD__';const SLOTS=5;
 const LKEY=()=>SAVEKEY+(SRV.user?'_'+SRV.user.username:'');
@@ -561,13 +578,14 @@ function bind(){
     renderBuy();renderPanels();});
   $('menubox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.preset){setPreset(b.dataset.preset);return;}
+    if(b.dataset.pw){const p=b.dataset.pw;UI.setupPl[p]=UI.setupPl[p]==='human'?'ai':'human';renderSetup();return;}
     const a=b.dataset.mact;
     if(a==='close'){$('mMenu').classList.remove('on');runAI();}
     if(a==='cont'){G.winnerPause=false;$('mMenu').classList.remove('on');runAI();}
     if(a==='setup')showMenu('setup');
     if(a==='help')showMenu('help');
     if(a==='io')showMenu('io');
-    if(a==='start'){const pl={};for(const p of ORDER)pl[p]=$('pl_'+p).value;startNew(pl);}
+    if(a==='start'){const pl={...UI.setupPl};startNew(pl);}
     if(a==='resume'){loadSaved().then(ok=>{if(ok){UI.winShown=!!G.winner;$('mMenu').classList.remove('on');afterChange();}else toast('Kein gespeicherter Stand gefunden.');});}
     if(a==='slots')showSlots();
     if(a==='menu')showMenu('menu');
