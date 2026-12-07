@@ -512,6 +512,24 @@ function aiRockets(p){const val={ic:3,ab:1,nb:1};
   for(const o of rocketOpts(p)){const best=o.tg.slice().sort((a,b)=>(val[b.k]*(G.fac[b.t].ic==='major'&&b.k==='ic'?2:1)*(T[b.t].ipc+1))-(val[a.k]*(G.fac[a.t].ic==='major'&&a.k==='ic'?2:1)*(T[a.t].ipc+1)))[0];
     if(best)fireRocket(o.base,best.t,best.k);}
   G.rocketsDone=true;}
+// Vorschau für den Hinweis vor der Kampfphase: Welche feindlichen Einheiten können noch eingreifen?
+// (Alarmstart in Seezonen, Kamikaze in Japans Heimatgewässern, Abfangjäger bei Bombenangriffen) – ohne Nebenwirkungen
+function interveneInfo(p=cur()){const out=[];const plans=planBattles(p);
+  const zones=new Set(plans.filter(b=>b.kind==='sea').map(b=>b.loc));for(const u of G.units)if(u.o===p&&u.amph)zones.add(u.amph);
+  for(const z of zones){const add=[],src=[];
+    for(const n of T[z].adj){if(T[n].sea||!abOk(n))continue;const c=G.ctrl[n];if(!c||c==='N'||!atWar(p,c))continue;
+      const us=G.units.filter(u=>u.loc===n&&(u.t==='ftr'||u.t==='tac')&&!u.onT&&allied(u.o,c)&&atWar(p,u.o)).sort((a,b)=>(a.t==='ftr'?0:1)-(b.t==='ftr'?0:1)).slice(0,3);
+      if(us.length){add.push(...us);src.push(`${us.length} aus ${T[n].name}`);}}
+    const kam=(G.kami&&atWar('J',p)&&side(p)==='A'&&G.ctrl.jap==='J'&&KAMI.has(z))?Math.min(G.kami,G.units.filter(u=>u.loc===z&&u.o===p&&KAMI_ORDER[u.t]!=null&&!u.onT).length):0;
+    if(!add.length&&!kam)continue;
+    const A=G.units.filter(u=>u.loc===z&&u.o===p&&!u.onT&&(isSeaU(u)||isAir(u))),D=G.units.filter(u=>u.loc===z&&atWar(p,u.o)&&!u.onT);
+    const p0=D.length?simBattle(A,D,'sea',200).p:1,p1=add.length?simBattle(A,D.concat(add),'sea',200).p:null;
+    const lines=[];if(add.length){const nf=add.filter(u=>u.t==='ftr').length,nt=add.length-nf;lines.push({k:'air',t:`bis ${add.length} ${nt&&nf?'Flugzeuge':nf?(nf>1?'Jäger':'Jäger'):'Takt. Bomber'} per Alarmstart (${src.join(', ')})`});}
+    if(kam)lines.push({k:'kami',t:`bis ${kam} Kamikaze-Angriffe auf deine Kriegsschiffe (Japan hat noch ${G.kami} Marken)`});
+    const land=plans.some(b=>b.loc===z)?null:'Landung';out.push({loc:z,kind:land||'Seeschlacht',lines,p0,p1,bases:[...new Set(add.map(u=>u.loc))]});}
+  for(const b of plans){if(b.kind!=='sbr')continue;const D=G.units.filter(u=>u.loc===b.loc&&u.t==='ftr'&&atWar(p,u.o));if(!D.length)continue;
+    out.push({loc:b.loc,kind:'Bombenangriff',lines:[{k:'intc',t:`${D.length} Abfangjäger im Gebiet`}],p0:null,p1:null});}
+  return out;}
 // Alarmstart (Scramble): bis zu 3 Jäger/Takt. Bomber je einsatzbereiter Luftwaffenbasis verteidigen eine angrenzende Seezone,
 // in der angegriffen wird (Seeschlacht oder Landungsangriff von dort aus).
 function scrambleOpts(){const p=cur();const zones=new Set();
