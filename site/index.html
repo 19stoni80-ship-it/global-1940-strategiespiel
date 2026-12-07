@@ -496,7 +496,7 @@ footer a{color:rgba(243,238,224,.8)}
             <li><i>2</i><b>Kampfbewegung</b><span>Alle Bewegungen, die in einen Kampf führen: in feindliche Gebiete und Seezonen, Landungen von See aus, Bombenangriffe. Hier erklärst du auch den Krieg.</span></li>
             <li><i>3</i><b>Kämpfe</b><span>Erst Bombenangriffe auf Fabriken, dann Seeschlachten, dann Landschlachten. Jede Schlacht wird einzeln ausgewürfelt.</span></li>
             <li><i>4</i><b>Nichtkampfbewegung</b><span>Truppen verlegen, die noch nicht gezogen haben, und Flugzeuge sicher landen – auf eigenem oder verbündetem Gebiet oder auf einem Flugzeugträger.</span></li>
-            <li><i>5</i><b>Aufstellen</b><span>Gekaufte Einheiten erscheinen an deinen Industriekomplexen: groß bis 10, klein bis 3 Einheiten, jeweils minus Schaden. Schiffe kommen in eine angrenzende Seezone. <b>China</b> hat keine Fabriken: Es stellt bis zu 3 Einheiten in jedem eigenen chinesischen Gebiet auf.</span></li>
+            <li><i>5</i><b>Aufstellen</b><span>Gekaufte Einheiten erscheinen an deinen Industriekomplexen: groß bis 10, klein bis 3 Einheiten, jeweils minus Schaden. Schiffe kommen in eine angrenzende Seezone, neue Jäger und Taktische Bomber auf Wunsch direkt auf einen Flugzeugträger dort. <b>China</b> hat keine Fabriken: Es stellt bis zu 3 Einheiten in jedem eigenen chinesischen Gebiet auf.</span></li>
             <li><i>6</i><b>Einkommen</b><span>Wert aller deiner Gebiete plus erfüllte Nationalziele, minus Verluste durch feindliche Konvoi-Angriffe.</span></li>
           </ol>
         </article>
@@ -725,8 +725,8 @@ footer a{color:rgba(243,238,224,.8)}
           <ul class="std">
             <li>Schiffe ziehen 2 Seezonen weit, mit Marinebasis 3. Feindliche Kriegsschiffe stoppen die Bewegung.</li>
             <li><b>Kanäle und Meerengen</b> – Gibraltar, Suez, Panama, Dänische Meerengen und Bosporus – sind nur offen, wenn deine Seite die angrenzenden Landgebiete hält.</li>
-            <li><b>Transporter</b> fassen 2 Einheiten, davon höchstens eine, die keine Infanterie ist: 2 × Infanterie, oder Infanterie plus Artillerie, Panzer, Mech. Infanterie oder Flak.</li>
-            <li>Laden und Entladen kostet keine Bewegung, aber eine Einheit, die an Land gegangen ist, kann sich in der folgenden Schlacht nicht zurückziehen.</li>
+            <li><b>Transporter</b> fassen 2 Einheiten, davon höchstens eine, die keine Infanterie ist: 2 × Infanterie, oder Infanterie plus Artillerie, Panzer, Mech. Infanterie oder Flak. Auch Truppen verbündeter Mächte dürfen mitfahren: Sie steigen in ihrem eigenen Zug ein, der Transporter fährt im Zug seines Besitzers, und ausgestiegen wird wieder im Zug der Truppen.</li>
+            <li>Laden und Entladen kostet keine Bewegung, aber eine Einheit, die an Land gegangen ist, kann sich in der folgenden Schlacht nicht zurückziehen. Flugzeuge und Truppen, die über Land mitangreifen, dürfen dagegen zurückweichen – die gelandeten Truppen kämpfen dann allein weiter.</li>
           </ul>
         </article>
 
@@ -753,8 +753,9 @@ footer a{color:rgba(243,238,224,.8)}
             <li><b>Artillerie</b> hebt je eine Infanterie oder Mech. Infanterie im Angriff von 1 auf 2.</li>
             <li><b>Taktische Bomber</b> greifen mit 4 an, wenn ein Jäger oder Panzer mitkämpft.</li>
             <li><b>U-Boote</b> schießen zuerst und ohne Gegenfeuer, solange der Gegner keinen Zerstörer hat. Sie treffen keine Flugzeuge, und Flugzeuge treffen sie nur, wenn ein eigener Zerstörer dabei ist. Ohne feindlichen Zerstörer dürfen U-Boote vor jeder Runde <b>abtauchen</b>: Sie verlassen die Schlacht unversehrt und bleiben in der Seezone.</li>
-            <li><b>Schlachtschiffe und Flugzeugträger</b> halten zwei Treffer aus. Beschädigte Schiffe werden in einer Seezone neben einer eigenen Marinebasis repariert.</li>
+            <li><b>Schlachtschiffe und Flugzeugträger</b> halten zwei Treffer aus. Beschädigte Schiffe werden in einer Seezone neben einer eigenen Marinebasis repariert. Auf einem beschädigten Träger können keine Flugzeuge starten oder landen.</li>
             <li><b>Transporter</b> zählen im Kampf nicht. Bleiben sie ohne Schutz zurück, werden sie versenkt.</li>
+            <li><b>Nur U-Boote und Transporter:</b> Liegen in einer Seezone nur feindliche U-Boote und Transporter, musst du sie nicht angreifen („Nicht angreifen“). Eine Landung von dort ist dann trotzdem möglich.</li>
             <li><b>Bombenangriffe:</b> Greifen nur Flugzeuge ein Gebiet mit Anlagen an, ist das ein Bombenangriff (du kannst stattdessen die Truppen angreifen). Strategische Bomber treffen einen Industriekomplex oder eine Basis (W6+2 Schaden), taktische Bomber nur Basen (W6). Zuerst eine Runde Luftkampf: Begleitjäger und Bomber treffen bei 1, Abfangjäger des Verteidigers bei 2 – der Verteidiger entscheidet, wie viele seiner Jäger aufsteigen. Danach schießt die Flak der Anlage auf jeden Bomber (Treffer bei 1). Basen halten höchstens 6 Schaden aus und fallen ab 3 Schaden aus – bis sie repariert sind (1 IPC je Punkt).</li>
             <li><b>Alarmstart:</b> Greift der Gegner in einer Seezone an – mit Schiffen oder mit einer Landung von dort –, dürfen bis zu 3 Jäger oder taktische Bomber von einer angrenzenden, einsatzbereiten Luftwaffenbasis aufsteigen und mitverteidigen. Danach kehren sie zurück.</li>
             <li><b>Kamikaze:</b> Japan hat 6 Kamikaze-Marken für seine Heimatgewässer (Japanisches Meer, Gelbes und Ostchinesisches Meer, Gewässer um Iwo Jima und die Marianen, Philippinensee). Greift dort ein Gegner an, kann jede Marke vor der Schlacht ein Kriegsschiff deiner Wahl treffen (bei 1–2). Verbrauchte Marken sind weg.</li>
@@ -780,6 +781,7 @@ footer a{color:rgba(243,238,224,.8)}
           <ul>
             <li><b>Pro-alliiert</b> (Jugoslawien, Griechenland, Persien, Nordwest-Persien, Brasilien, Irland) und <b>pro-Achse</b> (Bulgarien, Finnland, Siam): Die befreundete Seite darf sie nicht angreifen, aber in der Nichtkampfbewegung mit einer Landeinheit einmarschieren – dann gehören ihr Land, Einkommen und die ganze Armee. Das geht nur für Mächte, die im Krieg sind; China nie. Greift die Gegenseite an, schließt sich das Land sofort der befreundeten Seite an.</li>
             <li><b>Streng neutral</b> (alle übrigen, z. B. Spanien, Schweden, Schweiz, Türkei): Jede Macht im Krieg darf angreifen – aber dann werden <b>alle anderen streng neutralen Länder</b> zu Freunden der Gegenseite, die sie kampflos samt Armee übernehmen kann.</li>
+            <li><b>Mongolei</b> (streng neutral, mit Beistandspakt): Greift Japan ein sowjetisches Gebiet an der Grenze zur Mongolei oder Amur an, schließt sich die Mongolei am Ende von Japans Kampfphase samt Armee der Sowjetunion an. Greift aber die Sowjetunion Korea, die Mandschurei oder ein japanisches Grenzgebiet zur Mongolei an, bleibt sie für immer neutral.</li>
             <li><b>Gelingt</b> ein Angriff, gehört das Land dem Angreifer. <b>Scheitert</b> er, bleiben die Überlebenden stehen; das Land gehört dann zur Gegenseite des Angreifers und kann von ihr kampflos übernommen werden.</li>
             <li>Neutrale Länder darf man nicht durchqueren und nicht überfliegen (erst nach einem Angriff). Krieg erklären muss man ihnen nicht.</li>
           </ul>
@@ -802,12 +804,16 @@ footer a{color:rgba(243,238,224,.8)}
 <tr><td><span class="pchip" style="--c:#3b67ad"><img src="img/maechte/F.png" alt="" width="24" height="24">Frankreich</span></td><td>Alliierte</td><td>Paris</td><td class="num">19</td><td class="num">20</td><td><ul class="obj"><li>keine (der Befreiungsbonus des Brettspiels entfällt)</li></ul></td></tr>
           </table></div>
           <p style="font-size:15px;color:var(--mu)">„Gebiete“ ist der Wert aller Gebiete zu Spielbeginn. Großbritannien spielt mit einer gemeinsamen Kasse für Europa und den Pazifik.</p>
+          <h4>Forschung &amp; Entwicklung</h4>
+          <p>Zu Beginn des Einkaufs kannst du im Einkaufsfenster Forschungswürfel kaufen, jeden für 5 IPC, einmal pro Zug. Zeigt mindestens ein Würfel eine 6, gelingt ein Durchbruch: Du wählst eine der beiden Tabellen und würfelst, welche Technologie du bekommst (Doppeltes wird neu gewürfelt). Sie wirkt sofort. Ohne 6 sind die IPC verloren. China forscht nicht. Die Computer-Gegner forschen ab Runde 2 gelegentlich.</p>
+          <p><b>Tabelle 1 – Land &amp; Produktion</b></p><ol class="std"><li><b>Verbesserte Artillerie:</b> Jede Artillerie unterstützt bis zu 2 Infanterie oder Mech. Infanterie (Angriff 2).</li><li><b>Raketen:</b> Jede einsatzbereite eigene Luftwaffenbasis feuert einmal pro Zug eine Rakete auf einen feindlichen Industriekomplex oder eine Basis in bis zu 4 Feldern (W6 Schaden), nicht über neutrale Länder.</li><li><b>Fallschirmjäger:</b> Bis zu 2 Infanterie je Gebiet mit einsatzbereiter Luftwaffenbasis springen bis zu 3 Felder weit in ein Feindgebiet, das auch von deinen Landtruppen angegriffen wird. Die Flak schießt auf sie wie auf Flugzeuge.</li><li><b>Höhere Fabrikleistung:</b> Große Industriekomplexe stellen bis zu 12, kleine bis zu 4 Einheiten auf. Reparatur: 2 Schadenspunkte für 1 IPC.</li><li><b>Kriegsanleihen:</b> Beim Einkommen zusätzlich W6 IPC.</li><li><b>Verbesserte Mech. Infanterie:</b> Mech. Infanterie greift mit 2 an, wenn sie mit Panzer oder Artillerie gepaart ist, und blitzt auch ohne Panzer.</li></ol>
+          <p><b>Tabelle 2 – Luft &amp; See</b></p><ol class="std"><li><b>Super-U-Boote:</b> U-Boote greifen mit 3 an.</li><li><b>Düsenjäger:</b> Jäger greifen mit 4 an; bei Bombenangriffen treffen Begleit- und Abfangjäger bei 1–2.</li><li><b>Verbesserte Werften:</b> Schlachtschiff 17, Träger 13, Kreuzer 9, Zerstörer 7, Transporter 6, U-Boot 5 IPC.</li><li><b>Radar:</b> Eigene Flak und die Flak der Anlagen treffen bei 1–2.</li><li><b>Langstreckenflugzeuge:</b> Alle Flugzeuge 1 Feld mehr Reichweite.</li><li><b>Schwere Bomber:</b> Strat. Bomber würfeln im Angriff und beim Bombenangriff mit 2 Würfeln, der bessere zählt.</li></ol>
         </article>
 
         <article class="chap" id="h-sieg">
           <span class="mono">Kapitel 10</span>
           <h3>Sieg</h3>
-          <p>Geprüft wird am Ende jeder vollen Runde, also nach dem Zug Frankreichs.</p>
+          <p>Die Siegbedingung muss <b>eine ganze Runde lang</b> gelten: Wer sie erfüllt, muss sie bis zum Ende desselben Zugs in der nächsten Runde durchgehend halten. Das Spiel prüft nach jedem Zug und meldet im Kriegstagebuch, wenn eine Seite die Bedingung erreicht oder wieder verliert.</p>
           <div class="vc">
             <div><h4>Siegesstädte Europa</h4><p>11 Städte – die Achse braucht 8 davon.</p><ul><li>Washington</li><li>Ottawa</li><li>London</li><li>Paris</li><li>Berlin</li><li>Rom</li><li>Warschau</li><li>Leningrad</li><li>Moskau</li><li>Stalingrad</li><li>Kairo</li></ul></div>
             <div><h4>Siegesstädte Pazifik</h4><p>8 Städte – die Achse braucht 6 davon.</p><ul><li>San Francisco</li><li>Kalkutta</li><li>Shanghai</li><li>Hongkong</li><li>Tokio</li><li>Manila</li><li>Honolulu</li><li>Sydney</li></ul></div>
@@ -836,7 +842,7 @@ footer a{color:rgba(243,238,224,.8)}
           <details><summary>Warum bekomme ich kein Einkommen?</summary><p>Deine Hauptstadt ist besetzt. Erst wenn sie befreit ist, kannst du wieder kaufen und kassieren.</p></details>
           <details><summary>Wie lange dauert ein Spiel?</summary><p>Eine volle Runde mit einer menschlich geführten Seite dauert etwa 15 bis 30 Minuten. Eine Partie bis zur Entscheidung erstreckt sich meist über mehrere Abende – dank Serverspeicherung kein Problem.</p></details>
           <details><summary>Die KI zieht mir zu schnell oder zu langsam.</summary><p>Unter „Menü → KI-Tempo“ zwischen langsam, normal, schnell und sofort wählen.</p></details>
-          <details><summary>Wie genau entspricht das Spiel dem Brettspiel?</summary><p>Regeln und Startaufstellung folgen der 2. Edition von Global 1940, die Karte ist eine eigene Weltkarte mit nachempfundener Einteilung. Vereinfacht sind u. a.: Großbritannien spielt als eine Macht (Einkommen und Ziele von Europa und Pazifik zusammen).</p></details>
+          <details><summary>Wie genau entspricht das Spiel dem Brettspiel?</summary><p>Regeln und Startaufstellung folgen der 2. Edition von Global 1940, die Karte ist eine eigene Weltkarte mit nachempfundener Einteilung. Forschung &amp; Entwicklung (im Brettspiel eine Zusatzregel) ist immer dabei. Vereinfacht sind u. a.: Großbritannien spielt als eine Macht (Einkommen und Ziele von Europa und Pazifik zusammen).</p></details>
         </article>
       </div>
     </div>

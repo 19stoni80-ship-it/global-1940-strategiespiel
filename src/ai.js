@@ -112,7 +112,7 @@ function aiCombatMove(p){
 function aiBattles(){
   const p=cur();
   for(const b of G.battles){let guard=0;
-    while(!b.done&&guard++<30){battleRound(b);
+    while(!b.done&&guard++<150){battleRound(b);
       if(!b.done&&b.kind!=='sbr'){const S=battleSides(b);const pr=simBattle(S.A,S.D,b.kind,16).p;if(pr<0.2&&retreatTarget(b))retreat(b);}}
     if(!b.done)finishBattle(b);}
 }
@@ -174,8 +174,10 @@ function aiNoncombat(p){
 function aiPurchase(p){
   if(!canBuy(p))return;
   for(const id in G.fac){const f=G.fac[id];if(f.ic&&G.ctrl[id]===p&&f.dmg&&G.ipc[p]>=10)repair(id);}
+  // Forschung: ab Runde 2 gelegentlich 1–2 Würfel, Landmächte wählen Tabelle 1, Seemächte Tabelle 2
+  if(canResearch(p)&&G.round>=2&&G.ipc[p]>=35&&RNG()<0.3){const r=researchRoll(G.ipc[p]>=60?2:1);if(r&&r.ok)researchChart(['G','R','I','F'].includes(p)?1:2);}
   let m=G.ipc[p];G.buy={};G.facBuy=[];
-  const add=(t,n=1)=>{G.buy[t]=(G.buy[t]||0)+n;m-=UT[t].c*n;};
+  const add=(t,n=1)=>{G.buy[t]=(G.buy[t]||0)+n;m-=unitCost(p,t)*n;};
   if(p==='C'){const terr=Object.keys(T).filter(t=>G.ctrl[t]==='C'&&T[t].orig==='C').length*3;let n=0;
     while(m>=3&&n<terr){if(chinaBurma()&&n%3===2&&m>=4)add('art');else add('inf');n++;}return;}
   let cap=0,coastal=false;for(const id in G.fac)if(G.fac[id].ic&&G.ctrl[id]===p){cap+=prodCap(id,p);if(T[id].adj.some(n=>T[n].sea))coastal=true;}
@@ -196,7 +198,7 @@ function aiPurchase(p){
       else break;}}
   if(m>=26&&n<cap&&RNG()<0.55){add(p==='G'||p==='J'?(RNG()<0.5?'tac':'ftr'):'ftr');n++;}
   const pat=p==='R'||p==='G'?['inf','inf','art','arm','inf','mech']:['inf','inf','art','arm'];
-  let i=0;while(n<cap&&m>=3){let t=pat[i%pat.length];if(UT[t].c>m)t='inf';if(UT[t].c>m)break;add(t);n++;i++;}
+  let i=0;while(n<cap&&m>=3){let t=pat[i%pat.length];if(unitCost(p,t)>m)t='inf';if(unitCost(p,t)>m)break;add(t);n++;i++;}
 }
 function aiMobilize(p){
   const {front,dist}=frontInfo(p);const fd=t=>dist.has(t)?dist.get(t):99;

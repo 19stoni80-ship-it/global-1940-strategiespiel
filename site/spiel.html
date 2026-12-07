@@ -135,6 +135,11 @@ textarea{width:100%;height:120px;background:#1c211e;color:var(--ink);border:1px 
 .f1{transform:translateZ(15px)}.f6{transform:rotateY(180deg) translateZ(15px)}.f2{transform:rotateY(90deg) translateZ(15px)}.f5{transform:rotateY(-90deg) translateZ(15px)}.f3{transform:rotateX(90deg) translateZ(15px)}.f4{transform:rotateX(-90deg) translateZ(15px)}
 .die.hit .face{background:#ffe9a6;border-color:#d8b25a;box-shadow:0 0 10px #f3c94f}.die.hit .face i.pip{background:#8d1a12}
 .die.miss .face{background:#cfc9b8;opacity:.8}
+.tchip{display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;border-radius:10px;background:#3a2f1c;border:1px solid var(--acc);font-size:12px}
+.res .tlist{margin:4px 0}.rroll{margin:6px 0;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.rroll .ok{color:#9be08f}
+.rdie{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:6px;background:#efe6cf;color:#2a2418;font-weight:700}.rdie.six{background:var(--acc);box-shadow:0 0 8px var(--acc)}
+.rcharts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}.rchart{border:1px solid #5a4a2c;border-radius:8px;padding:6px 8px}.rchart ol{margin:4px 0 6px 18px;padding:0;font-size:12.5px}.rchart li.have{opacity:.55}
+.rnew{margin:6px 0;padding:6px 8px;border-radius:8px;background:#2f3a22;border:1px solid #7a9a4a}.trow2{margin:3px 0}
 .sbrtgt{margin-top:10px;background:#2b2418;border:1px solid #5a4a2c;border-radius:10px;padding:8px 10px}.tgtrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px}.tgtrow button{padding:4px 10px}.tgtrow button.on{background:var(--acc);color:#1a1408;border-color:var(--acc)}
 .choose{margin-top:10px;background:#3a2f1c;border:1px solid var(--acc);border-radius:10px;padding:10px}.choose h4{margin:0 0 4px;font-size:18px}.choose h4 small{color:var(--mute);font-weight:500}
 .bunit.picked{outline:3px solid #c8432f;background:#ffd9cf}.bunit.nohit{opacity:.45}.bunit .ctl{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:2px}.bunit .ctl button{min-height:28px;width:30px;padding:0}
@@ -856,6 +861,26 @@ const SURF=new Set(['dd','ca','bb','cv']);
 let T={};      // statische Territoriumsdaten
 let G=null;    // Spielzustand
 let RNG=Math.random;
+// --- Forschung und Entwicklung (optionale Regel der 2. Edition) ---
+const TECH={
+  art2:{c:1,n:'Verbesserte Artillerie',d:'Jede Artillerie unterstützt bis zu 2 Infanterie oder Mech. Infanterie (Angriff 2).'},
+  rocket:{c:1,n:'Raketen',d:'Jede einsatzbereite eigene Luftwaffenbasis kann einmal pro Zug eine Rakete auf einen feindlichen Industriekomplex oder eine Basis in bis zu 4 Feldern abfeuern (W6 Schaden), nicht über neutrale Länder.'},
+  para:{c:1,n:'Fallschirmjäger',d:'Bis zu 2 Infanterie je Gebiet mit einsatzbereiter Luftwaffenbasis springen bis zu 3 Felder weit in ein Feindgebiet, das auch von Landtruppen angegriffen wird. Die Flak schießt auf sie wie auf Flugzeuge.'},
+  fact:{c:1,n:'Höhere Fabrikleistung',d:'Große Industriekomplexe stellen bis zu 12, kleine bis zu 4 Einheiten auf. Reparatur: 2 Schadenspunkte für 1 IPC.'},
+  bonds:{c:1,n:'Kriegsanleihen',d:'Beim Einkommen zusätzlich W6 IPC.'},
+  mech2:{c:1,n:'Verbesserte Mech. Infanterie',d:'Mech. Infanterie greift mit 2 an, wenn sie mit einem Panzer oder einer Artillerie gepaart ist, und blitzt auch ohne Panzer.'},
+  ssub:{c:2,n:'Super-U-Boote',d:'U-Boote greifen mit 3 an.'},
+  jet:{c:2,n:'Düsenjäger',d:'Jäger greifen mit 4 an. Bei Bombenangriffen treffen Begleit- und Abfangjäger bei 1–2.'},
+  ship:{c:2,n:'Verbesserte Werften',d:'Schiffe billiger: Schlachtschiff 17, Träger 13, Kreuzer 9, Zerstörer 7, Transporter 6, U-Boot 5.'},
+  radar:{c:2,n:'Radar',d:'Eigene Flak und die Flak der Anlagen treffen bei 1–2.'},
+  lra:{c:2,n:'Langstreckenflugzeuge',d:'Alle Flugzeuge haben 1 Feld mehr Reichweite.'},
+  heavy:{c:2,n:'Schwere Bomber',d:'Strat. Bomber würfeln im Angriff und beim Bombenangriff mit 2 Würfeln, der bessere zählt.'}};
+const TECH_CHART={1:['art2','rocket','para','fact','bonds','mech2'],2:['ssub','jet','ship','radar','lra','heavy']};
+const SHIP_COST={bb:17,cv:13,ca:9,dd:7,tr:6,sub:5};
+function hasTech(p,k){return !!(G&&G.tech&&G.tech[p]&&G.tech[p].includes(k));}
+function unitCost(p,t){return hasTech(p,'ship')&&SHIP_COST[t]!=null?SHIP_COST[t]:UT[t].c;}
+function attVal(u){if(u.t==='sub'&&hasTech(u.o,'ssub'))return 3;if(u.t==='ftr'&&hasTech(u.o,'jet'))return 4;return UT[u.t].a;}
+function aaNeed(o){return hasTech(o,'radar')?2:1;}
 const d6=()=>1+Math.floor(RNG()*6);
 
 function initStatic(M,D){
@@ -935,6 +960,17 @@ function activateNeu(t,p){const n=neuInfo(t);if(!n)return;const army=G.units.fil
   for(const u of army){u.o=p;u.ml=0;u.mvn=1;}G.ctrl[t]=p;delete G.neu[t];
   log(`${POWERS[p].n} übernimmt ${T[t].name}${army.length?` mit ${army.length} Einheit${army.length>1?'en':''}`:''} (+${T[t].ipc} IPC)`,'cap');}
 
+// Sowjetisch-mongolischer Beistandspakt (2. Edition): Greift Japan ein sowjetisch kontrolliertes Gebiet an der Grenze zur Mongolei an,
+// schließt sich die Mongolei am Ende von Japans Kampfphase der Sowjetunion an (mit ihrer Armee). Greift dagegen die Sowjetunion Korea
+// oder ein japanisch kontrolliertes Grenzgebiet zur Mongolei an, solange die Mongolei streng neutral ist, bleibt sie für immer neutral.
+const MON_SOV_X=['amur'],MON_JAP_X=['kor','man'];
+function monBorder(t){return !!(T.mon&&T.mon.adj.includes(t));}
+function monStrict(){const n=G.ctrl.mon==='N'&&neuInfo('mon');return !!n&&n.al==='S'&&!G.monNever;}
+function monPactCheck(t,p,prev){if(!T.mon||!monStrict())return;
+  if(p==='J'&&prev==='R'&&(monBorder(t)||MON_SOV_X.includes(t))&&!G.monJoin){G.monJoin=true;log(`Japan greift ${T[t].name} an – die Mongolei wird sich am Ende der Kampfphase der Sowjetunion anschließen`,'war');}
+  if(p==='R'&&prev==='J'&&(monBorder(t)||MON_JAP_X.includes(t))){G.monNever=true;G.monJoin=false;log(`Die Sowjetunion greift ${T[t].name} an – die Mongolei bleibt für immer neutral`,'war');}}
+function monPactApply(){if(!G.monJoin)return;G.monJoin=false;if(!T.mon||G.ctrl.mon!=='N'||G.monNever)return;
+  log('Beistandspakt: Die Mongolei schließt sich der Sowjetunion an','big');activateNeu('mon','R');}
 // --- Hilfsfunktionen Raum ---
 const unitsAt=(loc)=>G.units.filter(u=>u.loc===loc);
 const enemyAt=(loc,p)=>G.units.filter(u=>u.loc===loc&&!u.onT&&atWar(p,u.o)&&(u.o!=='N'||canAttackNeu(loc,p)));
@@ -952,7 +988,7 @@ function seaNbrs(z,p){const r=T[z].adj.filter(n=>T[n].sea&&!T[n].imp);for(const 
 function enemySurf(z,p){return enemyAt(z,p).some(u=>SURF.has(u.t));}
 function enemyDD(z,p){return enemyAt(z,p).some(u=>u.t==='dd');}
 function carrierCap(z,p){ // freie Plätze auf verbündeten Trägern
-  let cap=0,used=0;for(const u of G.units){if(u.loc!==z)continue;if(allied(u.o,p)){if(u.t==='cv')cap+=2;if(u.t==='ftr'||u.t==='tac')used++;}}return cap-used;}
+  let cap=0,used=0;for(const u of G.units){if(u.loc!==z)continue;if(allied(u.o,p)){if(u.t==='cv'&&!u.dmg)cap+=2;if((u.t==='ftr'||u.t==='tac')&&!u.grounded)used++;}}return cap-used;}
 function cargoOf(tr){return G.units.filter(u=>u.onT===tr.id);}
 function trCanTake(tr,t){const c=cargoOf(tr);if(c.length>=2)return false;if(c.length===1&&c[0].t!=='inf'&&t!=='inf')return false;return true;}
 
@@ -1012,7 +1048,7 @@ function passable(u,n,phase,opts){ // darf man durch n hindurchziehen?
     if(!isHostile(n,p))return true;
     if(phase!=='combat')return false;
     // Blitz: Panzer (bzw. Mech. Inf. zusammen mit Panzer) durch leeres feindliches Gebiet
-    const blitz=(u.t==='arm'||(u.t==='mech'&&opts.withTank));
+    const blitz=(u.t==='arm'||(u.t==='mech'&&(opts.withTank||hasTech(u.o,'mech2'))));
     return blitz&&enemyAt(n,p).length===0&&G.ctrl[n]!=='N';
   }
   if(k==='sea'){
@@ -1035,6 +1071,15 @@ function airDist(from,targets,max){
   return Infinity;
 }
 
+// Fallschirmjäger: bis zu 2 Infanterie je Gebiet mit einsatzbereiter Luftwaffenbasis, bis 3 Felder (wie Flugzeuge, nicht über Neutrale),
+// nur in ein Feindgebiet, das auch von eigenen Landtruppen angegriffen wird
+function paraOrigin(u){return u.t==='inf'&&hasTech(u.o,'para')&&!u.onT&&!u.cm&&u.ml>0&&!T[u.loc].sea&&abOk(u.loc)&&allied(G.ctrl[u.loc],u.o);}
+function paraTargets(u){const out=new Set();if(G.phase!=='combat'||!paraOrigin(u))return out;
+  if(G.units.filter(x=>x.paraFrom===u.loc&&x.o===u.o).length>=2)return out;
+  const seen=new Map([[u.loc,0]]);let fr=[u.loc];
+  for(let d=1;d<=3;d++){const nf=[];for(const n of fr)for(const x of T[n].adj){if(seen.has(x)||T[x].imp)continue;if(!T[x].sea&&G.ctrl[x]==='N')continue;seen.set(x,d);nf.push(x);
+      if(!T[x].sea&&hostileCtrl(x,u.o)&&G.units.some(y=>y.loc===x&&y.o===u.o&&isLand(y)&&!y.para))out.add(x);}fr=nf;}
+  return out;}
 // --- Bewegungsprüfung ---
 function moveCheck(u,dst,phase,opts={}){
   const p=u.o,k=UT[u.t].k;
@@ -1049,7 +1094,8 @@ function moveCheck(u,dst,phase,opts={}){
     if(phase==='combat'&&!hos)return {ok:false,why:'Im Kampfzug nur Angriff (Landungsoperation)'};
     if(phase==='noncombat'&&hos)return {ok:false,why:'Nicht im Nichtkampfzug'};
     if(phase==='combat'&&u.t==='aaa')return {ok:false,why:'Flak greift nicht an'};
-    if(tr&&tr.unloadedTo&&tr.unloadedTo!==dst)return {ok:false,why:'Transporter entlädt nur in ein Territorium'};
+    if(tr&&tr.o===p&&tr.unloadedTo&&tr.unloadedTo!==dst)return {ok:false,why:'Transporter entlädt nur in ein Territorium'};
+    if(tr&&tr.o!==p&&tr.unlBy&&tr.unlBy.p===p&&tr.unlBy.dst!==dst)return {ok:false,why:'Transporter entlädt nur in ein Territorium'};
     return {ok:true,unload:true,path:[dst],steps:1};
   }
   if(phase==='noncombat'&&!isAir(u)&&(u.cmb||u.cm))return {ok:false,why:u.cmb?'Hat in dieser Runde gekämpft – darf nicht mehr ziehen':'Hat im Kampfzug gezogen – darf nicht mehr ziehen'};
@@ -1057,13 +1103,15 @@ function moveCheck(u,dst,phase,opts={}){
     if(!T[u.loc].adj.includes(dst))return {ok:false,why:'Zu weit'};
     if(u.ml<1)return {ok:false,why:'Keine Bewegung übrig'};
     if(enemyAt(dst,p).length)return {ok:false,why:'Feindliche Schiffe in der Zone'};
-    if(!G.units.some(t=>t.loc===dst&&t.t==='tr'&&t.o===p&&trCanTake(t,u.t)&&!t.unloadedTo))return {ok:false,why:'Kein freier Transporter'};
+    if(p==='C')return {ok:false,why:'China darf nicht auf Transporter'};
+    if(!G.units.some(t=>t.loc===dst&&t.t==='tr'&&allied(t.o,p)&&trCanTake(t,u.t)&&!t.unloadedTo))return {ok:false,why:'Kein freier Transporter'};
     return {ok:true,load:true,path:[dst],steps:1};
   }
   if(phase==='noncombat'&&!isAir(u)&&(u.cmb||u.cm))return {ok:false,why:u.cmb?'Hat in dieser Runde gekämpft – darf nicht mehr ziehen':'Hat im Kampfzug gezogen – darf nicht mehr ziehen'};
   if(phase==='combat'&&u.t==='aaa')return {ok:false,why:'Flak bewegt sich nur im Nichtkampfzug'};
   if(u.t==='tr'&&u.unloadedTo)return {ok:false,why:'Transporter hat bereits entladen'};
   const r=(opts.R||reach(u,phase,opts)).get(dst);
+  if(!r&&k==='land'&&phase==='combat'&&paraTargets(u).has(dst))return {ok:true,para:true,path:[dst],steps:u.ml};
   if(!r)return {ok:false,why:neuInfo(dst)&&k!=='sea'&&!(phase==='combat'?canAttackNeu(dst,p):canActivateNeu(dst,p))?neuWhy(dst,p):'Nicht erreichbar'};
   if(k==='land'){
     const hos=isHostile(dst,p);
@@ -1091,14 +1139,15 @@ function moveUnits(ids,dst,phase){
   const us=ids.map(i=>G.units.find(u=>u.id===i)).filter(Boolean);
   const tanks=us.filter(u=>u.t==='arm').length;let mechBlitz=0;
   // Mech. Infanterie blitzt nur paarweise: je Panzer eine Mech. Infanterie
-  const checks=us.map(u=>{if(u.t!=='mech'||!tanks)return [u,moveCheck(u,dst,phase,{withTank:false})];
+  const checks=us.map(u=>{if(u.t!=='mech'||!tanks||hasTech(u.o,'mech2'))return [u,moveCheck(u,dst,phase,{withTank:false})];
     const c0=moveCheck(u,dst,phase,{withTank:false});if(c0.ok)return [u,c0];
     const c1=moveCheck(u,dst,phase,{withTank:true});if(c1.ok&&++mechBlitz>tanks)return [u,{ok:false,why:'blitzt nur zusammen mit je einem Panzer'}];return [u,c1];});
   const bad=checks.find(c=>!c[1].ok);
   if(bad)return {ok:false,why:UT[bad[0].t].n+': '+bad[1].why};
   // Ladekapazität prüfen
   const loads=checks.filter(c=>c[1].load);
-  if(loads.length){const trs=G.units.filter(t=>t.loc===dst&&t.t==='tr'&&t.o===cur()&&!t.unloadedTo);
+  const trOrder=(a,b)=>(a.o===cur()?0:1)-(b.o===cur()?0:1);
+  if(loads.length){const trs=G.units.filter(t=>t.loc===dst&&t.t==='tr'&&allied(t.o,cur())&&!t.unloadedTo).sort(trOrder);
     const sim=trs.map(t=>cargoOf(t).map(c=>c.t));
     const order=loads.map(c=>c[0]).sort((a,b)=>(a.t==='inf')-(b.t==='inf'));
     for(const u of order){let ok=false;for(const c of sim){if(c.length<2&&!(c.length===1&&c[0]!=='inf'&&u.t!=='inf')){c.push(u.t);ok=true;break;}}
@@ -1108,11 +1157,12 @@ function moveUnits(ids,dst,phase){
   for(const [u,c] of checks){
     if(phase==='combat'){u.cm=1;if(u.org===undefined){u.org=u.loc;u.orgMl=u.ml;}}
     if(phase==='noncombat')u.mvn=1;
-    if(c.load){const tr=G.units.filter(t=>t.loc===dst&&t.t==='tr'&&t.o===p&&!t.unloadedTo).find(t=>trCanTake(t,u.t));
+    if(c.load){const tr=G.units.filter(t=>t.loc===dst&&t.t==='tr'&&allied(t.o,p)&&!t.unloadedTo).sort(trOrder).find(t=>trCanTake(t,u.t));
       u.from=u.loc;u.loc=dst;u.onT=tr.id;continue;}
     if(c.unload){const tr=G.units.find(x=>x.id===u.onT);u.from=u.loc;
       if(phase==='combat'){u.amph=u.loc;u.viaT=u.onT;}
-      u.onT=null;u.loc=dst;u.ml=0;if(tr){tr.unloadedTo=dst;tr.ml=0;}continue;}
+      u.onT=null;u.loc=dst;u.ml=0;if(tr){if(tr.o===p){tr.unloadedTo=dst;tr.ml=0;}else tr.unlBy={p,dst};}continue;}
+    if(c.para){u.paraFrom=u.loc;u.from=u.loc;u.para=true;u.loc=dst;u.ml=0;continue;}
     // Blitz-Eroberungen unterwegs
     if(isLand(u)&&phase==='combat'){for(const n of c.path.slice(0,-1)){if(hostileCtrl(n,p)&&enemyAt(n,p).length===0){capture(n,p,true);u.blz=1;}}}
     u.from=c.path.length>1?c.path[c.path.length-2]:u.loc;
@@ -1139,7 +1189,7 @@ function capHeldFor(o,t){if(o==='B')return allied(G.ctrl[UK_PAC(t)?'ind':'uk'],'
 function isCapOf(o,t){return o==='B'?(t==='uk'||t==='ind'):CAPITAL[o]===t;}
 function capitalHeld(p){if(p==='B')return allied(G.ctrl.uk,'B')||allied(G.ctrl.ind,'B');const c=CAPITAL[p];if(!c)return true;return allied(G.ctrl[c],p);}
 function capture(t,p,blitz){
-  const prev=G.ctrl[t];const o=T[t].orig;
+  const prev=G.ctrl[t];const o=T[t].orig;monPactCheck(t,p,prev);
   let nc=p;
   if(o&&o!=='N'&&o!==p&&allied(o,p)&&capHeldFor(o,t))nc=o;
   if(o===p)nc=p;
@@ -1170,22 +1220,48 @@ function capture(t,p,blitz){
 // --- Phasen ---
 function startTurn(){
   const p=cur();
-  G.phase='purchase';G.buy={};G.facBuy=[];G.toPlace={};G.facPlace=[];G.battles=[];G.captured=[];G.placed={};G.undo=[];G.chinaPlaced={};G.newFac={};
+  G.phase='purchase';G.buy={};G.facBuy=[];G.toPlace={};G.facPlace=[];G.battles=[];G.captured=[];G.placed={};G.undo=[];G.chinaPlaced={};G.newFac={};G.researched=false;G.resPend=null;G.rocketsDone=false;
+  for(const u of G.units)if(u.unlBy)delete u.unlBy;
   if(G.baseLock)for(const t in G.baseLock)if(G.baseLock[t]===p||!allied(G.ctrl[t],G.baseLock[t]))delete G.baseLock[t];
   for(const u of G.units){if(u.o!==p)continue;
     u.ml=UT[u.t].m;delete u.cm;delete u.rideCv;delete u.org;delete u.orgMl;delete u.blz;delete u.mvn;delete u.from;delete u.amph;delete u.viaT;delete u.cmb;delete u.unloadedTo;delete u.bombarded;
     if(isAir(u)&&!T[u.loc].sea&&G.fac[u.loc]&&abOk(u.loc)&&allied(G.ctrl[u.loc],p))u.ml++;
+    if(isAir(u)&&hasTech(p,'lra'))u.ml++;
+    delete u.para;delete u.paraFrom;
     if(isSeaU(u)&&T[u.loc].adj.some(n=>!T[n].sea&&G.fac[n]&&nbOk(n)&&allied(G.ctrl[n],p))){u.ml++;if(UT[u.t].hp&&u.dmg){u.dmg=0;log(`${UT[u.t].n} in ${T[u.loc].name} repariert`);}}
   }
+  groundOnDamagedCarriers(p);
 }
+// Beschädigte Flugzeugträger: Flugzeuge darauf können nicht starten (und es kann keines landen), bis der Träger repariert ist
+function groundOnDamagedCarriers(p){const zs=new Set(G.units.filter(u=>u.o===p&&(u.t==='ftr'||u.t==='tac')&&T[u.loc].sea).map(u=>u.loc));
+  for(const u of G.units)if(u.o===p)delete u.grounded;
+  for(const z of zs){const here=G.units.filter(u=>u.loc===z);if(!here.some(u=>u.t==='cv'&&u.dmg&&allied(u.o,p)))continue;
+    let cap=2*here.filter(u=>u.t==='cv'&&!u.dmg&&allied(u.o,p)).length-here.filter(u=>(u.t==='ftr'||u.t==='tac')&&u.o!==p&&allied(u.o,p)).length;
+    const mine=here.filter(u=>u.o===p&&(u.t==='ftr'||u.t==='tac'));let n=0;
+    for(const u of mine){if(cap>0){cap--;continue;}u.grounded=true;u.ml=0;n++;}
+    if(n)log(`${n} Flugzeug(e) in ${T[z].name} sitzen auf einem beschädigten Flugzeugträger fest`,'battle');}}
 function canBuy(p){return capitalHeld(p);}
-function buyCost(){let c=0;for(const t in G.buy)c+=G.buy[t]*UT[t].c;for(const f of G.facBuy)c+=FAC[f].c;return c;}
+// Forschung: Würfel zu je 5 IPC, Durchbruch bei mindestens einer 6; dann Tabelle wählen und Durchbruchswürfel (Wiederholung bei schon Vorhandenem)
+function canResearch(p){return p!=='C'&&canBuy(p)&&G.phase==='purchase'&&!G.researched;}
+function researchRoll(n){const p=cur();n=Math.max(0,Math.floor(n));if(!canResearch(p)||!n||n*5>G.ipc[p])return null;
+  G.ipc[p]-=5*n;G.researched=true;const rolls=[];for(let i=0;i<n;i++)rolls.push(d6());const ok=rolls.includes(6);
+  G.resPend=ok?p:null;log(`Forschung: ${n} Würfel (${5*n} IPC) – ${rolls.join(', ')}${ok?' – Durchbruch!':' – kein Durchbruch'}`,ok?'big':'');return {rolls,ok};}
+function techLeft(p,c){return TECH_CHART[c].filter(k=>!hasTech(p,k));}
+function researchChart(c){const p=cur();if(G.resPend!==p)return null;if(!techLeft(p,c).length)c=c===1?2:1;if(!techLeft(p,c).length){G.resPend=null;return null;}
+  let r,k;do{r=d6();k=TECH_CHART[c][r-1];}while(hasTech(p,k));
+  G.tech=G.tech||{};(G.tech[p]=G.tech[p]||[]).push(k);G.resPend=null;
+  log(`${POWERS[p].n} entwickelt ${TECH[k].n} (Tabelle ${c}, Wurf ${r}): ${TECH[k].d}`,'big');
+  if(k==='lra')for(const u of G.units)if(u.o===p&&isAir(u))u.ml++;
+  return {k,r,c};}
+function buyCost(){let c=0;for(const t in G.buy)c+=G.buy[t]*unitCost(cur(),t);for(const f of G.facBuy)c+=FAC[f].c;return c;}
 function chinaBurma(){return ['ind','bur','yun','sze'].every(t=>side(G.ctrl[t])==='A');}
 function buyAllowed(p,t){if(p==='C')return t==='inf'||(t==='art'&&chinaBurma());return true;}
 function facDmgSum(f){return f?(f.ic?f.dmg||0:0)+(f.ab?f.abDmg||0:0)+(f.nb?f.nbDmg||0:0):0;}
-function repair(t){const f=G.fac[t];if(!facDmgSum(f))return;let ipc=G.ipc[cur()],n=0;
-  for(const k of ['dmg','abDmg','nbDmg']){const r=Math.min(f[k]||0,ipc);if(r){f[k]-=r;ipc-=r;n+=r;}}
-  G.ipc[cur()]=ipc;log(`${T[t].name}: ${n} Schaden repariert`);}
+function repair(t){const f=G.fac[t];if(!facDmgSum(f))return;let ipc=G.ipc[cur()],n=0,paid=0;const two=hasTech(cur(),'fact');
+  for(const k of ['dmg','abDmg','nbDmg']){const d=f[k]||0;if(!d)continue;
+    if(two&&k==='dmg'){const c=Math.min(Math.ceil(d/2),ipc);const r=Math.min(d,2*c);f[k]-=r;ipc-=c;paid+=c;n+=r;}
+    else{const r=Math.min(d,ipc);f[k]-=r;ipc-=r;paid+=r;n+=r;}}
+  G.ipc[cur()]=ipc;log(`${T[t].name}: ${n} Schaden repariert (${paid} IPC)`);}
 // Luftwaffen-/Marinebasis in Betrieb: vorhanden, höchstens 2 Schaden, nicht gerade erst erobert
 function abOk(t){const f=G.fac[t];return !!(f&&f.ab&&(f.abDmg||0)<3&&!(G.baseLock&&G.baseLock[t]));}
 function nbOk(t){const f=G.fac[t];return !!(f&&f.nb&&(f.nbDmg||0)<3&&!(G.baseLock&&G.baseLock[t]));}
@@ -1221,7 +1297,7 @@ function computeBattles(){
     const mine=G.units.filter(u=>u.loc===l&&u.o===p&&!u.onT);
     const en=enemyAt(l,p);
     if(T[l].sea){
-      if(en.length&&mine.length)B.push({id:B.length+1,loc:l,kind:'sea',round:0,done:false,log:[]});
+      if(en.length&&mine.length)B.push({id:B.length+1,loc:l,kind:'sea',optional:en.every(u=>u.t==='sub'||u.t==='tr'),round:0,done:false,log:[]});
     }else{
       const land=mine.filter(isLand), air=mine.filter(isAir);
       if(en.length&&(land.length||air.length)){
@@ -1235,11 +1311,29 @@ function computeBattles(){
   B.forEach((b,i)=>b.id=i+1);
   return B;
 }
-function endCombatMove(){if(cur()==='J'&&G.units.some(u=>u.o==='J'&&u.loc==='ich'&&!u.onT)&&G.ctrl.ich!=='J')G.jAttackedIch=true;for(const u of G.units){delete u.org;delete u.orgMl;delete u.blz;}G.battles=computeBattles();for(const b of G.battles)if(G.ctrl[b.loc]==='N')neuAttacked(b.loc,cur());G.phase='battle';G.undo=[];
+function paraCheck(){for(const u of G.units){if(!u.para||u.o!==cur())continue;
+    if(!G.units.some(y=>y.loc===u.loc&&y.o===u.o&&isLand(y)&&!y.para)){u.loc=u.paraFrom;u.para=false;delete u.paraFrom;log('Fallschirmjäger kehren zurück – kein Landangriff auf das Ziel','battle');}}}
+function endCombatMove(){paraCheck();if(cur()==='J'&&G.units.some(u=>u.o==='J'&&u.loc==='ich'&&!u.onT)&&G.ctrl.ich!=='J')G.jAttackedIch=true;for(const u of G.units){delete u.org;delete u.orgMl;delete u.blz;}G.battles=computeBattles();for(const b of G.battles){if(G.ctrl[b.loc]==='N')neuAttacked(b.loc,cur());if(!T[b.loc].sea)monPactCheck(b.loc,cur(),G.ctrl[b.loc]);}G.phase='battle';G.undo=[];
   // Alarmstart: KI-Verteidiger entscheiden sofort, menschliche Verteidiger werden gefragt (G.scrPend)
   const opts=scrambleOpts();G.scrPend=[];
   for(const o of opts){if(G.players[o.o]==='human'){G.scrPend.push(o);continue;}const n=aiScramble(o);if(n)doScramble(o,n);}
-  if(!G.scrPend.length)scrambleDone();}
+  if(!G.scrPend.length)scrambleDone();
+  // Raketen: KI feuert sofort, Menschen werden gefragt
+  if(hasTech(cur(),'rocket')&&!G.rocketsDone){if(G.players[cur()]==='human')G.rockPend=rocketOpts(cur()).length>0;else aiRockets(cur());}}
+// Raketen: jede einsatzbereite eigene Luftwaffenbasis einmal pro Zug, Ziel: feindlicher IK oder Basis in bis zu 4 Feldern, nicht über Neutrale
+function rocketOpts(p){if(!hasTech(p,'rocket')||G.rocketsDone)return [];const out=[];
+  for(const b in G.fac){if(G.ctrl[b]!==p||!abOk(b))continue;const seen=new Set([b]);let fr=[b];const tg=[];
+    for(let d=1;d<=4;d++){const nf=[];for(const n of fr)for(const x of T[n].adj){if(seen.has(x))continue;seen.add(x);if(!T[x].sea&&G.ctrl[x]==='N')continue;nf.push(x);
+        const f=G.fac[x],c=G.ctrl[x];if(!T[x].sea&&f&&c&&c!=='N'&&atWar(p,c)){if(f.ic)tg.push({t:x,k:'ic'});if(f.ab)tg.push({t:x,k:'ab'});if(f.nb)tg.push({t:x,k:'nb'});}}fr=nf;}
+    if(tg.length)out.push({base:b,tg});}
+  return out;}
+function fireRocket(base,t,k){const f=G.fac[t];if(!f)return 0;const key=k==='ic'?'dmg':k+'Dmg';const max=k==='ic'?(f.ic==='major'?20:6):6;
+  const r=d6();const before=f[key]||0;f[key]=Math.min(max,before+r);
+  log(`Rakete von ${T[base].name} auf ${SBR_NAME[k]} in ${T[t].name}: Wurf ${r} – ${f[key]-before} Schaden (jetzt ${f[key]}/${max})`,'battle');return f[key]-before;}
+function aiRockets(p){const val={ic:3,ab:1,nb:1};
+  for(const o of rocketOpts(p)){const best=o.tg.slice().sort((a,b)=>(val[b.k]*(G.fac[b.t].ic==='major'&&b.k==='ic'?2:1)*(T[b.t].ipc+1))-(val[a.k]*(G.fac[a.t].ic==='major'&&a.k==='ic'?2:1)*(T[a.t].ipc+1)))[0];
+    if(best)fireRocket(o.base,best.t,best.k);}
+  G.rocketsDone=true;}
 // Alarmstart (Scramble): bis zu 3 Jäger/Takt. Bomber je einsatzbereiter Luftwaffenbasis verteidigen eine angrenzende Seezone,
 // in der angegriffen wird (Seeschlacht oder Landungsangriff von dort aus).
 function scrambleOpts(){const p=cur();const zones=new Set();
@@ -1274,7 +1368,7 @@ function scrambleReturn(){for(const u of G.units){if(!u.scr)continue;const b=u.s
 const PR_LD={aaa:0,inf:1,mech:2,art:3,bmb:4,arm:5,tac:6,ftr:7};
 const PR_LA={aaa:0,inf:1,mech:2,art:3,arm:4,tac:6,ftr:7,bmb:8};
 const PR_S={sub:1,dd:2,bmb:3,ftr:4,tac:4,ca:5,cv:6,bb:7,tr:99};
-const hitOK=(h,u)=>h==='any'||(h==='noAir'&&!isAir(u))||(h==='noSub'&&u.t!=='sub')||(h==='air'&&isAir(u));
+const hitOK=(h,u)=>h==='any'||(h==='noAir'&&!isAir(u))||(h==='noSub'&&u.t!=='sub')||(h==='air'&&(isAir(u)||u.para));
 function allocate(hits,side,kind,isAtt){
   const order={air:0,noAir:1,noSub:2,any:3};hits=[...hits].sort((a,b)=>order[a]-order[b]);
   let n=0;
@@ -1296,17 +1390,22 @@ function allocate(hits,side,kind,isAtt){
 }
 function fireVals(side,isAtt,kind){
   const alive=side.filter(u=>!u.dead);const v=new Map();
-  for(const u of alive)v.set(u,isAtt?UT[u.t].a:UT[u.t].d);
+  for(const u of alive)v.set(u,isAtt?attVal(u):UT[u.t].d);
   if(isAtt&&kind==='land'){
-    let art=alive.filter(u=>u.t==='art').length;
-    for(const u of alive)if((u.t==='inf'||u.t==='mech')&&art>0){v.set(u,2);art--;}
+    let art=alive.filter(u=>u.t==='art').reduce((a,u)=>a+(hasTech(u.o,'art2')?2:1),0);
+    for(const u of alive)if((u.t==='inf'||u.t==='mech')&&art>0){v.set(u,2);art--;u._sup=1;}
+    // Verbesserte Mech. Infanterie: auch mit einem Panzer gepaart Angriff 2
+    let tk=alive.filter(u=>u.t==='arm').length;
+    for(const u of alive)if(u.t==='mech'&&v.get(u)<2&&tk>0&&hasTech(u.o,'mech2')){v.set(u,2);tk--;}
+    for(const u of alive)delete u._sup;
     let sup=alive.filter(u=>u.t==='ftr'||u.t==='arm').length;
     for(const u of alive)if(u.t==='tac'&&sup>0){v.set(u,4);sup--;}
   }
+  if(isAtt)v.att=true;
   return v;
 }
 function roll(units,vals,filterFn,rec){const res={hits:[],rolls:[]};
-  for(const u of units){const val=vals.get(u);if(!val)continue;const r=d6();res.rolls.push(r);if(rec)rec.push({t:u.t,need:val,r});if(r<=val)res.hits.push(filterFn(u));}
+  for(const u of units){const val=vals.get(u);if(!val)continue;const r=(vals.att&&u.t==='bmb'&&hasTech(u.o,'heavy'))?Math.min(d6(),d6()):d6();res.rolls.push(r);if(rec)rec.push({t:u.t,need:val,r});if(r<=val)res.hits.push(filterFn(u));}
   return res;}
 function* fightRoundG(A,D,kind,rnd,ex){
   const L=[];const alive=s=>s.filter(u=>!u.dead);
@@ -1315,8 +1414,9 @@ function* fightRoundG(A,D,kind,rnd,ex){
   const rA=cap?seqd(cap.att):null,rD=cap?seqd(cap.def):null;
   const d6r=(rec,t,need,tag)=>{const r=d6();if(rec)rec.push({t,need,r,tag});return r;};
   if(kind==='land'&&rnd===1){
-    const aa=alive(D).filter(u=>u.t==='aaa').length,planes=alive(A).filter(isAir);
-    if(aa&&planes.length){const shots=Math.min(3*aa,planes.length);let h=0;for(let i=0;i<shots;i++)if(d6r(rD,'aaa',1,'Flak')===1)h++;
+    const aaU=alive(D).filter(u=>u.t==='aaa'),aa=aaU.length,planes=alive(A).filter(u=>isAir(u)||u.para);
+    const need=aa&&aaU.some(u=>hasTech(u.o,'radar'))?2:1;
+    if(aa&&planes.length){const shots=Math.min(3*aa,planes.length);let h=0;for(let i=0;i<shots;i++)if(d6r(rD,'aaa',need,'Flak')<=need)h++;
       if(h)yield {side:'A',units:A,hits:Array(h).fill('air'),kind,isAtt:true,label:'Flak-Treffer'};
       L.push(`Flakfeuer: ${shots} Schüsse, ${h} Flugzeug(e) abgeschossen`);}
   }
@@ -1333,7 +1433,7 @@ function* fightRoundG(A,D,kind,rnd,ex){
     const aDD=alive(A).some(u=>u.t==='dd'),dDD=alive(D).some(u=>u.t==='dd');
     const aS=!dDD?alive(A).filter(u=>u.t==='sub'):[],dS=!aDD?alive(D).filter(u=>u.t==='sub'):[];
     if(aS.length||dS.length){
-      let ha=0,hd=0;for(const u of aS)if(d6r(rA,'sub',2,'Überraschungsangriff')<=2)ha++;for(const u of dS)if(d6r(rD,'sub',1,'Überraschungsangriff')<=1)hd++;
+      let ha=0,hd=0;for(const u of aS){const nd=attVal(u);if(d6r(rA,'sub',nd,'Überraschungsangriff')<=nd)ha++;}for(const u of dS)if(d6r(rD,'sub',1,'Überraschungsangriff')<=1)hd++;
       if(ha)yield {side:'D',units:D,hits:Array(ha).fill('noAir'),kind,isAtt:false,label:'U-Boot-Überraschungsangriff'};if(hd)yield {side:'A',units:A,hits:Array(hd).fill('noAir'),kind,isAtt:true,label:'U-Boot-Überraschungsangriff'};
       for(const u of aS)u.fs=true;for(const u of dS)u.fs=true;
       L.push(`U-Boot-Überraschungsangriff: Angreifer ${ha}, Verteidiger ${hd} Treffer`);
@@ -1373,7 +1473,7 @@ function battleOver(A,D,kind){
 function simBattle(at,dt,kind,n=40,bombard){
   let win=0,attLeft=0;
   for(let i=0;i<n;i++){
-    const A=at.map(t=>({t:typeof t==='string'?t:t.t,dmg:typeof t==='string'?0:(t.dmg||0)})),D=dt.map(t=>({t:typeof t==='string'?t:t.t,dmg:typeof t==='string'?0:(t.dmg||0)}));
+    const A=at.map(t=>({t:typeof t==='string'?t:t.t,o:typeof t==='string'?null:t.o,para:typeof t==='string'?0:t.para,dmg:typeof t==='string'?0:(t.dmg||0)})),D=dt.map(t=>({t:typeof t==='string'?t:t.t,o:typeof t==='string'?null:t.o,dmg:typeof t==='string'?0:(t.dmg||0)}));
     let r=0;
     while(!battleOver(A,D,kind)&&r<12){r++;fightRound(A,D,kind,r,{bombard:bombard||[]});}
     const a=A.filter(u=>!u.dead),d=D.filter(u=>!u.dead);
@@ -1408,6 +1508,12 @@ function doKami(b,plan){const t=kamiTargets(b);b.kamiRec=[];
     if(r<=2){hits++;if(UT[u.t].hp&&!u.dmg)u.dmg=1;else u.dead=true;}}
   const m=`Kamikaze: ${n} Angriff(e), ${hits} Treffer (noch ${G.kami} Marken)`;b.log.push(m);log(m,'battle');
   if(b.kind==='land'){for(const u of G.units)if(u.dead&&u.t==='tr')for(const c of cargoOf(u))c.dead=true;G.units=G.units.filter(u=>!u.dead);}}
+// Freiwillige Seeschlacht: Liegen nur feindliche U-Boote/Transporter in der Zone, darf der Angreifer auf den Kampf verzichten
+function skipBattle(b){if(!b.optional||b.round>0||b.done)return false;b.done=true;b.skipped=true;b.ok=false;
+  b.msg=`${T[b.loc].name}: feindliche U-Boote/Transporter nicht angegriffen`;b.log.push(b.msg);log(b.msg,'battle');return true;}
+function seaSkipped(z){return G.battles.some(x=>x.loc===z&&x.kind==='sea'&&x.skipped);}
+// KI verzichtet, wenn die Schlacht schlecht aussieht
+function aiSkip(b){if(!b.optional||b.round>0||b.done)return false;const S=battleSides(b);if(simBattle(S.A,S.D,'sea',30).p<0.5){skipBattle(b);return true;}return false;}
 function prepBattle(b,kami){
   const p=cur();b.prepped=true;
   if(b.kind!=='sbr'&&kami&&(kami.length||kami>0))doKami(b,kami);
@@ -1415,7 +1521,7 @@ function prepBattle(b,kami){
     for(const u of G.units.filter(u=>u.loc===b.loc&&u.o===p&&u.amph)){
       const tr=G.units.find(x=>x.id===u.viaT);
       if(!tr){u.dead=true;b.log.push(`${UT[u.t].n} ging mit dem Transporter unter`);}
-      else if(enemyAt(u.amph,p).length){u.loc=u.amph;u.onT=tr.id;delete u.amph;b.log.push(`${UT[u.t].n} konnte nicht landen (Seezone umkämpft)`);}
+      else if(enemyAt(u.amph,p).some(e=>!(seaSkipped(u.amph)&&(e.t==='sub'||e.t==='tr')))){u.loc=u.amph;u.onT=tr.id;delete u.amph;b.log.push(`${UT[u.t].n} konnte nicht landen (Seezone umkämpft)`);}
     }
     G.units=G.units.filter(u=>!u.dead);
     const amphUnits=G.units.filter(u=>u.loc===b.loc&&u.o===p&&u.amph);
@@ -1435,17 +1541,17 @@ function* sbrG(b,cap){
   const {A}=battleSides(b);const D=sbrIntc(b);const f=G.fac[b.loc];const L=[];const alive=s=>s.filter(u=>!u.dead);
   const seqd=arr=>({push:o=>{o.i=cap.seq=(cap.seq||0)+1;arr.push(o);}});const rA=seqd(cap.att),rD=seqd(cap.def);
   if(D.length){let ha=0,hd=0;
-    for(const u of A){const r=d6();rA.push({t:u.t,need:1,r,tag:'Luftkampf'});if(r<=1)ha++;}
+    for(const u of A){const nd=u.t==='ftr'&&hasTech(u.o,'jet')?2:1;const r=d6();rA.push({t:u.t,need:nd,r,tag:'Luftkampf'});if(r<=nd)ha++;}
     for(const u of D){const r=d6();rD.push({t:u.t,need:2,r,tag:'Abfangjäger'});if(r<=2)hd++;}
     if(ha)yield {side:'D',units:D,hits:Array(ha).fill('any'),kind:'land',isAtt:false,label:'Luftkampf'};
     if(hd)yield {side:'A',units:A,hits:Array(hd).fill('any'),kind:'land',isAtt:true,label:'Luftkampf'};
     L.push(`Luftkampf: ${A.length} Angreifer gegen ${D.length} Abfangjäger – ${ha} : ${hd} Treffer`);}
   const tg=b.tgt||sbrDefaultTgt(b.loc);
   const bombers=alive(A).filter(u=>(u.t==='bmb'&&tg.bmb)||(u.t==='tac'&&tg.tac));
-  let shot=0;for(const u of bombers){const r=d6();rD.push({t:'aaa',need:1,r,tag:'Flak'});if(r===1){u.dead=true;u.hitAt=cap.seq;shot++;}}
+  const fn=aaNeed(G.ctrl[b.loc]);let shot=0;for(const u of bombers){const r=d6();rD.push({t:'aaa',need:fn,r,tag:'Flak'});if(r<=fn){u.dead=true;u.hitAt=cap.seq;shot++;}}
   if(bombers.length)L.push(`Flak der Anlagen: ${shot} von ${bombers.length} Bombern abgeschossen`);
   const dm={ic:0,ab:0,nb:0};
-  for(const u of bombers){if(u.dead)continue;const r=d6();const k=u.t==='bmb'?tg.bmb:tg.tac;
+  for(const u of bombers){if(u.dead)continue;const r=(u.t==='bmb'&&hasTech(u.o,'heavy'))?Math.max(d6(),d6()):d6();const k=u.t==='bmb'?tg.bmb:tg.tac;
     rA.push({t:u.t,need:6,r,tag:u.t==='bmb'?'Bombenschaden (+2)':'Bombenschaden'});dm[k]+=r+(u.t==='bmb'?2:0);}
   for(const k of ['ic','ab','nb']){if(!dm[k])continue;const key=k==='ic'?'dmg':k+'Dmg';const max=k==='ic'?(f.ic==='major'?20:6):6;
     const before=f[key]||0;f[key]=Math.min(max,before+dm[k]);
@@ -1456,6 +1562,7 @@ function sbrFinish(b,A,D,L,cap){b.lastRolls=cap;b.lastLost={A:A.filter(u=>u.dead
   G.units=G.units.filter(u=>!u.dead);b.log.push(...L);b.done=true;for(const l of L)log(l,'battle');
   b.msg=`Bombenangriff auf ${T[b.loc].name} beendet`;b.ok=true;}
 function battleRound(b){
+  if(b.round===0&&G.players[cur()]!=='human'&&aiSkip(b))return;
   if(b.round===0&&!b.prepped)prepBattle(b,aiKami(b));
   if(b.kind==='sbr'&&b.intc==null)b.intc=battleSides(b).D.length;
   preRoundAI(b);if(b.done)return;
@@ -1468,6 +1575,7 @@ function battleRound(b){
   postRound(b,A,D,L,cap);
 }
 async function battleRoundAsync(b,hook){
+  if(b.round===0&&G.players[cur()]!=='human'&&aiSkip(b))return;
   if(b.round===0&&!b.prepped){let k=0;const kt=kamiTargets(b);
     if(kt.length){k=(G.players.J==='human'&&hook&&hook.askKami)?await hook.askKami(b,kt):aiKami(b);}
     prepBattle(b,k);
@@ -1532,31 +1640,40 @@ function submerge(b,side){if(!canSubmerge(b,side))return 0;const S=battleSides(b
 // KI: Verteidiger taucht ab, wenn die Schlacht verloren scheint; Angreifer, wenn er sonst abbrechen würde
 function aiSubmerge(b,side){if(!canSubmerge(b,side))return false;const S=battleSides(b);const pr=simBattle(S.A,S.D,'sea',30).p;
   if(side==='D'?pr>0.75:pr<0.2){submerge(b,side);return true;}return false;}
+// Rückzug: gelandete Truppen (Landungsangriff) kämpfen bis zum Ende; Flugzeuge und Überland-Truppen dürfen zurückweichen
+function retreatUnits(b){return battleSides(b).A.filter(u=>!u.amph);}
+function retreatPartial(b){return battleSides(b).A.some(u=>u.amph);}
 function retreatTarget(b){
-  const p=cur();const {A}=battleSides(b);
-  if(A.some(u=>u.amph))return null;
-  const froms=[...new Set(A.map(u=>u.from).filter(Boolean))];
+  const p=cur();const R=retreatUnits(b);if(!R.length)return null;
+  const froms=[...new Set(R.map(u=>u.from).filter(Boolean))];
   for(const f of froms){if(!T[b.loc].adj.includes(f)&&!seaNbrs(b.loc,p).includes(f))continue;
-    if(T[f].sea===T[b.loc].sea&&!isHostile(f,p))return f;}
+    if(T[f].sea===T[b.loc].sea&&!T[f].imp&&!isHostile(f,p)&&!blockedFor(f,p))return f;}
+  // Nur Flugzeuge: in ein angrenzendes eigenes Gebiet ausweichen
+  if(b.kind==='land'&&R.every(isAir)){const alt=T[b.loc].adj.find(n=>!T[n].sea&&!T[n].imp&&allied(G.ctrl[n],p)&&!isHostile(n,p)&&!blockedFor(n,p));if(alt)return alt;}
   return null;
 }
 function retreat(b){
-  const f=retreatTarget(b);if(!f)return false;const {A}=battleSides(b);
-  for(const u of A){u.loc=f;if(isAir(u))u.ml=Math.max(0,u.ml-1);u.cmb=true;if(u.t==='tr')for(const c of cargoOf(u))c.loc=f;}
+  const f=retreatTarget(b);if(!f)return false;const R=retreatUnits(b);const partial=retreatPartial(b);
+  for(const u of R){u.loc=f;if(isAir(u))u.ml=Math.max(0,u.ml-1);u.cmb=true;if(u.t==='tr')for(const c of cargoOf(u))c.loc=f;}
+  // Gastflugzeuge verbündeter Mächte fahren auf den zurückweichenden Trägern mit
+  if(b.kind==='sea'){let room=2*R.filter(u=>u.t==='cv').length-R.filter(u=>u.t==='ftr'||u.t==='tac').length;
+    for(const u of G.units.filter(x=>x.loc===b.loc&&x.o!==cur()&&allied(x.o,cur())&&(x.t==='ftr'||x.t==='tac')))if(room-->0)u.loc=f;}
+  if(partial){const m=`Teilrückzug aus ${T[b.loc].name} nach ${T[f].name}: ${R.length} Einheit(en) – die gelandeten Truppen kämpfen weiter`;b.log.push(m);log(m,'battle');
+    const S=battleSides(b);if(battleOver(S.A,S.D,b.kind))finishBattle(b);return true;}
   b.done=true;const m=`Rückzug aus ${T[b.loc].name} nach ${T[f].name}`;b.msg=m;b.ok=false;b.log.push(m);log(m,'battle');return true;
 }
-function endBattles(){if(G.battles.some(b=>!b.done))return false;scrambleReturn();for(const u of G.units)delete u.subm;G.phase='noncombat';G.undo=[];
+function endBattles(){if(G.battles.some(b=>!b.done))return false;monPactApply();scrambleReturn();for(const u of G.units)delete u.subm;G.phase='noncombat';G.undo=[];
   for(const u of G.units)if(u.o===cur()&&u.amph){delete u.amph;}return true;}
 
 // --- Nichtkampf → Landeprüfung ---
 function strandedAir(p){
   const out=[];const capUse={};
   for(const u of G.units.filter(u=>u.o===p&&isAir(u))){
-    if(T[u.loc].sea){if(u.t==='bmb'){out.push(u);continue;}capUse[u.loc]=(capUse[u.loc]||0)+1;}
+    if(T[u.loc].sea){if(u.t==='bmb'){out.push(u);continue;}if(u.grounded)continue;capUse[u.loc]=(capUse[u.loc]||0)+1;}
     else if(!(allied(G.ctrl[u.loc],p)&&!G.captured.includes(u.loc)&&!enemyAt(u.loc,p).length))out.push(u);
   }
-  for(const z in capUse){let cap=0,used=0;for(const u of G.units)if(u.loc===z&&allied(u.o,p)){if(u.t==='cv')cap+=2;if((u.t==='ftr'||u.t==='tac')&&u.o!==p)used++;}
-    const mine=G.units.filter(u=>u.loc===z&&u.o===p&&(u.t==='ftr'||u.t==='tac'));const free=Math.max(0,cap-used);out.push(...mine.slice(free));}
+  for(const z in capUse){let cap=0,used=0;for(const u of G.units)if(u.loc===z&&allied(u.o,p)){if(u.t==='cv'&&!u.dmg)cap+=2;if((u.t==='ftr'||u.t==='tac')&&(u.o!==p||u.grounded))used++;}
+    const mine=G.units.filter(u=>u.loc===z&&u.o===p&&(u.t==='ftr'||u.t==='tac')&&!u.grounded);const free=Math.max(0,cap-used);out.push(...mine.slice(free));}
   return out;
 }
 function endNoncombat(){
@@ -1568,7 +1685,7 @@ function endNoncombat(){
 // --- Aufstellen ---
 function prodCap(t,p){const f=G.fac[t];if(!f||!f.ic||G.ctrl[t]!==p||G.captured.includes(t))return 0;
   const nf=G.newFac&&G.newFac[t];if(nf==='new')return 0;
-  const base=(f.ic==='major'&&nf!=='up')?10:3;return Math.max(0,base-f.dmg-(G.placed[t]||0));}
+  const base=((f.ic==='major'&&nf!=='up')?10:3)+(hasTech(p,'fact')?(f.ic==='major'&&nf!=='up'?2:1):0);return Math.max(0,base-f.dmg-(G.placed[t]||0));}
 const NO_IC=new Set(['cey','sum','jav','bor','hai','phi','cel','dng','pal','ngu','nbr','sol','nz','fij','sam_','lin','jon','haw','mid','iwo','ale','gil','msh','car','wak','mar','gua','for','oki','wind','grl','ice','sar','sic','mad','cyp']);
 function placeTargets(p,type){
   const out=[];
@@ -1584,7 +1701,9 @@ function placeTargets(p,type){
   if(p==='C'){for(const id in T)if(!T[id].sea&&G.ctrl[id]==='C'&&T[id].orig==='C'&&(G.chinaPlaced[id]||0)<3)out.push(id);return out;}
   const k=UT[type].k;
   for(const id in T){const t=T[id];
-    if(k!=='sea'){if(!t.sea&&prodCap(id,p)>0)out.push(id);}
+    if(k!=='sea'){if(!t.sea&&prodCap(id,p)>0)out.push(id);
+      // Jäger und Takt. Bomber dürfen direkt auf einen Träger in einer Seezone neben einem eigenen Industriekomplex
+      else if(t.sea&&(type==='ftr'||type==='tac')&&!t.imp&&!enemyAt(id,p).length&&carrierCap(id,p)>0&&t.adj.some(n=>!T[n].sea&&prodCap(n,p)>0))out.push(id);}
     else if(t.sea&&!t.imp&&!enemyAt(id,p).length&&t.adj.some(n=>!T[n].sea&&prodCap(n,p)>0))out.push(id);}
   return out;
 }
@@ -1676,14 +1795,14 @@ function collectIncome(){
     if(!eu&&!pa){log('Großbritannien: London und Kalkutta besetzt – kein Einkommen','battle');G.lastIncome.B=0;return;}
     const fE=t=>!UK_PAC(t),fP=t=>UK_PAC(t);
     const base=(eu?incomeOf('B',fE):0)+(pa?incomeOf('B',fP):0);const ob=objectives('B');const bonus=ob.reduce((a,o)=>a+o[1],0);
-    const cv=convoyLoss('B',t=>(eu&&fE(t))||(pa&&fP(t)));const tot=Math.max(0,base+bonus-cv.loss);G.ipc.B+=tot;G.lastIncome.B=tot;
-    log(`Einkommen Großbritannien: ${base} Gebiete`+(!eu?' (London besetzt – nur Pazifik)':!pa?' (Kalkutta besetzt – nur Europa)':'')+(bonus?` + ${bonus} Ziele (${ob.map(o=>o[0]).join(', ')})`:'')+(cv.loss?` − ${cv.loss} Konvoi (${cv.det.join(', ')})`:'')+` = ${tot} IPC`,'inc');return;}
+    const cv=convoyLoss('B',t=>(eu&&fE(t))||(pa&&fP(t)));const wb=hasTech('B','bonds')?d6():0;const tot=Math.max(0,base+bonus+wb-cv.loss);G.ipc.B+=tot;G.lastIncome.B=tot;
+    log(`Einkommen Großbritannien: ${base} Gebiete`+(!eu?' (London besetzt – nur Pazifik)':!pa?' (Kalkutta besetzt – nur Europa)':'')+(bonus?` + ${bonus} Ziele (${ob.map(o=>o[0]).join(', ')})`:'')+(wb?` + ${wb} Kriegsanleihen`:'')+(cv.loss?` − ${cv.loss} Konvoi (${cv.det.join(', ')})`:'')+` = ${tot} IPC`,'inc');return;}
   if(!capitalHeld(p)){log(`${POWERS[p].n}: Hauptstadt besetzt – kein Einkommen`,'battle');G.lastIncome[p]=0;return;}
   const base=incomeOf(p);const ob=objectives(p);const bonus=ob.reduce((a,o)=>a+o[1],0);
   let extra=0;if(p==='R'&&!G.berlinPaid&&G.ctrl.ger==='R'){extra=10;G.berlinPaid=true;}
-  const cv=convoyLoss(p);
-  const tot=Math.max(0,base+bonus+extra-cv.loss);G.ipc[p]+=tot;G.lastIncome[p]=tot;
-  log(`Einkommen ${POWERS[p].n}: ${base} Gebiete`+(bonus?` + ${bonus} Ziele (${ob.map(o=>o[0]).join(', ')})`:'')+(extra?` + 10 Berlin`:'')+(cv.loss?` − ${cv.loss} Konvoi (${cv.det.join(', ')})`:'')+` = ${tot} IPC`,'inc');
+  const cv=convoyLoss(p);const wb=hasTech(p,'bonds')?d6():0;
+  const tot=Math.max(0,base+bonus+extra+wb-cv.loss);G.ipc[p]+=tot;G.lastIncome[p]=tot;
+  log(`Einkommen ${POWERS[p].n}: ${base} Gebiete`+(bonus?` + ${bonus} Ziele (${ob.map(o=>o[0]).join(', ')})`:'')+(extra?` + 10 Berlin`:'')+(wb?` + ${wb} Kriegsanleihen`:'')+(cv.loss?` − ${cv.loss} Konvoi (${cv.det.join(', ')})`:'')+` = ${tot} IPC`,'inc');
 }
 const VC_E=()=>Object.keys(T).filter(t=>T[t].vc==='E'),VC_P=()=>Object.keys(T).filter(t=>T[t].vc==='P');
 function vcCount(s,list){return list.filter(t=>side(G.ctrl[t])===s).length;}
@@ -1693,10 +1812,16 @@ function checkVictory(){
   if(['ger','sit','jap'].every(t=>side(G.ctrl[t])==='A')&&['eus','uk','fra','rus'].some(t=>side(G.ctrl[t])==='A'))return 'A';
   return null;
 }
+// Sieg: Die Bedingung muss eine ganze Runde lang gelten – vom Zug, in dem sie erreicht wurde, bis zum Ende desselben Zugs der nächsten Runde
+function victoryStep(){if(G.winner)return;const w=checkVictory(),h=G.vcHold,who=POWERS[cur()].n;
+  if(h&&h.s!==w){G.vcHold=null;log(`${h.s==='X'?'Die Achse':'Die Alliierten'} erfüllen die Siegbedingung nicht mehr`,'war');}
+  if(!w)return;
+  if(!G.vcHold){G.vcHold={s:w,r:G.round,t:G.turn};log(`${w==='X'?'Die Achse':'Die Alliierten'} erfüllen die Siegbedingung! Halten sie sie bis zum Ende des Zugs von ${who} in Runde ${G.round+1}, ist der Krieg gewonnen.`,'big');return;}
+  if(G.round>G.vcHold.r&&G.turn>=G.vcHold.t){G.winner=w;log(w==='X'?'Die Achsenmächte haben gesiegt!':'Die Alliierten haben gesiegt!','big');}}
 function nextTurn(){
+  victoryStep();
   G.turn++;
   if(G.turn>=ORDER.length){G.turn=0;
-    const w=checkVictory();if(w){G.winner=w;log(w==='X'?'Die Achsenmächte haben gesiegt!':'Die Alliierten haben gesiegt!','big');}
     G.round++;log(`===== Runde ${G.round} =====`,'round');
     if(G.round===4&&!inAnyWar('U')){G.usFree=true;}
   }
@@ -1819,7 +1944,7 @@ function aiCombatMove(p){
 function aiBattles(){
   const p=cur();
   for(const b of G.battles){let guard=0;
-    while(!b.done&&guard++<30){battleRound(b);
+    while(!b.done&&guard++<150){battleRound(b);
       if(!b.done&&b.kind!=='sbr'){const S=battleSides(b);const pr=simBattle(S.A,S.D,b.kind,16).p;if(pr<0.2&&retreatTarget(b))retreat(b);}}
     if(!b.done)finishBattle(b);}
 }
@@ -1881,8 +2006,10 @@ function aiNoncombat(p){
 function aiPurchase(p){
   if(!canBuy(p))return;
   for(const id in G.fac){const f=G.fac[id];if(f.ic&&G.ctrl[id]===p&&f.dmg&&G.ipc[p]>=10)repair(id);}
+  // Forschung: ab Runde 2 gelegentlich 1–2 Würfel, Landmächte wählen Tabelle 1, Seemächte Tabelle 2
+  if(canResearch(p)&&G.round>=2&&G.ipc[p]>=35&&RNG()<0.3){const r=researchRoll(G.ipc[p]>=60?2:1);if(r&&r.ok)researchChart(['G','R','I','F'].includes(p)?1:2);}
   let m=G.ipc[p];G.buy={};G.facBuy=[];
-  const add=(t,n=1)=>{G.buy[t]=(G.buy[t]||0)+n;m-=UT[t].c*n;};
+  const add=(t,n=1)=>{G.buy[t]=(G.buy[t]||0)+n;m-=unitCost(p,t)*n;};
   if(p==='C'){const terr=Object.keys(T).filter(t=>G.ctrl[t]==='C'&&T[t].orig==='C').length*3;let n=0;
     while(m>=3&&n<terr){if(chinaBurma()&&n%3===2&&m>=4)add('art');else add('inf');n++;}return;}
   let cap=0,coastal=false;for(const id in G.fac)if(G.fac[id].ic&&G.ctrl[id]===p){cap+=prodCap(id,p);if(T[id].adj.some(n=>T[n].sea))coastal=true;}
@@ -1903,7 +2030,7 @@ function aiPurchase(p){
       else break;}}
   if(m>=26&&n<cap&&RNG()<0.55){add(p==='G'||p==='J'?(RNG()<0.5?'tac':'ftr'):'ftr');n++;}
   const pat=p==='R'||p==='G'?['inf','inf','art','arm','inf','mech']:['inf','inf','art','arm'];
-  let i=0;while(n<cap&&m>=3){let t=pat[i%pat.length];if(UT[t].c>m)t='inf';if(UT[t].c>m)break;add(t);n++;i++;}
+  let i=0;while(n<cap&&m>=3){let t=pat[i%pat.length];if(unitCost(p,t)>m)t='inf';if(unitCost(p,t)>m)break;add(t);n++;i++;}
 }
 function aiMobilize(p){
   const {front,dist}=frontInfo(p);const fd=t=>dist.has(t)?dist.get(t):99;
@@ -2836,6 +2963,7 @@ function neuHTML(t){const n=neuInfo(t);if(!n)return '';const p=cur(),T0=T[t];
   else me=`${POWERS[p].n} ist noch nicht im Krieg und kann ${esc(T0.name)} weder angreifen noch übernehmen.`;
   let h=`<div class="neu" style="--nc:${NEU_COL[n.al]}"><div class="nhead"><span class="ni">i</span><b>${NEU_N[n.al]}</b>${n.hit?' <span class="nhit">nach Angriff nicht mehr neutral</span>':''}</div>
     <p class="nmeta">${NEU_DUTCH.has(t)?'Niederländische Kolonie (Exilregierung, mit den Alliierten) · ':''}${esc(T0.name)} · ${T0.ipc} IPC · Armee: ${armyTxt}</p><p class="nme">${me}</p>`;
+  if(t==='mon')h+=`<p class="nme"><b>Beistandspakt mit der Sowjetunion:</b> ${G.monNever?'Die Sowjetunion hat Korea oder ein japanisches Grenzgebiet angegriffen – die Mongolei bleibt für immer neutral.':'Greift Japan ein sowjetisches Gebiet an der Grenze zur Mongolei (oder Amur) an, schließt sich die Mongolei am Ende von Japans Kampfphase der Sowjetunion an – mit ihrer Armee. Greift aber die Sowjetunion Korea, die Mandschurei oder ein japanisches Grenzgebiet zur Mongolei an, bleibt die Mongolei für immer neutral.'}</p>`;
   if(n.hit){
     h+=`<h5>Lage</h5>`+li([`${esc(T0.name)} wurde angegriffen und gehört jetzt zu ${sideN(n.al)} – aber noch keiner Macht. Niemand bekommt das Einkommen.`,
       `Die verbliebenen Einheiten (${armyTxt}) bleiben stehen und bewegen sich nie.`,
@@ -2859,8 +2987,19 @@ function showNeuPop(b){const pop=$('infopop');pop.dataset.k='neu'+b.id;pop.inner
   pop.classList.add('wide');const wr=$('mapwrap').getBoundingClientRect(),sx=wr.left+b.x*UI.zoom-$('mapwrap').scrollLeft,sy=wr.top+b.y*UI.zoom-$('mapwrap').scrollTop;
   pop.style.display='block';const W=Math.min(380,innerWidth-12);pop.style.width=W+'px';pop.style.left=Math.max(6,Math.min(innerWidth-W-6,sx-W/2))+'px';
   const ph=pop.offsetHeight;pop.style.top=Math.max(6,Math.min(innerHeight-ph-6,sy+14))+'px';}
+function techOverview(){const ps=ORDER.filter(p=>G.tech&&G.tech[p]&&G.tech[p].length);if(!ps.length)return '';
+  return `<div class="sec"><h3>Technologien</h3>${ps.map(p=>`<div class="trow2">${chip(p)} ${techChips(p)}</div>`).join('')}</div>`;}
+// Raketen: menschlicher Spieler wählt je Luftwaffenbasis ein Ziel
+async function handleRockets(){if(UI.rockBusy||!G.rockPend)return;UI.rockBusy=true;
+  try{const opts=rocketOpts(cur());for(const o of opts){const v=await askRocket(o);if(v){const [t,k]=v.split('|');fireRocket(o.base,t,k);}}G.rocketsDone=true;G.rockPend=false;}finally{UI.rockBusy=false;}}
+function askRocket(o){return new Promise(res=>{focusLoc(o.base);const m=$('menubox');$('mMenu').classList.add('on');
+  const lbl=x=>`${T[x.t].name}: ${SBR_NAME[x.k]}${x.k==='ic'?` (${G.fac[x.t].ic==='major'?'groß':'klein'}, ${G.fac[x.t].dmg||0} Schaden)`:` (${G.fac[x.t][x.k+'Dmg']||0} Schaden)`}`;
+  m.innerHTML=`<h2>Raketenangriff von ${esc(T[o.base].name)}</h2><p>Die Luftwaffenbasis kann einmal in diesem Zug eine Rakete auf eine feindliche Anlage in bis zu 4 Feldern abfeuern (W6 Schaden).</p>
+   <p><select id="rockSel" style="width:100%;padding:6px">${o.tg.map(x=>`<option value="${x.t}|${x.k}">${esc(lbl(x))}</option>`).join('')}</select></p>
+   <div class="btns"><button data-ract="no">Nicht feuern</button><button class="pri" data-ract="fire">Abfeuern</button></div>`;
+  UI.rockRes=v=>{$('mMenu').classList.remove('on');res(v);};});}
 function selHTML(h){
-  if(!UI.sel)return `<div class="sec"><h3>Lage</h3><p class="hint">Klicke ein Gebiet oder eine Seezone an. Mausrad zoomt, rechte Maustaste gedrückt halten verschiebt die Karte. Einheitenbild anklicken wählt sie aus, mit gedrückter linker Taste auf ein Ziel ziehen bewegt sie.</p>${legendHTML()}</div>`;
+  if(!UI.sel)return techOverview()+`<div class="sec"><h3>Lage</h3><p class="hint">Klicke ein Gebiet oder eine Seezone an. Mausrad zoomt, rechte Maustaste gedrückt halten verschiebt die Karte. Einheitenbild anklicken wählt sie aus, mit gedrückter linker Taste auf ein Ziel ziehen bewegt sie.</p>${legendHTML()}</div>`;
   const t=T[UI.sel],p=cur();let s=`<div class="sec"><h3>${esc(t.name)} ${!t.sea&&G.ctrl[UI.sel]?chip(G.ctrl[UI.sel]):''}</h3>`;
   const info=[];
   if(!t.sea){if(t.imp)info.push('Unpassierbar');else{info.push(`Wert ${t.ipc} IPC`);if(t.orig&&t.orig!==G.ctrl[UI.sel])info.push(`ursprünglich ${POWERS[t.orig].n}`);}
@@ -2915,6 +3054,7 @@ function computeHi(){
   for(const u of us){
     if(u.onT){for(const n of T[u.loc].adj)if(!T[n].sea)cand.add(n);continue;}
     const r=reach(u,ph,{withTank});R.set(u.id,r);for(const k of r.keys())cand.add(k);
+    for(const k of paraTargets(u))cand.add(k);
     if(isLand(u))for(const n of T[u.loc].adj)if(T[n].sea)cand.add(n);
     if(isAir(u)&&!L[u.t])L[u.t]=landingSpots(u.o,u.t);
   }
@@ -2952,7 +3092,7 @@ function nextPhase(){
   UI.sel=null;UI.pick={};UI.placing=null;afterChange();
 }
 function afterChange(){refresh();save();checkWin();maybeOpenBuy();
-  if(G.scrPend&&G.scrPend.length){handleScramble().then(()=>{refresh();save();runAI();});return;}runAI();}
+  if((G.scrPend&&G.scrPend.length)||G.rockPend){handleScramble().then(()=>handleRockets()).then(()=>{refresh();save();runAI();});return;}runAI();}
 // Alarmstart: menschliche Verteidiger entscheiden, wie viele Flugzeuge aufsteigen
 async function handleScramble(){if(UI.scrBusy||!G.scrPend||!G.scrPend.length)return;UI.scrBusy=true;
   try{for(const o of [...G.scrPend]){const n=await askScramble(o);if(n)doScramble(o,n);}scrambleDone();}finally{UI.scrBusy=false;}}
@@ -2989,9 +3129,9 @@ function checkWin(){if(G.winner&&!UI.winShown){UI.winShown=true;G.winnerPause=tr
 const UINFO={inf:'Mit Artillerie-Unterstützung Angriff 2.',art:'Hebt eine Infanterie oder Mech. Infanterie auf Angriff 2.',mech:'Kann durch leere Feindgebiete blitzen – je Panzer, der mitzieht, eine Mech. Infanterie.',
  arm:'Blitz: darf durch leere Feindgebiete ziehen und sie dabei erobern. Unterstützt einen Takt. Bomber (Angriff 4).',aaa:'Schießt in der ersten Kampfrunde bis zu 3-mal auf angreifende Flugzeuge (Treffer bei 1). Greift nicht an.',
  ftr:'Kann auf Flugzeugträgern landen. Unterstützt einen Takt. Bomber (Angriff 4). Trifft U-Boote nur mit eigenem Zerstörer. Begleitschutz und Abfangjäger bei Bombenangriffen; Alarmstart von einer Luftwaffenbasis in eine angrenzende Seezone.',tac:'Angriff 4 zusammen mit Jäger oder Panzer. Kann auf Trägern landen. Kann Luftwaffen- und Marinebasen bombardieren (W6 Schaden) und per Alarmstart Seezonen verteidigen.',
- bmb:'Strategischer Bombenangriff auf Industriekomplexe oder Basen (W6+2 Schaden). Abfangjäger kämpfen zuerst, danach schießt die Flak der Anlage (Abschuss bei 1).',tr:'Transportiert 2 Einheiten, mindestens eine davon Infanterie. Wehrlos, wird als letzte Einheit getroffen.',
+ bmb:'Strategischer Bombenangriff auf Industriekomplexe oder Basen (W6+2 Schaden). Abfangjäger kämpfen zuerst, danach schießt die Flak der Anlage (Abschuss bei 1).',tr:'Transportiert 2 Einheiten, mindestens eine davon Infanterie – auch Truppen verbündeter Mächte. Wehrlos, wird als letzte Einheit getroffen.',
  sub:'Überraschungsangriff und Abtauchen, wenn der Gegner keinen Zerstörer hat. Trifft keine Flugzeuge. Stört Konvois (2 Würfel).',dd:'Hebt den U-Boot-Überraschungsangriff auf und lässt eigene Flugzeuge U-Boote treffen.',
- ca:'Küstenbeschuss bei Landungen mit 3.',cv:'Hält 2 Treffer aus. Trägt 2 Jäger oder Takt. Bomber.',bb:'Hält 2 Treffer aus. Küstenbeschuss bei Landungen mit 4.',
+ ca:'Küstenbeschuss bei Landungen mit 3.',cv:'Hält 2 Treffer aus. Trägt 2 Jäger oder Takt. Bomber. Beschädigt können darauf keine Flugzeuge starten oder landen, bis er an einer Marinebasis repariert ist.',bb:'Hält 2 Treffer aus. Küstenbeschuss bei Landungen mit 4.',
  icm:'Produziert bis zu 3 Einheiten pro Runde. Nur in Gebieten mit Wert 2 oder mehr, die du seit Zugbeginn hältst, nicht auf kleinen Inseln. Produziert ab der nächsten Runde.',icM:'Produziert bis zu 10 Einheiten pro Runde. Nur in ursprünglich eigenen Gebieten mit Wert 3 oder mehr, nicht auf kleinen Inseln. Produziert ab der nächsten Runde.',
  icu:'Baut einen kleinen Industriekomplex zu einem großen aus (nur im eigenen Kernland, Wert 3 oder mehr). Volle Leistung ab der nächsten Runde.',ab:'+1 Reichweite für Flugzeuge, die hier starten.',nb:'+1 Bewegung für Schiffe in angrenzenden Seezonen; repariert Schlachtschiffe und Träger.'};
 function infoHTML(t,o){const u=UT[t],f=FAC[t];const mn=u?modelName(t,o):null;
@@ -3006,6 +3146,16 @@ document.addEventListener('click',e=>{const q=e.target.closest('.qbtn');if(q){e.
 // ---------- Kauf-Fenster ----------
 function openBuy(){UI.buyKey=G.round+'-'+G.turn;$('mBuy').classList.add('on');renderBuy();}
 function closeBuy(){$('mBuy').classList.remove('on');refresh();save();}
+function techChips(p){const ks=(G.tech&&G.tech[p])||[];return ks.length?ks.map(k=>`<span class="tchip" title="${esc(TECH[k].d)}">${esc(TECH[k].n)}</span>`).join(''):'<span class="hint" style="margin:0">noch keine</span>';}
+function resHTML(p,left){const n=UI.resN||1;const rr=UI.resRes&&UI.resRes.p===p&&UI.resRes.key===G.round+'-'+G.turn?UI.resRes:null;
+  let h=`<div class="res"><p class="hint" style="margin:0 0 6px">Jeder Forschungswürfel kostet 5 IPC. Mindestens eine 6 bringt einen Durchbruch: Dann wählst du eine Tabelle und würfelst die neue Technologie aus. Einmal pro Zug, Fehlwürfe sind verloren.</p>
+    <div class="tlist"><b>Deine Technologien:</b> ${techChips(p)}</div>`;
+  if(rr&&rr.rolls)h+=`<div class="rroll">Gewürfelt: ${rr.rolls.map(r=>`<span class="rdie ${r===6?'six':''}">${r}</span>`).join('')} ${rr.ok?'<b class="ok">Durchbruch!</b>':'<span>kein Durchbruch</span>'}</div>`;
+  if(G.resPend===p){h+=`<div class="rcharts">${[1,2].map(c=>`<div class="rchart"><b>Tabelle ${c} – ${c===1?'Land & Produktion':'Luft & See'}</b><ol>${TECH_CHART[c].map(k=>`<li class="${hasTech(p,k)?'have':''}" title="${esc(TECH[k].d)}">${esc(TECH[k].n)}${hasTech(p,k)?' ✓':''}</li>`).join('')}</ol><button class="pri" data-bb="rchart" data-t="${c}" ${techLeft(p,c).length?'':'disabled'}>Tabelle ${c} würfeln</button></div>`).join('')}</div>`;}
+  else if(rr&&rr.tech)h+=`<div class="rnew">Neu: <b>${esc(TECH[rr.tech].n)}</b> (Tabelle ${rr.c}, Wurf ${rr.r}) – ${esc(TECH[rr.tech].d)}</div>`;
+  if(canResearch(p))h+=`<div class="brow"><span class="bname"><b>Forschungswürfel</b><small>${n} × 5 = ${5*n} IPC</small></span><span class="bctl"><button data-bb="res-" ${n>1?'':'disabled'} aria-label="weniger">−</button><span class="num">${n}</span><button data-bb="res+" ${5*(n+1)<=left?'':'disabled'} aria-label="mehr">+</button></span><button class="pri" data-bb="research" ${5*n<=left?'':'disabled'}>Würfeln</button></div>`;
+  else if(!G.resPend&&!rr)h+=`<p class="hint" style="margin:4px 0 0">In diesem Zug wurde schon geforscht.</p>`;
+  return h+'</div>';}
 function renderBuy(){
   const p=cur();const box=$('buybox');box.classList.add('buy2');
   if(!canBuy(p)){box.innerHTML=`<h2>Einkauf · ${esc(POWERS[p].n)}</h2><p>Die Hauptstadt ist besetzt – es kann nichts gekauft werden.</p><div class="btns"><button class="pri" data-bb="close">Schließen</button></div>`;return;}
@@ -3013,7 +3163,7 @@ function renderBuy(){
   const cost=buyCost(),bud=G.ipc[p],left=bud-cost;
   const nUnits=Object.values(G.buy).reduce((a,b)=>a+b,0);
   const capOK=p==='C'||nUnits<cap;
-  const row=(t,n,isFac)=>{const u=isFac?FAC[t]:UT[t];const k=isFac?'fac':UT[t].k;const can=u.c<=left&&(isFac||capOK);const mdl=!isFac&&modelName(t,p);
+  const row=(t,n,isFac)=>{const u=isFac?FAC[t]:{...UT[t],c:unitCost(p,t)};const k=isFac?'fac':UT[t].k;const can=u.c<=left&&(isFac||capOK);const mdl=!isFac&&modelName(t,p);
     const why=!can&&!n?(u.c>left?'zu teuer':'Kapazität voll'):'';
     return `<div class="brow ${n?'has':''} ${!can&&!n?'off':''}">
       <span class="bpic ${k}" data-bb="${isFac?'fac+':'buy+'}" data-t="${t}" title="${esc(u.n)} hinzufügen">${unitSVG(t,p,80)}<button class="qbtn" data-info="${t}" data-o="${p}" aria-label="Info zu ${esc(u.n)}">?</button></span>
@@ -3023,13 +3173,13 @@ function renderBuy(){
   const grp=(lbl,rows)=>rows?`<h3 class="bgrp">${lbl}</h3>${rows}`:'';
   const tsOf=k=>UNIT_ORDER.filter(t=>UT[t].k===k&&buyAllowed(p,t));
   const rowsOf=k=>tsOf(k).map(t=>row(t,G.buy[t]||0,false)).join('');
-  let col2=grp('Marine',rowsOf('sea'));
+  let col2=(p!=='C'?grp('Forschung & Entwicklung',resHTML(p,left)):'')+grp('Marine',rowsOf('sea'));
   if(p!=='C'){col2+=grp('Einrichtungen',Object.keys(FAC).map(f=>row(f,G.facBuy.filter(x=>x===f).length,true)).join(''));
     const dm=Object.keys(G.fac).filter(id=>G.ctrl[id]===p&&facDmgSum(G.fac[id]));
     if(dm.length)col2+=grp('Reparaturen',dm.map(id=>`<div class="brow"><span class="bname"><b>${esc(T[id].name)}</b><small>${facDmgSum(G.fac[id])} Schaden · 1 IPC je Punkt, wird sofort bezahlt</small></span><button data-bb="repair" data-t="${id}">Reparieren</button></div>`).join(''));}
   // Bestellzettel
   const GC={land:'#c9a24a',air:'#6f9fc4',sea:'#5a8a7a',fac:'#a58fc0'};
-  const lines=[];for(const t of UNIT_ORDER){const n=G.buy[t]||0;if(n)lines.push([GC[UT[t].k],n+'× '+UT[t].n,n*UT[t].c]);}
+  const lines=[];for(const t of UNIT_ORDER){const n=G.buy[t]||0;if(n)lines.push([GC[UT[t].k],n+'× '+UT[t].n,n*unitCost(p,t)]);}
   for(const f of Object.keys(FAC)){const n=G.facBuy.filter(x=>x===f).length;if(n)lines.push([GC.fac,n+'× '+FAC[f].n,n*FAC[f].c]);}
   const restPct=bud?Math.max(0,Math.min(100,left/bud*100)):0;const warn=left<3;
   const hint=p==='C'?`China kauft nur Infanterie${chinaBurma()?' und Artillerie (Burmastraße offen)':''}; bis zu 3 Einheiten pro chinesischem Gebiet.`:'Auf ein Bild klicken fügt eine Einheit hinzu. Ausgegraut = mit dem Rest gerade nicht leistbar.';
@@ -3166,7 +3316,7 @@ function renderBattle(view){
   if(b.done)btns=`<button class="pri" data-bact="close">${UI.aiBattle?'Weiter':'Schließen'}</button>`;
   else if(UI.aiBattle)btns=`<span class="hint">${chip(cur())} greift an – die KI würfelt.</span>`;
   else if(b.kind==='sbr')btns=`<button class="pri" data-bact="round" ${busy?'disabled':''}>💣 Bomben werfen</button>${b.alt&&b.round===0?`<button data-bact="nosbr" ${busy?'disabled':''}>Stattdessen die Truppen angreifen</button>`:''}<button data-bact="close" ${busy?'disabled':''}>Später</button>`;
-  else btns=`<button class="pri" data-bact="round" ${busy?'disabled':''}>🎲 Runde würfeln</button>${sideHuman(b,'A')&&canSubmerge(b,'A')?`<button data-bact="subm" ${busy?'disabled':''}>U-Boote abtauchen</button>`:''}<button data-bact="all" ${busy?'disabled':''}>Bis zum Ende</button>${rt?`<button class="warn" data-bact="retreat" ${busy?'disabled':''}>Rückzug nach ${esc(T[rt].name)}</button>`:''}<button data-bact="close" ${busy?'disabled':''}>Später</button>`;
+  else btns=`<button class="pri" data-bact="round" ${busy?'disabled':''}>🎲 Runde würfeln</button>${b.optional&&b.round===0&&sideHuman(b,'A')?`<button data-bact="skipb" ${busy?'disabled':''} title="Hier liegen nur feindliche U-Boote und Transporter – du musst sie nicht angreifen">Nicht angreifen</button>`:''}${sideHuman(b,'A')&&canSubmerge(b,'A')?`<button data-bact="subm" ${busy?'disabled':''}>U-Boote abtauchen</button>`:''}<button data-bact="all" ${busy?'disabled':''}>Bis zum Ende</button>${rt?`<button class="warn" data-bact="retreat" ${busy?'disabled':''} title="${retreatPartial(b)?'Gelandete Truppen können nicht zurück und kämpfen weiter':''}">${retreatPartial(b)?`Flugzeuge und Überland-Truppen nach ${esc(T[rt].name)} zurückziehen`:`Rückzug nach ${esc(T[rt].name)}`}</button>`:''}<button data-bact="close" ${busy?'disabled':''}>Später</button>`;
   $('battlebox').innerHTML=`<h2>${{land:'Landschlacht',sea:'Seeschlacht',sbr:'Strategischer Bombenangriff'}[b.kind]} um ${esc(T[b.loc].name)}</h2>
    <p class="hint">${b.round?`Runde ${b.round}`:'Bereit'}${b.done?' · beendet':''} · Treffer bei Wurf ≤ Kampfwert. ${humanAny?'Menschliche Spieler wählen ihre Verluste selbst.':'Die KI wählt ihre Verluste selbst.'}</p>
    <div class="arena">
@@ -3221,11 +3371,11 @@ async function animRound(fast){
 }
 async function aiBattlesHuman(){
   for(const b of G.battles){if(b.done)continue;
-    if(!sideHuman(b,'D')){let g=0;while(!b.done&&g++<30){battleRound(b);if(!b.done&&b.kind!=='sbr'){const S=battleSides(b);if(simBattle(S.A,S.D,b.kind,16).p<0.2&&retreatTarget(b))retreat(b);}}if(!b.done)finishBattle(b);continue;}
+    if(!sideHuman(b,'D')){let g=0;while(!b.done&&g++<150){battleRound(b);if(!b.done&&b.kind!=='sbr'){const S=battleSides(b);if(simBattle(S.A,S.D,b.kind,16).p<0.2&&retreatTarget(b))retreat(b);}}if(!b.done)finishBattle(b);continue;}
     // Zum Schlachtfeld springen, damit man sieht, wo der Angriff stattfindet
     focusLoc(b.loc);toast(`${POWERS[cur()].n} greift ${T[b.loc].name} an!`);await sleep(UI.speed>0?1500:700);
     UI.battle=b;UI.aiBattle=true;$('mBattle').classList.add('on');renderBattle();await sleep(700);
-    let g=0;while(!b.done&&g++<30){await animRound(true);if(!b.done&&b.kind!=='sbr'){const S=battleSides(b);if(simBattle(S.A,S.D,b.kind,16).p<0.2&&retreatTarget(b)){retreat(b);}}}
+    let g=0;while(!b.done&&g++<150){await animRound(true);if(!b.done&&b.kind!=='sbr'){const S=battleSides(b);if(simBattle(S.A,S.D,b.kind,16).p<0.2&&retreatTarget(b)){retreat(b);}}}
     if(!b.done)finishBattle(b);
     renderBattle();await new Promise(res=>{UI.aiWait=res;});
     UI.aiWait=null;UI.aiBattle=false;$('mBattle').classList.remove('on');UI.battle=null;render();}
@@ -3233,7 +3383,7 @@ async function aiBattlesHuman(){
 // ---------- Menü ----------
 function showMenu(mode){
   const m=$('menubox');$('mMenu').classList.add('on');
-  if(mode==='win'){m.innerHTML=`<h2>${G.winner==='X'?'Sieg der Achsenmächte':'Sieg der Alliierten'}</h2><p>${G.winner==='X'?'Die Achse hält genug Siegesstädte und eine eigene Hauptstadt.':'Berlin, Rom und Tokio sind in alliierter Hand.'} Nach ${G.round} Runden.</p><div class="btns"><button class="pri" data-mact="cont">Weiterspielen</button><button data-mact="setup">Neues Spiel</button></div>`;return;}
+  if(mode==='win'){m.innerHTML=`<h2>${G.winner==='X'?'Sieg der Achsenmächte':'Sieg der Alliierten'}</h2><p>${G.winner==='X'?'Die Achse hat eine ganze Runde lang genug Siegesstädte und eine eigene Hauptstadt gehalten.':'Berlin, Rom und Tokio waren eine ganze Runde lang in alliierter Hand.'} Nach ${G.round} Runden.</p><div class="btns"><button class="pri" data-mact="cont">Weiterspielen</button><button data-mact="setup">Neues Spiel</button></div>`;return;}
   if(mode==='out'){const hs=ORDER.filter(q=>G.players[q]==='human').map(q=>POWERS[q].n).join(', ');
     m.innerHTML=`<h2>Ausgeschieden</h2><p>${esc(hs)} ${hs.includes(',')?'sind':'ist'} vernichtet – du hast keine Einheiten und keine Gebiete mehr. Die anderen Mächte würden ohne dich weiterkämpfen.</p><p class="stat">Runde ${G.round}. Das Spiel endet erst, wenn eine Seite gewinnt – das kann lange dauern.</p><div class="btns"><button class="pri" data-mact="setup">Neues Spiel</button><button data-mact="watch" data-n="1">Eine Runde zuschauen</button><button data-mact="watch" data-n="5">Fünf Runden zuschauen</button></div>`;return;}
   if(mode==='setup'){
@@ -3272,7 +3422,7 @@ function renderSetup(){const pl=UI.setupPl;if(!pl)return;
   const hum=ORDER.filter(p=>pl[p]==='human').map(p=>POWERS[p].n);
   if($('suSum'))$('suSum').textContent=!hum.length?'Alle Mächte spielt der Computer – du schaust zu.':hum.length===ORDER.length?'Du führst alle neun Mächte. Mehrere Menschen ziehen abwechselnd am selben Gerät.':'Du führst: '+hum.join(', ')+'. Den Rest übernimmt der Computer.';}
 // ---------- Spielserver: Anmeldung, Spielstände (5 Plätze + Autosave), Versionsprüfung ----------
-const SRV={on:false,user:null,last:0,busy:false,turnKey:'',auto:null};const BUILD='b8ce62f4a254';const SLOTS=5;
+const SRV={on:false,user:null,last:0,busy:false,turnKey:'',auto:null};const BUILD='faee991aa78f';const SLOTS=5;
 const LKEY=()=>SAVEKEY+(SRV.user?'_'+SRV.user.username:'');
 async function srvApi(path,opt={}){const r=await fetch(path,{method:opt.method||'GET',credentials:'same-origin',keepalive:!!opt.keepalive,headers:opt.body?{'Content-Type':'application/json'}:{},body:opt.body?JSON.stringify(opt.body):undefined});let j={};try{j=await r.json();}catch(_){}
   if(r.status===401||(r.status===403&&j.mustChange)){location.href=j.mustChange?'/?passwort=1':'/?anmelden=1';throw new Error('abgemeldet');}
@@ -3339,12 +3489,12 @@ const HELP=`<div class="help"><h2>Spielregeln (Kurzfassung)</h2>
 <h4>Einheiten</h4><table class="utab"><tr><th>Einheit</th><th>Kosten</th><th>Angriff</th><th>Verteidigung</th><th>Bewegung</th></tr>${UNIT_ORDER.map(t=>`<tr><td>${UT[t].n}</td><td>${UT[t].c}</td><td>${UT[t].a}</td><td>${UT[t].d}</td><td>${UT[t].m}</td></tr>`).join('')}</table>
 <h4>Sonderregeln</h4><ul><li>Artillerie hebt eine Infanterie oder Mech. Infanterie auf Angriff 2. Ein Taktischer Bomber greift mit 4 an, wenn er mit Jäger oder Panzer kämpft.</li><li>Panzer (und Mech. Infanterie gemeinsam mit Panzern) können durch leere Feindgebiete hindurch blitzen.</li><li>U-Boote: Überraschungsangriff, wenn der Gegner keinen Zerstörer hat; sie treffen keine Flugzeuge. Flugzeuge treffen U-Boote nur mit eigenem Zerstörer.</li><li>Schlachtschiffe und Flugzeugträger halten zwei Treffer aus und werden in Seezonen neben eigenen Marinebasen repariert.</li><li>Flak schießt in der ersten Runde bis zu 3-mal auf angreifende Flugzeuge (Treffer bei 1).</li><li>Schlachtschiffe (4) und Kreuzer (3) beschießen bei Landungen einmal die Küste.</li><li>Transporter: 2 Einheiten, davon höchstens eine, die keine Infanterie ist. Wehrlose Transporter werden versenkt. Gelandete Einheiten können sich nicht zurückziehen.</li><li>Strategische Bomber greifen Industriekomplexe an (W6+2 Schaden; Abschuss bei 1).</li><li>Luftwaffenbasis: +1 Reichweite. Marinebasis: +1 Bewegung für Schiffe.</li><li>Kanäle und Meerengen (Gibraltar, Suez, Panama, Dänische Meerengen, Bosporus) sind nur offen, wenn deine Seite die Landgebiete hält.</li><li>Erobert man eine Hauptstadt, erbeutet man das gesamte Geld dieser Macht; ohne Hauptstadt gibt es weder Kauf noch Einkommen.</li></ul>
 <h4>Politik</h4><p>Deutschland und Italien sind mit Großbritannien, ANZAC und Frankreich im Krieg, Japan mit China. Die USA bleiben neutral, bis sie angegriffen werden, Japan Großbritannien/ANZAC angreift oder Runde 4 beginnt. Die Sowjetunion darf Deutschland/Italien erst ab Runde 4 den Krieg erklären. Mächte, die mit niemandem im Krieg sind, dürfen keine Gebiete anderer Mächte betreten.</p>
-<h4>Sieg</h4><p>Die Achse gewinnt mit 8 Siegesstädten auf der Europa-Seite oder 6 auf der Pazifik-Seite plus einer eigenen Hauptstadt. Die Alliierten gewinnen, wenn sie Berlin, Rom und Tokio halten und eine eigene Hauptstadt besitzen. Geprüft wird am Ende jeder vollen Runde.</p>
+<h4>Sieg</h4><p>Die Achse gewinnt mit 8 Siegesstädten auf der Europa-Seite oder 6 auf der Pazifik-Seite plus einer eigenen Hauptstadt. Die Alliierten gewinnen, wenn sie Berlin, Rom und Tokio halten und eine eigene Hauptstadt besitzen. Die Bedingung muss eine ganze Runde lang durchgehend gelten.</p>
 <h4>Vereinfachungen gegenüber dem Brettspiel</h4><ul><li>Eigene Weltkarte mit echten Kontinentformen und der Gebietseinteilung des Originals (gut 190 Landgebiete, 85 Seezonen mit Namen statt Nummern); Grenzen, Werte und Startaufstellung nachempfunden, nicht exakt.</li><li>Großbritannien spielt mit einer gemeinsamen Kasse (Europa + Pazifik).</li><li>Menschliche Spieler wählen ihre Verluste selbst (auch als Verteidiger), die KI wählt automatisch; U-Boote tauchen nicht ab; keine Kamikaze, kein Abfangen (Scramble), keine Begleitjäger bei Bombenangriffen.</li><li>Neutrale Länder verteidigen sich mit ihren Truppen, lösen aber keine weiteren politischen Folgen aus. Mongolei und pro-alliierte/-achsen Neutrale schließen sich nicht an.</li><li>Nationalziele sind zusammengefasst, Frankreichs Befreiungsbonus entfällt.</li></ul></div>`;
 // ---------- Start ----------
 function bind(){
   $('phasebox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!isHuman())return;const a=b.dataset.act,t=b.dataset.t,p=cur();
-    if(a==='buy+'){if(buyCost()+UT[t].c<=G.ipc[p])G.buy[t]=(G.buy[t]||0)+1;else toast('Nicht genug IPC');}
+    if(a==='buy+'){if(buyCost()+unitCost(p,t)<=G.ipc[p])G.buy[t]=(G.buy[t]||0)+1;else toast('Nicht genug IPC');}
     if(a==='buy-'&&G.buy[t])G.buy[t]--;
     if(a==='fac+'){if(buyCost()+FAC[t].c<=G.ipc[p])G.facBuy.push(t);else toast('Nicht genug IPC');}
     if(a==='fac-'){const i=G.facBuy.indexOf(t);if(i>=0)G.facBuy.splice(i,1);}
@@ -3384,6 +3534,7 @@ function bind(){
     if(a==='pickall')for(const x of gs)if(!x.lock&&(!x.cargo||!gs.some(y=>y.t==='tr'))&&(x.ml>0||x.cargo)&&!(G.phase==='combat'&&x.t==='aaa')&&!(x.t==='tr'&&x.us.some(u=>u.unloadedTo)))UI.pick[x.k]=x.us.length;
     if(a==='picknone')UI.pick={};
     refresh();});
+  $('menubox').addEventListener('click',e=>{const r=e.target.closest('[data-ract]');if(r&&UI.rockRes){const f=UI.rockRes;UI.rockRes=null;f(r.dataset.ract==='fire'?$('rockSel').value:null);return;}});
   $('menubox').addEventListener('click',e=>{const b=e.target.closest('[data-sact]');if(b&&UI.scrRes){const r=UI.scrRes;UI.scrRes=null;r(+b.dataset.sact);}});
   $('battlebox').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.cact&&UI.choice){const c=UI.choice,k=b.dataset.k,a=b.dataset.cact;
@@ -3399,24 +3550,29 @@ function bind(){
     if(b.dataset.bact==='spd'){try{localStorage.setItem('g40-dice',b.dataset.v);}catch(err){}renderBattle();return;}
     if(b.dataset.bact==='tgt'&&UI.battle&&!UI.anim){UI.battle.tgt[b.dataset.k]=b.dataset.v;renderBattle();return;}
     if(b.dataset.bact==='nosbr'&&UI.battle&&!UI.anim){UI.battle.kind='land';UI.battle.log.push('Kein Bombenangriff – Luftangriff auf die Truppen');renderBattle();return;}
+    if(b.dataset.bact==='skipb'&&UI.battle&&!UI.anim){skipBattle(UI.battle);renderBattle();render();return;}
     if(b.dataset.bact==='subm'&&UI.battle&&!UI.anim){submerge(UI.battle,'A');renderBattle();render();return;}
     if(b.dataset.bact==='skip'){UI.skipDice=true;return;}
     if(b.dataset.bact==='close'&&UI.aiWait){UI.aiWait();return;}
     if(UI.anim)return;const a=b.dataset.bact,bt=UI.battle;
     if(a==='close'){$('mBattle').classList.remove('on');UI.battle=null;refresh();save();return;}
     if(a==='round'&&!bt.done)await animRound(false);
-    if(a==='all'){let g=0;while(!bt.done&&g++<40&&UI.battle===bt)await animRound(true);if(!bt.done)finishBattle(bt);}
+    if(a==='all'){let g=0;while(!bt.done&&g++<150&&UI.battle===bt)await animRound(true);if(!bt.done)finishBattle(bt);}
     if(a==='retreat')retreat(bt);
     renderBattle();render();});
   $('buybox').addEventListener('click',e=>{const b=e.target.closest('[data-bb]');if(!b||!isHuman())return;const a=b.dataset.bb,t=b.dataset.t,p=cur();
-    if(a==='buy+'){if(buyCost()+UT[t].c<=G.ipc[p])G.buy[t]=(G.buy[t]||0)+1;else toast('Nicht genug IPC');}
+    if(a==='buy+'){if(buyCost()+unitCost(p,t)<=G.ipc[p])G.buy[t]=(G.buy[t]||0)+1;else toast('Nicht genug IPC');}
     if(a==='buy-'&&G.buy[t])G.buy[t]--;
     if(a==='fac+'){if(buyCost()+FAC[t].c<=G.ipc[p])G.facBuy.push(t);else toast('Nicht genug IPC');}
     if(a==='fac-'){const i=G.facBuy.indexOf(t);if(i>=0)G.facBuy.splice(i,1);}
     if(a==='repair')repair(t);
     if(a==='reset'){G.buy={};G.facBuy=[];}
     if(a==='close'){closeBuy();return;}
-    if(a==='confirm'){$('mBuy').classList.remove('on');nextPhase();return;}
+    if(a==='res+'){UI.resN=(UI.resN||1)+1;}
+    if(a==='res-'){UI.resN=Math.max(1,(UI.resN||1)-1);}
+    if(a==='research'){const n=UI.resN||1;if(5*n>G.ipc[p]-buyCost()){toast('Nicht genug IPC');}else{const r=researchRoll(n);if(r)UI.resRes={p,key:G.round+'-'+G.turn,rolls:r.rolls,ok:r.ok};}}
+    if(a==='rchart'){const r=researchChart(+t);if(r)UI.resRes={...(UI.resRes||{}),p,key:G.round+'-'+G.turn,tech:r.k,c:r.c,r:r.r};}
+    if(a==='confirm'){if(G.resPend===p){toast('Erst die Tabelle für den Durchbruch wählen');renderBuy();return;}$('mBuy').classList.remove('on');nextPhase();return;}
     renderBuy();renderPanels();});
   $('menubox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.preset){setPreset(b.dataset.preset);return;}
