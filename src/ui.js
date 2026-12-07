@@ -535,12 +535,38 @@ function stacks(us,lostList){
     h+=Object.entries(l).map(([k,n])=>{const [o,t]=k.split('|');return `<div class="bunit lost" title="Verlust: ${esc(UT[t].n)}">${n>1?`<span class="badge">${n}</span>`:''}${unitSVG(t,o,64)}<div>${UT[t].s}</div></div>`;}).join('');}
   return h||'<span style="color:#3a3428">— keine Einheiten —</span>';
 }
-function trayHTML(rolls,still,side){
-  if(!rolls||!rolls.length)return `<div class="stat">${side==='A'?'Angreifer':'Verteidiger'}: keine Würfe</div>`;
-  const spun=still===true?1e9:(side==='A'?UI.spunA:UI.spunD)||0;
-  const g=[];rolls.forEach((r,i)=>{const k=(r.tag||'')+'|'+r.t+'|'+r.need;let x=g.find(y=>y.k===k);if(!x){x={k,t:r.t,need:r.need,tag:r.tag,rs:[]};g.push(x);}x.rs.push([r.r,i<spun]);});
-  const own=side==='A'?cur():null;
-  return g.map(x=>`<div class="trow"><span class="lbl">${unitSVG(x.t,own||guessOwner(x.t),30)}${esc(x.tag||UT[x.t].s)} ${x.need<6?`≤${x.need}`:''}</span>${x.rs.map(([r,st])=>dieHTML(r,x.need,st)).join('')}</div>`).join('');
+// Würfelbereich: Freischüsse zuerst, dann Angreifer, dann Verteidiger – Würfel werden einzeln aufgedeckt
+const DSPEED_N={einzeln:'Einzeln',schnell:'Schnell',sofort:'Sofort'};
+function diceSpeed(){try{const v=localStorage.getItem('g40-dice');if(DSPEED_N[v])return v;}catch(e){}return 'einzeln';}
+function diceArea(cap,live){
+  const all=cap?[...(cap.att||[]).map(r=>({...r,side:'A'})),...(cap.def||[]).map(r=>({...r,side:'D'}))]:[];
+  if(!all.length)return `<div class="dicebox"><div class="stat">Noch nicht gewürfelt.</div></div>`;
+  const rv=UI.revSet||new Set(),rl=UI.rollSet||new Set();
+  const st=r=>!live||r.i==null||rv.has(r.i)?'still':rl.has(r.i)?'new':'wait';
+  const dn=UI.battle?[...new Set(battleSides(UI.battle).D.map(u=>u.o))].map(chipTxt).join(', '):'';
+  const secs=[['Flak','Freischuss des Verteidigers – immer zuerst',r=>r.tag==='Flak',1],
+    ['Freischüsse Angreifer',chipTxt(cur()),r=>r.tag&&r.tag!=='Flak'&&r.side==='A',1],
+    ['Freischüsse Verteidiger',dn,r=>r.tag&&r.tag!=='Flak'&&r.side==='D',1],
+    ['Angreifer würfelt',chipTxt(cur()),r=>!r.tag&&r.side==='A'],['Verteidiger würfelt',dn,r=>!r.tag&&r.side==='D']];
+  return `<div class="dicebox">`+secs.map(([title,sub,f,free])=>{const rs=all.filter(f);if(!rs.length)return '';
+    const g=[];for(const r of rs){const k=r.side+'|'+(r.tag||'')+'|'+r.t+'|'+r.need;let x=g.find(y=>y.k===k);if(!x){x={k,side:r.side,t:r.t,need:r.need,tag:r.tag,rs:[]};g.push(x);}x.rs.push(r);}
+    // Reihenfolge wie gewürfelt wird: Freischüsse nach Art, sonst nach Trefferwert (alle 1er, dann 2er …)
+    const fi=x=>Math.min(...x.rs.map(r=>r.i||0));g.sort((a,b)=>a.need-b.need||fi(a)-fi(b));
+    const shown=rs.filter(r=>st(r)==='still'),hits=shown.filter(r=>r.r<=r.need).length,act=live&&rs.some(r=>st(r)==='new');
+    const pend=live&&rs.some(r=>st(r)!=='still');
+    return `<div class="dsec${act?' act':''}${free?' free':''}"><div class="dsh"><b>${title}</b>${sub?` <small>${esc(sub)}</small>`:''}<span class="dhits${hits?' on':''}">Treffer: ${hits}${pend?' …':''}</span></div>`
+      +g.map(x=>{const own=x.side==='A'?cur():guessOwner(x.t);const sh=x.rs.filter(r=>st(r)==='still');const h=sh.filter(r=>r.r<=x.need).length;
+        const lbl=x.tag==='Flak'?'Flak auf Flugzeuge':x.tag?`${x.tag} · ${UT[x.t].n}`:UT[x.t].n+(x.side==='A'&&(x.t==='inf'||x.t==='mech')&&x.need===2?' mit Artillerie':x.side==='A'&&x.t==='tac'&&x.need===4?' mit Unterstützung':'');
+        return `<div class="trow"><span class="lbl">${unitSVG(x.t,own,34)}<span>${esc(lbl)}<br><small>trifft bei ≤ ${x.need}</small></span></span><span class="dice">${x.rs.map(r=>{const s2=st(r);return s2==='wait'?'<span class="die wait"></span>':dieHTML(r.r,x.need,s2==='still');}).join('')}</span><span class="dres">${sh.length?h+' Treffer':''}</span></div>`;}).join('')+`</div>`;}).join('')+`</div>`;
+}
+function chipTxt(p){return POWERS[p]?POWERS[p].n:'';}
+// Einheiten während einer laufenden Runde: zeigt Abschüsse sofort und vom Küstenbeschuss markierte Einheiten
+function stacksLive(snap){
+  const rv=UI.anim?UI.revealed||0:1e9,fin=UI.view&&UI.view.rolls?Math.max(0,...[...UI.view.rolls.att,...UI.view.rolls.def].map(r=>r.i||0)):0;
+  const g={};for(const x of snap){const u=x.ref,hit=u.hitAt!=null&&rv>=u.hitAt;
+    const state=(u.doomed||u.wasDoomed)?(u.wasDoomed&&rv>=fin&&!UI.choice?'lost':hit?'doomed':''):(u.dead&&hit?'lost':'');const k=`${x.o}|${x.t}|${x.dmg?1:0}|${state}`;(g[k]=g[k]||{o:x.o,t:x.t,dmg:x.dmg,state,n:0}).n++;}
+  const arr=Object.values(g).sort((a,b)=>UNIT_ORDER.indexOf(a.t)-UNIT_ORDER.indexOf(b.t)||(a.state>b.state?1:-1));
+  return arr.map(x=>`<div class="bunit ${x.dmg?'dmg':''} ${x.state}" title="${esc(POWERS[x.o].n)}: ${esc(UT[x.t].n)}${x.state==='doomed'?' – vom Küstenbeschuss getroffen, schießt noch zurück':''}">${x.n>1?`<span class="badge">${x.n}</span>`:''}${unitSVG(x.t,x.o,64)}<div>${x.state==='doomed'?'getroffen':UT[x.t].s}</div></div>`).join('')||'<span style="color:#3a3428">— keine Einheiten —</span>';
 }
 function guessOwner(t){const b=UI.battle;const d=b?battleSides(b).D.find(u=>u.t===t):null;return d?d.o:(b?(G.units.find(u=>u.loc===b.loc&&atWar(cur(),u.o))||{}).o||'N':'N');}
 function sideHuman(b,side){if(side==='A')return G.players[cur()]==='human';return battleSides(b).D.some(u=>G.players[u.o]==='human');}
@@ -548,7 +574,7 @@ function sideHuman(b,side){if(side==='A')return G.players[cur()]==='human';retur
 function maxMatch(hits,slots){const m=new Array(slots.length).fill(-1);let n=0;
   const tryH=(h,seen)=>{for(let s=0;s<slots.length;s++){if(seen[s]||!hitOK(hits[h],slots[s]))continue;seen[s]=1;if(m[s]<0||tryH(m[s],seen)){m[s]=h;return true;}}return false;};
   for(let h=0;h<hits.length;h++)if(tryH(h,new Uint8Array(slots.length)))n++;return n;}
-function chGroups(req){const g={};for(const u of req.units){if(u.dead)continue;const k=u.o+'|'+u.t+'|'+(u.dmg||0);(g[k]=g[k]||{k,o:u.o,t:u.t,dmg:u.dmg||0,us:[]}).us.push(u);}
+function chGroups(req){const g={};for(const u of req.units){if(u.dead||u.doomed)continue;const k=u.o+'|'+u.t+'|'+(u.dmg||0);(g[k]=g[k]||{k,o:u.o,t:u.t,dmg:u.dmg||0,us:[]}).us.push(u);}
   return Object.values(g).sort((a,b)=>UNIT_ORDER.indexOf(a.t)-UNIT_ORDER.indexOf(b.t));}
 const hpLeft=u=>(UT[u.t].hp||1)-(u.dmg||0);
 function chState(){const c=UI.choice,req=c.req,gs=chGroups(req);
@@ -594,22 +620,44 @@ function renderBattle(view){
   $('battlebox').innerHTML=`<h2>${{land:'Landschlacht',sea:'Seeschlacht',sbr:'Strategischer Bombenangriff'}[b.kind]} um ${esc(T[b.loc].name)}</h2>
    <p class="hint">${b.round?`Runde ${b.round}`:'Bereit'}${b.done?' · beendet':''} · Treffer bei Wurf ≤ Kampfwert. ${humanAny?'Menschliche Spieler wählen ihre Verluste selbst.':'Die KI wählt ihre Verluste selbst.'}</p>
    <div class="arena">
-     <div><div class="bfield ${fld}"><h4>Angreifer ${chip(cur())}</h4><div class="bunits">${stacks(A,lost&&lost.A)}</div></div><div class="tray" id="trayA">${trayHTML(view.rolls?view.rolls.att:(b.lastRolls||{}).att,still,'A')}</div></div>
+     <div><div class="bfield ${fld}"><h4>Angreifer ${chip(cur())}</h4><div class="bunits">${view.A?stacksLive(view.A):stacks(A,lost&&lost.A)}</div></div></div>
      <div class="vs">⚔</div>
-     <div><div class="bfield ${fld}"><h4>Verteidiger ${defOwners.map(chip).join(' ')}</h4><div class="bunits">${b.kind==='sbr'?`<div class="bunit">${unitSVG('icm',G.ctrl[b.loc],64)}<div>IK · ${G.fac[b.loc].dmg} Schaden</div></div>`:stacks(D,lost&&lost.D)}</div></div><div class="tray" id="trayD">${trayHTML(view.rolls?view.rolls.def:(b.lastRolls||{}).def,still,'D')}</div></div>
+     <div><div class="bfield ${fld}"><h4>Verteidiger ${defOwners.map(chip).join(' ')}</h4><div class="bunits">${b.kind==='sbr'?`<div class="bunit">${unitSVG('icm',G.ctrl[b.loc],64)}<div>IK · ${G.fac[b.loc].dmg} Schaden</div></div>`:(view.D?stacksLive(view.D):stacks(D,lost&&lost.D))}</div></div>${view.D&&stacksLive(view.D).includes('doomed')?'<p class="doomhint">Rot markiert: vom Küstenbeschuss getroffen – würfelt in dieser Runde noch mit und fällt danach.</p>':''}</div>
    </div>
+   ${diceArea(view.rolls||b.lastRolls,!!view.rolls)}
    ${chooserHTML()}
    ${odds}
    <details style="margin-top:8px"><summary class="hint" style="cursor:pointer">Kampfprotokoll</summary><div class="blog">${b.log.map(l=>`<div>${esc(l)}</div>`).join('')||'<div class="stat">Noch nicht gewürfelt.</div>'}</div></details>
-   <div class="btns">${UI.choice?'':btns}</div>`;
+   <div class="btns">${UI.choice?'':UI.anim?`<button data-bact="skip">Überspringen ⏭</button>`:btns}<span class="dspd" role="group" aria-label="Würfeltempo">Würfel:${Object.entries(DSPEED_N).map(([k,l])=>`<button data-bact="spd" data-v="${k}" aria-pressed="${diceSpeed()===k}" class="${diceSpeed()===k?'on':''}">${l}</button>`).join('')}</span></div>`;
   const ch=$('battlebox').querySelector('.choose');if(ch)ch.scrollIntoView({block:'nearest'});
 }
-async function showRolls(view,fast){renderBattle(view);const t=spinDice($('battlebox'),fast);if(t>0)await sleep(t+150);UI.spunA=view.rolls.att.length;UI.spunD=view.rolls.def.length;}
+// Würfelgruppen: zuerst die Freischüsse (je Art), dann Angreifer und Verteidiger – jeweils alle 1er gleichzeitig, dann alle 2er, 3er, 4er
+function rollGroups(cap){
+  const out=[];const add=(rs,key)=>{const m=new Map();for(const r of rs){const k=key(r);if(!m.has(k))m.set(k,[]);m.get(k).push(r);}return [...m.values()];};
+  const by=f=>{const rs=[...cap.att,...cap.def].filter(r=>r.i!=null&&f(r)).sort((a,b)=>a.need-b.need||a.i-b.i);return add(rs,r=>r.need);};
+  const isA=r=>cap.att.includes(r);
+  [r=>r.tag==='Flak',r=>r.tag&&r.tag!=='Flak'&&isA(r),r=>r.tag&&r.tag!=='Flak'&&!isA(r),r=>!r.tag&&isA(r),r=>!r.tag&&!isA(r)]
+    .forEach((f,n)=>out.push(...by(f).map(g=>({sec:n,rs:g}))));
+  return out;}
+function revealPrefix(cap){const all=[...cap.att,...cap.def].filter(r=>r.i!=null).map(r=>r.i).sort((a,b)=>a-b);let k=0;for(const i of all){if(UI.revSet.has(i))k=i;else break;}UI.revealed=k;}
+async function showRolls(view,fast){
+  const cap=view.rolls;UI.revSet=UI.revSet||new Set();
+  const groups=rollGroups(cap).map(g=>({...g,rs:g.rs.filter(r=>!UI.revSet.has(r.i))})).filter(g=>g.rs.length);
+  if(!groups.length){renderBattle(view);return;}
+  let mode=diceSpeed();if(fast&&mode==='einzeln')mode='schnell';
+  const done=gs=>{for(const g of gs)for(const r of g.rs)UI.revSet.add(r.i);UI.rollSet=new Set();revealPrefix(cap);renderBattle(view);};
+  if(mode==='sofort'||UI.skipDice||reduceMotion()){UI.rollSet=new Set(groups.flatMap(g=>g.rs.map(r=>r.i)));renderBattle(view);const t=spinDice($('battlebox'),true);if(t>0&&!UI.skipDice)await sleep(t+100);done(groups);return;}
+  const dur=mode==='einzeln'?750:320,gap=mode==='einzeln'?380:110;let last=null;
+  for(let k=0;k<groups.length;k++){const g=groups[k];
+    if(UI.skipDice){done(groups.slice(k));return;}
+    if(last!==null&&g.sec!==last)await sleep(mode==='einzeln'?500:150);last=g.sec;
+    UI.rollSet=new Set(g.rs.map(r=>r.i));renderBattle(view);spinDice($('battlebox'),true,dur);await sleep(dur+gap);done([g]);}
+}
 async function animRound(fast){
   const b=UI.battle;if(!b||b.done)return;
-  const S=battleSides(b);const snap=s=>s.map(u=>({t:u.t,o:u.o,dmg:u.dmg}));
+  const S=battleSides(b);const snap=s=>s.map(u=>({t:u.t,o:u.o,dmg:u.dmg,ref:u}));
   const view={A:snap(S.A),D:snap(S.D),rolls:null};UI.view=view;
-  UI.anim=true;UI.spunA=0;UI.spunD=0;
+  UI.anim=true;UI.revealed=0;UI.revSet=new Set();UI.rollSet=new Set();UI.skipDice=false;
   const hook={isHuman:side=>sideHuman(b,side),choose:async q=>{view.rolls=b.lastRolls;await showRolls(view,fast);
     await new Promise(res=>{UI.choice={req:q,sel:{},resolve:res};renderBattle(view);});UI.choice=null;}};
   try{await battleRoundAsync(b,hook);}catch(err){console.error(err);}
@@ -786,6 +834,8 @@ function bind(){
       if(a==='auto'){allocate(c.req.hits,c.req.units,c.req.kind,c.req.isAtt);const r=c.resolve;UI.choice=null;r();return;}
       if(a==='ok'&&chState().ok){applyChoice();const r=c.resolve;UI.choice=null;r();return;}
       renderBattle();return;}
+    if(b.dataset.bact==='spd'){try{localStorage.setItem('g40-dice',b.dataset.v);}catch(err){}renderBattle();return;}
+    if(b.dataset.bact==='skip'){UI.skipDice=true;return;}
     if(b.dataset.bact==='close'&&UI.aiWait){UI.aiWait();return;}
     if(UI.anim)return;const a=b.dataset.bact,bt=UI.battle;
     if(a==='close'){$('mBattle').classList.remove('on');UI.battle=null;refresh();save();return;}

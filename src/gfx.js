@@ -29,11 +29,11 @@ function faceHTML(v){return `<div class="face f${v}">${[1,2,3,4,5,6,7,8,9].map(i
 function dieHTML(r,need,still){const [x,y]=FACE_ROT[r];const cls=still?(r<=need?'hit':'miss'):'new';
   return `<span class="die ${cls}" data-r="${r}" data-need="${need}"><span class="cube" style="${still?`transform:rotateX(${x}deg) rotateY(${y}deg)`:''}">${[1,2,3,4,5,6].map(faceHTML).join('')}</span></span>`;}
 const reduceMotion=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-function spinDice(root,fast){
+function spinDice(root,fast,fix){
   const dice=[...root.querySelectorAll('.die.new')];let maxT=0;
   for(const d of dice){const r=+d.dataset.r;const [x,y]=FACE_ROT[r];const cube=d.querySelector('.cube');
     const kx=360*(2+Math.floor(Math.random()*2)),ky=360*(2+Math.floor(Math.random()*2));
-    const dur=reduceMotion()?1:(fast?450:850)+Math.random()*(fast?200:500);maxT=Math.max(maxT,dur);
+    const dur=reduceMotion()?1:fix?fix:(fast?450:850)+Math.random()*(fast?200:500);maxT=Math.max(maxT,dur);
     const a=cube.animate([{transform:`rotateX(${Math.random()*90}deg) rotateY(${Math.random()*90}deg) translateY(-2px)`},{transform:`rotateX(${kx/2+x}deg) rotateY(${ky/2+y}deg) translateY(-5px)`,offset:0.55},{transform:`rotateX(${kx+x}deg) rotateY(${ky+y}deg) translateY(0)`}],{duration:dur,easing:'cubic-bezier(.25,.8,.35,1)',fill:'forwards'});
     a.onfinish=()=>{d.classList.remove('new');d.classList.add(r<=+d.dataset.need?'hit':'miss');};}
   return maxT;

@@ -363,13 +363,13 @@ function allocate(hits,side,kind,isAtt){
   const order={air:0,noAir:1,noSub:2,any:3};hits=[...hits].sort((a,b)=>order[a]-order[b]);
   let n=0;
   for(const h of hits){
-    const cand=side.filter(u=>!u.dead&&hitOK(h,u));
+    const cand=side.filter(u=>!u.dead&&!u.doomed&&hitOK(h,u));
     if(!cand.length)continue;
     const abs=cand.find(u=>UT[u.t].hp&&!u.dmg);
     if(abs){abs.dmg=1;n++;continue;}
     const pr=kind==='sea'?PR_S:(isAtt?PR_LA:PR_LD);
     let best=null;
-    const aliveLand=side.filter(u=>!u.dead&&isLand(u)).length;
+    const aliveLand=side.filter(u=>!u.dead&&!u.doomed&&isLand(u)).length;
     for(const u of cand){let s=(pr[u.t]??50)+(UT[u.t].hp?0:0);
       if(isAtt&&kind==='land'&&isLand(u)&&aliveLand===1&&cand.some(c=>isAir(c)))s+=100;
       if(!best||s<best.s)best={u,s};}
@@ -394,7 +394,9 @@ function roll(units,vals,filterFn,rec){const res={hits:[],rolls:[]};
   return res;}
 function* fightRoundG(A,D,kind,rnd,ex){
   const L=[];const alive=s=>s.filter(u=>!u.dead);
-  const cap=ex&&ex.cap;const rA=cap?cap.att:null,rD=cap?cap.def:null;
+  const cap=ex&&ex.cap;
+  const seqd=arr=>arr?{push:o=>{o.i=cap.seq=(cap.seq||0)+1;arr.push(o);}}:null;
+  const rA=cap?seqd(cap.att):null,rD=cap?seqd(cap.def):null;
   const d6r=(rec,t,need,tag)=>{const r=d6();if(rec)rec.push({t,need,r,tag});return r;};
   if(kind==='land'&&rnd===1){
     const aa=alive(D).filter(u=>u.t==='aaa').length,planes=alive(A).filter(isAir);
@@ -405,7 +407,11 @@ function* fightRoundG(A,D,kind,rnd,ex){
   let pendD=[];
   if(kind==='land'&&rnd===1&&ex&&ex.bombard&&ex.bombard.length){
     let h=0;const rs=[];for(const t of ex.bombard){const r=d6r(rA,t,UT[t].a,'Küstenbeschuss');rs.push(r);if(r<=UT[t].a)h++;}
-    pendD=Array(h).fill('any');L.push(`Küstenbeschuss: Würfe ${rs.join(',')} → ${h} Treffer`);
+    L.push(`Küstenbeschuss: Würfe ${rs.join(',')} → ${h} Treffer`);
+    if(h){const before=new Set(D.filter(u=>u.dead));
+      yield {side:'D',units:D,hits:Array(h).fill('any'),kind,isAtt:false,label:'Küstenbeschuss – getroffene Einheiten schießen in dieser Runde noch zurück'};
+      // Gewählte Verluste nur markieren: sie würfeln noch mit und fallen am Ende der Runde
+      for(const u of D)if(u.dead&&!before.has(u)){u.dead=false;u.doomed=true;}}
   }
   if(kind==='sea'){
     const aDD=alive(A).some(u=>u.t==='dd'),dDD=alive(D).some(u=>u.t==='dd');
@@ -424,6 +430,7 @@ function* fightRoundG(A,D,kind,rnd,ex){
   const ra=roll(fa,va,filt(aDD),rA),rd=roll(fd,vd,filt(dDD),rD);
   for(const u of [...A,...D])delete u.fs;
   const hD=ra.hits.concat(pendD);if(hD.length)yield {side:'D',units:D,hits:hD,kind,isAtt:false,label:'Treffer des Angreifers'};if(rd.hits.length)yield {side:'A',units:A,hits:rd.hits,kind,isAtt:true,label:'Treffer des Verteidigers'};
+  for(const u of D)if(u.doomed){u.dead=true;u.wasDoomed=true;delete u.doomed;}
   L.push(`Angreifer würfelt [${ra.rolls.join(' ')}] → ${ra.hits.length} Treffer`);
   L.push(`Verteidiger würfelt [${rd.rolls.join(' ')}] → ${rd.hits.length} Treffer`);
   // Wehrlose Transporter
@@ -510,7 +517,10 @@ async function battleRoundAsync(b,hook){
   const cap={att:[],def:[]};b.lastRolls=cap;
   const g=fightRoundG(A,D,b.kind,b.round,{bombard:b.round===1?b.bombard:[],cap});
   let r=g.next();
-  while(!r.done){const q=r.value;if(hook&&hook.isHuman(q.side))await hook.choose(q);else allocate(q.hits,q.units,q.kind,q.isAtt);r=g.next();}
+  while(!r.done){const q=r.value;const before=new Set(q.units.filter(u=>u.dead));
+    if(hook&&hook.isHuman(q.side))await hook.choose(q);else allocate(q.hits,q.units,q.kind,q.isAtt);
+    for(const u of q.units)if(u.dead&&!before.has(u))u.hitAt=cap.seq||0; // ab welchem Würfel der Verlust angezeigt wird
+    r=g.next();}
   postRound(b,A,D,r.value,cap);
 }
 function postRound(b,A,D,L,cap){
