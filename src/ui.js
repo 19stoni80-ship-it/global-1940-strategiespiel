@@ -676,6 +676,12 @@ function sbrDefHTML(b,view,lost){const f=G.fac[b.loc],o=G.ctrl[b.loc];
 function sbrTgtHTML(b){const row=(t,n)=>{const opts=sbrTargets(b.loc,t);if(!opts.length||!battleSides(b).A.some(u=>u.t===t))return '';
     return `<div class="tgtrow"><b>${n}</b> greifen an: ${opts.map(k=>`<button data-bact="tgt" data-k="${t}" data-v="${k}" class="${b.tgt[t]===k?'on':''}" aria-pressed="${b.tgt[t]===k}">${SBR_NAME[k]}</button>`).join('')}</div>`;};
   return `<div class="sbrtgt"><p class="hint" style="margin:0 0 4px">Ziel wählen. Abfangjäger des Verteidigers kämpfen zuerst gegen Bomber und Begleitjäger, danach schießt die Flak der Anlage auf jeden Bomber.</p>${row('bmb','Bomber')}${row('tac','Takt. Bomber')}</div>`;}
+function kamiHTML(){const k=UI.kami;if(!k)return '';const used=Object.values(k.sel).reduce((a,b)=>a+b,0);const max=G.kami;
+  return `<div class="choose"><h4>Japan: Kamikaze einsetzen <small>(noch ${max} Marke${max===1?'':'n'})</small></h4>
+   <p class="hint" style="margin:0 0 6px">Feindliche Kriegsschiffe in den japanischen Heimatgewässern. Jede Marke greift das gewählte Schiff an und trifft bei 1–2. Schlachtschiffe und Träger brauchen zwei Treffer. Verbrauchte Marken sind weg.</p>
+   <div class="bunits">${k.targets.map(u=>{const n=k.sel[u.id]||0;return `<div class="bunit ${n?'picked':''} ${u.dmg?'dmg':''}" style="padding-bottom:4px">${unitSVG(u.t,u.o,64)}<div>${UT[u.t].s}${u.dmg?' (beschädigt)':''}<br><small>${esc(T[u.loc].name)}</small></div>
+     <div class="ctl"><button data-kact="-" data-id="${u.id}" ${n?'':'disabled'} aria-label="weniger">−</button><b>${n}</b><button data-kact="+" data-id="${u.id}" ${used<max?'':'disabled'} aria-label="mehr">+</button></div></div>`;}).join('')}</div>
+   <div class="btns"><button data-kact="none">Keine einsetzen</button><button class="pri" data-kact="ok" ${used?'':'disabled'}>${used} Marke${used===1?'':'n'} einsetzen</button></div></div>`;}
 // Rückfrage an einen menschlichen Spieler während der Schlacht (Abtauchen, Kamikaze)
 function askHTML(){const a=UI.ask;if(!a)return '';
   return `<div class="choose"><h4>${esc(a.title)}</h4><p class="hint" style="margin:0 0 6px">${esc(a.text)}</p>
@@ -708,10 +714,10 @@ function renderBattle(view){
    </div>
    ${b.kind==='sbr'&&!b.done&&b.round===0&&!busy&&sideHuman(b,'A')?sbrTgtHTML(b):''}
    ${diceArea(view.rolls||b.lastRolls,!!view.rolls)}
-   ${chooserHTML()}${askHTML()}
+   ${chooserHTML()}${askHTML()}${kamiHTML()}
    ${odds}
    <details style="margin-top:8px"><summary class="hint" style="cursor:pointer">Kampfprotokoll</summary><div class="blog">${b.log.map(l=>`<div>${esc(l)}</div>`).join('')||'<div class="stat">Noch nicht gewürfelt.</div>'}</div></details>
-   <div class="btns">${UI.choice||UI.ask?'':UI.anim?`<button data-bact="skip">Überspringen ⏭</button>`:btns}<span class="dspd" role="group" aria-label="Würfeltempo">Würfel:${Object.entries(DSPEED_N).map(([k,l])=>`<button data-bact="spd" data-v="${k}" aria-pressed="${diceSpeed()===k}" class="${diceSpeed()===k?'on':''}">${l}</button>`).join('')}</span></div>`;
+   <div class="btns">${UI.choice||UI.ask||UI.kami?'':UI.anim?`<button data-bact="skip">Überspringen ⏭</button>`:btns}<span class="dspd" role="group" aria-label="Würfeltempo">Würfel:${Object.entries(DSPEED_N).map(([k,l])=>`<button data-bact="spd" data-v="${k}" aria-pressed="${diceSpeed()===k}" class="${diceSpeed()===k?'on':''}">${l}</button>`).join('')}</span></div>`;
   const ch=$('battlebox').querySelector('.choose');if(ch)ch.scrollIntoView({block:'nearest'});
 }
 // Würfelgruppen: zuerst die Freischüsse (je Art), dann Angreifer und Verteidiger – jeweils alle 1er gleichzeitig, dann alle 2er, 3er, 4er
@@ -743,7 +749,8 @@ async function animRound(fast){
   UI.anim=true;UI.revealed=0;UI.revSet=new Set();UI.rollSet=new Set();UI.skipDice=false;
   const hook={isHuman:side=>sideHuman(b,side),
     askSub:async()=>{if(b.noSubAsk)return false;renderBattle(view);const v=await askUser('Verteidiger: U-Boote abtauchen?','Der Angreifer hat keinen Zerstörer. Abgetauchte U-Boote verlassen die Schlacht und bleiben unversehrt in der Seezone.',[['no','Diese Runde kämpfen'],['yes','Abtauchen'],['never','Bis zum Ende kämpfen']]);if(v==='never')b.noSubAsk=true;return v==='yes';},
-    askKami:async(bt,max)=>{renderBattle(view);const v=await askUser(`Japan: Kamikaze einsetzen? (noch ${G.kami} Marken)`,`Feindliche Schiffe in den japanischen Heimatgewässern. Jede Marke greift ein Kriegsschiff an (Treffer bei 1–2), größte Schiffe zuerst. Verbrauchte Marken sind weg.`,[['0','Keine'],...Array.from({length:max},(_,i)=>[String(i+1),`${i+1} Marke${i?'n':''}`])]);return +v;},
+    askKami:async(bt,targets)=>{renderBattle(view);return await new Promise(res=>{UI.kami={targets,sel:{},resolve:res};renderBattle(view);});},
+    askIntc:async(bt,n)=>{renderBattle(view);const v=await askUser(`Verteidiger: Abfangjäger aufsteigen lassen?`,`${n} Jäger stehen in ${T[bt.loc].name}. Abfangjäger kämpfen eine Runde gegen Bomber und Begleitjäger (Treffer bei 2, die Angreifer bei 1). Wer nicht aufsteigt, bleibt unbeteiligt.`,[[String(n),n>1?`Alle ${n} aufsteigen lassen`:'Aufsteigen lassen'],...Array.from({length:n-1},(_,i)=>[String(n-1-i),`${n-1-i} aufsteigen lassen`]).filter(x=>+x[0]>0),['0','Keiner']]);return +v;},
     choose:async q=>{view.rolls=b.lastRolls;await showRolls(view,fast);
     await new Promise(res=>{UI.choice={req:q,sel:{},resolve:res};renderBattle(view);});UI.choice=null;}};
   try{await battleRoundAsync(b,hook);}catch(err){console.error(err);}
@@ -921,6 +928,10 @@ function bind(){
       if(a==='+')c.sel[k]=(c.sel[k]||0)+1;if(a==='-')c.sel[k]=Math.max(0,(c.sel[k]||0)-1);
       if(a==='auto'){allocate(c.req.hits,c.req.units,c.req.kind,c.req.isAtt);const r=c.resolve;UI.choice=null;r();return;}
       if(a==='ok'&&chState().ok){applyChoice();const r=c.resolve;UI.choice=null;r();return;}
+      renderBattle();return;}
+    if(b.dataset.kact&&UI.kami){const k=UI.kami,a=b.dataset.kact,id=+b.dataset.id;
+      if(a==='+')k.sel[id]=(k.sel[id]||0)+1;if(a==='-')k.sel[id]=Math.max(0,(k.sel[id]||0)-1);
+      if(a==='none'||a==='ok'){const plan=a==='ok'?Object.entries(k.sel).flatMap(([i,n])=>Array(n).fill(+i)):[];UI.kami=null;k.resolve(plan);return;}
       renderBattle();return;}
     if(b.dataset.aact&&UI.ask){const r=UI.ask.resolve;UI.ask=null;r(b.dataset.aact);return;}
     if(b.dataset.bact==='spd'){try{localStorage.setItem('g40-dice',b.dataset.v);}catch(err){}renderBattle();return;}

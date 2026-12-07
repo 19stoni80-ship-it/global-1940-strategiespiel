@@ -584,14 +584,16 @@ function kamiTargets(b){const p=cur();if(!G.kami||!atWar('J',p)||side(p)!=='A'||
   return G.units.filter(u=>zs.includes(u.loc)&&u.o===p&&KAMI_ORDER[u.t]!=null&&!u.onT).sort((a,b)=>KAMI_ORDER[a.t]-KAMI_ORDER[b.t]||(b.dmg||0)-(a.dmg||0));}
 function aiKami(b){const t=kamiTargets(b);if(!t.length)return 0;const big=t.filter(u=>u.t==='bb'||u.t==='cv'||u.t==='ca').length;
   return Math.min(G.kami,Math.max(big,b.kind==='land'?0:1),3);}
-function doKami(b,n){const t=kamiTargets(b);n=Math.min(n,G.kami,t.length);b.kamiRec=[];if(n<=0)return;G.kami-=n;
-  let hits=0;for(let i=0;i<n;i++){const u=t[i%t.length];const r=d6();b.kamiRec.push({t:u.t,need:2,r,tag:'Kamikaze',u});
+function doKami(b,plan){const t=kamiTargets(b);b.kamiRec=[];
+  let tg=Array.isArray(plan)?plan.map(id=>t.find(u=>u.id===id)).filter(Boolean):t.slice(0,Math.min(plan,t.length));
+  tg=tg.slice(0,G.kami);const n=tg.length;if(n<=0)return;G.kami-=n;
+  let hits=0;for(let i=0;i<n;i++){const u=tg[i];if(u.dead)continue;const r=d6();b.kamiRec.push({t:u.t,need:2,r,tag:'Kamikaze',u});
     if(r<=2){hits++;if(UT[u.t].hp&&!u.dmg)u.dmg=1;else u.dead=true;}}
   const m=`Kamikaze: ${n} Angriff(e), ${hits} Treffer (noch ${G.kami} Marken)`;b.log.push(m);log(m,'battle');
   if(b.kind==='land'){for(const u of G.units)if(u.dead&&u.t==='tr')for(const c of cargoOf(u))c.dead=true;G.units=G.units.filter(u=>!u.dead);}}
 function prepBattle(b,kami){
   const p=cur();b.prepped=true;
-  if(b.kind!=='sbr'&&kami)doKami(b,kami);
+  if(b.kind!=='sbr'&&kami&&(kami.length||kami>0))doKami(b,kami);
   if(b.kind==='land'){
     for(const u of G.units.filter(u=>u.loc===b.loc&&u.o===p&&u.amph)){
       const tr=G.units.find(x=>x.id===u.viaT);
@@ -613,7 +615,7 @@ function preRoundAI(b){if(b.kind!=='sea')return;const p=cur();
 function kamiCap(b,cap){if(!b.kamiRec||!b.kamiRec.length)return;for(const r of b.kamiRec){const {u,...rec}=r;rec.i=cap.seq=(cap.seq||0)+1;cap.def.push(rec);if(u&&(u.dead||u.dmg))u.hitAt=rec.i;}b.kamiRec=null;}
 // Bombenangriff: Luftkampf (Begleitjäger und Bomber 1, Abfangjäger 2), dann Flak der Anlage auf jeden Bomber, dann Schaden
 function* sbrG(b,cap){
-  const {A,D}=battleSides(b);const f=G.fac[b.loc];const L=[];const alive=s=>s.filter(u=>!u.dead);
+  const {A}=battleSides(b);const D=sbrIntc(b);const f=G.fac[b.loc];const L=[];const alive=s=>s.filter(u=>!u.dead);
   const seqd=arr=>({push:o=>{o.i=cap.seq=(cap.seq||0)+1;arr.push(o);}});const rA=seqd(cap.att),rD=seqd(cap.def);
   if(D.length){let ha=0,hd=0;
     for(const u of A){const r=d6();rA.push({t:u.t,need:1,r,tag:'Luftkampf'});if(r<=1)ha++;}
@@ -632,11 +634,13 @@ function* sbrG(b,cap){
     const before=f[key]||0;f[key]=Math.min(max,before+dm[k]);
     L.push(`${SBR_NAME[k]} in ${T[b.loc].name}: ${f[key]-before} Schaden (jetzt ${f[key]}/${max})`+(k!=='ic'&&f[key]>=3?' – außer Betrieb':''));}
   return L;}
+function sbrIntc(b){const D=battleSides(b).D;return D.slice(0,b.intc==null?D.length:b.intc);}
 function sbrFinish(b,A,D,L,cap){b.lastRolls=cap;b.lastLost={A:A.filter(u=>u.dead).map(u=>({t:u.t,o:u.o})),D:D.filter(u=>u.dead).map(u=>({t:u.t,o:u.o}))};
   G.units=G.units.filter(u=>!u.dead);b.log.push(...L);b.done=true;for(const l of L)log(l,'battle');
   b.msg=`Bombenangriff auf ${T[b.loc].name} beendet`;b.ok=true;}
 function battleRound(b){
   if(b.round===0&&!b.prepped)prepBattle(b,aiKami(b));
+  if(b.kind==='sbr'&&b.intc==null)b.intc=battleSides(b).D.length;
   preRoundAI(b);if(b.done)return;
   const {A,D}=battleSides(b);
   b.round++;
@@ -648,8 +652,11 @@ function battleRound(b){
 }
 async function battleRoundAsync(b,hook){
   if(b.round===0&&!b.prepped){let k=0;const kt=kamiTargets(b);
-    if(kt.length){k=(G.players.J==='human'&&hook&&hook.askKami)?await hook.askKami(b,Math.min(G.kami,kt.length)):aiKami(b);}
-    prepBattle(b,k);}
+    if(kt.length){k=(G.players.J==='human'&&hook&&hook.askKami)?await hook.askKami(b,kt):aiKami(b);}
+    prepBattle(b,k);
+    // Abfangjäger: menschlicher Verteidiger wählt, wie viele aufsteigen; KI schickt alle
+    if(b.kind==='sbr'&&b.intc==null){const n=battleSides(b).D.length;b.intc=n&&battleSides(b).D.some(u=>G.players[u.o]==='human')&&hook&&hook.askIntc?await hook.askIntc(b,n):n;
+      if(n)b.log.push(`${b.intc} von ${n} Jägern fangen ab`);}}
   // Abtauchen: KI entscheidet, menschlicher Verteidiger wird gefragt (Angreifer nutzt den Knopf)
   if(b.kind==='sea'){const p=cur();if(G.players[p]!=='human')aiSubmerge(b,'A');
     if(!b.done&&canSubmerge(b,'D')){if(battleSides(b).D.some(u=>G.players[u.o]==='human')&&hook&&hook.askSub){if(await hook.askSub(b))submerge(b,'D');}else aiSubmerge(b,'D');}
