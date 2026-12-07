@@ -229,6 +229,23 @@ function drawUnitImg(ctx,im,x,y,w,h){if(!im.box){ctx.drawImage(im,x,y,w,h);retur
   const [bx,by,bw,bh]=im.box;let dw=bw*w,dh=bh*h;const r=im.naturalWidth/im.naturalHeight;
   if(dw/dh>r)dw=dh*r;else dh=dw/r;ctx.drawImage(im,x+bx*w+(bw*w-dw)/2,y+by*h+(bh*h-dh)/2,dw,dh);}
 function renderOv(){scheduleDraw();}
+// Breite des Gebiets in einer Pixelzeile rund um x (nur innerhalb des Spielbretts)
+function cellSpan(ci,x,y){const W=M.W;y=Math.round(y);if(y<0||y>=M.H)return null;const at=xx=>xx>=0&&xx<W&&M.own[y*W+xx]===ci;let xi=Math.round(x);
+  if(!at(xi)){let f=null;for(let d=1;d<=60&&f===null;d++){if(at(xi-d))f=xi-d;else if(at(xi+d))f=xi+d;}if(f===null)return null;xi=f;}
+  let l=xi,r=xi;while(r-l<900&&at(l-1))l--;while(r-l<900&&at(r+1))r++;return [l,r+1];}
+function rowSpan(ci,x,y,h){let L=-1e9,R=1e9;const st=Math.max(2,Math.ceil(h/2));for(let i=0;i<=st;i++){const sp=cellSpan(ci,x,y+0.04*h+i*(0.92*h)/st);if(!sp)return null;L=Math.max(L,sp[0]);R=Math.min(R,sp[1]);}return R-L>0?[L,R]:null;}
+// Einheiten-Reihen so legen, dass jedes Bild im Gebiet bleibt; Ergebnis je Gebiet und Anzahl zwischengespeichert
+function unitLayout(c,n,iw0,nameH){c._lay=c._lay||{};const key=n+'|'+iw0.toFixed(2)+'|'+nameH.toFixed(2);if(key in c._lay)return c._lay[key];
+  const ci=M.idx[c.id],x0=c.lx0!==undefined?c.lx0:c.lx;let res=null;
+  for(let iw=iw0;iw>=Math.min(iw0,8)&&!res;iw*=0.9){const ih=iw*0.6,nf=Math.max(6,iw*0.42),cw=iw+2,rh=ih+nf+1.5;
+    let est=Math.ceil(n/6);
+    for(const off of [0,-0.5,0.5,-1,1,-1.5,1.5,-2,2,-2.5,2.5,-3,3,-4,4]){
+      for(let pass=0;pass<3;pass++){const y0=c.ly-(nameH+est*rh)/2+off*rh;let yy=y0+nameH,placed=0;const rows=[];let ok=true;
+        while(placed<n){const sp=rowSpan(ci,x0,yy,ih+nf);if(!sp){ok=false;break;}const k=Math.min(6,n-placed,Math.floor((sp[1]-sp[0]-2)/cw));if(k<1){ok=false;break;}
+          const half=k*cw/2+1,cx=Math.max(sp[0]+half,Math.min(sp[1]-half,x0));rows.push({y:yy,k,cx});placed+=k;yy+=rh;}
+        if(!ok)break;if(rows.length===est||pass===2){res={iw,ih,nf,cw,rh,y0,rows};break;}est=rows.length;}
+      if(res)break;}}
+  return c._lay[key]=res;}
 function drawLabels(ctx,vx0,vy0,vx1,vy1){
   ctx.lineJoin='round';
   const byLoc={};for(const u of G.units)(byLoc[u.loc]=byLoc[u.loc]||[]).push(u);
@@ -240,17 +257,23 @@ function drawLabels(ctx,vx0,vy0,vx1,vy1){
     const us=byLoc[c.id]||[];
     const g={};for(const u of us){const k=u.o+'|'+u.t+'|'+(u.onT?1:0);(g[k]=g[k]||{o:u.o,t:u.t,c:!!u.onT,n:0}).n++;}
     let items=Object.values(g).sort((a,b)=>ORDER.indexOf(a.o)-ORDER.indexOf(b.o)||UNIT_ORDER.indexOf(a.t)-UNIT_ORDER.indexOf(b.t)||a.c-b.c);
-    const iw=Math.max(14,Math.min(32,sq/3.4)),ih=iw*0.6,nf=Math.max(7,iw*0.42),cw=iw+2,rh=ih+nf+1.5;
+    let iw=Math.max(14,Math.min(32,sq/3.4)),ih=iw*0.6,nf=Math.max(7,iw*0.42),cw=iw+2,rh=ih+nf+1.5;
     let cols=items.length?Math.max(1,Math.min(items.length,6,Math.floor(Math.max(cw*2,sq*1.15)/cw))):0;
-    const rows=cols?Math.ceil(items.length/cols):0;
-    const nameH=t.sea?fs*0.95:fs*1.15;const blockH=nameH+rows*rh;
+    let rows=cols?Math.ceil(items.length/cols):0;
+    const nameH=t.sea?fs*0.95:fs*1.15;let blockH=nameH+rows*rh;
     let y0=c.ly-blockH/2;
+    // Einheiten an die echte Form des Gebiets anpassen (Reihen nur so breit wie das Gebiet an dieser Stelle, notfalls kleiner)
+    const lay=items.length?unitLayout(c,items.length,iw,nameH):null;
+    if(lay){({iw,ih,nf,cw,rh,y0}=lay);rows=lay.rows.length;cols=Math.max(...lay.rows.map(r=>r.k));blockH=nameH+rows*rh;}
     // Gebiete am Kartenrand (Naht durch Nordamerika): Beschriftung und Einheiten ganz auf die Karte schieben
     if(c.lx0===undefined)c.lx0=c.lx;{ctx.font=`600 ${fs}px "Barlow Condensed",sans-serif`;const half=Math.max(cols*cw,ctx.measureText(t.name+' 00').width+fs*2.2)/2+4;c.lx=Math.max(half,Math.min(M.W-half,c.lx0));}
     labels.push({c,t,fs,y:y0+nameH/2});
-    if(UI.blocks){ctx.font=`600 ${fs}px "Barlow Condensed",sans-serif`;UI.blocks[c.id]={x:c.lx,y:c.ly,w:Math.max(cols*cw,fs*6),h:blockH,nh:nameH,nw:ctx.measureText(t.name+(t.ipc?` ${t.ipc}`:'')).width+(neuInfo(c.id)?fs*2.6:0)};}
-    for(let i=0;i<items.length;i++){const it=items[i];if(!it)continue;const r=Math.floor(i/cols),k=i%cols;const rowIt=items.slice(r*cols,r*cols+cols);const inRow=rowIt.filter(Boolean).length;const kk=rowIt.slice(0,k).filter(Boolean).length;
-      const x=c.lx-inRow*cw/2+kk*cw+1,y=y0+nameH+r*rh;
+    if(UI.blocks){ctx.font=`600 ${fs}px "Barlow Condensed",sans-serif`;UI.blocks[c.id]={x:c.lx,y:y0+blockH/2,w:Math.max(cols*cw,fs*6),h:blockH,nh:nameH,nw:ctx.measureText(t.name+(t.ipc?` ${t.ipc}`:'')).width+(neuInfo(c.id)?fs*2.6:0)};}
+    let li=0,lr=0;
+    for(let i=0;i<items.length;i++){const it=items[i];if(!it)continue;let x,y;
+      if(lay){const row=lay.rows[lr];x=row.cx-row.k*cw/2+li*cw+1;y=row.y;if(++li>=row.k){li=0;lr++;}}
+      else{const r=Math.floor(i/cols),k=i%cols;const rowIt=items.slice(r*cols,r*cols+cols);const inRow=rowIt.filter(Boolean).length;const kk=rowIt.slice(0,k).filter(Boolean).length;
+      x=c.lx-inRow*cw/2+kk*cw+1;y=y0+nameH+r*rh;}
       const im=unitImg(it.t,it.o);UI.icons.push({x,y,w:iw,h:ih+nf,loc:c.id,o:it.o,t:it.t,c:it.c});
       const sel=UI.sel===c.id&&it.o===cur()&&groups().some(g=>g.t===it.t&&g.cargo===it.c&&UI.pick[g.k]);
       if(sel){ctx.fillStyle='#ffe27a';ctx.strokeStyle='#8a6a10';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(x-1.5,y-1.5,iw+3,ih+nf+3,3);ctx.fill();ctx.stroke();}
