@@ -135,6 +135,7 @@ textarea{width:100%;height:120px;background:#1c211e;color:var(--ink);border:1px 
 .f1{transform:translateZ(15px)}.f6{transform:rotateY(180deg) translateZ(15px)}.f2{transform:rotateY(90deg) translateZ(15px)}.f5{transform:rotateY(-90deg) translateZ(15px)}.f3{transform:rotateX(90deg) translateZ(15px)}.f4{transform:rotateX(-90deg) translateZ(15px)}
 .die.hit .face{background:#ffe9a6;border-color:#d8b25a;box-shadow:0 0 10px #f3c94f}.die.hit .face i.pip{background:#8d1a12}
 .die.miss .face{background:#cfc9b8;opacity:.8}
+.sbrtgt{margin-top:10px;background:#2b2418;border:1px solid #5a4a2c;border-radius:10px;padding:8px 10px}.tgtrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px}.tgtrow button{padding:4px 10px}.tgtrow button.on{background:var(--acc);color:#1a1408;border-color:var(--acc)}
 .choose{margin-top:10px;background:#3a2f1c;border:1px solid var(--acc);border-radius:10px;padding:10px}.choose h4{margin:0 0 4px;font-size:18px}.choose h4 small{color:var(--mute);font-weight:500}
 .bunit.picked{outline:3px solid #c8432f;background:#ffd9cf}.bunit.nohit{opacity:.45}.bunit .ctl{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:2px}.bunit .ctl button{min-height:28px;width:30px;padding:0}
 .qbtn{position:absolute;right:4px;bottom:4px;width:24px;height:24px;min-height:0;padding:0;border-radius:50%;background:#1f8fe0;border:2px solid #fff;color:#fff;font-weight:700;font-size:14px;line-height:18px;box-shadow:0 1px 3px #0008}.qbtn:hover{background:#1677c0;border-color:#fff}.qbtn.sm{width:18px;height:18px;font-size:11px;line-height:13px;right:2px;bottom:16px;border-width:1.5px}
@@ -356,226 +357,226 @@ const DOTS=[['haw',202.5,20.6,1.4],['mid',182.6,28.2,0.8],['wak',166.6,19.3,0.8]
 // LANDS: [id, name, lon, lat, owner, ipc, flags, units]  flags: cap, vcE:/vcP:, M, m, ab, nb, imp, w<n>=Gewicht
 const LANDS=[
  // Nordamerika
- ['wus','Westliche USA',-116,41,'U',10,'vcP:San_Francisco M ab nb','inf2 art1 arm1 aaa1 ftr1'],
- ['cus','Zentrale USA',-97,40,'U',12,'M','inf2 art1'],
- ['eus','Östliche USA',-80,38,'U',20,'cap vcE:Washington M ab nb','inf3 art1 arm1 aaa1 ftr1 bmb1'],
- ['alaska','Alaska',208,64,'U',2,'','inf1'],
- ['wcan','Westkanada',-118,58,'B',1,'','inf1'],
- ['ont','Ontario',-88,51,'B',2,'','inf1'],
- ['que','Québec',-73,51,'B',3,'vcE:Ottawa m nb','inf2'],
- ['nbn','Neubraunschweig',-65.5,46,'B',1,'nb','inf1'],
+ ['wus','Westliche USA',-116,41,'U',10,'vcP:San_Francisco m ab nb','inf2 art1 mech1 aaa2 ftr1'],
+ ['cus','Zentrale USA',-97,40,'U',12,'m','inf1 mech3 arm1 bmb1'],
+ ['eus','Östliche USA',-80,38,'U',20,'cap vcE:Washington m ab nb','inf1 art1 aaa2 ftr1'],
+ ['alaska','Alaska',208,64,'U',2,'',''],
+ ['wcan','Westkanada',-118,58,'B',2,'',''],
+ ['ont','Ontario',-88,51,'B',2,'','inf1 art1'],
+ ['que','Québec',-73,51,'B',2,'vcE:Ottawa m','inf1 arm1'],
+ ['nbn','Neubraunschweig',-65.5,46,'B',1,'nb',''],
  ['nfl','Neufundland',-55,49,'B',0,'',''],
  ['grl','Grönland',-42,72,'U',0,'',''],
  ['ice','Island',-19,65,'B',0,'ab',''],
- ['mex','Mexiko',-102,24,'U',2,'','inf1'],
- ['cam','Mittelamerika',-87,14.5,'U',1,'','inf1'],
- ['wind','Karibische Inseln',-79,21.5,'B',1,'nb',''],
+ ['mex','Mexiko',-102,24,'U',3,'',''],
+ ['cam','Mittelamerika',-87,14.5,'U',1,'',''],
+ ['wind','Karibische Inseln',-79,21.5,'U',1,'',''],
  ['hud','Hudsonbucht',-85,59,'',0,'imp lake',''],
  // Südamerika
- ['ven','Venezuela',-66,7,'N',2,'','inf3'],
- ['col','Kolumbien',-74,4,'N',1,'','inf3'],
+ ['ven','Venezuela',-66,7,'N',2,'','inf2'],
+ ['col','Kolumbien',-74,4,'N',0,'',''],
  ['gui','Guayana',-57,4.5,'B',0,'',''],
- ['ecu','Ecuador',-78.5,-1.5,'N',1,'','inf2'],
- ['peru','Peru',-75,-10,'N',1,'','inf3'],
- ['bol','Bolivien',-64.5,-17,'N',1,'','inf2'],
- ['bra','Brasilien',-48,-10,'N',3,'','inf6'],
- ['par','Paraguay',-58,-23,'N',1,'','inf2'],
- ['uru','Uruguay',-55.8,-32.5,'N',0,'w1.4','inf2'],
- ['arg','Argentinien',-65,-36,'N',2,'','inf6'],
- ['chi','Chile',-71,-31,'N',2,'w1.3','inf4'],
+ ['ecu','Ecuador',-78.5,-1.5,'N',0,'',''],
+ ['peru','Peru',-75,-10,'N',0,'',''],
+ ['bol','Bolivien',-64.5,-17,'N',0,'',''],
+ ['bra','Brasilien',-48,-10,'N',2,'','inf3'],
+ ['par','Paraguay',-58,-23,'N',0,'',''],
+ ['uru','Uruguay',-55.8,-32.5,'N',0,'w1.4',''],
+ ['arg','Argentinien',-65,-36,'N',2,'','inf4'],
+ ['chi','Chile',-71,-31,'N',2,'w1.3','inf2'],
  // Westeuropa
- ['uk','Großbritannien',-1.5,52.3,'B',6,'cap vcE:London M ab nb','inf4 art2 arm1 aaa1 ftr3 tac1 bmb1'],
- ['sco','Schottland',-4,57,'B',2,'ab nb','inf1 ftr1'],
- ['eire','Irland',-8,53.2,'N',2,'','inf3'],
- ['gib','Gibraltar',-5.35,36.3,'B',0,'ab nb w4','inf1 ftr1'],
+ ['uk','Großbritannien',-1.5,52.3,'B',6,'cap vcE:London M ab nb','inf2 mech1 aaa4 ftr2 bmb1 F: inf2 ftr1'],
+ ['sco','Schottland',-4,57,'B',2,'ab','inf2 aaa1 ftr1'],
+ ['eire','Irland',-8,53.2,'N',0,'',''],
+ ['gib','Gibraltar',-5.35,36.3,'B',0,'w4 nb','ftr1'],
  ['ib','Spanien',-3.5,40.2,'N',2,'','inf6'],
  ['por','Portugal',-8.1,39.6,'N',1,'w1.5','inf2'],
- ['nbd','Normandie/Bordeaux',-0.5,46.8,'F',2,'nb','inf2'],
- ['fra','Frankreich',3.5,48.3,'F',6,'cap vcE:Paris M','inf4 art1 arm1 aaa1 ftr1'],
- ['sfr','Südfrankreich',4.5,44.3,'F',3,'nb','inf2 art1 ftr1'],
- ['hol','Holland/Belgien',5,51.2,'G',2,'','inf3 art1 arm1 mech1'],
- ['wger','Westdeutschland',8,50.3,'G',5,'M ab nb','inf6 art2 arm2 aaa1 ftr2 tac1'],
- ['ger','Deutschland',12.5,52.5,'G',5,'cap vcE:Berlin M nb','inf4 art2 arm2 aaa1 ftr2 tac1 bmb1'],
- ['sger','Süddeutschland',14.5,47.8,'G',4,'M','inf3 art1 arm1 tac1'],
- ['den','Dänemark',9.2,56,'G',2,'','inf1'],
- ['nor','Norwegen',9.5,61,'G',3,'ab nb','inf3 ftr1'],
+ ['nbd','Normandie/Bordeaux',-0.5,46.8,'F',2,'m nb','inf1 art1'],
+ ['fra','Frankreich',3.5,48.3,'F',4,'cap vcE:Paris M ab','inf6 art1 arm1 aaa1 ftr1 B: art1 arm1'],
+ ['sfr','Südfrankreich',4.5,44.3,'F',3,'m nb','inf1 art1'],
+ ['hol','Holland/Belgien',5,51.2,'G',3,'','inf4 art2 arm3 ftr1'],
+ ['wger','Westdeutschland',8,50.3,'G',5,'M ab nb','inf3 art1 mech4 aaa3 ftr2 tac3'],
+ ['ger','Deutschland',12.5,52.5,'G',5,'cap vcE:Berlin M','inf11 art3 aaa3 tac1 bmb2'],
+ ['sger','Süddeutschland',14.5,47.8,'G',4,'','inf6 art2 arm3'],
+ ['den','Dänemark',9.2,56,'G',2,'','inf2'],
+ ['nor','Norwegen',9.5,61,'G',3,'','inf3 ftr1'],
  ['swe','Schweden',16,62.5,'N',3,'','inf6'],
  ['fin','Finnland',26.5,63.5,'N',2,'','inf4'],
- ['swi','Schweiz',8.1,46.8,'N',2,'w1.6','inf4'],
- ['nit','Norditalien',10.2,45.2,'I',4,'M nb','inf3 art1 arm1 ftr1'],
- ['sit','Süditalien',15,41.2,'I',3,'cap vcE:Rom M ab nb','inf3 art1 aaa1 ftr1'],
- ['sar','Sardinien',9,40,'I',1,'','inf1'],
- ['sic','Sizilien',14,37.5,'I',1,'ab','inf1'],
- ['mlt','Malta',14.4,35.9,'B',0,'ab nb','inf1 ftr1'],
- ['alb','Albanien',20,41,'I',1,'w1.3','inf1'],
- ['yug','Jugoslawien',18.5,44.3,'N',2,'','inf4'],
+ ['swi','Schweiz',8.1,46.8,'N',0,'w1.6','inf2'],
+ ['nit','Norditalien',10.2,45.2,'I',4,'M','inf2 art2 arm1 aaa2 bmb1'],
+ ['sit','Süditalien',15,41.2,'I',3,'cap vcE:Rom m ab nb','inf6 aaa2 ftr2'],
+ ['sar','Sardinien',9,40,'I',0,'',''],
+ ['sic','Sizilien',14,37.5,'I',0,'',''],
+ ['mlt','Malta',14.4,35.9,'B',0,'','inf1 aaa1 ftr1'],
+ ['alb','Albanien',20,41,'I',1,'w1.3','inf2 arm1'],
+ ['yug','Jugoslawien',18.5,44.3,'N',2,'','inf5'],
  ['gre','Griechenland',22,39.5,'N',2,'','inf4'],
- ['bul','Bulgarien',25,42.7,'N',1,'','inf3'],
- ['rom','Rumänien',25,45.9,'G',3,'','inf3 art1 arm1'],
- ['hun','Ungarn/Slowakei',19.5,47.7,'G',3,'','inf2 arm1'],
- ['pol','Polen',19.5,52.2,'G',2,'vcE:Warschau','inf4 art1 arm2 mech1'],
+ ['bul','Bulgarien',25,42.7,'N',1,'','inf4'],
+ ['rom','Rumänien',25,45.9,'G',3,'','inf2 arm1'],
+ ['hun','Ungarn/Slowakei',19.5,47.7,'G',3,'','inf2 arm1 ftr1'],
+ ['pol','Polen',19.5,52.2,'G',2,'vcE:Warschau','inf3 arm1 tac1'],
  ['tur','Türkei',34,39,'N',2,'','inf8'],
  ['cyp','Zypern',33.2,35.1,'B',0,'',''],
  // Sowjetunion
- ['bal','Baltikum',24.5,57,'R',2,'','inf2'],
+ ['bal','Baltikum',24.5,57,'R',1,'','inf3'],
  ['epol','Ostpolen',24.3,52.4,'R',1,'','inf2'],
- ['blr','Weißrussland',28.5,54.3,'R',1,'','inf2'],
- ['wukr','Westukraine',26.3,49.5,'R',1,'','inf2 arm1'],
+ ['blr','Weißrussland',28.5,54.3,'R',1,'','inf1'],
+ ['wukr','Westukraine',26.3,49.5,'R',2,'','inf1 art1'],
  ['pri','Pripjet-Sümpfe',27.5,51.7,'',0,'imp w2',''],
- ['ukr','Ukraine',32,49,'R',2,'','inf3 art1 arm1'],
- ['bes','Bessarabien',28.8,47,'R',1,'w1.3','inf2'],
- ['kar','Karelien',33,64.5,'R',1,'','inf2 aaa1'],
- ['nov','Nowgorod',31,58.5,'R',2,'vcE:Leningrad nb','inf5 art1 arm1'],
- ['vlg','Wologda',41,60,'R',1,'','inf1'],
- ['smo','Smolensk',32.5,55,'R',1,'','inf2 arm1'],
- ['bry','Brjansk',34.5,52.4,'R',1,'','inf2'],
- ['rus','Russland',38.5,56,'R',3,'cap vcE:Moskau M','inf4 art1 arm2 aaa1 ftr1'],
- ['tam','Tambow',42,52.5,'R',1,'','inf1'],
- ['rst','Rostow',39.5,47.5,'R',2,'','inf2'],
- ['vol','Wolgograd',45,49,'R',2,'vcE:Stalingrad m','inf2 art1'],
- ['cau','Kaukasus',44,43,'R',4,'m','inf2 art1 arm1 aaa1'],
+ ['ukr','Ukraine',32,49,'R',2,'m','inf3'],
+ ['bes','Bessarabien',28.8,47,'R',0,'w1.3','inf2'],
+ ['kar','Karelien',33,64.5,'R',1,'','inf5'],
+ ['nov','Nowgorod',31,58.5,'R',2,'vcE:Leningrad m ab nb','inf6 art1 aaa2 ftr1'],
+ ['vlg','Wologda',41,60,'R',1,'',''],
+ ['smo','Smolensk',32.5,55,'R',1,'',''],
+ ['bry','Brjansk',34.5,52.4,'R',1,'',''],
+ ['rus','Russland',38.5,56,'R',3,'cap vcE:Moskau M ab','inf1 art1 mech1 arm1 aaa2 ftr1 tac1'],
+ ['tam','Tambow',42,52.5,'R',1,'',''],
+ ['rst','Rostow',39.5,47.5,'R',2,'',''],
+ ['vol','Wolgograd',45,49,'R',2,'vcE:Stalingrad m','mech1 arm1'],
+ ['cau','Kaukasus',44,43,'R',2,'','inf2'],
  ['arc','Archangelsk',42,64.5,'R',1,'','inf1'],
- ['nen','Nenzien',56,67,'R',1,'',''],
- ['sam','Samara',50,53,'R',2,'','inf1'],
- ['ural','Ural',61,59,'R',2,'','inf1'],
- ['kaz','Kasachstan',68,47,'R',2,'','inf1'],
- ['tkm','Turkmenistan',60,39.5,'R',1,'','inf1'],
- ['novs','Nowosibirsk',82,55,'R',1,'','inf1'],
+ ['nen','Nenzien',56,67,'R',0,'',''],
+ ['sam','Samara',50,53,'R',1,'',''],
+ ['ural','Ural',61,59,'R',1,'',''],
+ ['kaz','Kasachstan',68,47,'R',1,'',''],
+ ['tkm','Turkmenistan',60,39.5,'R',0,'',''],
+ ['novs','Nowosibirsk',82,55,'R',2,'',''],
  ['evk','Ewenkien',90,67,'R',1,'',''],
- ['tim','Timguska',100,59,'R',1,'',''],
+ ['tim','Timguska',100,59,'R',2,'',''],
  ['yak','Jakutien',123,64,'R',1,'',''],
  ['sakha','Sacha',143,67,'R',1,'','inf6 aaa2'],
- ['sfe','Sowj.-Fernost',163,64,'R',1,'','inf2'],
+ ['sfe','Sowj.-Fernost',163,64,'R',1,'',''],
  ['bury','Burjatien',112,55,'R',1,'','inf6'],
  ['amur','Amur',133,52,'R',1,'','inf6'],
- ['mon','Mongolei',103,46.5,'N',2,'','inf6'],
+ ['mon','Mongolei',103,46.5,'N',0,'','inf6'],
  // Naher Osten
  ['syr','Syrien',37.5,35,'F',1,'','inf1'],
- ['trj','Transjordanien',36.2,31,'B',1,'','inf1'],
- ['irq','Irak',44,33,'B',2,'','inf1'],
- ['sau','Saudi-Arabien',45,24,'N',2,'','inf3'],
- ['per','Persien',55,32,'N',2,'','inf3'],
- ['nwp','Nordwest-Persien',47.5,36.5,'N',1,'w1.2','inf1'],
- ['afg','Afghanistan',66,33.5,'N',1,'','inf4'],
+ ['trj','Transjordanien',36.2,31,'B',1,'',''],
+ ['irq','Irak',44,33,'N',2,'','inf3'],
+ ['sau','Saudi-Arabien',45,24,'N',2,'','inf2'],
+ ['per','Persien',55,32,'N',2,'','inf2'],
+ ['nwp','Nordwest-Persien',47.5,36.5,'N',0,'w1.2',''],
+ ['afg','Afghanistan',66,33.5,'N',0,'','inf4'],
  // Afrika
  ['mor','Marokko',-6,32,'F',1,'','inf1'],
  ['alg','Algerien',2,31.5,'F',1,'','inf1'],
  ['tun','Tunesien',9.5,34,'F',1,'w1.3','inf1'],
- ['lib','Libyen',16,29,'I',1,'','inf2 art1'],
- ['tob','Tobruk',23,31,'I',0,'w1.3','inf2 arm1'],
- ['alx','Alexandria',28.5,30.2,'B',0,'nb w1.3','inf1'],
- ['egy','Ägypten',31.5,26,'B',2,'vcE:Kairo ab','inf2 art1 arm1 ftr1 A:inf2'],
+ ['lib','Libyen',16,29,'I',1,'','inf1 art1'],
+ ['tob','Tobruk',23,31,'I',0,'w1.3','inf3 art1 mech1 arm1'],
+ ['alx','Alexandria',28.5,30.2,'B',0,'w1.3','inf2 art1 arm1'],
+ ['egy','Ägypten',31.5,26,'B',2,'vcE:Kairo nb','inf1 art1 mech1 A: inf2'],
  ['sah','Sahara',8,22,'',0,'imp w0.75',''],
- ['rio','Rio de Oro',-13,24,'N',0,'','inf1'],
+ ['rio','Rio de Oro',-13,24,'N',0,'',''],
  ['fwa','Franz.-Westafrika',-8,14,'F',1,'','inf1'],
  ['gco','Goldküste',-1.5,8,'B',1,'',''],
- ['nig','Nigeria',8,9,'B',1,'','inf1'],
- ['fea','Franz.-Äquatorialafrika',17,3,'F',1,'','inf1'],
+ ['nig','Nigeria',8,9,'B',1,'',''],
+ ['fea','Franz.-Äquatorialafrika',17,3,'F',2,'',''],
  ['sud','Anglo-Ägypt. Sudan',30,14,'B',1,'','inf1'],
- ['eth','Äthiopien',39,9,'I',1,'','inf2'],
- ['ism','Ital.-Somaliland',46,4,'I',1,'','inf1'],
+ ['eth','Äthiopien',39,9,'I',1,'','inf2 art1'],
+ ['ism','Ital.-Somaliland',46,4,'I',0,'','inf1'],
  ['bsm','Brit.-Somaliland',46,10,'B',0,'w1.3',''],
- ['ken','Kenia',37,0,'B',1,'','inf1'],
+ ['ken','Kenia',37,0,'B',1,'',''],
  ['tng','Tanganjika',34,-6,'B',1,'',''],
  ['cong','Belgisch-Kongo',23,-4,'B',1,'',''],
- ['ang','Angola',17,-12,'N',0,'','inf2'],
- ['moz','Mosambik',36,-17,'N',0,'','inf2'],
+ ['ang','Angola',17,-12,'N',1,'','inf2'],
+ ['moz','Mosambik',36,-17,'N',1,'','inf2'],
  ['rho','Rhodesien',28,-17,'B',1,'',''],
  ['swa','Südwestafrika',17,-23,'B',1,'',''],
- ['saf','Südafrika',25,-29,'B',2,'m nb','inf1'],
- ['mad','Madagaskar',46.7,-19,'F',1,'','inf1'],
+ ['saf','Südafrika',25,-29,'B',2,'m nb','inf2'],
+ ['mad','Madagaskar',46.7,-19,'F',1,'',''],
  // Süd- und Südostasien
- ['win','Westindien',73,23,'B',3,'','inf3 art1 ftr1'],
- ['ind','Indien',83,22,'B',3,'vcP:Kalkutta M ab nb','inf4 art1 aaa1 ftr1'],
- ['cey','Ceylon',80.7,7.8,'B',1,'nb','inf1'],
+ ['win','Westindien',73,23,'B',2,'','inf1'],
+ ['ind','Indien',83,22,'B',3,'vcP:Kalkutta M ab nb','inf6 art1 aaa3 ftr1 tac1'],
+ ['cey','Ceylon',80.7,7.8,'B',0,'',''],
  ['him','Himalaja',85,30,'',0,'imp',''],
- ['bur','Burma',95,19,'B',1,'','inf2'],
- ['shn','Shan-Staat',99.5,21.5,'B',1,'w1.2','inf1'],
- ['sia','Siam',101,15,'N',2,'','inf3'],
- ['ich','Franz.-Indochina',106,16,'F',2,'','inf2'],
- ['mal','Malaya',102,4,'B',3,'ab nb','inf3 ftr1'],
+ ['bur','Burma',95,19,'B',1,'','inf2 ftr1'],
+ ['shn','Shan-Staat',99.5,21.5,'B',1,'w1.2',''],
+ ['sia','Siam',101,15,'J',1,'','inf2'],
+ ['ich','Franz.-Indochina',106,16,'F',2,'',''],
+ ['mal','Malaya',102,4,'B',3,'nb','inf3 A: inf1'],
  // China
- ['sink','Sinkiang',85,41,'C',1,'','inf1'],
- ['tsi','Tsinghai',95,35,'C',1,'','inf1'],
- ['kan','Kansu',102,37.5,'C',1,'','inf1'],
- ['nin','Ningsia',106.5,39,'C',1,'w1.2','inf1'],
+ ['sink','Sinkiang',85,41,'C',0,'',''],
+ ['tsi','Tsinghai',95,35,'C',1,'',''],
+ ['kan','Kansu',102,37.5,'C',1,'',''],
+ ['nin','Ningsia',106.5,39,'C',0,'w1.2',''],
  ['sui','Suiyuan',111,41.5,'C',1,'','inf2'],
- ['cha','Tschahar',116,42.5,'J',1,'','inf2'],
- ['she','Shensi',109,34.5,'C',1,'','inf2'],
- ['sik','Sikang',99.5,30,'C',1,'','inf1'],
- ['sze','Szechwan',105,30,'C',1,'','inf4 ftr1'],
- ['yun','Yunnan',102,24.5,'C',1,'','inf2'],
- ['kwe','Kweichow',107,26.7,'C',1,'w1.2','inf1'],
- ['kwx','Kwangsi',109,23.6,'C',1,'w1.2','inf2'],
- ['hnn','Hunan',112,27.5,'C',2,'w1.2','inf3'],
- ['ksi','Kiangsi',116,27.5,'C',1,'w1.2','inf2'],
- ['fuk','Fukien',118.5,25.8,'C',1,'w1.3','inf1'],
- ['anh','Anhwe',115.5,32,'C',1,'w1.2','inf2'],
- ['hop','Hopei',115,38.5,'J',1,'w1.2','inf2'],
- ['sha','Shantung',118.3,36.3,'J',1,'w1.3','inf2 tac1'],
- ['kia','Kiangsu',120,32.5,'J',2,'vcP:Shanghai w1.2','inf4 art1 ftr1'],
- ['jeh','Jehol',118.5,41.5,'J',1,'w1.2','inf3 art1'],
- ['man','Mandschurei',126,45,'J',3,'','inf6 art1 arm1 aaa1'],
- ['kor','Korea',127.5,38.5,'J',3,'','inf3 ftr1'],
- ['kwt','Kwangtung',113.5,23.2,'B',2,'vcP:Hongkong w1.3','inf2'],
- ['hai','Hainan',109.8,19.2,'C',1,'','inf1'],
+ ['cha','Tschahar',116,42.5,'C',1,'',''],
+ ['she','Shensi',109,34.5,'C',1,'','inf1'],
+ ['sik','Sikang',99.5,30,'C',1,'',''],
+ ['sze','Szechwan',105,30,'C',1,'','inf6 ftr1'],
+ ['yun','Yunnan',102,24.5,'C',1,'','inf4'],
+ ['kwe','Kweichow',107,26.7,'C',1,'w1.2','inf2'],
+ ['kwx','Kwangsi',109,23.6,'J<C',1,'w1.2','inf3 art1'],
+ ['hnn','Hunan',112,27.5,'C',1,'w1.2','inf2'],
+ ['ksi','Kiangsi',116,27.5,'J<C',1,'w1.2','inf3 art1'],
+ ['fuk','Fukien',118.5,25.8,'C',0,'w1.3',''],
+ ['anh','Anhwe',115.5,32,'C',1,'w1.2',''],
+ ['hop','Hopei',115,38.5,'C',1,'w1.2',''],
+ ['sha','Shantung',118.3,36.3,'J',2,'w1.3','inf3 art1'],
+ ['kia','Kiangsu',120,32.5,'J',3,'vcP:Shanghai w1.2','inf3 art1 ftr1 tac1'],
+ ['jeh','Jehol',118.5,41.5,'J',1,'w1.2','inf2 art1'],
+ ['man','Mandschurei',126,45,'J',3,'','inf6 art1 mech1 aaa1 ftr2 tac2'],
+ ['kor','Korea',127.5,38.5,'J',3,'','inf4 ftr1'],
+ ['kwt','Kwangtung',113.5,23.2,'B',3,'vcP:Hongkong w1.3 nb','inf2'],
+ ['hai','Hainan',109.8,19.2,'J',0,'',''],
  // Pazifik
- ['jap','Japan',138,36,'J',8,'cap vcP:Tokio M ab nb','inf6 art2 arm1 aaa1 ftr2 tac1 bmb1'],
- ['for','Formosa',121,23.7,'J',1,'ab','inf1 ftr1'],
- ['oki','Okinawa',127.9,26.4,'J',0,'ab','inf1'],
- ['iwo','Iwo Jima',141.3,24.8,'J',0,'ab','inf1'],
+ ['jap','Japan',138,36,'J',8,'cap vcP:Tokio M ab nb','inf6 art2 arm1 aaa3 ftr2 tac2 bmb2'],
+ ['for','Formosa',121,23.7,'J',1,'','ftr1'],
+ ['oki','Okinawa',127.9,26.4,'J',1,'','inf1 ftr1'],
+ ['iwo','Iwo Jima',141.3,24.8,'J',1,'','inf1'],
  ['phi','Philippinen',121.5,16,'U',2,'vcP:Manila ab nb','inf2 ftr1'],
- ['bor','Borneo',114,1,'B',4,'','inf1'],
- ['sum','Sumatra',101.5,-0.5,'B',4,'','inf1'],
- ['jav','Java',110,-7.4,'B',4,'','inf1'],
- ['cel','Celebes',120.5,-2,'B',3,'',''],
- ['dng','Niederl.-Neuguinea',136,-3.5,'B',1,'',''],
- ['ngu','Neuguinea',145,-6,'A',1,'','inf1'],
+ ['bor','Borneo',114,1,'B',4,'',''],
+ ['sum','Sumatra',101.5,-0.5,'N',4,'',''],
+ ['jav','Java',110,-7.4,'N',4,'',''],
+ ['cel','Celebes',120.5,-2,'N',3,'',''],
+ ['dng','Niederl.-Neuguinea',136,-3.5,'N',0,'',''],
+ ['ngu','Neuguinea',145,-6,'A',0,'',''],
  ['nbr','Neubritannien',151,-5,'A',0,'',''],
  ['sol','Salomonen',159.5,-9.2,'A',0,'',''],
- ['mar','Marianen',145.7,15.2,'J',0,'ab nb','inf1'],
- ['gua','Guam',144.8,13.4,'U',0,'','inf1'],
- ['car','Karolinen',151.8,7.4,'J',0,'ab nb','inf2'],
+ ['mar','Marianen',145.7,15.2,'J',0,'',''],
+ ['gua','Guam',144.8,13.4,'U',0,'ab',''],
+ ['car','Karolinen',151.8,7.4,'J',0,'ab nb','inf2 aaa1'],
  ['pal','Palau',134.5,7.5,'J',0,'','inf1'],
- ['msh','Marshallinseln',171,8,'J',0,'','inf1'],
+ ['msh','Marshallinseln',171,8,'J',0,'',''],
  ['gil','Gilbertinseln',173,1.4,'B',0,'',''],
- ['wak','Wake',166.6,19.3,'U',0,'','inf1'],
- ['mid','Midway',182.6,28.2,'U',0,'ab','inf1'],
- ['haw','Hawaii',202.5,20.6,'U',1,'vcP:Honolulu ab nb','inf2 aaa1 ftr1 tac1'],
+ ['wak','Wake',166.6,19.3,'U',0,'ab',''],
+ ['mid','Midway',182.6,28.2,'U',0,'ab',''],
+ ['haw','Hawaii',202.5,20.6,'U',1,'vcP:Honolulu ab nb','inf2 ftr2'],
  ['jon','Johnston',190.5,16.7,'U',0,'',''],
- ['lin','Line-Inseln',202.5,2,'B',0,'',''],
- ['fij','Fidschi',178.2,-17.8,'B',1,'',''],
- ['sam_','Samoa',187.5,-13.8,'A',0,'',''],
+ ['lin','Line-Inseln',202.5,2,'U',0,'',''],
+ ['fij','Fidschi',178.2,-17.8,'B',0,'',''],
+ ['sam_','Samoa',187.5,-13.8,'B',0,'',''],
  ['ale','Aleuten',185,52,'U',0,'',''],
- ['nz','Neuseeland',175.5,-38.5,'A',2,'ab nb','inf2 ftr1'],
- ['wau','Westaustralien',121,-26,'A',1,'','inf1'],
- ['nau','Nordterritorium',133,-19,'A',1,'','inf1'],
+ ['nz','Neuseeland',175.5,-38.5,'A',2,'ab nb','inf1 ftr2'],
+ ['wau','Westaustralien',121,-26,'A',1,'',''],
+ ['nau','Nordterritorium',133,-19,'A',1,'',''],
  ['sau_','Südaustralien',135,-30,'A',1,'',''],
- ['qld','Queensland',145,-21,'A',2,'','inf1'],
- ['nsw','Neusüdwales',147.5,-32,'A',2,'cap vcP:Sydney m ab nb','inf3 art1 ftr1'],
+ ['qld','Queensland',145,-21,'A',2,'ab nb','inf2 art1 ftr1'],
+ ['nsw','Neusüdwales',147.5,-32,'A',2,'cap vcP:Sydney m nb','inf2 aaa2'],
  ['vic','Victoria',143.5,-37.2,'A',1,'w1.3',''],
  ['casp','Kaspisches Meer',51,41.5,'',0,'imp lake',''],
 ];
 
 // SEAS: [id, name, lon, lat, flags, units]  flags: conv, imp
 const SEAS=[
- ['z_nat','Nordatlantik',-38,55,'conv','G:sub1'],
+ ['z_nat','Nordatlantik',-38,55,'conv','G: sub1'],
  ['z_dst','Dänemarkstraße',-28,67,'',''],
  ['z_lab','Labradorsee',-54,58,'',''],
- ['z_ice','Gewässer um Island',-10,63.5,'',''],
- ['z_nor','Nordmeer',3,68.5,'',''],
- ['z_bar','Barentssee',40,73,'conv',''],
+ ['z_ice','Gewässer um Island',-10,63.5,'','G: sub1'],
+ ['z_nor','Nordmeer',3,68.5,'','G: sub1'],
+ ['z_bar','Barentssee',40,73,'conv','R: sub1'],
  ['z_arc','Nordpolarmeer',115,78.5,'imp',''],
  ['z_arw','Arktis',-95,76,'imp',''],
- ['z_nse','Nordsee',3,56,'conv','G:bb1 sub1'],
- ['z_chn','Ärmelkanal',-3.5,49.8,'conv','B:bb1 dd1 F:ca1 dd1'],
- ['z_wir','Westlich von Irland',-15,53,'conv','B:ca1 dd1 tr1'],
- ['z_bal','Ostsee',18.5,56.3,'','G:ca1 tr1 R:sub1'],
+ ['z_nse','Nordsee',3,56,'conv','B: dd1 ca1 bb1'],
+ ['z_chn','Ärmelkanal',-3.5,49.8,'conv','B: ca1 bb1 F: ca1'],
+ ['z_wir','Westlich von Irland',-15,53,'conv','B: tr1 dd1 G: sub1'],
+ ['z_bal','Ostsee',18.5,56.3,'','G: tr1 ca1 bb1 R: sub1 ca1'],
  ['z_bis','Biskaya',-8,45.5,'',''],
- ['z_gat','Atlantik vor Gibraltar',-12,35.5,'conv',''],
- ['z_cat','Mittelatlantik',-38,32,'','G:sub1'],
- ['z_can','Kanadische Küste',-58,43.5,'conv','B:dd1 tr1'],
- ['z_eus','Amerikanische Ostküste',-70,36,'conv','U:ca1 dd1 tr1'],
+ ['z_gat','Atlantik vor Gibraltar',-12,35.5,'conv','B: ca1'],
+ ['z_cat','Mittelatlantik',-38,32,'','G: sub1'],
+ ['z_can','Kanadische Küste',-58,43.5,'conv','B: tr1 dd1'],
+ ['z_eus','Amerikanische Ostküste',-70,36,'conv','U: tr1 ca1'],
  ['z_sar','Sargassosee',-58,25,'',''],
  ['z_gom','Golf von Mexiko',-90,25,'',''],
  ['z_crb','Karibik',-75,15,'',''],
@@ -585,49 +586,49 @@ const SEAS=[
  ['z_gog','Golf von Guinea',2,-1,'',''],
  ['z_sea','Südostatlantik',3,-25,'',''],
  ['z_cap','Kap der Guten Hoffnung',20,-42,'',''],
- ['z_wme','Westliches Mittelmeer',3.5,38.8,'conv','B:bb1 dd1 F:ca1 dd1 tr1'],
- ['z_tyr','Tyrrhenisches Meer',12,40,'conv','I:bb1 ca1 dd1 tr1'],
- ['z_cme','Zentrales Mittelmeer',15.5,34,'conv',''],
- ['z_adr','Adria',16,43,'',''],
- ['z_ion','Ionisches Meer',19.5,36.5,'conv','I:bb1 dd1'],
+ ['z_wme','Westliches Mittelmeer',3.5,38.8,'conv','F: dd1 ca1'],
+ ['z_tyr','Tyrrhenisches Meer',12,40,'conv','I: tr1 sub1 dd1 ca1'],
+ ['z_cme','Zentrales Mittelmeer',15.5,34,'conv','I: tr1 dd1'],
+ ['z_adr','Adria',16,43,'','I: tr1 ca1 bb1'],
+ ['z_ion','Ionisches Meer',19.5,36.5,'conv',''],
  ['z_aeg','Ägäis',25,38.3,'',''],
- ['z_eme','Östliches Mittelmeer',31,33.6,'conv','B:ca1 dd1 I:sub1'],
- ['z_blk','Schwarzes Meer',34,43.5,'','R:sub1 dd1'],
+ ['z_eme','Östliches Mittelmeer',31,33.6,'conv','B: tac1 tr1 dd1 ca1 cv1'],
+ ['z_blk','Schwarzes Meer',34,43.5,'',''],
  ['z_red','Rotes Meer',38,20,'',''],
  ['z_ade','Golf von Aden',49,12.5,'',''],
  ['z_pgf','Persischer Golf',51,27,'',''],
  ['z_ara','Arabisches Meer',63,16,'conv',''],
- ['z_lak','Lakkadivensee',73,8,'',''],
- ['z_wio','Westl. Indischer Ozean',55,-5,'',''],
- ['z_moz','Straße von Mosambik',41,-20,'',''],
+ ['z_lak','Lakkadivensee',73,8,'','B: tr1 dd1 ca1'],
+ ['z_wio','Westl. Indischer Ozean',55,-5,'','F: dd1'],
+ ['z_moz','Straße von Mosambik',41,-20,'','B: dd1'],
  ['z_sio','Südl. Indischer Ozean',60,-35,'',''],
  ['z_cio','Zentr. Indischer Ozean',80,-8,'',''],
- ['z_bob','Golf von Bengalen',88,14,'conv','B:bb1 dd1 tr1'],
+ ['z_bob','Golf von Bengalen',88,14,'conv',''],
  ['z_and','Andamanensee',95,10,'',''],
- ['z_mlc','Straße von Malakka',98.8,5.5,'',''],
+ ['z_mlc','Straße von Malakka',98.8,5.5,'','B: bb1'],
  ['z_eio','Östl. Indischer Ozean',102,-15,'',''],
  ['z_tim','Timorsee',124,-12.5,'',''],
  ['z_afu','Arafurasee',136,-9.5,'',''],
  ['z_sau','Südlich von Australien',130,-42,'',''],
- ['z_jav','Javasee',112,-5,'conv','B:ca1 dd1'],
+ ['z_jav','Javasee',112,-5,'conv',''],
  ['z_mak','Makassarstraße',118,-3,'',''],
  ['z_cel','Celebessee',123,3.5,'',''],
- ['z_scs','Südchinesisches Meer',113,12,'conv','U:dd1 sub1'],
- ['z_ecs','Ostchinesisches Meer',125,29,'conv','J:bb1 ca1 dd1 tr2'],
- ['z_yel','Gelbes Meer',123,36,'',''],
- ['z_soj','Japanisches Meer',134,40.5,'','J:tr1'],
+ ['z_scs','Südchinesisches Meer',113,12,'conv',''],
+ ['z_ecs','Ostchinesisches Meer',125,29,'conv','J: tr1 ca1'],
+ ['z_yel','Gelbes Meer',123,36,'','J: tr1 sub1 dd1 bb1'],
+ ['z_soj','Japanisches Meer',134,40.5,'','J: ftr2 tac2 tr1 sub1 dd2 ca1 cv2 bb1'],
  ['z_okh','Ochotskisches Meer',148,53,'',''],
  ['z_ber','Beringmeer',178,57,'',''],
- ['z_npj','Pazifik östlich Japans',148,36,'','J:cv2 bb1 ca1 dd2 ftr2 tac2'],
+ ['z_npj','Pazifik östlich Japans',148,36,'',''],
  ['z_bon','Gewässer um Iwo Jima',140,27,'',''],
- ['z_phs','Philippinensee',131,17,'','J:cv1 dd1 ftr1 tac1'],
+ ['z_phs','Philippinensee',131,17,'','U: sub1 dd1'],
  ['z_mar','Gewässer um die Marianen',149,18,'',''],
- ['z_cro','Karolinensee',155,9,'','J:ca1 sub1'],
+ ['z_cro','Karolinensee',155,9,'','J: ftr1 tac1 dd1 cv1'],
  ['z_pal','Gewässer um Palau',134,5,'',''],
  ['z_bsm','Bismarcksee',148,-1.5,'',''],
  ['z_sol','Salomonensee',157,-12,'',''],
- ['z_cor','Korallenmeer',155,-20,'conv','A:ca1 dd1 tr1'],
- ['z_tas','Tasmansee',160,-38,'conv','A:sub1'],
+ ['z_cor','Korallenmeer',155,-20,'conv',''],
+ ['z_tas','Tasmansee',160,-38,'conv','A: tr1 dd1 ca1'],
  ['z_fij','Gewässer um Fidschi',178,-20,'',''],
  ['z_sam','Gewässer um Samoa',190,-12,'',''],
  ['z_gil','Gewässer um die Gilbertinseln',174,-1,'',''],
@@ -635,13 +636,13 @@ const SEAS=[
  ['z_wkz','Gewässer um Wake',164,23,'',''],
  ['z_mid','Gewässer um Midway',182,33,'',''],
  ['z_jon','Gewässer um Johnston',192,15,'',''],
- ['z_haw','Gewässer um Hawaii',204,18,'','U:bb1 cv1 ca1 dd1 sub1 ftr1'],
+ ['z_haw','Gewässer um Hawaii',204,18,'','U: tr1 sub1 dd1 ca1'],
  ['z_lin','Gewässer um die Line-Inseln',204,0,'',''],
  ['z_spa','Südpazifik',200,-30,'',''],
  ['z_ale','Gewässer um die Aleuten',184,48,'',''],
  ['z_gak','Golf von Alaska',213,53,'',''],
  ['z_epa','Ostpazifik',222,32,'',''],
- ['z_swc','US-Westküste',-126,37,'','U:bb1 dd1 tr1'],
+ ['z_swc','US-Westküste',-126,37,'','U: ftr1 tac1 tr1 dd1 ca1 cv1 bb1'],
  ['z_smx','Pazifik vor Mexiko',-108,14,'',''],
  ['z_pan','Pazifik vor Panama',-86,3,'',''],
  ['z_sep','Südostpazifik',-95,-25,'',''],
@@ -860,7 +861,7 @@ const d6=()=>1+Math.floor(RNG()*6);
 function initStatic(M,D){
   T={};
   for(const c of M.cells){T[c.id]={id:c.id,name:c.name,sea:c.sea,imp:c.imp,lake:!!c.lake,lon:c.lon,island:c.r>0,adj:c.adj,conv:!!c.conv,ipc:0,lx:c.lx,ly:c.ly};}
-  for(const l of D.LANDS){const t=T[l[0]];t.ipc=l[5];t.orig=l[4];const fl=l[6].split(' ');
+  for(const l of D.LANDS){const t=T[l[0]];t.ipc=l[5];t.orig=(l[4]||'').split('<')[1]||(l[4]||'').split('<')[0];const fl=l[6].split(' ');
     t.cap=fl.includes('cap');for(const f of fl){if(f.startsWith('vcE:')){t.vc='E';t.vcName=f.slice(4);}if(f.startsWith('vcP:')){t.vc='P';t.vcName=f.slice(4);}}}
   T._canals=D.CANALS;
 }
@@ -870,20 +871,22 @@ function newGame(D,players){
       if(tok.endsWith(':')){o=tok.slice(0,-1);continue;}
       let m=tok.match(/^(?:([A-Z]):)?([a-z]+)(\d+)$/);if(!m)continue;if(m[1])o=m[1];
       for(let i=0;i<+m[3];i++)units.push({id:id++,t:m[2],o,loc,ml:0,dmg:0});}};
-  for(const l of D.LANDS){ctrl[l[0]]=l[4]||'';const fl=l[6].split(' ');
+  for(const l of D.LANDS){const own=(l[4]||'').split('<')[0];ctrl[l[0]]=own;const fl=l[6].split(' ');
     fac[l[0]]={ic:fl.includes('M')?'major':fl.includes('m')?'minor':null,ab:fl.includes('ab'),nb:fl.includes('nb'),dmg:0,origIc:fl.includes('M')?'major':fl.includes('m')?'minor':null};
-    addU(l[7],l[0],l[4]||'N');}
+    addU(l[7],l[0],own||'N');}
   for(const s of D.SEAS){addU(s[5],s[0],null);}
   const war={};
   const g={round:1,turn:0,phase:'purchase',ipc:{G:30,R:37,J:26,U:52,C:12,B:45,I:10,A:10,F:19},ctrl,fac,units,nextId:id,war,
-    players,buy:{},facBuy:[],toPlace:{},facPlace:[],battles:[],log:[],captured:[],placed:{},usFree:false,berlinPaid:false,winner:null,undo:[],lastIncome:{}};
+    players,buy:{},facBuy:[],toPlace:{},facPlace:[],battles:[],log:[],captured:[],placed:{},usFree:false,berlinPaid:false,winner:null,undo:[],lastIncome:{},kami:6};
   G=g;
   for(const a of ['G','I'])for(const b of ['B','A','F'])setWar(a,b);
   setWar('J','C');
   return g;
 }
 const wk=(a,b)=>a<b?a+b:b+a;
-function setWar(a,b){G.war[wk(a,b)]=true;}
+function setWar(a,b){G.war[wk(a,b)]=true;
+  if((a==='U'||b==='U')&&!G.usIcUp&&G.fac){G.usIcUp=true;const up=[];for(const t of ['wus','cus','eus'])if(G.fac[t]&&G.fac[t].ic==='minor'&&G.ctrl[t]==='U'){G.fac[t].ic='major';G.fac[t].origIc='major';up.push(T[t].name);}
+    if(up.length&&typeof log==='function')log(`USA im Krieg: Industriekomplexe in ${up.join(', ')} werden kostenlos zu großen Industriekomplexen`,'big');}}
 const side=p=>POWERS[p]?POWERS[p].side:'N';
 function allied(p,q){return p===q||(side(p)===side(q)&&side(p)!=='N');}
 function atWar(p,q){if(!p||!q||p===q)return false;if(p==='N'||q==='N')return true;return !!G.war[wk(p,q)];}
@@ -905,12 +908,14 @@ function declareWar(p,q){
   for(const a of A)for(const b of B)setWar(a,b);
   if(p==='U'||q==='U'){for(const x of ['G','I','J'])setWar('U',x);}
   if(p==='J'&&(q==='B'||q==='A'||q==='F'))G.usFree=true;
+  if(p==='J'&&(q==='B'||q==='A'))G.jDeclUK=true;
   log(`${POWERS[p].n} erklärt ${POWERS[q].n} den Krieg!`,'war');
 }
 
 // --- Neutrale Länder (Regelwerk Global 1940, 2. Edition) ---
 // A = pro-alliiert, X = pro-Achse, S = streng neutral. Nicht genannte neutrale Länder sind streng neutral.
-const NEU_AL={eire:'A',yug:'A',gre:'A',per:'A',nwp:'A',bra:'A',bul:'X',fin:'X',sia:'X'};
+const NEU_AL={eire:'A',yug:'A',gre:'A',per:'A',nwp:'A',bra:'A',bul:'X',fin:'X',irq:'X',jav:'A',sum:'A',cel:'A',dng:'A'};
+const NEU_DUTCH=new Set(['jav','sum','cel','dng']); // niederländische Kolonien: wie pro-alliierte Länder behandelt
 function neuInfo(t){if(!T[t]||T[t].sea||T[t].imp||G.ctrl[t]!=='N')return null;if(!G.neu)G.neu={};return G.neu[t]||(G.neu[t]={al:NEU_AL[t]||'S',hit:false});}
 const oppSide=p=>side(p)==='X'?'A':'X';
 // darf p dieses neutrale Land angreifen? (streng neutral: jeder; pro-Seite: nur die Gegenseite; nur wer im Krieg ist)
@@ -1084,8 +1089,11 @@ function doUndoAll(){if(!G.undo.length)return false;const s=G.undo[0];G=JSON.par
 
 function moveUnits(ids,dst,phase){
   const us=ids.map(i=>G.units.find(u=>u.id===i)).filter(Boolean);
-  const withTank=us.some(u=>u.t==='arm');
-  const checks=us.map(u=>[u,moveCheck(u,dst,phase,{withTank})]);
+  const tanks=us.filter(u=>u.t==='arm').length;let mechBlitz=0;
+  // Mech. Infanterie blitzt nur paarweise: je Panzer eine Mech. Infanterie
+  const checks=us.map(u=>{if(u.t!=='mech'||!tanks)return [u,moveCheck(u,dst,phase,{withTank:false})];
+    const c0=moveCheck(u,dst,phase,{withTank:false});if(c0.ok)return [u,c0];
+    const c1=moveCheck(u,dst,phase,{withTank:true});if(c1.ok&&++mechBlitz>tanks)return [u,{ok:false,why:'blitzt nur zusammen mit je einem Panzer'}];return [u,c1];});
   const bad=checks.find(c=>!c[1].ok);
   if(bad)return {ok:false,why:UT[bad[0].t].n+': '+bad[1].why};
   // Ladekapazität prüfen
@@ -1127,19 +1135,34 @@ function moveUnits(ids,dst,phase){
 
 // --- Eroberung ---
 function capitalOf(t){for(const p in CAPITAL)if(CAPITAL[p]===t)return p;return null;}
-function capitalHeld(p){const c=CAPITAL[p];if(!c)return true;return allied(G.ctrl[c],p);}
+function capHeldFor(o,t){if(o==='B')return allied(G.ctrl[UK_PAC(t)?'ind':'uk'],'B');return capitalHeld(o);}
+function isCapOf(o,t){return o==='B'?(t==='uk'||t==='ind'):CAPITAL[o]===t;}
+function capitalHeld(p){if(p==='B')return allied(G.ctrl.uk,'B')||allied(G.ctrl.ind,'B');const c=CAPITAL[p];if(!c)return true;return allied(G.ctrl[c],p);}
 function capture(t,p,blitz){
   const prev=G.ctrl[t];const o=T[t].orig;
   let nc=p;
-  if(o&&o!=='N'&&o!==p&&allied(o,p)&&capitalHeld(o))nc=o;
+  if(o&&o!=='N'&&o!==p&&allied(o,p)&&capHeldFor(o,t))nc=o;
   if(o===p)nc=p;
-  if(o&&o!=="N"&&allied(o,p)&&CAPITAL[o]===t)nc=o;
+  if(o&&o!=="N"&&allied(o,p)&&isCapOf(o,t))nc=o;
   const cp=capitalOf(t);
   if(cp&&cp===prev&&!allied(nc,prev)){log(`${POWERS[p].n} erobert die Hauptstadt ${T[t].vcName||T[t].name} und erbeutet ${G.ipc[prev]} IPC!`,'big');G.ipc[p]+=G.ipc[prev];G.ipc[prev]=0;}
-  if(G.neu)delete G.neu[t];G.ctrl[t]=nc;G.captured.push(t);
+  if(prev==='N')neuAttacked(t,p);if(G.neu)delete G.neu[t];G.ctrl[t]=nc;G.captured.push(t);
   const f=G.fac[t];
-  if(f&&f.ic){if(nc===o)f.ic=f.origIc;else if(f.ic==='major')f.ic='minor';f.dmg=Math.min(f.dmg,f.ic==='major'?20:6);}
+  if(f){
+    // Regelwerk: erobertes Werk – großer IK wird dauerhaft zum kleinen (auch nach Befreiung; Ausbau kostet wieder 20 IPC).
+    // Industriekomplexe, die China erobert oder die auf chinesischem Boden von den Alliierten befreit werden, werden entfernt.
+    if(f.ic&&(nc==='C'||(o==='C'&&side(nc)==='A'))){log(`${f.ic==='major'?'Großer':'Kleiner'} Industriekomplex in ${T[t].name} wird zerstört (China nutzt keine Industrie)`);f.ic=null;f.dmg=0;}
+    else if(f.ic&&!allied(prev,nc)){if(f.ic==='major'){f.ic='minor';log(`Großer Industriekomplex in ${T[t].name} wird zum kleinen herabgestuft`);}f.dmg=Math.min(f.dmg,6);}
+    // Eroberte Luftwaffen-/Marinebasen bringen erst ab dem nächsten Zug des Eroberers Bewegung oder Reparatur
+    if((f.ab||f.nb)&&!allied(prev,nc)){G.baseLock=G.baseLock||{};G.baseLock[t]=p;}
+  }
+  // Hauptstadt befreit: alle Ursprungsgebiete, die verbündete Mächte vorübergehend halten, gehen an den Besitzer zurück
+  if(nc===o&&prev!==o&&isCapOf(o,t)){const back=[];
+    for(const id in T){const x=T[id];if(x.sea||x.orig!==o||id===t||G.ctrl[id]===o||!allied(G.ctrl[id],o)||G.ctrl[id]==='N')continue;
+      if(o==='B'&&UK_PAC(id)!==UK_PAC(t))continue;G.ctrl[id]=o;back.push(x.name);}
+    if(back.length)log(`${T[t].vcName||T[t].name} befreit – an ${POWERS[o].n} zurück: ${back.join(', ')}`,'big');}
   if(p==='J'&&(prev==='B'||prev==='A'))G.usFree=true;
+  if(t==='fra'&&nc==='F'&&prev!=='F'&&!G.frLiberated){G.frLiberated=true;for(let i=0;i<4;i++)G.units.push({id:G.nextId++,t:'inf',o:'F',loc:'fra',ml:0,dmg:0,mvn:1});log('Paris befreit: Frankreich erhält 4 Infanterie (12 IPC) in Frankreich','big');}
   if(['uk','que','ont','wcan','eus','wus','cus'].includes(t))G.usFree=true;
   log(`${POWERS[p].n} ${blitz?'überrollt':'erobert'} ${T[t].name}`+(nc!==p?` (befreit für ${POWERS[nc].n})`:''),'cap');
 }
@@ -1147,18 +1170,25 @@ function capture(t,p,blitz){
 // --- Phasen ---
 function startTurn(){
   const p=cur();
-  G.phase='purchase';G.buy={};G.facBuy=[];G.toPlace={};G.facPlace=[];G.battles=[];G.captured=[];G.placed={};G.undo=[];G.chinaPlaced={};
+  G.phase='purchase';G.buy={};G.facBuy=[];G.toPlace={};G.facPlace=[];G.battles=[];G.captured=[];G.placed={};G.undo=[];G.chinaPlaced={};G.newFac={};
+  if(G.baseLock)for(const t in G.baseLock)if(G.baseLock[t]===p||!allied(G.ctrl[t],G.baseLock[t]))delete G.baseLock[t];
   for(const u of G.units){if(u.o!==p)continue;
     u.ml=UT[u.t].m;delete u.cm;delete u.rideCv;delete u.org;delete u.orgMl;delete u.blz;delete u.mvn;delete u.from;delete u.amph;delete u.viaT;delete u.cmb;delete u.unloadedTo;delete u.bombarded;
-    if(isAir(u)&&!T[u.loc].sea&&G.fac[u.loc]&&G.fac[u.loc].ab&&allied(G.ctrl[u.loc],p))u.ml++;
-    if(isSeaU(u)&&T[u.loc].adj.some(n=>!T[n].sea&&G.fac[n]&&G.fac[n].nb&&allied(G.ctrl[n],p))){u.ml++;if(UT[u.t].hp&&u.dmg){u.dmg=0;log(`${UT[u.t].n} in ${T[u.loc].name} repariert`);}}
+    if(isAir(u)&&!T[u.loc].sea&&G.fac[u.loc]&&abOk(u.loc)&&allied(G.ctrl[u.loc],p))u.ml++;
+    if(isSeaU(u)&&T[u.loc].adj.some(n=>!T[n].sea&&G.fac[n]&&nbOk(n)&&allied(G.ctrl[n],p))){u.ml++;if(UT[u.t].hp&&u.dmg){u.dmg=0;log(`${UT[u.t].n} in ${T[u.loc].name} repariert`);}}
   }
 }
 function canBuy(p){return capitalHeld(p);}
 function buyCost(){let c=0;for(const t in G.buy)c+=G.buy[t]*UT[t].c;for(const f of G.facBuy)c+=FAC[f].c;return c;}
 function chinaBurma(){return ['ind','bur','yun','sze'].every(t=>side(G.ctrl[t])==='A');}
 function buyAllowed(p,t){if(p==='C')return t==='inf'||(t==='art'&&chinaBurma());return true;}
-function repair(t){const f=G.fac[t];if(!f||!f.dmg)return;const n=Math.min(f.dmg,G.ipc[cur()]);G.ipc[cur()]-=n;f.dmg-=n;log(`${T[t].name}: ${n} Schaden repariert`);}
+function facDmgSum(f){return f?(f.ic?f.dmg||0:0)+(f.ab?f.abDmg||0:0)+(f.nb?f.nbDmg||0:0):0;}
+function repair(t){const f=G.fac[t];if(!facDmgSum(f))return;let ipc=G.ipc[cur()],n=0;
+  for(const k of ['dmg','abDmg','nbDmg']){const r=Math.min(f[k]||0,ipc);if(r){f[k]-=r;ipc-=r;n+=r;}}
+  G.ipc[cur()]=ipc;log(`${T[t].name}: ${n} Schaden repariert`);}
+// Luftwaffen-/Marinebasis in Betrieb: vorhanden, höchstens 2 Schaden, nicht gerade erst erobert
+function abOk(t){const f=G.fac[t];return !!(f&&f.ab&&(f.abDmg||0)<3&&!(G.baseLock&&G.baseLock[t]));}
+function nbOk(t){const f=G.fac[t];return !!(f&&f.nb&&(f.nbDmg||0)<3&&!(G.baseLock&&G.baseLock[t]));}
 function endPurchase(){
   const p=cur();const c=buyCost();
   if(c>G.ipc[p])return {ok:false,why:'Zu wenig IPC'};
@@ -1168,12 +1198,18 @@ function endPurchase(){
   G.phase='combat';G.undo=[];
   return {ok:true};
 }
+// Strategischer Bombenangriff: nur Flugzeuge, mindestens ein Bomber/Takt. Bomber mit Ziel (Bomber: IK oder Basen, Takt. Bomber: nur Basen)
+function sbrTargets(l,t){const f=G.fac[l];if(!f)return [];const o=[];if(t==='bmb'&&f.ic)o.push('ic');if(f.ab)o.push('ab');if(f.nb)o.push('nb');return o;}
+function sbrCandidate(l,p,mine){if(!hostileCtrl(l,p)||!G.fac[l]||mine.some(isLand)||!mine.length||!mine.every(isAir))return false;
+  return mine.some(u=>(u.t==='bmb'||u.t==='tac')&&sbrTargets(l,u.t).length);}
+function sbrDefaultTgt(l){return {bmb:sbrTargets(l,'bmb')[0]||null,tac:sbrTargets(l,'tac')[0]||null};}
+const SBR_NAME={ic:'Industriekomplex',ab:'Luftwaffenbasis',nb:'Marinebasis'};
 // Geplante Kämpfe während der Kampfbewegung (ohne Nebenwirkungen, nur zur Anzeige)
 function planBattles(p=cur()){const B=[];const locs=new Set(G.units.filter(u=>u.o===p&&!u.onT).map(u=>u.loc));
   for(const l of locs){const mine=G.units.filter(u=>u.loc===l&&u.o===p&&!u.onT);const en=enemyAt(l,p);if(!en.length||!mine.length)continue;
     if(T[l].sea)B.push({loc:l,kind:'sea'});
     else{const land=mine.filter(isLand),air=mine.filter(isAir);if(!land.length&&!air.length)continue;
-      B.push({loc:l,kind:(!land.length&&air.every(u=>u.t==='bmb')&&G.fac[l]&&G.fac[l].ic&&hostileCtrl(l,p))?'sbr':'land'});}}
+      B.push({loc:l,kind:sbrCandidate(l,p,mine)?'sbr':'land'});}}
   return B;}
 // Einzelne Einheiten aus der Kampfbewegung zurücknehmen
 function canReturn(u){return G.phase==='combat'&&u.o===cur()&&u.org!==undefined&&u.org!==u.loc&&!u.onT&&!u.amph&&!u.blz&&!(u.t==='tr'&&(cargoOf(u).length||u.unloadedTo));}
@@ -1189,17 +1225,50 @@ function computeBattles(){
     }else{
       const land=mine.filter(isLand), air=mine.filter(isAir);
       if(en.length&&(land.length||air.length)){
-        if(!land.length&&air.every(u=>u.t==='bmb')&&G.fac[l]&&G.fac[l].ic&&hostileCtrl(l,p))B.push({id:B.length+1,loc:l,kind:'sbr',round:0,done:false,log:[]});
+        if(sbrCandidate(l,p,mine)&&(G.players[p]==='human'||mine.some(u=>u.t==='bmb')))B.push({id:B.length+1,loc:l,kind:'sbr',alt:true,tgt:sbrDefaultTgt(l),round:0,done:false,log:[]});
         else B.push({id:B.length+1,loc:l,kind:'land',round:0,done:false,log:[]});
       }else if(!en.length&&land.length&&hostileCtrl(l,p)){capture(l,p);}
-      else if(!en.length&&!land.length&&air.length&&hostileCtrl(l,p)&&air.every(u=>u.t==='bmb')&&G.fac[l]&&G.fac[l].ic)B.push({id:B.length+1,loc:l,kind:'sbr',round:0,done:false,log:[]});
+      else if(!en.length&&sbrCandidate(l,p,mine))B.push({id:B.length+1,loc:l,kind:'sbr',tgt:sbrDefaultTgt(l),round:0,done:false,log:[]});
     }
   }
   B.sort((a,b)=>({sbr:0,sea:1,land:2}[a.kind]-{sbr:0,sea:1,land:2}[b.kind]));
   B.forEach((b,i)=>b.id=i+1);
   return B;
 }
-function endCombatMove(){for(const u of G.units){delete u.org;delete u.orgMl;delete u.blz;}G.battles=computeBattles();for(const b of G.battles)if(G.ctrl[b.loc]==='N')neuAttacked(b.loc,cur());G.phase='battle';G.undo=[];if(!G.battles.length)log('Keine Kämpfe in diesem Zug.');}
+function endCombatMove(){if(cur()==='J'&&G.units.some(u=>u.o==='J'&&u.loc==='ich'&&!u.onT)&&G.ctrl.ich!=='J')G.jAttackedIch=true;for(const u of G.units){delete u.org;delete u.orgMl;delete u.blz;}G.battles=computeBattles();for(const b of G.battles)if(G.ctrl[b.loc]==='N')neuAttacked(b.loc,cur());G.phase='battle';G.undo=[];
+  // Alarmstart: KI-Verteidiger entscheiden sofort, menschliche Verteidiger werden gefragt (G.scrPend)
+  const opts=scrambleOpts();G.scrPend=[];
+  for(const o of opts){if(G.players[o.o]==='human'){G.scrPend.push(o);continue;}const n=aiScramble(o);if(n)doScramble(o,n);}
+  if(!G.scrPend.length)scrambleDone();}
+// Alarmstart (Scramble): bis zu 3 Jäger/Takt. Bomber je einsatzbereiter Luftwaffenbasis verteidigen eine angrenzende Seezone,
+// in der angegriffen wird (Seeschlacht oder Landungsangriff von dort aus).
+function scrambleOpts(){const p=cur();const zones=new Set();
+  for(const b of G.battles)if(b.kind==='sea')zones.add(b.loc);
+  for(const u of G.units)if(u.o===p&&u.amph)zones.add(u.amph);
+  const out=[];
+  for(const z of zones)for(const n of T[z].adj){if(T[n].sea||!abOk(n))continue;const c=G.ctrl[n];if(!c||c==='N'||!atWar(p,c))continue;
+    const us=G.units.filter(u=>u.loc===n&&(u.t==='ftr'||u.t==='tac')&&!u.onT&&allied(u.o,c)&&atWar(p,u.o));if(!us.length)continue;
+    out.push({z,base:n,o:c,ids:us.map(u=>u.id),max:Math.min(3,us.length)});}
+  return out;}
+function doScramble(o,n){const used=G.units.filter(u=>u.scr===o.base).length;n=Math.min(n,3-used);if(n<=0)return 0;
+  const us=o.ids.map(i=>G.units.find(u=>u.id===i)).filter(u=>u&&u.loc===o.base).sort((a,b)=>(a.t==='ftr'?0:1)-(b.t==='ftr'?0:1)).slice(0,n);
+  for(const u of us){u.loc=o.z;u.scr=o.base;}
+  if(us.length)log(`Alarmstart: ${us.length} Flugzeug(e) von ${T[o.base].name} verteidigen ${T[o.z].name}`,'battle');return us.length;}
+function scrambleDone(){G.scrPend=[];const old=G.battles;G.battles=computeBattles();
+  for(const b of G.battles){const o=old.find(x=>x.loc===b.loc);if(o&&o.kind===b.kind){b.tgt=o.tgt||b.tgt;}}
+  if(!G.battles.length)log('Keine Kämpfe in diesem Zug.');}
+function aiScramble(o){
+  const p=cur();const A=G.units.filter(u=>u.loc===o.z&&u.o===p&&!u.onT&&(isSeaU(u)||isAir(u)));const D=G.units.filter(u=>u.loc===o.z&&atWar(p,u.o));
+  const add=o.ids.map(i=>G.units.find(u=>u.id===i)).filter(Boolean).slice(0,o.max);
+  const p0=D.length?simBattle(A,D,'sea',30).p:1,p1=simBattle(A,D.concat(add),'sea',30).p;
+  return p1<p0-0.15||(p0>0.9&&p1<0.6)?o.max:0;}
+function scrambleReturn(){for(const u of G.units){if(!u.scr)continue;const b=u.scr;delete u.scr;
+    if(!T[u.loc].sea)continue;
+    if(allied(G.ctrl[b],u.o)&&!enemyAt(b,u.o).length){u.loc=b;continue;}
+    const alt=[...T[u.loc].adj,...T[b].adj].find(n=>!T[n].sea&&allied(G.ctrl[n],u.o)&&!enemyAt(n,u.o).length);
+    if(alt){u.loc=alt;log(`${UT[u.t].n} landet nach dem Alarmstart in ${T[alt].name}`);}
+    else{u.dead=true;log(`${UT[u.t].n} findet nach dem Alarmstart keinen Landeplatz und geht verloren`,'battle');}}
+  G.units=G.units.filter(u=>!u.dead);}
 
 // --- Kampfsystem (rein, auch für KI-Simulation) ---
 const PR_LD={aaa:0,inf:1,mech:2,art:3,bmb:4,arm:5,tac:6,ftr:7};
@@ -1317,12 +1386,29 @@ function simBattle(at,dt,kind,n=40,bombard){
 // --- Echte Kämpfe ---
 function battleSides(b){
   const p=cur(),here=G.units.filter(u=>u.loc===b.loc&&!u.onT);
-  if(b.kind==='sea')return {A:here.filter(u=>u.o===p&&(isSeaU(u)||isAir(u))),D:here.filter(u=>atWar(p,u.o))};
-  if(b.kind==='sbr')return {A:here.filter(u=>u.o===p&&u.t==='bmb'),D:[]};
+  if(b.kind==='sea')return {A:here.filter(u=>u.o===p&&(isSeaU(u)||isAir(u))&&!u.subm),D:here.filter(u=>atWar(p,u.o)&&!u.subm)};
+  if(b.kind==='sbr')return {A:here.filter(u=>u.o===p&&isAir(u)),D:here.filter(u=>u.t==='ftr'&&atWar(p,u.o))};
   return {A:here.filter(u=>u.o===p&&(isLand(u)||isAir(u))),D:here.filter(u=>atWar(p,u.o))};
 }
-function prepBattle(b){
+// Kamikaze (Japan, 6 Marken): in den Heimatgewässern greift je Marke ein feindliches Überwasser-Kriegsschiff an (Treffer bei 1–2),
+// bevor die Schlacht beginnt – bei Seeschlachten dort und gegen Schiffe, die von dort aus eine Landung unterstützen.
+const KAMI=new Set(['z_soj','z_bon','z_yel','z_ecs','z_mar','z_phs']);
+const KAMI_ORDER={bb:0,cv:1,ca:2,dd:3};
+function kamiTargets(b){const p=cur();if(!G.kami||!atWar('J',p)||side(p)!=='A'||G.ctrl.jap!=='J')return [];
+  let zs=[];if(b.kind==='sea'&&KAMI.has(b.loc))zs=[b.loc];
+  else if(b.kind==='land')zs=[...new Set(G.units.filter(u=>u.loc===b.loc&&u.o===p&&u.amph&&KAMI.has(u.amph)).map(u=>u.amph))];
+  if(!zs.length)return [];
+  return G.units.filter(u=>zs.includes(u.loc)&&u.o===p&&KAMI_ORDER[u.t]!=null&&!u.onT).sort((a,b)=>KAMI_ORDER[a.t]-KAMI_ORDER[b.t]||(b.dmg||0)-(a.dmg||0));}
+function aiKami(b){const t=kamiTargets(b);if(!t.length)return 0;const big=t.filter(u=>u.t==='bb'||u.t==='cv'||u.t==='ca').length;
+  return Math.min(G.kami,Math.max(big,b.kind==='land'?0:1),3);}
+function doKami(b,n){const t=kamiTargets(b);n=Math.min(n,G.kami,t.length);b.kamiRec=[];if(n<=0)return;G.kami-=n;
+  let hits=0;for(let i=0;i<n;i++){const u=t[i%t.length];const r=d6();b.kamiRec.push({t:u.t,need:2,r,tag:'Kamikaze',u});
+    if(r<=2){hits++;if(UT[u.t].hp&&!u.dmg)u.dmg=1;else u.dead=true;}}
+  const m=`Kamikaze: ${n} Angriff(e), ${hits} Treffer (noch ${G.kami} Marken)`;b.log.push(m);log(m,'battle');
+  if(b.kind==='land'){for(const u of G.units)if(u.dead&&u.t==='tr')for(const c of cargoOf(u))c.dead=true;G.units=G.units.filter(u=>!u.dead);}}
+function prepBattle(b,kami){
   const p=cur();b.prepped=true;
+  if(b.kind!=='sbr'&&kami)doKami(b,kami);
   if(b.kind==='land'){
     for(const u of G.units.filter(u=>u.loc===b.loc&&u.o===p&&u.amph)){
       const tr=G.units.find(x=>x.id===u.viaT);
@@ -1337,37 +1423,65 @@ function prepBattle(b){
     b.bombard=bomb;
   }
 }
+// Vor jeder Runde: KI-Seiten entscheiden über Abtauchen
+function preRoundAI(b){if(b.kind!=='sea')return;const p=cur();
+  if(G.players[p]!=='human')aiSubmerge(b,'A');
+  if(!b.done&&!battleSides(b).D.some(u=>G.players[u.o]==='human'))aiSubmerge(b,'D');}
+function kamiCap(b,cap){if(!b.kamiRec||!b.kamiRec.length)return;for(const r of b.kamiRec){const {u,...rec}=r;rec.i=cap.seq=(cap.seq||0)+1;cap.def.push(rec);if(u&&(u.dead||u.dmg))u.hitAt=rec.i;}b.kamiRec=null;}
+// Bombenangriff: Luftkampf (Begleitjäger und Bomber 1, Abfangjäger 2), dann Flak der Anlage auf jeden Bomber, dann Schaden
+function* sbrG(b,cap){
+  const {A,D}=battleSides(b);const f=G.fac[b.loc];const L=[];const alive=s=>s.filter(u=>!u.dead);
+  const seqd=arr=>({push:o=>{o.i=cap.seq=(cap.seq||0)+1;arr.push(o);}});const rA=seqd(cap.att),rD=seqd(cap.def);
+  if(D.length){let ha=0,hd=0;
+    for(const u of A){const r=d6();rA.push({t:u.t,need:1,r,tag:'Luftkampf'});if(r<=1)ha++;}
+    for(const u of D){const r=d6();rD.push({t:u.t,need:2,r,tag:'Abfangjäger'});if(r<=2)hd++;}
+    if(ha)yield {side:'D',units:D,hits:Array(ha).fill('any'),kind:'land',isAtt:false,label:'Luftkampf'};
+    if(hd)yield {side:'A',units:A,hits:Array(hd).fill('any'),kind:'land',isAtt:true,label:'Luftkampf'};
+    L.push(`Luftkampf: ${A.length} Angreifer gegen ${D.length} Abfangjäger – ${ha} : ${hd} Treffer`);}
+  const tg=b.tgt||sbrDefaultTgt(b.loc);
+  const bombers=alive(A).filter(u=>(u.t==='bmb'&&tg.bmb)||(u.t==='tac'&&tg.tac));
+  let shot=0;for(const u of bombers){const r=d6();rD.push({t:'aaa',need:1,r,tag:'Flak'});if(r===1){u.dead=true;u.hitAt=cap.seq;shot++;}}
+  if(bombers.length)L.push(`Flak der Anlagen: ${shot} von ${bombers.length} Bombern abgeschossen`);
+  const dm={ic:0,ab:0,nb:0};
+  for(const u of bombers){if(u.dead)continue;const r=d6();const k=u.t==='bmb'?tg.bmb:tg.tac;
+    rA.push({t:u.t,need:6,r,tag:u.t==='bmb'?'Bombenschaden (+2)':'Bombenschaden'});dm[k]+=r+(u.t==='bmb'?2:0);}
+  for(const k of ['ic','ab','nb']){if(!dm[k])continue;const key=k==='ic'?'dmg':k+'Dmg';const max=k==='ic'?(f.ic==='major'?20:6):6;
+    const before=f[key]||0;f[key]=Math.min(max,before+dm[k]);
+    L.push(`${SBR_NAME[k]} in ${T[b.loc].name}: ${f[key]-before} Schaden (jetzt ${f[key]}/${max})`+(k!=='ic'&&f[key]>=3?' – außer Betrieb':''));}
+  return L;}
+function sbrFinish(b,A,D,L,cap){b.lastRolls=cap;b.lastLost={A:A.filter(u=>u.dead).map(u=>({t:u.t,o:u.o})),D:D.filter(u=>u.dead).map(u=>({t:u.t,o:u.o}))};
+  G.units=G.units.filter(u=>!u.dead);b.log.push(...L);b.done=true;for(const l of L)log(l,'battle');
+  b.msg=`Bombenangriff auf ${T[b.loc].name} beendet`;b.ok=true;}
 function battleRound(b){
-  if(b.round===0&&!b.prepped)prepBattle(b);
+  if(b.round===0&&!b.prepped)prepBattle(b,aiKami(b));
+  preRoundAI(b);if(b.done)return;
   const {A,D}=battleSides(b);
   b.round++;
-  if(b.kind==='sbr'){
-    const f=G.fac[b.loc];let lines=[];
-    const cap={att:[],def:[]};
-    for(const u of A){const r=d6();cap.def.push({t:'aaa',need:1,r,tag:'Flak'});if(r===1){u.dead=true;lines.push('Bomber von der Flak abgeschossen');}}
-    let dmg=0;for(const u of A)if(!u.dead){const r=d6();cap.att.push({t:'bmb',need:6,r,tag:'Schaden (+2)'});dmg+=r+2;}
-    b.lastRolls=cap;b.lastLost={A:A.filter(u=>u.dead).map(u=>({t:u.t,o:u.o})),D:[]};
-    const max=f.ic==='major'?20:6;const before=f.dmg;f.dmg=Math.min(max,f.dmg+dmg);
-    lines.push(`Strategischer Bombenangriff auf ${T[b.loc].name}: ${f.dmg-before} Schaden (jetzt ${f.dmg}/${max})`);
-    G.units=G.units.filter(u=>!u.dead);b.log.push(...lines);b.done=true;for(const l of lines)log(l);
-    return;
-  }
   const cap={att:[],def:[]};
+  if(b.kind==='sbr'){const g=sbrG(b,cap);let r=g.next();while(!r.done){const q=r.value;allocate(q.hits,q.units,q.kind,q.isAtt);r=g.next();}sbrFinish(b,A,D,r.value,cap);return;}
+  if(b.round===1)kamiCap(b,cap);
   const L=fightRound(A,D,b.kind,b.round,{bombard:b.round===1?b.bombard:[],cap});
   postRound(b,A,D,L,cap);
 }
 async function battleRoundAsync(b,hook){
-  if(b.round===0&&!b.prepped)prepBattle(b);
-  if(b.kind==='sbr')return battleRound(b);
+  if(b.round===0&&!b.prepped){let k=0;const kt=kamiTargets(b);
+    if(kt.length){k=(G.players.J==='human'&&hook&&hook.askKami)?await hook.askKami(b,Math.min(G.kami,kt.length)):aiKami(b);}
+    prepBattle(b,k);}
+  // Abtauchen: KI entscheidet, menschlicher Verteidiger wird gefragt (Angreifer nutzt den Knopf)
+  if(b.kind==='sea'){const p=cur();if(G.players[p]!=='human')aiSubmerge(b,'A');
+    if(!b.done&&canSubmerge(b,'D')){if(battleSides(b).D.some(u=>G.players[u.o]==='human')&&hook&&hook.askSub){if(await hook.askSub(b))submerge(b,'D');}else aiSubmerge(b,'D');}
+    if(b.done)return;}
   const {A,D}=battleSides(b);
   b.round++;
   const cap={att:[],def:[]};b.lastRolls=cap;
-  const g=fightRoundG(A,D,b.kind,b.round,{bombard:b.round===1?b.bombard:[],cap});
+  if(b.round===1)kamiCap(b,cap);
+  const g=b.kind==='sbr'?sbrG(b,cap):fightRoundG(A,D,b.kind,b.round,{bombard:b.round===1?b.bombard:[],cap});
   let r=g.next();
   while(!r.done){const q=r.value;const before=new Set(q.units.filter(u=>u.dead));
     if(hook&&hook.isHuman(q.side))await hook.choose(q);else allocate(q.hits,q.units,q.kind,q.isAtt);
     for(const u of q.units)if(u.dead&&!before.has(u))u.hitAt=cap.seq||0; // ab welchem Würfel der Verlust angezeigt wird
     r=g.next();}
+  if(b.kind==='sbr'){sbrFinish(b,A,D,r.value,cap);return;}
   postRound(b,A,D,r.value,cap);
 }
 function postRound(b,A,D,L,cap){
@@ -1402,6 +1516,15 @@ function finishBattle(b){
   }
   b.msg=msg;b.ok=/^Sieg|gewonnen/.test(msg);b.log.push(msg);log(msg,'battle');
 }
+// U-Boote abtauchen: vor jeder Runde, wenn die Gegenseite keinen Zerstörer hat
+function canSubmerge(b,side){if(b.kind!=='sea'||b.done)return false;const S=battleSides(b);const X=side==='A'?S.A:S.D,Y=side==='A'?S.D:S.A;
+  return X.some(u=>u.t==='sub')&&!Y.some(u=>u.t==='dd');}
+function submerge(b,side){if(!canSubmerge(b,side))return 0;const S=battleSides(b);const us=(side==='A'?S.A:S.D).filter(u=>u.t==='sub');
+  for(const u of us)u.subm=true;const m=`${us.length} U-Boot(e) des ${side==='A'?'Angreifers':'Verteidigers'} tauchen ab`;b.log.push(m);log(m,'battle');
+  const S2=battleSides(b);if(battleOver(S2.A,S2.D,b.kind))finishBattle(b);return us.length;}
+// KI: Verteidiger taucht ab, wenn die Schlacht verloren scheint; Angreifer, wenn er sonst abbrechen würde
+function aiSubmerge(b,side){if(!canSubmerge(b,side))return false;const S=battleSides(b);const pr=simBattle(S.A,S.D,'sea',30).p;
+  if(side==='D'?pr>0.75:pr<0.2){submerge(b,side);return true;}return false;}
 function retreatTarget(b){
   const p=cur();const {A}=battleSides(b);
   if(A.some(u=>u.amph))return null;
@@ -1415,7 +1538,7 @@ function retreat(b){
   for(const u of A){u.loc=f;if(isAir(u))u.ml=Math.max(0,u.ml-1);u.cmb=true;if(u.t==='tr')for(const c of cargoOf(u))c.loc=f;}
   b.done=true;const m=`Rückzug aus ${T[b.loc].name} nach ${T[f].name}`;b.msg=m;b.ok=false;b.log.push(m);log(m,'battle');return true;
 }
-function endBattles(){if(G.battles.some(b=>!b.done))return false;G.phase='noncombat';G.undo=[];
+function endBattles(){if(G.battles.some(b=>!b.done))return false;scrambleReturn();for(const u of G.units)delete u.subm;G.phase='noncombat';G.undo=[];
   for(const u of G.units)if(u.o===cur()&&u.amph){delete u.amph;}return true;}
 
 // --- Nichtkampf → Landeprüfung ---
@@ -1437,14 +1560,16 @@ function endNoncombat(){
 
 // --- Aufstellen ---
 function prodCap(t,p){const f=G.fac[t];if(!f||!f.ic||G.ctrl[t]!==p||G.captured.includes(t))return 0;
-  const base=f.ic==='major'?10:3;return Math.max(0,base-f.dmg-(G.placed[t]||0));}
+  const nf=G.newFac&&G.newFac[t];if(nf==='new')return 0;
+  const base=(f.ic==='major'&&nf!=='up')?10:3;return Math.max(0,base-f.dmg-(G.placed[t]||0));}
+const NO_IC=new Set(['cey','sum','jav','bor','hai','phi','cel','dng','pal','ngu','nbr','sol','nz','fij','sam_','lin','jon','haw','mid','iwo','ale','gil','msh','car','wak','mar','gua','for','oki','wind','grl','ice','sar','sic','mad','cyp']);
 function placeTargets(p,type){
   const out=[];
   if(FAC[type]){
     for(const id in T){const t=T[id];if(t.sea||t.imp||G.ctrl[id]!==p||G.captured.includes(id))continue;const f=G.fac[id];
-      if(type==='icm'&&!f.ic&&t.ipc>=2&&!t.island)out.push(id);
-      if(type==='icM'&&!f.ic&&t.orig===p&&t.ipc>=3&&!t.island)out.push(id);
-      if(type==='icu'&&f.ic==='minor'&&t.orig===p&&t.ipc>=3)out.push(id);
+      if(type==='icm'&&!f.ic&&t.ipc>=2&&!NO_IC.has(id))out.push(id);
+      if(type==='icM'&&!f.ic&&t.orig===p&&t.ipc>=3&&!NO_IC.has(id))out.push(id);
+      if(type==='icu'&&f.ic==='minor'&&t.orig===p&&t.ipc>=3&&!NO_IC.has(id))out.push(id);
       if(type==='ab'&&!f.ab)out.push(id);
       if(type==='nb'&&!f.nb&&t.adj.some(n=>T[n].sea&&!T[n].imp))out.push(id);}
     return out;
@@ -1463,6 +1588,7 @@ function place(type,loc){
   if(FAC[type]){const f=G.fac[loc];
     if(type==='icm')f.ic='minor',f.origIc=f.origIc||null;if(type==='icM')f.ic='major';if(type==='icu')f.ic='major';if(type==='ab')f.ab=true;if(type==='nb')f.nb=true;
     if((type==='icm'||type==='icM')&&!f.origIc)f.origIc=f.ic;
+    G.newFac=G.newFac||{};if(type==='icm'||type==='icM')G.newFac[loc]='new';if(type==='icu'&&G.newFac[loc]!=='new')G.newFac[loc]='up';
     G.facPlace.splice(G.facPlace.indexOf(type),1);log(`${FAC[type].n} in ${T[loc].name} gebaut`);return true;}
   if(p==='C')G.chinaPlaced[loc]=(G.chinaPlaced[loc]||0)+1;
   else{const ic=T[loc].sea?T[loc].adj.filter(n=>!T[n].sea&&prodCap(n,p)>0).sort((a,b)=>prodCap(b,p)-prodCap(a,p))[0]:loc;G.placed[ic]=(G.placed[ic]||0)+1;}
@@ -1474,44 +1600,77 @@ function endMobilize(){const r=remainingToPlace();if(r)log(`${r} gekaufte Einhei
 // --- Einkommen ---
 function ctrlBy(p,ts){return ts.every(t=>G.ctrl[t]===p);}
 function sideCtrl(s,ts){return ts.every(t=>side(G.ctrl[t])===s);}
+// Nationale Ziele nach Regelwerk (Global 1940, 2. Edition). Großbritannien ist eine Macht: Ziele von UK Europa und UK Pazifik zählen zusammen.
+const UK_PAC=t=>(T[t].lon>=65); // Gebiete auf dem Pazifik-Brett (Indien ostwärts, Pazifikinseln)
+function axisWarships(z){return G.units.some(u=>u.loc===z&&side(u.o)==='X'&&isSeaU(u)&&u.t!=='tr');}
 function objectives(p){
   const o=[];const add=(c,v,t)=>{if(c)o.push([t,v]);};
-  const warEU=['G','I'].some(x=>atWar(p,x));
+  const X=t=>side(G.ctrl[t])==='X',A=t=>side(G.ctrl[t])==='A',own=(q,t)=>G.ctrl[t]===q;
   switch(p){
-   case 'G':add(!atWar('G','R'),5,'Handel mit der Sowjetunion');
-     if(atWar('G','R')){for(const t of ['nov','vol','rus'])add(side(G.ctrl[t])==='X',5,'Kontrolle '+T[t].vcName);add(G.ctrl.cau==='G'||G.ctrl.cau==='I',5,'Kaukasus');}
-     add(side(G.ctrl.nor)==='X'&&side(G.ctrl.den)==='X'&&side(G.ctrl.swe)!=='A',5,'Skandinavien');
-     add(side(G.ctrl.irq)==='X',2,'Öl des Irak');break;
-   case 'R':if(warEU){add(G.ctrl.arc==='R'&&!G.units.some(u=>u.loc==='z_bar'&&side(u.o)==='X'),5,'Konvoi nach Archangelsk');
-       const n=Object.keys(T).filter(t=>G.ctrl[t]==='R'&&(T[t].orig==='G'||T[t].orig==='I'||['fin','bul'].includes(t))).length;add(n>0,3*n,`${n} Achsen-Territorien`);}
+   case 'G':
+     add(!atWar('G','R'),5,'Handel mit der Sowjetunion');
+     for(const t of ['nov','vol','rus'])add(own('G',t),5,(T[t].vcName||T[t].name)+' erobert');
+     add(X('cau'),5,'Kaukasus');
+     add(G.units.some(u=>u.o==='G'&&u.loc==='egy'&&isLand(u)),5,'Deutsche Truppen in Ägypten');
+     {const sw=neuInfo('swe');add(own('G','den')&&own('G','nor')&&!A('swe')&&!(sw&&sw.al==='A'),5,'Schwedisches Eisenerz');}
+     for(const t of ['irq','per','nwp'])add(own('G',t),2,'Öl: '+T[t].name);
      break;
-   case 'J':add(!atWar('J','U'),10,'Handel mit den USA');
-     if(atWar('J','U')||atWar('J','B')){for(const t of ['ind','nsw','haw'])add(side(G.ctrl[t])==='X',5,'Kontrolle '+T[t].vcName);
-       add(['sum','jav','bor','cel'].every(t=>side(G.ctrl[t])==='X'),5,'Niederländisch-Ostindien');}break;
-   case 'U':if(inAnyWar('U')){add(ctrlBy('U',['wus','cus','eus','mex','cam','alaska']),10,'Nordamerika');add(atWar('U','J')&&G.ctrl.phi==='U',5,'Philippinen');
-       add(atWar('U','G')&&G.units.some(u=>u.o==='U'&&u.loc==='fra'&&isLand(u)),5,'Truppen in Frankreich');}break;
+   case 'R':
+     add(inAnyWar('R')&&own('R','arc')&&!axisWarships('z_bar')&&!G.units.some(u=>u.o!=='R'&&side(u.o)==='A'&&!T[u.loc].sea&&T[u.loc].orig==='R'),5,'Leih- und Pachtlieferungen über Archangelsk');
+     {const n=Object.keys(T).filter(t=>own('R',t)&&(T[t].orig==='G'||T[t].orig==='I'||NEU_AL[t]==='X')).length;add(n>0,3*n,`Ausbreitung des Kommunismus (${n} Gebiet${n>1?'e':''})`);}
+     break;
+   case 'J':
+     add(!atWar('J','U')&&!G.jAttackedIch&&!G.jDeclUK,10,'Handel mit den USA');
+     add(['gua','mid','wak','gil','sol'].every(X),5,'Strategischer Verteidigungsring');
+     for(const t of ['haw','ind','nsw','wus'])add(X(t),5,(T[t].vcName||T[t].name).replace(/_/g,' ')+' in Achsenhand');
+     add(['sum','jav','bor','cel'].every(X),5,'Niederländisch-Ostindien');
+     break;
+   case 'U':if(inAnyWar('U')){
+       add(ctrlBy('U',['wus','cus','eus']),10,'Heimatland');
+       add(ctrlBy('U',['alaska','ale','haw','jon','lin']),5,'Außengebiete');
+       add(ctrlBy('U',['mex','cam','wind']),5,'Verteidigungspflichten (Mexiko, Mittelamerika, Westindien)');
+       add(own('U','phi'),5,'Philippinen');}
+     add(G.units.some(u=>u.o==='U'&&u.loc==='fra'&&isLand(u)),5,'US-Truppen in Frankreich');
+     break;
    case 'C':add(chinaBurma(),6,'Burmastraße offen');break;
-   case 'B':add(Object.keys(T).filter(t=>T[t].orig==='B'&&T[t].lon<65).every(t=>side(G.ctrl[t])==='A'),5,'Britische Gebiete Europa/Afrika');
-     add(atWar('B','J')&&G.ctrl.kwt==='B'&&G.ctrl.mal==='B',5,'Kwangtung & Malaya');break;
-   case 'I':add(!G.units.some(u=>['z_wme','z_tyr','z_cme','z_adr','z_ion','z_aeg','z_eme'].includes(u.loc)&&side(u.o)==='A'&&SURF.has(u.t)),5,'Mare Nostrum');
-     add(['gib','sfr','gre','egy'].filter(t=>side(G.ctrl[t])==='X').length>=3,5,'Mittelmeerküste');
-     add(sideCtrl('X',['mor','alg','tun','lib','tob','alx','egy']),5,'Nordafrika');add(side(G.ctrl.irq)==='X'&&side(G.ctrl.per)==='X',2,'Öl des Nahen Ostens');break;
-   case 'A':add(side(G.ctrl.mal)==='A'&&atWar('A','J'),5,'Malaya gehalten');add(sideCtrl('A',['dng','ngu','nbr','sol']),5,'Äußerer Verteidigungsring');break;
+   case 'B':
+     if(allied(G.ctrl.uk,'B'))add(Object.keys(T).filter(t=>!T[t].sea&&T[t].orig==='B'&&!UK_PAC(t)).every(t=>own('B',t)),5,'UK Europa: alle Ursprungsgebiete');
+     if(allied(G.ctrl.ind,'B'))add(atWar('B','J')&&own('B','kwt')&&own('B','mal'),5,'UK Pazifik: Kwangtung & Malaya');
+     break;
+   case 'I':
+     add(!G.units.some(u=>['z_wme','z_tyr','z_cme','z_adr','z_ion','z_aeg','z_eme'].includes(u.loc)&&side(u.o)==='A'&&SURF.has(u.t)),5,'Mare Nostrum');
+     add(['gib','sfr','gre','egy'].filter(X).length>=3,5,'Römisches Reich');
+     add(['mor','alg','tun','lib','tob','alx'].every(X),5,'Nordafrika');
+     for(const t of ['irq','per','nwp'])add(own('I',t),2,'Öl: '+T[t].name);
+     break;
+   case 'A':
+     add(atWar('A','J')&&A('mal')&&Object.keys(T).filter(t=>!T[t].sea&&T[t].orig==='A').every(t=>own('A',t)),5,'Ursprungsgebiete und Malaya gehalten');
+     add(atWar('A','J')&&['dng','ngu','nbr','sol'].every(t=>A(t)&&G.ctrl[t]!=='N'),5,'Äußerer Verteidigungsring');
+     break;
   }
   return o;
 }
-function convoyLoss(p){
+// Konvoi-Störung (2. Edition): U-Boote und Flugzeuge auf Trägern würfeln je 2, andere Kriegsschiffe (ohne Träger) je 1 Würfel;
+// Würfe von 1–3 zählen als IPC-Verlust, höchstens der Wert der eigenen Gebiete an dieser Konvoi-Zone.
+function convoyLoss(p,part){
   let loss=0;const det=[];
   for(const z in T){const t=T[z];if(!t.sea||!t.conv)continue;
-    const mine=t.adj.filter(n=>!T[n].sea&&G.ctrl[n]===p);if(!mine.length)continue;
-    const raiders=enemyAt(z,p).filter(u=>u.t==='sub'||SURF.has(u.t));if(!raiders.length)continue;
-    let s=0;for(const u of raiders){const n=u.t==='sub'?2:1;for(let i=0;i<n;i++){const r=d6();if(r<=3)s+=r;}}
+    const mine=t.adj.filter(n=>!T[n].sea&&G.ctrl[n]===p&&(!part||part(n)));if(!mine.length)continue;
+    const raiders=enemyAt(z,p).filter(u=>u.t==='sub'||(SURF.has(u.t)&&u.t!=='cv')||((u.t==='ftr'||u.t==='tac')&&isAir(u)));if(!raiders.length)continue;
+    let s=0;for(const u of raiders){const n=(u.t==='sub'||isAir(u))?2:1;for(let i=0;i<n;i++){const r=d6();if(r<=3)s+=r;}}
     const cap=mine.reduce((a,n)=>a+T[n].ipc,0);s=Math.min(s,cap);if(s){loss+=s;det.push(`${t.name} −${s}`);}}
   return {loss,det};
 }
-function incomeOf(p){let s=0;for(const t in G.ctrl)if(G.ctrl[t]===p)s+=T[t].ipc;return s;}
+function incomeOf(p,part){let s=0;for(const t in G.ctrl)if(G.ctrl[t]===p&&(!part||part(t)))s+=T[t].ipc;return s;}
 function collectIncome(){
   const p=cur();
+  if(p==='B'){ // UK Europa (London) und UK Pazifik (Kalkutta) getrennt prüfen, Summe auszahlen
+    const eu=allied(G.ctrl.uk,'B'),pa=allied(G.ctrl.ind,'B');
+    if(!eu&&!pa){log('Großbritannien: London und Kalkutta besetzt – kein Einkommen','battle');G.lastIncome.B=0;return;}
+    const fE=t=>!UK_PAC(t),fP=t=>UK_PAC(t);
+    const base=(eu?incomeOf('B',fE):0)+(pa?incomeOf('B',fP):0);const ob=objectives('B');const bonus=ob.reduce((a,o)=>a+o[1],0);
+    const cv=convoyLoss('B',t=>(eu&&fE(t))||(pa&&fP(t)));const tot=Math.max(0,base+bonus-cv.loss);G.ipc.B+=tot;G.lastIncome.B=tot;
+    log(`Einkommen Großbritannien: ${base} Gebiete`+(!eu?' (London besetzt – nur Pazifik)':!pa?' (Kalkutta besetzt – nur Europa)':'')+(bonus?` + ${bonus} Ziele (${ob.map(o=>o[0]).join(', ')})`:'')+(cv.loss?` − ${cv.loss} Konvoi (${cv.det.join(', ')})`:'')+` = ${tot} IPC`,'inc');return;}
   if(!capitalHeld(p)){log(`${POWERS[p].n}: Hauptstadt besetzt – kein Einkommen`,'battle');G.lastIncome[p]=0;return;}
   const base=incomeOf(p);const ob=objectives(p);const bonus=ob.reduce((a,o)=>a+o[1],0);
   let extra=0;if(p==='R'&&!G.berlinPaid&&G.ctrl.ger==='R'){extra=10;G.berlinPaid=true;}
@@ -2669,7 +2828,7 @@ function neuHTML(t){const n=neuInfo(t);if(!n)return '';const p=cur(),T0=T[t];
   else if(canAttackNeu(t,p))me=`<b>Du kannst ${esc(T0.name)} im Kampfzug angreifen.</b> Die Folgen stehen unten.`;
   else me=`${POWERS[p].n} ist noch nicht im Krieg und kann ${esc(T0.name)} weder angreifen noch übernehmen.`;
   let h=`<div class="neu" style="--nc:${NEU_COL[n.al]}"><div class="nhead"><span class="ni">i</span><b>${NEU_N[n.al]}</b>${n.hit?' <span class="nhit">nach Angriff nicht mehr neutral</span>':''}</div>
-    <p class="nmeta">${esc(T0.name)} · ${T0.ipc} IPC · Armee: ${armyTxt}</p><p class="nme">${me}</p>`;
+    <p class="nmeta">${NEU_DUTCH.has(t)?'Niederländische Kolonie (Exilregierung, mit den Alliierten) · ':''}${esc(T0.name)} · ${T0.ipc} IPC · Armee: ${armyTxt}</p><p class="nme">${me}</p>`;
   if(n.hit){
     h+=`<h5>Lage</h5>`+li([`${esc(T0.name)} wurde angegriffen und gehört jetzt zu ${sideN(n.al)} – aber noch keiner Macht. Niemand bekommt das Einkommen.`,
       `Die verbliebenen Einheiten (${armyTxt}) bleiben stehen und bewegen sich nie.`,
@@ -2699,7 +2858,7 @@ function selHTML(h){
   const info=[];
   if(!t.sea){if(t.imp)info.push('Unpassierbar');else{info.push(`Wert ${t.ipc} IPC`);if(t.orig&&t.orig!==G.ctrl[UI.sel])info.push(`ursprünglich ${POWERS[t.orig].n}`);}
     if(t.vc)info.push(`${t.cap?'Hauptstadt':'Siegesstadt'} ${t.vcName} (${t.vc==='E'?'Europa':'Pazifik'})`);
-    const f=G.fac[UI.sel];if(f){if(f.ic)info.push(`${f.ic==='major'?'Großer':'Kleiner'} IK${f.dmg?` (${f.dmg} Schaden)`:''}`);if(f.ab)info.push('Luftwaffenbasis');if(f.nb)info.push('Marinebasis');}
+    const f=G.fac[UI.sel];if(f){if(f.ic)info.push(`${f.ic==='major'?'Großer':'Kleiner'} IK${f.dmg?` (${f.dmg} Schaden)`:''}`);if(f.ab)info.push('Luftwaffenbasis'+(f.abDmg?` (${f.abDmg} Schaden${f.abDmg>=3?', außer Betrieb':''})`:''));if(f.nb)info.push('Marinebasis'+(f.nbDmg?` (${f.nbDmg} Schaden${f.nbDmg>=3?', außer Betrieb':''})`:''));}
     if(t.island)info.push('Insel');}
   else{if(t.conv)info.push('Konvoi-Zone');const cn=T._canals.filter(c=>c.a===UI.sel||c.b===UI.sel);for(const c of cn)info.push(`${c.n} (${c.need.map(n=>T[n].name).join(', ')})`);}
   s+=`<p class="hint">${info.map(esc).join(' · ')}</p>`;
@@ -2785,7 +2944,17 @@ function nextPhase(){
   }
   UI.sel=null;UI.pick={};UI.placing=null;afterChange();
 }
-function afterChange(){refresh();save();checkWin();maybeOpenBuy();runAI();}
+function afterChange(){refresh();save();checkWin();maybeOpenBuy();
+  if(G.scrPend&&G.scrPend.length){handleScramble().then(()=>{refresh();save();runAI();});return;}runAI();}
+// Alarmstart: menschliche Verteidiger entscheiden, wie viele Flugzeuge aufsteigen
+async function handleScramble(){if(UI.scrBusy||!G.scrPend||!G.scrPend.length)return;UI.scrBusy=true;
+  try{for(const o of [...G.scrPend]){const n=await askScramble(o);if(n)doScramble(o,n);}scrambleDone();}finally{UI.scrBusy=false;}}
+function askScramble(o){return new Promise(res=>{focusLoc(o.z);const m=$('menubox');$('mMenu').classList.add('on');
+  const us=o.ids.map(i=>G.units.find(u=>u.id===i)).filter(Boolean);const nf=us.filter(u=>u.t==='ftr').length,nt=us.length-nf;
+  m.innerHTML=`<h2>Alarmstart – ${esc(POWERS[o.o].n)}</h2><p>${esc(POWERS[cur()].n)} greift in <b>${esc(T[o.z].name)}</b> an. Von der Luftwaffenbasis in <b>${esc(T[o.base].name)}</b> können bis zu ${o.max} Flugzeuge aufsteigen und die Seezone mitverteidigen${nf&&nt?` (zuerst Jäger, dann Takt. Bomber)`:''}.</p>
+   <p class="stat">Bereit: ${nf?nf+' Jäger':''}${nf&&nt?', ':''}${nt?nt+' Takt. Bomber':''}. Aufgestiegene Flugzeuge fehlen bei der Verteidigung von ${esc(T[o.base].name)} und kehren nach dem Kampf dorthin zurück.</p>
+   <div class="btns">${Array.from({length:o.max+1},(_,n)=>`<button data-sact="${n}" class="${n===o.max?'pri':''}">${n?n+' aufsteigen lassen':'Nicht aufsteigen'}</button>`).join('')}</div>`;
+  UI.scrRes=v=>{$('mMenu').classList.remove('on');res(v);};});}
 async function runAI(){
   if(UI.busy||G.winnerPause)return;
   UI.busy=true;
@@ -2796,6 +2965,7 @@ async function runAI(){
         showMenu('out');break;}
       const p=cur();
       if(!alivePower(p)){log(`${POWERS[p].n} ist ausgeschieden`);nextTurn();continue;}
+      if(G.scrPend&&G.scrPend.length){await handleScramble();continue;}
       if(G.players[p]!=='ai')break;
       if(G.phase==='battle'&&G.battles.some(b=>!b.done&&sideHuman(b,'D'))){await aiBattlesHuman();endBattles();}
       else aiPhase(p);
@@ -2809,14 +2979,14 @@ async function runAI(){
 function checkWin(){if(G.winner&&!UI.winShown){UI.winShown=true;G.winnerPause=true;showMenu('win');}}
 
 
-const UINFO={inf:'Mit Artillerie-Unterstützung Angriff 2.',art:'Hebt eine Infanterie oder Mech. Infanterie auf Angriff 2.',mech:'Kann zusammen mit Panzern durch leere Feindgebiete blitzen.',
+const UINFO={inf:'Mit Artillerie-Unterstützung Angriff 2.',art:'Hebt eine Infanterie oder Mech. Infanterie auf Angriff 2.',mech:'Kann durch leere Feindgebiete blitzen – je Panzer, der mitzieht, eine Mech. Infanterie.',
  arm:'Blitz: darf durch leere Feindgebiete ziehen und sie dabei erobern. Unterstützt einen Takt. Bomber (Angriff 4).',aaa:'Schießt in der ersten Kampfrunde bis zu 3-mal auf angreifende Flugzeuge (Treffer bei 1). Greift nicht an.',
- ftr:'Kann auf Flugzeugträgern landen. Unterstützt einen Takt. Bomber (Angriff 4). Trifft U-Boote nur mit eigenem Zerstörer.',tac:'Angriff 4 zusammen mit Jäger oder Panzer. Kann auf Trägern landen.',
- bmb:'Strategischer Bombenangriff auf Industriekomplexe (W6+2 Schaden, Abschuss bei Flak-Wurf 1).',tr:'Transportiert 2 Einheiten, mindestens eine davon Infanterie. Wehrlos, wird als letzte Einheit getroffen.',
- sub:'Überraschungsangriff, wenn der Gegner keinen Zerstörer hat. Trifft keine Flugzeuge. Stört Konvois (2 Würfel).',dd:'Hebt den U-Boot-Überraschungsangriff auf und lässt eigene Flugzeuge U-Boote treffen.',
+ ftr:'Kann auf Flugzeugträgern landen. Unterstützt einen Takt. Bomber (Angriff 4). Trifft U-Boote nur mit eigenem Zerstörer. Begleitschutz und Abfangjäger bei Bombenangriffen; Alarmstart von einer Luftwaffenbasis in eine angrenzende Seezone.',tac:'Angriff 4 zusammen mit Jäger oder Panzer. Kann auf Trägern landen. Kann Luftwaffen- und Marinebasen bombardieren (W6 Schaden) und per Alarmstart Seezonen verteidigen.',
+ bmb:'Strategischer Bombenangriff auf Industriekomplexe oder Basen (W6+2 Schaden). Abfangjäger kämpfen zuerst, danach schießt die Flak der Anlage (Abschuss bei 1).',tr:'Transportiert 2 Einheiten, mindestens eine davon Infanterie. Wehrlos, wird als letzte Einheit getroffen.',
+ sub:'Überraschungsangriff und Abtauchen, wenn der Gegner keinen Zerstörer hat. Trifft keine Flugzeuge. Stört Konvois (2 Würfel).',dd:'Hebt den U-Boot-Überraschungsangriff auf und lässt eigene Flugzeuge U-Boote treffen.',
  ca:'Küstenbeschuss bei Landungen mit 3.',cv:'Hält 2 Treffer aus. Trägt 2 Jäger oder Takt. Bomber.',bb:'Hält 2 Treffer aus. Küstenbeschuss bei Landungen mit 4.',
- icm:'Produziert bis zu 3 Einheiten pro Runde. Nur in eigenen Gebieten mit Wert 2 oder mehr, nicht auf Inseln.',icM:'Produziert bis zu 10 Einheiten pro Runde. Nur in ursprünglich eigenen Gebieten mit Wert 3 oder mehr.',
- icu:'Baut einen kleinen Industriekomplex zu einem großen aus.',ab:'+1 Reichweite für Flugzeuge, die hier starten.',nb:'+1 Bewegung für Schiffe in angrenzenden Seezonen; repariert Schlachtschiffe und Träger.'};
+ icm:'Produziert bis zu 3 Einheiten pro Runde. Nur in Gebieten mit Wert 2 oder mehr, die du seit Zugbeginn hältst, nicht auf kleinen Inseln. Produziert ab der nächsten Runde.',icM:'Produziert bis zu 10 Einheiten pro Runde. Nur in ursprünglich eigenen Gebieten mit Wert 3 oder mehr, nicht auf kleinen Inseln. Produziert ab der nächsten Runde.',
+ icu:'Baut einen kleinen Industriekomplex zu einem großen aus (nur im eigenen Kernland, Wert 3 oder mehr). Volle Leistung ab der nächsten Runde.',ab:'+1 Reichweite für Flugzeuge, die hier starten.',nb:'+1 Bewegung für Schiffe in angrenzenden Seezonen; repariert Schlachtschiffe und Träger.'};
 function infoHTML(t,o){const u=UT[t],f=FAC[t];const mn=u?modelName(t,o):null;
   return `<div style="display:flex;gap:10px;align-items:center">${unitSVG(t,o,96)}<div><b style="font-size:18px">${esc((u||f).n)}</b>${mn?`<div class="stat">${esc(mn)}</div>`:''}<div class="stat">${esc(POWERS[o].n)}</div></div></div>
   ${u?`<table class="utab" style="margin:6px 0"><tr><td>Angriffswert</td><td><b>${u.a}</b></td></tr><tr><td>Verteidigungswert</td><td><b>${u.d}</b></td></tr><tr><td>Bewegung</td><td><b>${u.m}</b></td></tr><tr><td>Kosten</td><td><b>${u.c} IPC</b></td></tr>${u.hp?`<tr><td>Trefferpunkte</td><td><b>${u.hp}</b></td></tr>`:''}</table>`:`<table class="utab" style="margin:6px 0"><tr><td>Kosten</td><td><b>${f.c} IPC</b></td></tr></table>`}
@@ -2848,8 +3018,8 @@ function renderBuy(){
   const rowsOf=k=>tsOf(k).map(t=>row(t,G.buy[t]||0,false)).join('');
   let col2=grp('Marine',rowsOf('sea'));
   if(p!=='C'){col2+=grp('Einrichtungen',Object.keys(FAC).map(f=>row(f,G.facBuy.filter(x=>x===f).length,true)).join(''));
-    const dm=Object.keys(G.fac).filter(id=>G.fac[id].ic&&G.ctrl[id]===p&&G.fac[id].dmg);
-    if(dm.length)col2+=grp('Reparaturen',dm.map(id=>`<div class="brow"><span class="bname"><b>${esc(T[id].name)}</b><small>${G.fac[id].dmg} Schaden · 1 IPC je Punkt, wird sofort bezahlt</small></span><button data-bb="repair" data-t="${id}">Reparieren</button></div>`).join(''));}
+    const dm=Object.keys(G.fac).filter(id=>G.ctrl[id]===p&&facDmgSum(G.fac[id]));
+    if(dm.length)col2+=grp('Reparaturen',dm.map(id=>`<div class="brow"><span class="bname"><b>${esc(T[id].name)}</b><small>${facDmgSum(G.fac[id])} Schaden · 1 IPC je Punkt, wird sofort bezahlt</small></span><button data-bb="repair" data-t="${id}">Reparieren</button></div>`).join(''));}
   // Bestellzettel
   const GC={land:'#c9a24a',air:'#6f9fc4',sea:'#5a8a7a',fac:'#a58fc0'};
   const lines=[];for(const t of UNIT_ORDER){const n=G.buy[t]||0;if(n)lines.push([GC[UT[t].k],n+'× '+UT[t].n,n*UT[t].c]);}
@@ -2891,21 +3061,28 @@ function diceArea(cap,live){
   const rv=UI.revSet||new Set(),rl=UI.rollSet||new Set();
   const st=r=>!live||r.i==null||rv.has(r.i)?'still':rl.has(r.i)?'new':'wait';
   const dn=UI.battle?[...new Set(battleSides(UI.battle).D.map(u=>u.o))].map(chipTxt).join(', '):'';
-  const secs=[['Flak','Freischuss des Verteidigers – immer zuerst',r=>r.tag==='Flak',1],
-    ['Freischüsse Angreifer',chipTxt(cur()),r=>r.tag&&r.tag!=='Flak'&&r.side==='A',1],
-    ['Freischüsse Verteidiger',dn,r=>r.tag&&r.tag!=='Flak'&&r.side==='D',1],
-    ['Angreifer würfelt',chipTxt(cur()),r=>!r.tag&&r.side==='A'],['Verteidiger würfelt',dn,r=>!r.tag&&r.side==='D']];
-  return `<div class="dicebox">`+secs.map(([title,sub,f,free])=>{const rs=all.filter(f);if(!rs.length)return '';
+  const secs=secDefs(UI.battle,dn).map(([title,sub,f,free])=>[title,sub,f,free,all.filter(f)]).filter(x=>x[4].length)
+    .sort((a,b)=>Math.min(...a[4].map(r=>r.i??1e9))-Math.min(...b[4].map(r=>r.i??1e9)));
+  return `<div class="dicebox">`+secs.map(([title,sub,f,free,rs])=>{
     const g=[];for(const r of rs){const k=r.side+'|'+(r.tag||'')+'|'+r.t+'|'+r.need;let x=g.find(y=>y.k===k);if(!x){x={k,side:r.side,t:r.t,need:r.need,tag:r.tag,rs:[]};g.push(x);}x.rs.push(r);}
     // Reihenfolge wie gewürfelt wird: Freischüsse nach Art, sonst nach Trefferwert (alle 1er, dann 2er …)
     const fi=x=>Math.min(...x.rs.map(r=>r.i||0));g.sort((a,b)=>a.need-b.need||fi(a)-fi(b));
     const shown=rs.filter(r=>st(r)==='still'),hits=shown.filter(r=>r.r<=r.need).length,act=live&&rs.some(r=>st(r)==='new');
     const pend=live&&rs.some(r=>st(r)!=='still');
-    return `<div class="dsec${act?' act':''}${free?' free':''}"><div class="dsh"><b>${title}</b>${sub?` <small>${esc(sub)}</small>`:''}<span class="dhits${hits?' on':''}">Treffer: ${hits}${pend?' …':''}</span></div>`
-      +g.map(x=>{const own=x.side==='A'?cur():guessOwner(x.t);const sh=x.rs.filter(r=>st(r)==='still');const h=sh.filter(r=>r.r<=x.need).length;
-        const lbl=x.tag==='Flak'?'Flak auf Flugzeuge':x.tag?`${x.tag} · ${UT[x.t].n}`:UT[x.t].n+(x.side==='A'&&(x.t==='inf'||x.t==='mech')&&x.need===2?' mit Artillerie':x.side==='A'&&x.t==='tac'&&x.need===4?' mit Unterstützung':'');
-        return `<div class="trow"><span class="lbl">${unitSVG(x.t,own,34)}<span>${esc(lbl)}<br><small>trifft bei ≤ ${x.need}</small></span></span><span class="dice">${x.rs.map(r=>{const s2=st(r);return s2==='wait'?'<span class="die wait"></span>':dieHTML(r.r,x.need,s2==='still');}).join('')}</span><span class="dres">${sh.length?h+' Treffer':''}</span></div>`;}).join('')+`</div>`;}).join('')+`</div>`;
+    return `<div class="dsec${act?' act':''}${free?' free':''}"><div class="dsh"><b>${title}</b>${sub?` <small>${esc(sub)}</small>`:''}<span class="dhits${hits?' on':''}">${title==='Bombenschaden'?`Schaden: ${shown.reduce((a,r)=>a+r.r+(r.tag.includes('+2')?2:0),0)}`:`Treffer: ${hits}`}${pend?' …':''}</span></div>`
+      +g.map(x=>{const own=x.side==='A'||x.tag==='Kamikaze'?cur():guessOwner(x.t);const sh=x.rs.filter(r=>st(r)==='still');const h=sh.filter(r=>r.r<=x.need).length;
+        const lbl=x.tag==='Flak'?'Flak auf Flugzeuge':x.tag==='Kamikaze'?`Kamikaze auf ${UT[x.t].n}`:x.tag?`${x.tag} · ${UT[x.t].n}`:UT[x.t].n+(x.side==='A'&&(x.t==='inf'||x.t==='mech')&&x.need===2?' mit Artillerie':x.side==='A'&&x.t==='tac'&&x.need===4?' mit Unterstützung':'');
+        return `<div class="trow"><span class="lbl">${unitSVG(x.t,own,34)}<span>${esc(lbl)}<br><small>trifft bei ≤ ${x.need}</small></span></span><span class="dice">${x.rs.map(r=>{const s2=st(r);return s2==='wait'?'<span class="die wait"></span>':dieHTML(r.r,x.need,s2==='still');}).join('')}</span><span class="dres">${sh.length?(x.tag&&x.tag.startsWith('Bombenschaden')?sh.reduce((a,r)=>a+r.r+(x.tag.includes('+2')?2:0),0)+' Schaden':h+' Treffer'):''}</span></div>`;}).join('')+`</div>`;}).join('')+`</div>`;
 }
+// Würfel-Abschnitte je Schlachtart; angezeigt in der Reihenfolge, in der gewürfelt wurde
+function secDefs(b,dn){const isA=r=>r.side==='A';
+  if(b&&b.kind==='sbr')return [['Luftkampf','Begleitjäger und Bomber treffen bei 1, Abfangjäger bei 2',r=>r.tag==='Luftkampf'||r.tag==='Abfangjäger',1],
+    ['Flak der Anlage','ein Schuss auf jeden Bomber, Treffer bei 1',r=>r.tag==='Flak',1],['Bombenschaden','Bomber W6+2, Takt. Bomber W6',r=>r.tag&&r.tag.startsWith('Bombenschaden')]];
+  return [['Kamikaze','Japan greift Schiffe in seinen Heimatgewässern an – vor der Schlacht',r=>r.tag==='Kamikaze',1],
+    ['Flak','Freischuss des Verteidigers – immer zuerst',r=>r.tag==='Flak',1],
+    ['Freischüsse Angreifer',chipTxt(cur()),r=>r.tag&&r.tag!=='Flak'&&r.tag!=='Kamikaze'&&isA(r),1],
+    ['Freischüsse Verteidiger',dn,r=>r.tag&&r.tag!=='Flak'&&r.tag!=='Kamikaze'&&!isA(r),1],
+    ['Angreifer würfelt',chipTxt(cur()),r=>!r.tag&&isA(r)],['Verteidiger würfelt',dn,r=>!r.tag&&!isA(r)]];}
 function chipTxt(p){return POWERS[p]?POWERS[p].n:'';}
 // Einheiten während einer laufenden Runde: zeigt Abschüsse sofort und vom Küstenbeschuss markierte Einheiten
 function stacksLive(snap){
@@ -2947,6 +3124,18 @@ function chooserHTML(){const c=UI.choice;if(!c)return '';const st=chState();cons
    ${st.err?`<p class="hint" style="color:#ffb08f">${esc(st.err)}</p>`:''}
    <p class="hint" style="margin:6px 0 0">Gewählt ${st.tot} von ${st.need}. Schlachtschiffe und Träger nehmen beim ersten Treffer nur Schaden, beim zweiten sinken sie.</p>
    <div class="btns"><button data-cact="auto">Automatisch wählen</button><button class="pri" data-cact="ok" ${st.ok?'':'disabled'}>Verluste bestätigen</button></div></div>`;}
+function sbrDefHTML(b,view,lost){const f=G.fac[b.loc],o=G.ctrl[b.loc];
+  const fac=[f.ic?['icm',`${f.ic==='major'?'Großer':'Kleiner'} IK · ${f.dmg||0}/${f.ic==='major'?20:6}`]:null,f.ab?['ab',`Luftwaffenbasis · ${f.abDmg||0}/6`]:null,f.nb?['nb',`Marinebasis · ${f.nbDmg||0}/6`]:null].filter(Boolean);
+  const S=battleSides(b);const ic=fac.map(([t,l])=>`<div class="bunit">${unitSVG(t==='icm'?'icm':t,o,64)}<div>${l}</div></div>`).join('');
+  return ic+(view.D?stacksLive(view.D):S.D.length||(lost&&lost.D&&lost.D.length)?stacks(S.D,lost&&lost.D):'');}
+function sbrTgtHTML(b){const row=(t,n)=>{const opts=sbrTargets(b.loc,t);if(!opts.length||!battleSides(b).A.some(u=>u.t===t))return '';
+    return `<div class="tgtrow"><b>${n}</b> greifen an: ${opts.map(k=>`<button data-bact="tgt" data-k="${t}" data-v="${k}" class="${b.tgt[t]===k?'on':''}" aria-pressed="${b.tgt[t]===k}">${SBR_NAME[k]}</button>`).join('')}</div>`;};
+  return `<div class="sbrtgt"><p class="hint" style="margin:0 0 4px">Ziel wählen. Abfangjäger des Verteidigers kämpfen zuerst gegen Bomber und Begleitjäger, danach schießt die Flak der Anlage auf jeden Bomber.</p>${row('bmb','Bomber')}${row('tac','Takt. Bomber')}</div>`;}
+// Rückfrage an einen menschlichen Spieler während der Schlacht (Abtauchen, Kamikaze)
+function askHTML(){const a=UI.ask;if(!a)return '';
+  return `<div class="choose"><h4>${esc(a.title)}</h4><p class="hint" style="margin:0 0 6px">${esc(a.text)}</p>
+   <div class="btns">${a.opts.map(([v,l],i)=>`<button data-aact="${v}" class="${i===0?'pri':''}">${esc(l)}</button>`).join('')}</div></div>`;}
+function askUser(title,text,opts){return new Promise(res=>{UI.ask={title,text,opts,resolve:res};renderBattle();});}
 function renderBattle(view){
   view=view||UI.view||{};
   const b=UI.battle;if(!b)return;const S=battleSides(b);
@@ -2963,28 +3152,30 @@ function renderBattle(view){
   let btns;
   if(b.done)btns=`<button class="pri" data-bact="close">${UI.aiBattle?'Weiter':'Schließen'}</button>`;
   else if(UI.aiBattle)btns=`<span class="hint">${chip(cur())} greift an – die KI würfelt.</span>`;
-  else btns=`<button class="pri" data-bact="round" ${busy?'disabled':''}>🎲 Runde würfeln</button><button data-bact="all" ${busy?'disabled':''}>Bis zum Ende</button>${rt?`<button class="warn" data-bact="retreat" ${busy?'disabled':''}>Rückzug nach ${esc(T[rt].name)}</button>`:''}<button data-bact="close" ${busy?'disabled':''}>Später</button>`;
+  else if(b.kind==='sbr')btns=`<button class="pri" data-bact="round" ${busy?'disabled':''}>💣 Bomben werfen</button>${b.alt&&b.round===0?`<button data-bact="nosbr" ${busy?'disabled':''}>Stattdessen die Truppen angreifen</button>`:''}<button data-bact="close" ${busy?'disabled':''}>Später</button>`;
+  else btns=`<button class="pri" data-bact="round" ${busy?'disabled':''}>🎲 Runde würfeln</button>${sideHuman(b,'A')&&canSubmerge(b,'A')?`<button data-bact="subm" ${busy?'disabled':''}>U-Boote abtauchen</button>`:''}<button data-bact="all" ${busy?'disabled':''}>Bis zum Ende</button>${rt?`<button class="warn" data-bact="retreat" ${busy?'disabled':''}>Rückzug nach ${esc(T[rt].name)}</button>`:''}<button data-bact="close" ${busy?'disabled':''}>Später</button>`;
   $('battlebox').innerHTML=`<h2>${{land:'Landschlacht',sea:'Seeschlacht',sbr:'Strategischer Bombenangriff'}[b.kind]} um ${esc(T[b.loc].name)}</h2>
    <p class="hint">${b.round?`Runde ${b.round}`:'Bereit'}${b.done?' · beendet':''} · Treffer bei Wurf ≤ Kampfwert. ${humanAny?'Menschliche Spieler wählen ihre Verluste selbst.':'Die KI wählt ihre Verluste selbst.'}</p>
    <div class="arena">
      <div><div class="bfield ${fld}"><h4>Angreifer ${chip(cur())}</h4><div class="bunits">${view.A?stacksLive(view.A):stacks(A,lost&&lost.A)}</div></div></div>
      <div class="vs">⚔</div>
-     <div><div class="bfield ${fld}"><h4>Verteidiger ${defOwners.map(chip).join(' ')}</h4><div class="bunits">${b.kind==='sbr'?`<div class="bunit">${unitSVG('icm',G.ctrl[b.loc],64)}<div>IK · ${G.fac[b.loc].dmg} Schaden</div></div>`:(view.D?stacksLive(view.D):stacks(D,lost&&lost.D))}</div></div>${view.D&&stacksLive(view.D).includes('doomed')?'<p class="doomhint">Rot markiert: vom Küstenbeschuss getroffen – würfelt in dieser Runde noch mit und fällt danach.</p>':''}</div>
+     <div><div class="bfield ${fld}"><h4>Verteidiger ${defOwners.map(chip).join(' ')}</h4><div class="bunits">${b.kind==='sbr'?sbrDefHTML(b,view,lost):(view.D?stacksLive(view.D):stacks(D,lost&&lost.D))}</div></div>${view.D&&stacksLive(view.D).includes('doomed')?'<p class="doomhint">Rot markiert: vom Küstenbeschuss getroffen – würfelt in dieser Runde noch mit und fällt danach.</p>':''}</div>
    </div>
+   ${b.kind==='sbr'&&!b.done&&b.round===0&&!busy&&sideHuman(b,'A')?sbrTgtHTML(b):''}
    ${diceArea(view.rolls||b.lastRolls,!!view.rolls)}
-   ${chooserHTML()}
+   ${chooserHTML()}${askHTML()}
    ${odds}
    <details style="margin-top:8px"><summary class="hint" style="cursor:pointer">Kampfprotokoll</summary><div class="blog">${b.log.map(l=>`<div>${esc(l)}</div>`).join('')||'<div class="stat">Noch nicht gewürfelt.</div>'}</div></details>
-   <div class="btns">${UI.choice?'':UI.anim?`<button data-bact="skip">Überspringen ⏭</button>`:btns}<span class="dspd" role="group" aria-label="Würfeltempo">Würfel:${Object.entries(DSPEED_N).map(([k,l])=>`<button data-bact="spd" data-v="${k}" aria-pressed="${diceSpeed()===k}" class="${diceSpeed()===k?'on':''}">${l}</button>`).join('')}</span></div>`;
+   <div class="btns">${UI.choice||UI.ask?'':UI.anim?`<button data-bact="skip">Überspringen ⏭</button>`:btns}<span class="dspd" role="group" aria-label="Würfeltempo">Würfel:${Object.entries(DSPEED_N).map(([k,l])=>`<button data-bact="spd" data-v="${k}" aria-pressed="${diceSpeed()===k}" class="${diceSpeed()===k?'on':''}">${l}</button>`).join('')}</span></div>`;
   const ch=$('battlebox').querySelector('.choose');if(ch)ch.scrollIntoView({block:'nearest'});
 }
 // Würfelgruppen: zuerst die Freischüsse (je Art), dann Angreifer und Verteidiger – jeweils alle 1er gleichzeitig, dann alle 2er, 3er, 4er
 function rollGroups(cap){
   const out=[];const add=(rs,key)=>{const m=new Map();for(const r of rs){const k=key(r);if(!m.has(k))m.set(k,[]);m.get(k).push(r);}return [...m.values()];};
-  const by=f=>{const rs=[...cap.att,...cap.def].filter(r=>r.i!=null&&f(r)).sort((a,b)=>a.need-b.need||a.i-b.i);return add(rs,r=>r.need);};
-  const isA=r=>cap.att.includes(r);
-  [r=>r.tag==='Flak',r=>r.tag&&r.tag!=='Flak'&&isA(r),r=>r.tag&&r.tag!=='Flak'&&!isA(r),r=>!r.tag&&isA(r),r=>!r.tag&&!isA(r)]
-    .forEach((f,n)=>out.push(...by(f).map(g=>({sec:n,rs:g}))));
+  const all=[...cap.att.map(r=>({r,side:'A'})),...cap.def.map(r=>({r,side:'D'}))].filter(x=>x.r.i!=null);
+  const secs=secDefs(UI.battle,'').map(d=>all.filter(x=>d[2]({...x.r,side:x.side})).map(x=>x.r)).filter(rs=>rs.length)
+    .sort((a,b)=>Math.min(...a.map(r=>r.i))-Math.min(...b.map(r=>r.i)));
+  secs.forEach((rs,n)=>{rs.sort((a,b)=>a.need-b.need||a.i-b.i);out.push(...add(rs,r=>r.need).map(g=>({sec:n,rs:g})));});
   return out;}
 function revealPrefix(cap){const all=[...cap.att,...cap.def].filter(r=>r.i!=null).map(r=>r.i).sort((a,b)=>a-b);let k=0;for(const i of all){if(UI.revSet.has(i))k=i;else break;}UI.revealed=k;}
 async function showRolls(view,fast){
@@ -3005,7 +3196,10 @@ async function animRound(fast){
   const S=battleSides(b);const snap=s=>s.map(u=>({t:u.t,o:u.o,dmg:u.dmg,ref:u}));
   const view={A:snap(S.A),D:snap(S.D),rolls:null};UI.view=view;
   UI.anim=true;UI.revealed=0;UI.revSet=new Set();UI.rollSet=new Set();UI.skipDice=false;
-  const hook={isHuman:side=>sideHuman(b,side),choose:async q=>{view.rolls=b.lastRolls;await showRolls(view,fast);
+  const hook={isHuman:side=>sideHuman(b,side),
+    askSub:async()=>{if(b.noSubAsk)return false;renderBattle(view);const v=await askUser('Verteidiger: U-Boote abtauchen?','Der Angreifer hat keinen Zerstörer. Abgetauchte U-Boote verlassen die Schlacht und bleiben unversehrt in der Seezone.',[['no','Diese Runde kämpfen'],['yes','Abtauchen'],['never','Bis zum Ende kämpfen']]);if(v==='never')b.noSubAsk=true;return v==='yes';},
+    askKami:async(bt,max)=>{renderBattle(view);const v=await askUser(`Japan: Kamikaze einsetzen? (noch ${G.kami} Marken)`,`Feindliche Schiffe in den japanischen Heimatgewässern. Jede Marke greift ein Kriegsschiff an (Treffer bei 1–2), größte Schiffe zuerst. Verbrauchte Marken sind weg.`,[['0','Keine'],...Array.from({length:max},(_,i)=>[String(i+1),`${i+1} Marke${i?'n':''}`])]);return +v;},
+    choose:async q=>{view.rolls=b.lastRolls;await showRolls(view,fast);
     await new Promise(res=>{UI.choice={req:q,sel:{},resolve:res};renderBattle(view);});UI.choice=null;}};
   try{await battleRoundAsync(b,hook);}catch(err){console.error(err);}
   view.rolls=b.lastRolls;await showRolls(view,fast);await sleep(fast?250:450);
@@ -3064,7 +3258,7 @@ function renderSetup(){const pl=UI.setupPl;if(!pl)return;
   const hum=ORDER.filter(p=>pl[p]==='human').map(p=>POWERS[p].n);
   if($('suSum'))$('suSum').textContent=!hum.length?'Alle Mächte spielt der Computer – du schaust zu.':hum.length===ORDER.length?'Du führst alle neun Mächte. Mehrere Menschen ziehen abwechselnd am selben Gerät.':'Du führst: '+hum.join(', ')+'. Den Rest übernimmt der Computer.';}
 // ---------- Spielserver: Anmeldung, Spielstände (5 Plätze + Autosave), Versionsprüfung ----------
-const SRV={on:false,user:null,last:0,busy:false,turnKey:'',auto:null};const BUILD='9d9c1b60c7dd';const SLOTS=5;
+const SRV={on:false,user:null,last:0,busy:false,turnKey:'',auto:null};const BUILD='aafb887a9c13';const SLOTS=5;
 const LKEY=()=>SAVEKEY+(SRV.user?'_'+SRV.user.username:'');
 async function srvApi(path,opt={}){const r=await fetch(path,{method:opt.method||'GET',credentials:'same-origin',keepalive:!!opt.keepalive,headers:opt.body?{'Content-Type':'application/json'}:{},body:opt.body?JSON.stringify(opt.body):undefined});let j={};try{j=await r.json();}catch(_){}
   if(r.status===401||(r.status===403&&j.mustChange)){location.href=j.mustChange?'/?passwort=1':'/?anmelden=1';throw new Error('abgemeldet');}
@@ -3176,13 +3370,18 @@ function bind(){
     if(a==='pickall')for(const x of gs)if(!x.lock&&(!x.cargo||!gs.some(y=>y.t==='tr'))&&(x.ml>0||x.cargo)&&!(G.phase==='combat'&&x.t==='aaa')&&!(x.t==='tr'&&x.us.some(u=>u.unloadedTo)))UI.pick[x.k]=x.us.length;
     if(a==='picknone')UI.pick={};
     refresh();});
+  $('menubox').addEventListener('click',e=>{const b=e.target.closest('[data-sact]');if(b&&UI.scrRes){const r=UI.scrRes;UI.scrRes=null;r(+b.dataset.sact);}});
   $('battlebox').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.cact&&UI.choice){const c=UI.choice,k=b.dataset.k,a=b.dataset.cact;
       if(a==='+')c.sel[k]=(c.sel[k]||0)+1;if(a==='-')c.sel[k]=Math.max(0,(c.sel[k]||0)-1);
       if(a==='auto'){allocate(c.req.hits,c.req.units,c.req.kind,c.req.isAtt);const r=c.resolve;UI.choice=null;r();return;}
       if(a==='ok'&&chState().ok){applyChoice();const r=c.resolve;UI.choice=null;r();return;}
       renderBattle();return;}
+    if(b.dataset.aact&&UI.ask){const r=UI.ask.resolve;UI.ask=null;r(b.dataset.aact);return;}
     if(b.dataset.bact==='spd'){try{localStorage.setItem('g40-dice',b.dataset.v);}catch(err){}renderBattle();return;}
+    if(b.dataset.bact==='tgt'&&UI.battle&&!UI.anim){UI.battle.tgt[b.dataset.k]=b.dataset.v;renderBattle();return;}
+    if(b.dataset.bact==='nosbr'&&UI.battle&&!UI.anim){UI.battle.kind='land';UI.battle.log.push('Kein Bombenangriff – Luftangriff auf die Truppen');renderBattle();return;}
+    if(b.dataset.bact==='subm'&&UI.battle&&!UI.anim){submerge(UI.battle,'A');renderBattle();render();return;}
     if(b.dataset.bact==='skip'){UI.skipDice=true;return;}
     if(b.dataset.bact==='close'&&UI.aiWait){UI.aiWait();return;}
     if(UI.anim)return;const a=b.dataset.bact,bt=UI.battle;

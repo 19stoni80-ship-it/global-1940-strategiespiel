@@ -541,7 +541,7 @@ footer a{color:rgba(243,238,224,.8)}
       <div><dt title="Verteidigung">Verteid.</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
       <div><dt>Bewegung</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
     </dl>
-    <p>Zwei Felder weit. Blitzt gemeinsam mit Panzern durch leere Feindgebiete.</p>
+    <p>Zwei Felder weit. Blitzt mit Panzern durch leere Feindgebiete – je Panzer eine Mech. Infanterie.</p>
   </div>
 </article>
 <article class="unit">
@@ -695,13 +695,14 @@ footer a{color:rgba(243,238,224,.8)}
           <p>Bauten kaufst du in Phase 1 wie Einheiten und stellst sie in Phase 5 auf ein eigenes Gebiet, das du nicht erst in diesem Zug erobert hast. Eine Marinebasis braucht eine Küste.</p>
           <div class="tbl"><table>
             <tr><th>Bau</th><th style="text-align:right">IPC</th><th>Wirkung</th></tr>
-            <tr><td><b>Kleiner Industriekomplex</b></td><td class="num">12</td><td>Auf einem eigenen oder eroberten Gebiet mit mindestens 2 IPC Wert (keine Insel). Stellt bis zu 3 Einheiten je Runde auf.</td></tr>
-<tr><td><b>Großer Industriekomplex</b></td><td class="num">30</td><td>Nur im eigenen Kernland auf einem Gebiet mit mindestens 3 IPC Wert (keine Insel). Stellt bis zu 10 Einheiten je Runde auf.</td></tr>
-<tr><td><b>Ausbau zu großem IK</b></td><td class="num">20</td><td>Macht aus einem kleinen einen großen Industriekomplex – im eigenen Kernland, Gebiet ab 3 IPC.</td></tr>
+            <tr><td><b>Kleiner Industriekomplex</b></td><td class="num">12</td><td>Auf einem eigenen oder eroberten Gebiet mit mindestens 2 IPC Wert, das du seit Zugbeginn hältst (nicht auf kleinen Inseln). Stellt bis zu 3 Einheiten je Runde auf – erst ab der nächsten Runde.</td></tr>
+<tr><td><b>Großer Industriekomplex</b></td><td class="num">30</td><td>Nur im eigenen Kernland auf einem Gebiet mit mindestens 3 IPC Wert (nicht auf kleinen Inseln). Stellt bis zu 10 Einheiten je Runde auf – erst ab der nächsten Runde.</td></tr>
+<tr><td><b>Ausbau zu großem IK</b></td><td class="num">20</td><td>Macht aus einem kleinen einen großen Industriekomplex – im eigenen Kernland, Gebiet ab 3 IPC. Die volle Leistung gibt es ab der nächsten Runde.</td></tr>
 <tr><td><b>Luftwaffenbasis</b></td><td class="num">15</td><td>Flugzeuge, die hier starten, fliegen ein Feld weiter.</td></tr>
 <tr><td><b>Marinebasis</b></td><td class="num">15</td><td>Schiffe, die hier starten, fahren ein Feld weiter. Beschädigte Großkampfschiffe werden daneben repariert.</td></tr>
           </table></div>
           <div class="box warn"><b class="l">Achtung</b><p>Strategische Bomber des Gegners können deine Industriekomplexe beschädigen. Jeder Schadenspunkt senkt die Zahl der Einheiten, die dort aufgestellt werden dürfen. Reparieren kostet 1 IPC je Punkt.</p></div>
+          <div class="box"><b class="l">Eroberte Anlagen</b><p>Wer ein Gebiet erobert, übernimmt Industriekomplex, Luftwaffen- und Marinebasis. Ein <b>großer Industriekomplex wird dabei dauerhaft zum kleinen</b> – auch nach einer Befreiung; der Ausbau kostet wieder 20 IPC. In einem eroberten Werk wird erst ab dem nächsten eigenen Zug aufgestellt, eroberte Basen bringen erst dann Reichweite und Reparatur. Industriekomplexe, die China erobert oder die auf chinesischem Boden befreit werden, werden abgerissen.</p></div>
         </article>
 
         <article class="chap" id="h-bewegung">
@@ -710,7 +711,7 @@ footer a{color:rgba(243,238,224,.8)}
           <h4>Zu Land</h4>
           <ul class="std">
             <li>Landeinheiten ziehen so viele Felder, wie ihr Bewegungswert erlaubt. Ein Kampf beendet die Bewegung.</li>
-            <li><b>Blitz:</b> Panzer – und Mech. Infanterie gemeinsam mit Panzern – dürfen durch ein <i>leeres</i> Feindgebiet hindurch weiterziehen und erobern es dabei.</li>
+            <li><b>Blitz:</b> Panzer – und je Panzer eine Mech. Infanterie, die mitzieht – dürfen durch ein <i>leeres</i> Feindgebiet hindurch weiterziehen und erobern es dabei.</li>
             <li><b>Geplante Angriffe:</b> Jedes Gefecht zeigt auf der Karte ein rundes Abzeichen mit der Siegchance (grün gut, orange riskant, rot schlecht). Die Leiste oben listet alle Angriffe. Ein Klick auf Abzeichen oder Eintrag zeigt die Pfeile dieses Gefechts und rechts die Einzelheiten. „Alle Angriffe zeigen“ blendet alle Pfeile gleichzeitig ein.</li>
             <li><b>Nach dem Kampfzug:</b> Einheiten, die in der Kampfbewegung gezogen oder gekämpft haben, dürfen in der Nichtkampfbewegung nicht mehr ziehen. Ausnahme sind Flugzeuge: Sie müssen landen.</li>
                       </ul>
@@ -751,14 +752,16 @@ footer a{color:rgba(243,238,224,.8)}
           <ul class="std">
             <li><b>Artillerie</b> hebt je eine Infanterie oder Mech. Infanterie im Angriff von 1 auf 2.</li>
             <li><b>Taktische Bomber</b> greifen mit 4 an, wenn ein Jäger oder Panzer mitkämpft.</li>
-            <li><b>U-Boote</b> schießen zuerst und ohne Gegenfeuer, solange der Gegner keinen Zerstörer hat. Sie treffen keine Flugzeuge, und Flugzeuge treffen sie nur, wenn ein eigener Zerstörer dabei ist.</li>
+            <li><b>U-Boote</b> schießen zuerst und ohne Gegenfeuer, solange der Gegner keinen Zerstörer hat. Sie treffen keine Flugzeuge, und Flugzeuge treffen sie nur, wenn ein eigener Zerstörer dabei ist. Ohne feindlichen Zerstörer dürfen U-Boote vor jeder Runde <b>abtauchen</b>: Sie verlassen die Schlacht unversehrt und bleiben in der Seezone.</li>
             <li><b>Schlachtschiffe und Flugzeugträger</b> halten zwei Treffer aus. Beschädigte Schiffe werden in einer Seezone neben einer eigenen Marinebasis repariert.</li>
             <li><b>Transporter</b> zählen im Kampf nicht. Bleiben sie ohne Schutz zurück, werden sie versenkt.</li>
-            <li><b>Bombenangriffe:</b> Strategische Bomber richten an einem Industriekomplex W6+2 Schaden an. Die Flak der Fabrik schießt sie bei einer 1 ab.</li>
+            <li><b>Bombenangriffe:</b> Greifen nur Flugzeuge ein Gebiet mit Anlagen an, ist das ein Bombenangriff (du kannst stattdessen die Truppen angreifen). Strategische Bomber treffen einen Industriekomplex oder eine Basis (W6+2 Schaden), taktische Bomber nur Basen (W6). Zuerst eine Runde Luftkampf: Begleitjäger und Bomber treffen bei 1, Abfangjäger des Verteidigers bei 2. Danach schießt die Flak der Anlage auf jeden Bomber (Treffer bei 1). Basen halten höchstens 6 Schaden aus und fallen ab 3 Schaden aus – bis sie repariert sind (1 IPC je Punkt).</li>
+            <li><b>Alarmstart:</b> Greift der Gegner in einer Seezone an – mit Schiffen oder mit einer Landung von dort –, dürfen bis zu 3 Jäger oder taktische Bomber von einer angrenzenden, einsatzbereiten Luftwaffenbasis aufsteigen und mitverteidigen. Danach kehren sie zurück.</li>
+            <li><b>Kamikaze:</b> Japan hat 6 Kamikaze-Marken für seine Heimatgewässer (Japanisches Meer, Gelbes und Ostchinesisches Meer, Gewässer um Iwo Jima und die Marianen, Philippinensee). Greift dort ein Gegner an, kann jede Marke vor der Schlacht ein Kriegsschiff treffen (bei 1–2). Verbrauchte Marken sind weg.</li>
           </ul>
           <div class="box tip"><b class="l">Verluste selbst wählen</b><p>Als menschlicher Spieler – auch als Verteidiger – bestimmst du, welche Einheiten fallen. Meist opfert man zuerst die billigste Infanterie und schützt teure Panzer und Flugzeuge. Mit „Automatisch“ wählt das Spiel für dich.</p></div>
           <h4>Eroberung</h4>
-          <p>Gewinnt der Angreifer eine Landschlacht und hat mindestens eine Landeinheit übrig, gehört ihm das Gebiet. Wer eine <b>Hauptstadt</b> erobert, erbeutet das gesamte Geld dieser Macht – und solange eine Macht keine Hauptstadt hat, kann sie weder kaufen noch Einkommen kassieren. Befreit eine verbündete Macht ein Gebiet, geht es an den ursprünglichen Besitzer zurück.</p>
+          <p>Gewinnt der Angreifer eine Landschlacht und hat mindestens eine Landeinheit übrig, gehört ihm das Gebiet. Wer eine <b>Hauptstadt</b> erobert, erbeutet das gesamte Geld dieser Macht – und solange eine Macht keine Hauptstadt hat, kann sie weder kaufen noch Einkommen kassieren. Befreit eine verbündete Macht ein Gebiet, geht es an den ursprünglichen Besitzer zurück – aber nur, wenn dessen Hauptstadt frei ist (bei Großbritannien zählt London für Europa und Afrika, Kalkutta für Asien und den Pazifik). Sonst behält es der Befreier, bis die Hauptstadt befreit wird; dann gehen alle diese Gebiete auf einmal zurück.</p>
         </article>
 
         <article class="chap" id="h-politik">
@@ -833,7 +836,7 @@ footer a{color:rgba(243,238,224,.8)}
           <details><summary>Warum bekomme ich kein Einkommen?</summary><p>Deine Hauptstadt ist besetzt. Erst wenn sie befreit ist, kannst du wieder kaufen und kassieren.</p></details>
           <details><summary>Wie lange dauert ein Spiel?</summary><p>Eine volle Runde mit einer menschlich geführten Seite dauert etwa 15 bis 30 Minuten. Eine Partie bis zur Entscheidung erstreckt sich meist über mehrere Abende – dank Serverspeicherung kein Problem.</p></details>
           <details><summary>Die KI zieht mir zu schnell oder zu langsam.</summary><p>Unter „Menü → KI-Tempo“ zwischen langsam, normal, schnell und sofort wählen.</p></details>
-          <details><summary>Wie genau entspricht das Spiel dem Brettspiel?</summary><p>Regeln und Startaufstellung folgen der 2. Edition von Global 1940, die Karte ist eine eigene Weltkarte mit nachempfundener Einteilung. Vereinfacht sind u. a.: keine Kamikaze, kein Abfangen bei Angriffen (Scramble), keine Begleitjäger bei Bombenangriffen, U-Boote tauchen nicht ab, Nationalziele sind zusammengefasst.</p></details>
+          <details><summary>Wie genau entspricht das Spiel dem Brettspiel?</summary><p>Regeln und Startaufstellung folgen der 2. Edition von Global 1940, die Karte ist eine eigene Weltkarte mit nachempfundener Einteilung. Vereinfacht sind u. a.: Abfangjäger steigen bei Bombenangriffen immer alle auf, Kamikaze-Marken treffen automatisch die größten Schiffe, Großbritannien spielt als eine Macht (Einkommen und Ziele von Europa und Pazifik zusammen).</p></details>
         </article>
       </div>
     </div>
