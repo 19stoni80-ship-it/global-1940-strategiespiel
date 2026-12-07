@@ -117,6 +117,10 @@ function aiBattles(){
     if(!b.done)finishBattle(b);}
 }
 function aiNoncombat(p){
+  // Befreundete neutrale Länder übernehmen: eine Landeinheit reicht, dafür gibt es Land, Einkommen und Armee
+  if(inAnyWar(p)&&p!=='C')for(const t of Object.keys(T)){if(!canActivateNeu(t,p))continue;
+    const u=G.units.filter(x=>x.o===p&&isLand(x)&&!x.onT&&x.t!=='aaa'&&x.ml>=1&&!x.cm&&!x.cmb&&T[x.loc].adj.includes(t)).sort((a,b)=>UT[a.t].c-UT[b.t].c)[0];
+    if(u&&moveCheck(u,t,'noncombat').ok)moveUnits([u.id],t,'noncombat');}
   const keep=garrison(p);
   const {front,dist}=frontInfo(p);
   const fd=t=>dist.has(t)?dist.get(t):99;

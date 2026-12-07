@@ -234,6 +234,14 @@ main{position:relative}
 .jhead button[data-j="col"]{min-height:26px;padding:0 8px;font-size:13px}
 @media(max-width:900px){#loggrip{display:none!important}}
 
+/* ---------- Neutrale Länder ---------- */
+.neu{margin:8px 0;border:1px solid var(--nc);border-left:5px solid var(--nc);border-radius:10px;padding:8px 10px;background:#ffffff08;font-size:14px;line-height:1.35}
+.nhead{display:flex;align-items:center;gap:8px;font-size:17px;flex-wrap:wrap}.nhead b{white-space:nowrap}.ni{width:22px;height:22px;border-radius:50%;background:var(--nc);color:#fff;font:italic 800 15px Georgia,serif;display:grid;place-items:center;border:1.5px solid #fff;flex:none}
+.nhit{font-size:12px;font-weight:700;color:#ffb3a3;border:1px solid #e0533a;border-radius:999px;padding:0 7px}
+.nmeta{margin:4px 0;color:var(--mute)}.nme{margin:6px 0;padding:6px 8px;border-radius:8px;background:#d8b25a1c;border:1px solid #d8b25a55}
+.neu h5{margin:8px 0 2px;font-size:14px;text-transform:uppercase;letter-spacing:.04em;color:#e8dcc0}.nlist{margin:0;padding-left:18px}.nlist li{margin:3px 0}
+.nfoot{margin:8px 0 0;font-size:12.5px;color:var(--mute)}
+#infopop.wide{max-height:80vh;overflow:auto}.npop{display:flex;align-items:center;justify-content:space-between}.nclose{min-height:32px;width:36px;padding:0}
 /* ---------- Handy-Ansicht ---------- */
 #sheetgrip{display:none}#bMenu .ic{display:none}.tshort{display:none}
 @media(max-width:700px){
@@ -900,10 +908,32 @@ function declareWar(p,q){
   log(`${POWERS[p].n} erklärt ${POWERS[q].n} den Krieg!`,'war');
 }
 
+// --- Neutrale Länder (Regelwerk Global 1940, 2. Edition) ---
+// A = pro-alliiert, X = pro-Achse, S = streng neutral. Nicht genannte neutrale Länder sind streng neutral.
+const NEU_AL={eire:'A',yug:'A',gre:'A',per:'A',nwp:'A',bra:'A',bul:'X',fin:'X',sia:'X'};
+function neuInfo(t){if(!T[t]||T[t].sea||T[t].imp||G.ctrl[t]!=='N')return null;if(!G.neu)G.neu={};return G.neu[t]||(G.neu[t]={al:NEU_AL[t]||'S',hit:false});}
+const oppSide=p=>side(p)==='X'?'A':'X';
+// darf p dieses neutrale Land angreifen? (streng neutral: jeder; pro-Seite: nur die Gegenseite; nur wer im Krieg ist)
+function canAttackNeu(t,p){const n=neuInfo(t);if(!n||p==='N')return false;if(!inAnyWar(p))return false;return n.al==='S'||n.al!==side(p);}
+// befreundetes neutrales Land: p darf in der Nichtkampfbewegung einmarschieren und es übernehmen
+function friendlyNeu(t,p){const n=neuInfo(t);return !!n&&n.al===side(p);}
+function neuWhy(t,p){const n=neuInfo(t);if(!n)return '';if(!inAnyWar(p))return 'Neutrales Land – erst möglich, wenn du im Krieg bist';
+  if(n.al===side(p))return 'Befreundetes neutrales Land – nicht angreifen, nur in der Nichtkampfbewegung übernehmen';return 'Neutrales Land – nur im Kampfzug angreifen';}
+function canActivateNeu(t,p){return friendlyNeu(t,p)&&inAnyWar(p)&&p!=='C';}
+// Angriff auf ein neutrales Land: es schließt sich sofort der Gegenseite an; bei streng neutral auch alle übrigen streng neutralen Länder
+function neuAttacked(t,p){const n=neuInfo(t);if(!n||n.hit&&n.al===oppSide(p))return;const was=n.al,os=oppSide(p),osN=os==='A'?'den Alliierten':'der Achse';
+  n.al=os;n.hit=true;log(`${T[t].name} wird angegriffen und schließt sich ${osN} an`,'war');
+  if(was==='S'){const other=[];for(const id in T){const m=neuInfo(id);if(m&&id!==t&&m.al==='S'){m.al=os;other.push(T[id].name);}}
+    if(other.length)log(`Angriff auf ein streng neutrales Land: ${other.length} weitere neutrale Länder werden pro-${os==='A'?'alliiert':'Achse'} (${other.join(', ')})`,'war');}}
+// befreundetes neutrales Land übernehmen: Kontrolle, Einkommen und seine Armee
+function activateNeu(t,p){const n=neuInfo(t);if(!n)return;const army=G.units.filter(u=>u.loc===t&&u.o==='N');
+  for(const u of army){u.o=p;u.ml=0;u.mvn=1;}G.ctrl[t]=p;delete G.neu[t];
+  log(`${POWERS[p].n} übernimmt ${T[t].name}${army.length?` mit ${army.length} Einheit${army.length>1?'en':''}`:''} (+${T[t].ipc} IPC)`,'cap');}
+
 // --- Hilfsfunktionen Raum ---
 const unitsAt=(loc)=>G.units.filter(u=>u.loc===loc);
-const enemyAt=(loc,p)=>G.units.filter(u=>u.loc===loc&&!u.onT&&atWar(p,u.o));
-function hostileCtrl(t,p){const c=G.ctrl[t];return !T[t].sea&&!T[t].imp&&c!==undefined&&c!==''&&atWar(p,c);}
+const enemyAt=(loc,p)=>G.units.filter(u=>u.loc===loc&&!u.onT&&atWar(p,u.o)&&(u.o!=='N'||canAttackNeu(loc,p)));
+function hostileCtrl(t,p){const c=G.ctrl[t];if(c==='N')return canAttackNeu(t,p);return !T[t].sea&&!T[t].imp&&c!==undefined&&c!==''&&atWar(p,c);}
 function isHostile(t,p){return hostileCtrl(t,p)||enemyAt(t,p).length>0;}
 function blockedFor(t,p){ // Raum gehört einer Macht, mit der p weder verbündet noch im Krieg ist
   if(T[t].imp)return true;
@@ -951,6 +981,11 @@ function reach(u,phase,opts={}){
 }
 function enterable(u,x,phase){
   const p=u.o,k=UT[u.t].k;
+  const nu=neuInfo(x);
+  if(nu){ // neutrale Länder
+    if(k==='land')return phase==='combat'?canAttackNeu(x,p)&&(p!=='C'):phase==='noncombat'&&canActivateNeu(x,p);
+    if(k==='air')return nu.hit||(phase==='combat'&&canAttackNeu(x,p));
+    return false;}
   if(k==='land'){
     if(T[x].sea||T[x].imp)return false;
     if(blockedFor(x,p))return false;
@@ -967,6 +1002,7 @@ function enterable(u,x,phase){
 }
 function passable(u,n,phase,opts){ // darf man durch n hindurchziehen?
   const p=u.o,k=UT[u.t].k;
+  { const nu=neuInfo(n);if(nu)return k==='air'&&nu.hit; } // durch Neutrale nicht hindurch, Überfliegen nur nach einem Angriff
   if(k==='land'){
     if(!isHostile(n,p))return true;
     if(phase!=='combat')return false;
@@ -1003,6 +1039,7 @@ function moveCheck(u,dst,phase,opts={}){
     if(T[dst].sea||!T[u.loc].adj.includes(dst))return {ok:false,why:'Nur in angrenzendes Land entladen'};
     if(blockedFor(dst,p)||T[dst].imp)return {ok:false,why:'Gesperrt'};
     if(p==='C'&&!CHINA_OK(dst))return {ok:false,why:'China darf dort nicht hin'};
+    if(neuInfo(dst)&&!(phase==='combat'?canAttackNeu(dst,p):canActivateNeu(dst,p)))return {ok:false,why:neuWhy(dst,p)};
     const hos=isHostile(dst,p);
     if(phase==='combat'&&!hos)return {ok:false,why:'Im Kampfzug nur Angriff (Landungsoperation)'};
     if(phase==='noncombat'&&hos)return {ok:false,why:'Nicht im Nichtkampfzug'};
@@ -1022,7 +1059,7 @@ function moveCheck(u,dst,phase,opts={}){
   if(phase==='combat'&&u.t==='aaa')return {ok:false,why:'Flak bewegt sich nur im Nichtkampfzug'};
   if(u.t==='tr'&&u.unloadedTo)return {ok:false,why:'Transporter hat bereits entladen'};
   const r=(opts.R||reach(u,phase,opts)).get(dst);
-  if(!r)return {ok:false,why:'Nicht erreichbar'};
+  if(!r)return {ok:false,why:neuInfo(dst)&&k!=='sea'&&!(phase==='combat'?canAttackNeu(dst,p):canActivateNeu(dst,p))?neuWhy(dst,p):'Nicht erreichbar'};
   if(k==='land'){
     const hos=isHostile(dst,p);
     if(phase==='combat'&&!hos)return {ok:false,why:'Im Kampfzug nur in feindliche Gebiete'};
@@ -1075,6 +1112,8 @@ function moveUnits(ids,dst,phase){
     if(phase==='combat'&&isLand(u)&&isHostile(dst,p))u.ml=0;
     if(u.t==='tr'){for(const cg of cargoOf(u))cg.loc=dst;}
   }
+  // Einmarsch in ein befreundetes neutrales Land: Übernahme mit Armee (die Einheiten bleiben dort stehen)
+  if(phase==='noncombat'&&canActivateNeu(dst,p)&&us.some(u=>isLand(u)&&u.loc===dst)){for(const u of us)if(u.loc===dst)u.ml=0;activateNeu(dst,p);}
   // Verbündete Flugzeuge auf einem Träger sind im Zug des Trägerbesitzers Fracht und fahren mit,
   // soweit die zurückbleibenden Träger sie nicht mehr tragen können.
   const cvs=checks.map(c=>c[0]).filter(u=>u.t==='cv');
@@ -1097,7 +1136,7 @@ function capture(t,p,blitz){
   if(o&&o!=="N"&&allied(o,p)&&CAPITAL[o]===t)nc=o;
   const cp=capitalOf(t);
   if(cp&&cp===prev&&!allied(nc,prev)){log(`${POWERS[p].n} erobert die Hauptstadt ${T[t].vcName||T[t].name} und erbeutet ${G.ipc[prev]} IPC!`,'big');G.ipc[p]+=G.ipc[prev];G.ipc[prev]=0;}
-  G.ctrl[t]=nc;G.captured.push(t);
+  if(G.neu)delete G.neu[t];G.ctrl[t]=nc;G.captured.push(t);
   const f=G.fac[t];
   if(f&&f.ic){if(nc===o)f.ic=f.origIc;else if(f.ic==='major')f.ic='minor';f.dmg=Math.min(f.dmg,f.ic==='major'?20:6);}
   if(p==='J'&&(prev==='B'||prev==='A'))G.usFree=true;
@@ -1160,7 +1199,7 @@ function computeBattles(){
   B.forEach((b,i)=>b.id=i+1);
   return B;
 }
-function endCombatMove(){for(const u of G.units){delete u.org;delete u.orgMl;delete u.blz;}G.battles=computeBattles();G.phase='battle';G.undo=[];if(!G.battles.length)log('Keine Kämpfe in diesem Zug.');}
+function endCombatMove(){for(const u of G.units){delete u.org;delete u.orgMl;delete u.blz;}G.battles=computeBattles();for(const b of G.battles)if(G.ctrl[b.loc]==='N')neuAttacked(b.loc,cur());G.phase='battle';G.undo=[];if(!G.battles.length)log('Keine Kämpfe in diesem Zug.');}
 
 // --- Kampfsystem (rein, auch für KI-Simulation) ---
 const PR_LD={aaa:0,inf:1,mech:2,art:3,bmb:4,arm:5,tac:6,ftr:7};
@@ -1619,6 +1658,10 @@ function aiBattles(){
     if(!b.done)finishBattle(b);}
 }
 function aiNoncombat(p){
+  // Befreundete neutrale Länder übernehmen: eine Landeinheit reicht, dafür gibt es Land, Einkommen und Armee
+  if(inAnyWar(p)&&p!=='C')for(const t of Object.keys(T)){if(!canActivateNeu(t,p))continue;
+    const u=G.units.filter(x=>x.o===p&&isLand(x)&&!x.onT&&x.t!=='aaa'&&x.ml>=1&&!x.cm&&!x.cmb&&T[x.loc].adj.includes(t)).sort((a,b)=>UT[a.t].c-UT[b.t].c)[0];
+    if(u&&moveCheck(u,t,'noncombat').ok)moveUnits([u.id],t,'noncombat');}
   const keep=garrison(p);
   const {front,dist}=frontInfo(p);
   const fd=t=>dist.has(t)?dist.get(t):99;
@@ -2311,7 +2354,7 @@ function drawMap(){
   stroke(groups.sea,'#7aa3bd',0.9);stroke(groups.strait,'#8fb6ce',3);stroke(groups.land,'#5f5646',1.1);stroke(groups.coast,'#2f3532',1.7);
   stroke(groups.neu,'#f2ead4',2.2);stroke(groups.neu,'#26221a',2.2,[5,4]);
   ctx.setLineDash([]);
-  updFights();UI.blocks={};
+  updFights();UI.blocks={};UI.neuIcons=[];
   drawLabels(ctx,vx0,vy0,vx1,vy1);
   if(G.phase==='combat')drawAttackPlan(ctx);
   drawFlash(ctx);
@@ -2501,7 +2544,7 @@ function drawLabels(ctx,vx0,vy0,vx1,vy1){
     // Gebiete am Kartenrand (Naht durch Nordamerika): Beschriftung und Einheiten ganz auf die Karte schieben
     if(c.lx0===undefined)c.lx0=c.lx;{ctx.font=`600 ${fs}px "Barlow Condensed",sans-serif`;const half=Math.max(cols*cw,ctx.measureText(t.name+' 00').width+fs*2.2)/2+4;c.lx=Math.max(half,Math.min(M.W-half,c.lx0));}
     labels.push({c,t,fs,y:y0+nameH/2});
-    if(UI.blocks){ctx.font=`600 ${fs}px "Barlow Condensed",sans-serif`;UI.blocks[c.id]={x:c.lx,y:c.ly,w:Math.max(cols*cw,fs*6),h:blockH,nh:nameH,nw:ctx.measureText(t.name+(t.ipc?` ${t.ipc}`:'')).width};}
+    if(UI.blocks){ctx.font=`600 ${fs}px "Barlow Condensed",sans-serif`;UI.blocks[c.id]={x:c.lx,y:c.ly,w:Math.max(cols*cw,fs*6),h:blockH,nh:nameH,nw:ctx.measureText(t.name+(t.ipc?` ${t.ipc}`:'')).width+(neuInfo(c.id)?fs*2.6:0)};}
     for(let i=0;i<items.length;i++){const it=items[i];if(!it)continue;const r=Math.floor(i/cols),k=i%cols;const rowIt=items.slice(r*cols,r*cols+cols);const inRow=rowIt.filter(Boolean).length;const kk=rowIt.slice(0,k).filter(Boolean).length;
       const x=c.lx-inRow*cw/2+kk*cw+1,y=y0+nameH+r*rh;
       const im=unitImg(it.t,it.o);UI.icons.push({x,y,w:iw,h:ih+nf,loc:c.id,o:it.o,t:it.t,c:it.c});
@@ -2522,6 +2565,11 @@ function drawLabels(ctx,vx0,vy0,vx1,vy1){
       ctx.font=`600 ${fs}px "Barlow Condensed",sans-serif`;
       ctx.lineWidth=2.6;ctx.strokeStyle='#f5efdcd8';ctx.strokeText(nm,c.lx,y);ctx.fillStyle='#1d1b16';ctx.fillText(nm,c.lx,y);
       const w=ctx.measureText(nm).width;let ix=c.lx-w/2-fs*0.5;
+      const nu=neuInfo(c.id);
+      if(nu){const r=Math.max(fs*0.62,8.5/UI.zoom),bx=c.lx+w/2+r+2/UI.zoom;
+        ctx.beginPath();ctx.arc(bx,y,r,0,Math.PI*2);ctx.fillStyle=NEU_COL[nu.al];ctx.fill();ctx.lineWidth=1.6/UI.zoom;ctx.strokeStyle='#fff';ctx.stroke();
+        ctx.fillStyle='#fff';ctx.font=`italic 800 ${r*1.45}px Georgia,serif`;ctx.fillText('i',bx,y+r*0.05);ctx.font=`600 ${fs}px "Barlow Condensed",sans-serif`;
+        (UI.neuIcons=UI.neuIcons||[]).push({id:c.id,x:bx,y,r:r+3/UI.zoom});}
       if(t.vc){ctx.fillStyle=t.cap?'#8d1a12':'#6a2a1a';ctx.font=`${fs+1}px sans-serif`;ctx.fillText(t.cap?'✪':'★',ix,y);ix-=fs;}
       const f=G.fac[c.id];if(f&&f.ic){ctx.fillStyle=f.dmg?'#b33':'#222';const z=fs*0.55;ctx.fillRect(ix-z/2,y-z/2,z,z);if(f.ic==='major')ctx.fillRect(ix-z/2-2.2,y-z/2+1,1.6,z-1);}
     }else{ctx.font=`italic 500 ${Math.max(7,fs-1.5)}px "Barlow Condensed",sans-serif`;ctx.lineWidth=2;ctx.strokeStyle='#cfe2ee99';ctx.strokeText(t.name,c.lx,y);ctx.fillStyle='#2b5370';ctx.fillText(t.name,c.lx,y);}
@@ -2606,6 +2654,45 @@ function groups(){
   return Object.values(gs).sort((a,b)=>UNIT_ORDER.indexOf(a.t)-UNIT_ORDER.indexOf(b.t)||a.cargo-b.cargo);
 }
 function pickedIds(){const out=[];for(const g of groups()){const n=UI.pick[g.k]||0;out.push(...g.us.slice(0,n).map(u=>u.id));}return out;}
+// ---------- Neutrale Länder: Infos ----------
+const NEU_COL={A:'#2f62b8',X:'#4a4e4c',S:'#8a7f5f'};
+const NEU_N={A:'Pro-alliiert',X:'Pro-Achse',S:'Streng neutral'};
+function neuHTML(t){const n=neuInfo(t);if(!n)return '';const p=cur(),T0=T[t];
+  const army=G.units.filter(u=>u.loc===t&&u.o==='N');const ag={};for(const u of army)ag[u.t]=(ag[u.t]||0)+1;
+  const armyTxt=army.length?Object.entries(ag).map(([k,v])=>`${v} ${UT[k].n}`).join(', '):'keine Armee';
+  const sideN=x=>x==='A'?'den Alliierten':'der Achse',sideW=x=>x==='A'?'die Alliierten':'die Achse';
+  const nS=Object.keys(T).filter(id=>{const m=neuInfo(id);return m&&id!==t&&m.al==='S';}).length;
+  const li=a=>`<ul class="nlist">${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+  let me;
+  if(canActivateNeu(t,p))me=`<b>Du kannst ${esc(T0.name)} übernehmen:</b> Zieh in der Nichtkampfbewegung eine Landeinheit hinein. Dann gehören dir das Land (+${T0.ipc} IPC je Runde) und seine Armee (${armyTxt}).`;
+  else if(friendlyNeu(t,p))me=p==='C'?'China darf befreundete neutrale Länder nicht betreten.':`Befreundet – aber ${POWERS[p].n} ist noch nicht im Krieg. Übernehmen geht erst, wenn du im Krieg bist.`;
+  else if(canAttackNeu(t,p))me=`<b>Du kannst ${esc(T0.name)} im Kampfzug angreifen.</b> Die Folgen stehen unten.`;
+  else me=`${POWERS[p].n} ist noch nicht im Krieg und kann ${esc(T0.name)} weder angreifen noch übernehmen.`;
+  let h=`<div class="neu" style="--nc:${NEU_COL[n.al]}"><div class="nhead"><span class="ni">i</span><b>${NEU_N[n.al]}</b>${n.hit?' <span class="nhit">nach Angriff nicht mehr neutral</span>':''}</div>
+    <p class="nmeta">${esc(T0.name)} · ${T0.ipc} IPC · Armee: ${armyTxt}</p><p class="nme">${me}</p>`;
+  if(n.hit){
+    h+=`<h5>Lage</h5>`+li([`${esc(T0.name)} wurde angegriffen und gehört jetzt zu ${sideN(n.al)} – aber noch keiner Macht. Niemand bekommt das Einkommen.`,
+      `Die verbliebenen Einheiten (${armyTxt}) bleiben stehen und bewegen sich nie.`,
+      `Eine Macht ${n.al==='A'?'der Alliierten':'der Achse'}, die im Krieg ist, übernimmt das Land samt Einheiten, sobald sie in der Nichtkampfbewegung eine Landeinheit hineinzieht.`,
+      `${sideW(oppSideOf(n.al))[0].toUpperCase()+sideW(oppSideOf(n.al)).slice(1)} ${n.al==='A'?'kann':'kann'} erneut angreifen – ohne weitere Folgen.`,`Flugzeuge dürfen das Land jetzt überfliegen.`]);
+  }else{
+    if(n.al!=='S')h+=`<h5>Für ${sideW(n.al)} (befreundet)</h5>`+li(['Dürfen es nicht angreifen, nicht durchziehen und nicht überfliegen.',
+      `Übernahme: In der Nichtkampfbewegung eine Landeinheit hineinziehen (nur Mächte im Krieg, China nie). Land (+${T0.ipc} IPC) und Armee (${armyTxt}) gehören dann dieser Macht, die Einheiten ziehen ab ihrer nächsten Runde.`]);
+    const att=n.al==='S'?'jede Macht im Krieg':sideW(oppSideOf(n.al));
+    h+=`<h5>Angriff durch ${att}</h5>`+li([
+      n.al==='S'?`<b>Sofort:</b> ${esc(T0.name)} schließt sich der Gegenseite des Angreifers an. <b>Außerdem werden alle ${nS} anderen streng neutralen Länder pro-Gegenseite</b> – die Gegner des Angreifers können sie dann kampflos samt Armee übernehmen.`
+                 :`<b>Sofort:</b> ${esc(T0.name)} schließt sich ${sideN(n.al)} an. Andere neutrale Länder sind nicht betroffen.`,
+      `<b>Gelingt der Angriff</b> (mindestens eine Landeinheit überlebt): Das Land gehört dem Angreifer und bringt ihm +${T0.ipc} IPC je Runde. Es wird nie wieder neutral.`,
+      `<b>Scheitert der Angriff:</b> Die überlebenden Einheiten bleiben stehen und bewegen sich nie. Das Land gehört dann zur Gegenseite des Angreifers, aber keiner Macht. Eine Macht dieser Seite kann es mit einer Landeinheit kampflos samt Überlebenden übernehmen. Danach darf jeder das Land überfliegen.`,
+      `Nur mit Flugzeugen anzugreifen erobert das Land nicht – die Folgen treten trotzdem ein.`]);
+    h+=`<p class="nfoot">Flugzeuge dürfen neutrale Länder nicht überfliegen. Krieg erklären muss man ihnen nicht – sie werden einfach angegriffen.</p>`;}
+  return h+'</div>';}
+function oppSideOf(al){return al==='A'?'X':'A';}
+function neuIconAt(e){if(!UI.neuIcons)return null;const [x,y]=mapXY(e);for(const b of UI.neuIcons)if(Math.hypot(x-b.x,y-b.y)<=b.r)return b;return null;}
+function showNeuPop(b){const pop=$('infopop');pop.dataset.k='neu'+b.id;pop.innerHTML=`<div class="npop"><b style="font-size:18px">${esc(T[b.id].name)}</b><button class="nclose" aria-label="Schließen" data-nclose>✕</button></div>`+neuHTML(b.id);
+  pop.classList.add('wide');const wr=$('mapwrap').getBoundingClientRect(),sx=wr.left+b.x*UI.zoom-$('mapwrap').scrollLeft,sy=wr.top+b.y*UI.zoom-$('mapwrap').scrollTop;
+  pop.style.display='block';const W=Math.min(380,innerWidth-12);pop.style.width=W+'px';pop.style.left=Math.max(6,Math.min(innerWidth-W-6,sx-W/2))+'px';
+  const ph=pop.offsetHeight;pop.style.top=Math.max(6,Math.min(innerHeight-ph-6,sy+14))+'px';}
 function selHTML(h){
   if(!UI.sel)return `<div class="sec"><h3>Lage</h3><p class="hint">Klicke ein Gebiet oder eine Seezone an. Mausrad zoomt, rechte Maustaste gedrückt halten verschiebt die Karte. Einheitenbild anklicken wählt sie aus, mit gedrückter linker Taste auf ein Ziel ziehen bewegt sie.</p>${legendHTML()}</div>`;
   const t=T[UI.sel],p=cur();let s=`<div class="sec"><h3>${esc(t.name)} ${!t.sea&&G.ctrl[UI.sel]?chip(G.ctrl[UI.sel]):''}</h3>`;
@@ -2616,6 +2703,7 @@ function selHTML(h){
     if(t.island)info.push('Insel');}
   else{if(t.conv)info.push('Konvoi-Zone');const cn=T._canals.filter(c=>c.a===UI.sel||c.b===UI.sel);for(const c of cn)info.push(`${c.n} (${c.need.map(n=>T[n].name).join(', ')})`);}
   s+=`<p class="hint">${info.map(esc).join(' · ')}</p>`;
+  if(neuInfo(UI.sel))s+=neuHTML(UI.sel);
   const isFight=h&&G.phase==='combat'&&UI.fights&&UI.fights[UI.sel];
   if(isFight)s+=fightHTML(UI.sel,UI.fights[UI.sel].kind);
   const all=G.units.filter(u=>u.loc===UI.sel);
@@ -2736,7 +2824,8 @@ function infoHTML(t,o){const u=UT[t],f=FAC[t];const mn=u?modelName(t,o):null;
 function showInfo(btn){const pop=$('infopop');pop.innerHTML=infoHTML(btn.dataset.info,btn.dataset.o||cur());pop.style.display='block';
   const r=btn.getBoundingClientRect();const w=280;let x=Math.min(window.innerWidth-w-8,Math.max(8,r.left-w/2));let y=r.bottom+6;if(y+230>window.innerHeight)y=Math.max(8,r.top-236);pop.style.left=x+'px';pop.style.top=y+'px';}
 document.addEventListener('click',e=>{const q=e.target.closest('.qbtn');if(q){e.stopPropagation();e.preventDefault();const pop=$('infopop');if(pop.style.display==='block'&&pop.dataset.k===q.dataset.info+q.dataset.o){pop.style.display='none';pop.dataset.k='';return;}pop.dataset.k=q.dataset.info+q.dataset.o;showInfo(q);return;}
-  if(!e.target.closest('#infopop'))$('infopop').style.display='none';},true);
+  if(e.target.closest('[data-nclose]')){$('infopop').style.display='none';return;}
+  if(!e.target.closest('#infopop')){$('infopop').style.display='none';$('infopop').classList.remove('wide');$('infopop').style.width='';}},true);
 // ---------- Kauf-Fenster ----------
 function openBuy(){UI.buyKey=G.round+'-'+G.turn;$('mBuy').classList.add('on');renderBuy();}
 function closeBuy(){$('mBuy').classList.remove('on');refresh();save();}
@@ -2975,7 +3064,7 @@ function renderSetup(){const pl=UI.setupPl;if(!pl)return;
   const hum=ORDER.filter(p=>pl[p]==='human').map(p=>POWERS[p].n);
   if($('suSum'))$('suSum').textContent=!hum.length?'Alle Mächte spielt der Computer – du schaust zu.':hum.length===ORDER.length?'Du führst alle neun Mächte. Mehrere Menschen ziehen abwechselnd am selben Gerät.':'Du führst: '+hum.join(', ')+'. Den Rest übernimmt der Computer.';}
 // ---------- Spielserver: Anmeldung, Spielstände (5 Plätze + Autosave), Versionsprüfung ----------
-const SRV={on:false,user:null,last:0,busy:false,turnKey:'',auto:null};const BUILD='bb279c16b5b5';const SLOTS=5;
+const SRV={on:false,user:null,last:0,busy:false,turnKey:'',auto:null};const BUILD='9d9c1b60c7dd';const SLOTS=5;
 const LKEY=()=>SAVEKEY+(SRV.user?'_'+SRV.user.username:'');
 async function srvApi(path,opt={}){const r=await fetch(path,{method:opt.method||'GET',credentials:'same-origin',keepalive:!!opt.keepalive,headers:opt.body?{'Content-Type':'application/json'}:{},body:opt.body?JSON.stringify(opt.body):undefined});let j={};try{j=await r.json();}catch(_){}
   if(r.status===401||(r.status===403&&j.mustChange)){location.href=j.mustChange?'/?passwort=1':'/?anmelden=1';throw new Error('abgemeldet');}
@@ -3174,6 +3263,7 @@ function bind(){
     if(drag&&drag.moved)suppress=true;
     setTimeout(()=>{drag=null;suppress=false;wrap.classList.remove('drag');},0);});
   wrap.addEventListener('click',e=>{if(suppress||e.button!==0)return;
+    const ni=neuIconAt(e);if(ni){showNeuPop(ni);return;}
     const bl=!pickedIds().length&&badgeAt(e);if(bl){UI.sel=bl;UI.pick={};UI.placing=null;refresh();return;}
     const h=iconAt(e);
     if(h&&isMovePhase()&&h.o===cur()&&!(UI.sel!==h.loc&&pickedIds().length&&UI.hi.has(h.loc))){selectIcon(h,true);refresh();return;}

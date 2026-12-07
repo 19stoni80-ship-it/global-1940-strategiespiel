@@ -92,10 +92,32 @@ function declareWar(p,q){
   log(`${POWERS[p].n} erklärt ${POWERS[q].n} den Krieg!`,'war');
 }
 
+// --- Neutrale Länder (Regelwerk Global 1940, 2. Edition) ---
+// A = pro-alliiert, X = pro-Achse, S = streng neutral. Nicht genannte neutrale Länder sind streng neutral.
+const NEU_AL={eire:'A',yug:'A',gre:'A',per:'A',nwp:'A',bra:'A',bul:'X',fin:'X',sia:'X'};
+function neuInfo(t){if(!T[t]||T[t].sea||T[t].imp||G.ctrl[t]!=='N')return null;if(!G.neu)G.neu={};return G.neu[t]||(G.neu[t]={al:NEU_AL[t]||'S',hit:false});}
+const oppSide=p=>side(p)==='X'?'A':'X';
+// darf p dieses neutrale Land angreifen? (streng neutral: jeder; pro-Seite: nur die Gegenseite; nur wer im Krieg ist)
+function canAttackNeu(t,p){const n=neuInfo(t);if(!n||p==='N')return false;if(!inAnyWar(p))return false;return n.al==='S'||n.al!==side(p);}
+// befreundetes neutrales Land: p darf in der Nichtkampfbewegung einmarschieren und es übernehmen
+function friendlyNeu(t,p){const n=neuInfo(t);return !!n&&n.al===side(p);}
+function neuWhy(t,p){const n=neuInfo(t);if(!n)return '';if(!inAnyWar(p))return 'Neutrales Land – erst möglich, wenn du im Krieg bist';
+  if(n.al===side(p))return 'Befreundetes neutrales Land – nicht angreifen, nur in der Nichtkampfbewegung übernehmen';return 'Neutrales Land – nur im Kampfzug angreifen';}
+function canActivateNeu(t,p){return friendlyNeu(t,p)&&inAnyWar(p)&&p!=='C';}
+// Angriff auf ein neutrales Land: es schließt sich sofort der Gegenseite an; bei streng neutral auch alle übrigen streng neutralen Länder
+function neuAttacked(t,p){const n=neuInfo(t);if(!n||n.hit&&n.al===oppSide(p))return;const was=n.al,os=oppSide(p),osN=os==='A'?'den Alliierten':'der Achse';
+  n.al=os;n.hit=true;log(`${T[t].name} wird angegriffen und schließt sich ${osN} an`,'war');
+  if(was==='S'){const other=[];for(const id in T){const m=neuInfo(id);if(m&&id!==t&&m.al==='S'){m.al=os;other.push(T[id].name);}}
+    if(other.length)log(`Angriff auf ein streng neutrales Land: ${other.length} weitere neutrale Länder werden pro-${os==='A'?'alliiert':'Achse'} (${other.join(', ')})`,'war');}}
+// befreundetes neutrales Land übernehmen: Kontrolle, Einkommen und seine Armee
+function activateNeu(t,p){const n=neuInfo(t);if(!n)return;const army=G.units.filter(u=>u.loc===t&&u.o==='N');
+  for(const u of army){u.o=p;u.ml=0;u.mvn=1;}G.ctrl[t]=p;delete G.neu[t];
+  log(`${POWERS[p].n} übernimmt ${T[t].name}${army.length?` mit ${army.length} Einheit${army.length>1?'en':''}`:''} (+${T[t].ipc} IPC)`,'cap');}
+
 // --- Hilfsfunktionen Raum ---
 const unitsAt=(loc)=>G.units.filter(u=>u.loc===loc);
-const enemyAt=(loc,p)=>G.units.filter(u=>u.loc===loc&&!u.onT&&atWar(p,u.o));
-function hostileCtrl(t,p){const c=G.ctrl[t];return !T[t].sea&&!T[t].imp&&c!==undefined&&c!==''&&atWar(p,c);}
+const enemyAt=(loc,p)=>G.units.filter(u=>u.loc===loc&&!u.onT&&atWar(p,u.o)&&(u.o!=='N'||canAttackNeu(loc,p)));
+function hostileCtrl(t,p){const c=G.ctrl[t];if(c==='N')return canAttackNeu(t,p);return !T[t].sea&&!T[t].imp&&c!==undefined&&c!==''&&atWar(p,c);}
 function isHostile(t,p){return hostileCtrl(t,p)||enemyAt(t,p).length>0;}
 function blockedFor(t,p){ // Raum gehört einer Macht, mit der p weder verbündet noch im Krieg ist
   if(T[t].imp)return true;
@@ -143,6 +165,11 @@ function reach(u,phase,opts={}){
 }
 function enterable(u,x,phase){
   const p=u.o,k=UT[u.t].k;
+  const nu=neuInfo(x);
+  if(nu){ // neutrale Länder
+    if(k==='land')return phase==='combat'?canAttackNeu(x,p)&&(p!=='C'):phase==='noncombat'&&canActivateNeu(x,p);
+    if(k==='air')return nu.hit||(phase==='combat'&&canAttackNeu(x,p));
+    return false;}
   if(k==='land'){
     if(T[x].sea||T[x].imp)return false;
     if(blockedFor(x,p))return false;
@@ -159,6 +186,7 @@ function enterable(u,x,phase){
 }
 function passable(u,n,phase,opts){ // darf man durch n hindurchziehen?
   const p=u.o,k=UT[u.t].k;
+  { const nu=neuInfo(n);if(nu)return k==='air'&&nu.hit; } // durch Neutrale nicht hindurch, Überfliegen nur nach einem Angriff
   if(k==='land'){
     if(!isHostile(n,p))return true;
     if(phase!=='combat')return false;
@@ -195,6 +223,7 @@ function moveCheck(u,dst,phase,opts={}){
     if(T[dst].sea||!T[u.loc].adj.includes(dst))return {ok:false,why:'Nur in angrenzendes Land entladen'};
     if(blockedFor(dst,p)||T[dst].imp)return {ok:false,why:'Gesperrt'};
     if(p==='C'&&!CHINA_OK(dst))return {ok:false,why:'China darf dort nicht hin'};
+    if(neuInfo(dst)&&!(phase==='combat'?canAttackNeu(dst,p):canActivateNeu(dst,p)))return {ok:false,why:neuWhy(dst,p)};
     const hos=isHostile(dst,p);
     if(phase==='combat'&&!hos)return {ok:false,why:'Im Kampfzug nur Angriff (Landungsoperation)'};
     if(phase==='noncombat'&&hos)return {ok:false,why:'Nicht im Nichtkampfzug'};
@@ -214,7 +243,7 @@ function moveCheck(u,dst,phase,opts={}){
   if(phase==='combat'&&u.t==='aaa')return {ok:false,why:'Flak bewegt sich nur im Nichtkampfzug'};
   if(u.t==='tr'&&u.unloadedTo)return {ok:false,why:'Transporter hat bereits entladen'};
   const r=(opts.R||reach(u,phase,opts)).get(dst);
-  if(!r)return {ok:false,why:'Nicht erreichbar'};
+  if(!r)return {ok:false,why:neuInfo(dst)&&k!=='sea'&&!(phase==='combat'?canAttackNeu(dst,p):canActivateNeu(dst,p))?neuWhy(dst,p):'Nicht erreichbar'};
   if(k==='land'){
     const hos=isHostile(dst,p);
     if(phase==='combat'&&!hos)return {ok:false,why:'Im Kampfzug nur in feindliche Gebiete'};
@@ -267,6 +296,8 @@ function moveUnits(ids,dst,phase){
     if(phase==='combat'&&isLand(u)&&isHostile(dst,p))u.ml=0;
     if(u.t==='tr'){for(const cg of cargoOf(u))cg.loc=dst;}
   }
+  // Einmarsch in ein befreundetes neutrales Land: Übernahme mit Armee (die Einheiten bleiben dort stehen)
+  if(phase==='noncombat'&&canActivateNeu(dst,p)&&us.some(u=>isLand(u)&&u.loc===dst)){for(const u of us)if(u.loc===dst)u.ml=0;activateNeu(dst,p);}
   // Verbündete Flugzeuge auf einem Träger sind im Zug des Trägerbesitzers Fracht und fahren mit,
   // soweit die zurückbleibenden Träger sie nicht mehr tragen können.
   const cvs=checks.map(c=>c[0]).filter(u=>u.t==='cv');
@@ -289,7 +320,7 @@ function capture(t,p,blitz){
   if(o&&o!=="N"&&allied(o,p)&&CAPITAL[o]===t)nc=o;
   const cp=capitalOf(t);
   if(cp&&cp===prev&&!allied(nc,prev)){log(`${POWERS[p].n} erobert die Hauptstadt ${T[t].vcName||T[t].name} und erbeutet ${G.ipc[prev]} IPC!`,'big');G.ipc[p]+=G.ipc[prev];G.ipc[prev]=0;}
-  G.ctrl[t]=nc;G.captured.push(t);
+  if(G.neu)delete G.neu[t];G.ctrl[t]=nc;G.captured.push(t);
   const f=G.fac[t];
   if(f&&f.ic){if(nc===o)f.ic=f.origIc;else if(f.ic==='major')f.ic='minor';f.dmg=Math.min(f.dmg,f.ic==='major'?20:6);}
   if(p==='J'&&(prev==='B'||prev==='A'))G.usFree=true;
@@ -352,7 +383,7 @@ function computeBattles(){
   B.forEach((b,i)=>b.id=i+1);
   return B;
 }
-function endCombatMove(){for(const u of G.units){delete u.org;delete u.orgMl;delete u.blz;}G.battles=computeBattles();G.phase='battle';G.undo=[];if(!G.battles.length)log('Keine Kämpfe in diesem Zug.');}
+function endCombatMove(){for(const u of G.units){delete u.org;delete u.orgMl;delete u.blz;}G.battles=computeBattles();for(const b of G.battles)if(G.ctrl[b.loc]==='N')neuAttacked(b.loc,cur());G.phase='battle';G.undo=[];if(!G.battles.length)log('Keine Kämpfe in diesem Zug.');}
 
 // --- Kampfsystem (rein, auch für KI-Simulation) ---
 const PR_LD={aaa:0,inf:1,mech:2,art:3,bmb:4,arm:5,tac:6,ftr:7};

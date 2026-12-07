@@ -58,7 +58,7 @@ function drawMap(){
   stroke(groups.sea,'#7aa3bd',0.9);stroke(groups.strait,'#8fb6ce',3);stroke(groups.land,'#5f5646',1.1);stroke(groups.coast,'#2f3532',1.7);
   stroke(groups.neu,'#f2ead4',2.2);stroke(groups.neu,'#26221a',2.2,[5,4]);
   ctx.setLineDash([]);
-  updFights();UI.blocks={};
+  updFights();UI.blocks={};UI.neuIcons=[];
   drawLabels(ctx,vx0,vy0,vx1,vy1);
   if(G.phase==='combat')drawAttackPlan(ctx);
   drawFlash(ctx);
@@ -248,7 +248,7 @@ function drawLabels(ctx,vx0,vy0,vx1,vy1){
     // Gebiete am Kartenrand (Naht durch Nordamerika): Beschriftung und Einheiten ganz auf die Karte schieben
     if(c.lx0===undefined)c.lx0=c.lx;{ctx.font=`600 ${fs}px "Barlow Condensed",sans-serif`;const half=Math.max(cols*cw,ctx.measureText(t.name+' 00').width+fs*2.2)/2+4;c.lx=Math.max(half,Math.min(M.W-half,c.lx0));}
     labels.push({c,t,fs,y:y0+nameH/2});
-    if(UI.blocks){ctx.font=`600 ${fs}px "Barlow Condensed",sans-serif`;UI.blocks[c.id]={x:c.lx,y:c.ly,w:Math.max(cols*cw,fs*6),h:blockH,nh:nameH,nw:ctx.measureText(t.name+(t.ipc?` ${t.ipc}`:'')).width};}
+    if(UI.blocks){ctx.font=`600 ${fs}px "Barlow Condensed",sans-serif`;UI.blocks[c.id]={x:c.lx,y:c.ly,w:Math.max(cols*cw,fs*6),h:blockH,nh:nameH,nw:ctx.measureText(t.name+(t.ipc?` ${t.ipc}`:'')).width+(neuInfo(c.id)?fs*2.6:0)};}
     for(let i=0;i<items.length;i++){const it=items[i];if(!it)continue;const r=Math.floor(i/cols),k=i%cols;const rowIt=items.slice(r*cols,r*cols+cols);const inRow=rowIt.filter(Boolean).length;const kk=rowIt.slice(0,k).filter(Boolean).length;
       const x=c.lx-inRow*cw/2+kk*cw+1,y=y0+nameH+r*rh;
       const im=unitImg(it.t,it.o);UI.icons.push({x,y,w:iw,h:ih+nf,loc:c.id,o:it.o,t:it.t,c:it.c});
@@ -269,6 +269,11 @@ function drawLabels(ctx,vx0,vy0,vx1,vy1){
       ctx.font=`600 ${fs}px "Barlow Condensed",sans-serif`;
       ctx.lineWidth=2.6;ctx.strokeStyle='#f5efdcd8';ctx.strokeText(nm,c.lx,y);ctx.fillStyle='#1d1b16';ctx.fillText(nm,c.lx,y);
       const w=ctx.measureText(nm).width;let ix=c.lx-w/2-fs*0.5;
+      const nu=neuInfo(c.id);
+      if(nu){const r=Math.max(fs*0.62,8.5/UI.zoom),bx=c.lx+w/2+r+2/UI.zoom;
+        ctx.beginPath();ctx.arc(bx,y,r,0,Math.PI*2);ctx.fillStyle=NEU_COL[nu.al];ctx.fill();ctx.lineWidth=1.6/UI.zoom;ctx.strokeStyle='#fff';ctx.stroke();
+        ctx.fillStyle='#fff';ctx.font=`italic 800 ${r*1.45}px Georgia,serif`;ctx.fillText('i',bx,y+r*0.05);ctx.font=`600 ${fs}px "Barlow Condensed",sans-serif`;
+        (UI.neuIcons=UI.neuIcons||[]).push({id:c.id,x:bx,y,r:r+3/UI.zoom});}
       if(t.vc){ctx.fillStyle=t.cap?'#8d1a12':'#6a2a1a';ctx.font=`${fs+1}px sans-serif`;ctx.fillText(t.cap?'✪':'★',ix,y);ix-=fs;}
       const f=G.fac[c.id];if(f&&f.ic){ctx.fillStyle=f.dmg?'#b33':'#222';const z=fs*0.55;ctx.fillRect(ix-z/2,y-z/2,z,z);if(f.ic==='major')ctx.fillRect(ix-z/2-2.2,y-z/2+1,1.6,z-1);}
     }else{ctx.font=`italic 500 ${Math.max(7,fs-1.5)}px "Barlow Condensed",sans-serif`;ctx.lineWidth=2;ctx.strokeStyle='#cfe2ee99';ctx.strokeText(t.name,c.lx,y);ctx.fillStyle='#2b5370';ctx.fillText(t.name,c.lx,y);}
@@ -353,6 +358,45 @@ function groups(){
   return Object.values(gs).sort((a,b)=>UNIT_ORDER.indexOf(a.t)-UNIT_ORDER.indexOf(b.t)||a.cargo-b.cargo);
 }
 function pickedIds(){const out=[];for(const g of groups()){const n=UI.pick[g.k]||0;out.push(...g.us.slice(0,n).map(u=>u.id));}return out;}
+// ---------- Neutrale Länder: Infos ----------
+const NEU_COL={A:'#2f62b8',X:'#4a4e4c',S:'#8a7f5f'};
+const NEU_N={A:'Pro-alliiert',X:'Pro-Achse',S:'Streng neutral'};
+function neuHTML(t){const n=neuInfo(t);if(!n)return '';const p=cur(),T0=T[t];
+  const army=G.units.filter(u=>u.loc===t&&u.o==='N');const ag={};for(const u of army)ag[u.t]=(ag[u.t]||0)+1;
+  const armyTxt=army.length?Object.entries(ag).map(([k,v])=>`${v} ${UT[k].n}`).join(', '):'keine Armee';
+  const sideN=x=>x==='A'?'den Alliierten':'der Achse',sideW=x=>x==='A'?'die Alliierten':'die Achse';
+  const nS=Object.keys(T).filter(id=>{const m=neuInfo(id);return m&&id!==t&&m.al==='S';}).length;
+  const li=a=>`<ul class="nlist">${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+  let me;
+  if(canActivateNeu(t,p))me=`<b>Du kannst ${esc(T0.name)} übernehmen:</b> Zieh in der Nichtkampfbewegung eine Landeinheit hinein. Dann gehören dir das Land (+${T0.ipc} IPC je Runde) und seine Armee (${armyTxt}).`;
+  else if(friendlyNeu(t,p))me=p==='C'?'China darf befreundete neutrale Länder nicht betreten.':`Befreundet – aber ${POWERS[p].n} ist noch nicht im Krieg. Übernehmen geht erst, wenn du im Krieg bist.`;
+  else if(canAttackNeu(t,p))me=`<b>Du kannst ${esc(T0.name)} im Kampfzug angreifen.</b> Die Folgen stehen unten.`;
+  else me=`${POWERS[p].n} ist noch nicht im Krieg und kann ${esc(T0.name)} weder angreifen noch übernehmen.`;
+  let h=`<div class="neu" style="--nc:${NEU_COL[n.al]}"><div class="nhead"><span class="ni">i</span><b>${NEU_N[n.al]}</b>${n.hit?' <span class="nhit">nach Angriff nicht mehr neutral</span>':''}</div>
+    <p class="nmeta">${esc(T0.name)} · ${T0.ipc} IPC · Armee: ${armyTxt}</p><p class="nme">${me}</p>`;
+  if(n.hit){
+    h+=`<h5>Lage</h5>`+li([`${esc(T0.name)} wurde angegriffen und gehört jetzt zu ${sideN(n.al)} – aber noch keiner Macht. Niemand bekommt das Einkommen.`,
+      `Die verbliebenen Einheiten (${armyTxt}) bleiben stehen und bewegen sich nie.`,
+      `Eine Macht ${n.al==='A'?'der Alliierten':'der Achse'}, die im Krieg ist, übernimmt das Land samt Einheiten, sobald sie in der Nichtkampfbewegung eine Landeinheit hineinzieht.`,
+      `${sideW(oppSideOf(n.al))[0].toUpperCase()+sideW(oppSideOf(n.al)).slice(1)} ${n.al==='A'?'kann':'kann'} erneut angreifen – ohne weitere Folgen.`,`Flugzeuge dürfen das Land jetzt überfliegen.`]);
+  }else{
+    if(n.al!=='S')h+=`<h5>Für ${sideW(n.al)} (befreundet)</h5>`+li(['Dürfen es nicht angreifen, nicht durchziehen und nicht überfliegen.',
+      `Übernahme: In der Nichtkampfbewegung eine Landeinheit hineinziehen (nur Mächte im Krieg, China nie). Land (+${T0.ipc} IPC) und Armee (${armyTxt}) gehören dann dieser Macht, die Einheiten ziehen ab ihrer nächsten Runde.`]);
+    const att=n.al==='S'?'jede Macht im Krieg':sideW(oppSideOf(n.al));
+    h+=`<h5>Angriff durch ${att}</h5>`+li([
+      n.al==='S'?`<b>Sofort:</b> ${esc(T0.name)} schließt sich der Gegenseite des Angreifers an. <b>Außerdem werden alle ${nS} anderen streng neutralen Länder pro-Gegenseite</b> – die Gegner des Angreifers können sie dann kampflos samt Armee übernehmen.`
+                 :`<b>Sofort:</b> ${esc(T0.name)} schließt sich ${sideN(n.al)} an. Andere neutrale Länder sind nicht betroffen.`,
+      `<b>Gelingt der Angriff</b> (mindestens eine Landeinheit überlebt): Das Land gehört dem Angreifer und bringt ihm +${T0.ipc} IPC je Runde. Es wird nie wieder neutral.`,
+      `<b>Scheitert der Angriff:</b> Die überlebenden Einheiten bleiben stehen und bewegen sich nie. Das Land gehört dann zur Gegenseite des Angreifers, aber keiner Macht. Eine Macht dieser Seite kann es mit einer Landeinheit kampflos samt Überlebenden übernehmen. Danach darf jeder das Land überfliegen.`,
+      `Nur mit Flugzeugen anzugreifen erobert das Land nicht – die Folgen treten trotzdem ein.`]);
+    h+=`<p class="nfoot">Flugzeuge dürfen neutrale Länder nicht überfliegen. Krieg erklären muss man ihnen nicht – sie werden einfach angegriffen.</p>`;}
+  return h+'</div>';}
+function oppSideOf(al){return al==='A'?'X':'A';}
+function neuIconAt(e){if(!UI.neuIcons)return null;const [x,y]=mapXY(e);for(const b of UI.neuIcons)if(Math.hypot(x-b.x,y-b.y)<=b.r)return b;return null;}
+function showNeuPop(b){const pop=$('infopop');pop.dataset.k='neu'+b.id;pop.innerHTML=`<div class="npop"><b style="font-size:18px">${esc(T[b.id].name)}</b><button class="nclose" aria-label="Schließen" data-nclose>✕</button></div>`+neuHTML(b.id);
+  pop.classList.add('wide');const wr=$('mapwrap').getBoundingClientRect(),sx=wr.left+b.x*UI.zoom-$('mapwrap').scrollLeft,sy=wr.top+b.y*UI.zoom-$('mapwrap').scrollTop;
+  pop.style.display='block';const W=Math.min(380,innerWidth-12);pop.style.width=W+'px';pop.style.left=Math.max(6,Math.min(innerWidth-W-6,sx-W/2))+'px';
+  const ph=pop.offsetHeight;pop.style.top=Math.max(6,Math.min(innerHeight-ph-6,sy+14))+'px';}
 function selHTML(h){
   if(!UI.sel)return `<div class="sec"><h3>Lage</h3><p class="hint">Klicke ein Gebiet oder eine Seezone an. Mausrad zoomt, rechte Maustaste gedrückt halten verschiebt die Karte. Einheitenbild anklicken wählt sie aus, mit gedrückter linker Taste auf ein Ziel ziehen bewegt sie.</p>${legendHTML()}</div>`;
   const t=T[UI.sel],p=cur();let s=`<div class="sec"><h3>${esc(t.name)} ${!t.sea&&G.ctrl[UI.sel]?chip(G.ctrl[UI.sel]):''}</h3>`;
@@ -363,6 +407,7 @@ function selHTML(h){
     if(t.island)info.push('Insel');}
   else{if(t.conv)info.push('Konvoi-Zone');const cn=T._canals.filter(c=>c.a===UI.sel||c.b===UI.sel);for(const c of cn)info.push(`${c.n} (${c.need.map(n=>T[n].name).join(', ')})`);}
   s+=`<p class="hint">${info.map(esc).join(' · ')}</p>`;
+  if(neuInfo(UI.sel))s+=neuHTML(UI.sel);
   const isFight=h&&G.phase==='combat'&&UI.fights&&UI.fights[UI.sel];
   if(isFight)s+=fightHTML(UI.sel,UI.fights[UI.sel].kind);
   const all=G.units.filter(u=>u.loc===UI.sel);
@@ -483,7 +528,8 @@ function infoHTML(t,o){const u=UT[t],f=FAC[t];const mn=u?modelName(t,o):null;
 function showInfo(btn){const pop=$('infopop');pop.innerHTML=infoHTML(btn.dataset.info,btn.dataset.o||cur());pop.style.display='block';
   const r=btn.getBoundingClientRect();const w=280;let x=Math.min(window.innerWidth-w-8,Math.max(8,r.left-w/2));let y=r.bottom+6;if(y+230>window.innerHeight)y=Math.max(8,r.top-236);pop.style.left=x+'px';pop.style.top=y+'px';}
 document.addEventListener('click',e=>{const q=e.target.closest('.qbtn');if(q){e.stopPropagation();e.preventDefault();const pop=$('infopop');if(pop.style.display==='block'&&pop.dataset.k===q.dataset.info+q.dataset.o){pop.style.display='none';pop.dataset.k='';return;}pop.dataset.k=q.dataset.info+q.dataset.o;showInfo(q);return;}
-  if(!e.target.closest('#infopop'))$('infopop').style.display='none';},true);
+  if(e.target.closest('[data-nclose]')){$('infopop').style.display='none';return;}
+  if(!e.target.closest('#infopop')){$('infopop').style.display='none';$('infopop').classList.remove('wide');$('infopop').style.width='';}},true);
 // ---------- Kauf-Fenster ----------
 function openBuy(){UI.buyKey=G.round+'-'+G.turn;$('mBuy').classList.add('on');renderBuy();}
 function closeBuy(){$('mBuy').classList.remove('on');refresh();save();}
@@ -921,6 +967,7 @@ function bind(){
     if(drag&&drag.moved)suppress=true;
     setTimeout(()=>{drag=null;suppress=false;wrap.classList.remove('drag');},0);});
   wrap.addEventListener('click',e=>{if(suppress||e.button!==0)return;
+    const ni=neuIconAt(e);if(ni){showNeuPop(ni);return;}
     const bl=!pickedIds().length&&badgeAt(e);if(bl){UI.sel=bl;UI.pick={};UI.placing=null;refresh();return;}
     const h=iconAt(e);
     if(h&&isMovePhase()&&h.o===cur()&&!(UI.sel!==h.loc&&pickedIds().length&&UI.hi.has(h.loc))){selectIcon(h,true);refresh();return;}
