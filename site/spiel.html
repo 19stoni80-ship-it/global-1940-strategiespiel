@@ -2835,6 +2835,28 @@ function unitLayout(c,n,iw0,nameH){c._lay=c._lay||{};const key=n+'|'+iw0.toFixed
         if(!ok)break;if(rows.length===est||pass===2){res={iw,ih,nf,cw,rh,y0,rows};break;}est=rows.length;}
       if(res)break;}}
   return c._lay[key]=res;}
+// Position des Marinebasis-Ankers: im angrenzenden Meer, nahe der Küste beim Gebietsnamen (einmal berechnet)
+function nbAnchorPos(c){if(c._nb!==undefined)return c._nb;const seas=new Set(T[c.id].adj.filter(n=>T[n].sea&&!T[n].imp&&!T[n].lake).map(n=>M.idx[n]));
+  const x0=Math.round(c.lx0!==undefined?c.lx0:c.lx),y0=Math.round(c.ly),W=M.W,H=M.H;let best=null,bd=1e18;
+  for(let dy=-140;dy<=140;dy+=2)for(let dx=-140;dx<=140;dx+=2){const x=x0+dx,y=y0+dy;if(x<0||x>=W||y<0||y>=H)continue;const o=M.own[y*W+x];if(!seas.has(o))continue;const d=dx*dx+dy*dy;if(d<bd){bd=d;best={x,y,o};}}
+  if(!best)return c._nb=null;
+  // etwas weiter hinaus ins Wasser, solange es dieselbe Seezone bleibt
+  const d=Math.sqrt(bd)||1,ux=(best.x-x0)/d,uy=(best.y-y0)/d;let px=best.x,py=best.y;
+  for(let k=1;k<=10;k++){const x=Math.round(best.x+ux*k),y=Math.round(best.y+uy*k);if(x<0||x>=W||y<0||y>=H||M.own[y*W+x]!==best.o)break;px=x;py=y;}
+  return c._nb={x:px,y:py};}
+// Symbol für Luftwaffenbasis (Flugzeug) und Marinebasis (Anker); rot = beschädigt, durchgestrichen = außer Betrieb, blass = gerade erobert
+function baseIcon(ctx,k,x,y,sz,dmg,locked,bg){ctx.save();ctx.globalAlpha=locked?0.45:1;const col=dmg>=1?'#b3261e':'#1d1b16';const r=sz/2;
+  if(bg){ctx.beginPath();ctx.arc(x,y,r*1.15,0,Math.PI*2);ctx.fillStyle=bg;ctx.fill();ctx.lineWidth=Math.max(1,sz*0.1);ctx.strokeStyle=dmg>=1?'#ffb3a8':'#f5efdc';ctx.stroke();}
+  const fg=bg?(dmg>=1?'#ffd0c8':'#fff'):col;ctx.strokeStyle=fg;ctx.fillStyle=fg;ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=Math.max(1,sz*0.12);
+  if(k==='ab'){ctx.beginPath();ctx.moveTo(x,y-r);ctx.lineTo(x,y+r*0.85);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x-r,y+r*0.05);ctx.lineTo(x,y-r*0.35);ctx.lineTo(x+r,y+r*0.05);ctx.lineTo(x,y-r*0.05);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(x-r*0.42,y+r*0.9);ctx.lineTo(x,y+r*0.62);ctx.lineTo(x+r*0.42,y+r*0.9);ctx.stroke();}
+  else{const a=r*0.72;ctx.beginPath();ctx.arc(x,y-a*0.78,a*0.2,0,Math.PI*2);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x,y-a*0.58);ctx.lineTo(x,y+a);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x-a*0.45,y-a*0.25);ctx.lineTo(x+a*0.45,y-a*0.25);ctx.stroke();
+    ctx.beginPath();ctx.arc(x,y+a*0.15,a*0.85,Math.PI*0.15,Math.PI*0.85);ctx.stroke();}
+  if(dmg>=3){ctx.globalAlpha=1;ctx.strokeStyle='#b3261e';ctx.lineWidth=Math.max(1.4,sz*0.16);ctx.beginPath();ctx.moveTo(x-r*1.1,y+r*1.1);ctx.lineTo(x+r*1.1,y-r*1.1);ctx.stroke();}
+  ctx.restore();}
 function drawLabels(ctx,vx0,vy0,vx1,vy1){
   ctx.lineJoin='round';
   const byLoc={};for(const u of G.units)(byLoc[u.loc]=byLoc[u.loc]||[]).push(u);
@@ -2887,7 +2909,10 @@ function drawLabels(ctx,vx0,vy0,vx1,vy1){
         ctx.fillStyle='#fff';ctx.font=`italic 800 ${r*1.45}px Georgia,serif`;ctx.fillText('i',bx,y+r*0.05);ctx.font=`600 ${fs}px "Barlow Condensed",sans-serif`;
         (UI.neuIcons=UI.neuIcons||[]).push({id:c.id,x:bx,y,r:r+3/UI.zoom});}
       if(t.vc){ctx.fillStyle=t.cap?'#8d1a12':'#6a2a1a';ctx.font=`${fs+1}px sans-serif`;ctx.fillText(t.cap?'✪':'★',ix,y);ix-=fs;}
-      const f=G.fac[c.id];if(f&&f.ic){ctx.fillStyle=f.dmg?'#b33':'#222';const z=fs*0.55;ctx.fillRect(ix-z/2,y-z/2,z,z);if(f.ic==='major')ctx.fillRect(ix-z/2-2.2,y-z/2+1,1.6,z-1);}
+      const f=G.fac[c.id];if(f&&f.ic){ctx.fillStyle=f.dmg?'#b33':'#222';const z=fs*0.55;ctx.fillRect(ix-z/2,y-z/2,z,z);if(f.ic==='major')ctx.fillRect(ix-z/2-2.2,y-z/2+1,1.6,z-1);ix-=fs*0.95;}
+      // Luftwaffenbasis: Flugzeug links neben dem Namen; Marinebasis: Anker im Wasser vor der Küste
+      if(f&&f.ab){baseIcon(ctx,'ab',ix,y,fs*0.95,f.abDmg||0,G.baseLock&&G.baseLock[c.id],null);ix-=fs*1.05;}
+      if(f&&f.nb){const pt=nbAnchorPos(c);if(pt)baseIcon(ctx,'nb',pt.x,pt.y,Math.max(9,fs*0.95),f.nbDmg||0,G.baseLock&&G.baseLock[c.id],POWERS[G.ctrl[c.id]]?POWERS[G.ctrl[c.id]].col:'#555');}
     }else{ctx.font=`italic 500 ${Math.max(7,fs-1.5)}px "Barlow Condensed",sans-serif`;ctx.lineWidth=2;ctx.strokeStyle='#cfe2ee99';ctx.strokeText(t.name,c.lx,y);ctx.fillStyle='#2b5370';ctx.fillText(t.name,c.lx,y);}
   }
 }
@@ -3067,7 +3092,7 @@ function fightHTML(loc,kind){const p=cur();const o=battleOdds(loc,kind);const co
   s+=`<div class="flbl fd">Verteidiger</div><div class="fgrp def">${Object.entries(dg).sort((a,b)=>UNIT_ORDER.indexOf(a[0].split('|')[1])-UNIT_ORDER.indexOf(b[0].split('|')[1])).map(([k,n])=>{const [o,t]=k.split('|');return `<div class="frow"><span class="fimg">${unitSVG(t,o,44)}</span><span class="fn">${esc(UT[t].n)} <span class="stat">${esc(POWERS[o].n)}</span></span><b>× ${n}</b></div>`;}).join('')}</div>`;
   if(mine.some(canReturn))s+=`<div class="btns"><button class="warn" data-act="retbattle" data-t="${loc}">Angriff abbrechen</button></div>`;
   return s+`</div>`;}
-function legendHTML(){return `<p class="hint">✪ Hauptstadt · ★ Siegesstadt · ■ Industriekomplex (▌■ groß) · Einheitenbilder mit Anzahl darunter (* = an Bord eines Transporters) · gestrichelte Grenze: neutrales Land</p>`;}
+function legendHTML(){return `<p class="hint">✪ Hauptstadt · ★ Siegesstadt · ■ Industriekomplex (▌■ groß) · ✈ Luftwaffenbasis · ⚓ Marinebasis (im Wasser vor der Küste; rot = beschädigt, durchgestrichen = außer Betrieb, blass = gerade erobert) · Einheitenbilder mit Anzahl darunter (* = an Bord eines Transporters) · gestrichelte Grenze: neutrales Land</p>`;}
 function computeHi(){
   UI.hi=new Set();
   if(UI.placing){for(const t of placeTargets(cur(),UI.placing))UI.hi.add(t);return;}
@@ -3445,7 +3470,7 @@ function renderSetup(){const pl=UI.setupPl;if(!pl)return;
   const hum=ORDER.filter(p=>pl[p]==='human').map(p=>POWERS[p].n);
   if($('suSum'))$('suSum').textContent=!hum.length?'Alle Mächte spielt der Computer – du schaust zu.':hum.length===ORDER.length?'Du führst alle neun Mächte. Mehrere Menschen ziehen abwechselnd am selben Gerät.':'Du führst: '+hum.join(', ')+'. Den Rest übernimmt der Computer.';}
 // ---------- Spielserver: Anmeldung, Spielstände (5 Plätze + Autosave), Versionsprüfung ----------
-const SRV={on:false,user:null,last:0,busy:false,turnKey:'',auto:null};const BUILD='1b2d8d5802de';const SLOTS=5;
+const SRV={on:false,user:null,last:0,busy:false,turnKey:'',auto:null};const BUILD='fa378ffbd3f0';const SLOTS=5;
 const LKEY=()=>SAVEKEY+(SRV.user?'_'+SRV.user.username:'');
 async function srvApi(path,opt={}){const r=await fetch(path,{method:opt.method||'GET',credentials:'same-origin',keepalive:!!opt.keepalive,headers:opt.body?{'Content-Type':'application/json'}:{},body:opt.body?JSON.stringify(opt.body):undefined});let j={};try{j=await r.json();}catch(_){}
   if(r.status===401||(r.status===403&&j.mustChange)){location.href=j.mustChange?'/?passwort=1':'/?anmelden=1';throw new Error('abgemeldet');}
