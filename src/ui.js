@@ -537,14 +537,16 @@ function selHTML(h){
   }
   return s+`</div>`;
 }
+function retKey(u){return u.amph?'L:'+u.amph:(u.org!==undefined&&u.org!==u.loc)?u.org:'_';}
 function fightHTML(loc,kind){const p=cur();const o=battleOdds(loc,kind);const col=oddsCol(o);
   const mine=G.units.filter(u=>u.loc===loc&&u.o===p&&!u.onT);const def=enemyAt(loc,p);
-  const grp={};for(const u of mine){const k=(u.org!==undefined&&u.org!==u.loc)?u.org:'_';(grp[k]=grp[k]||[]).push(u);}
+  const grp={};for(const u of mine){const k=retKey(u);(grp[k]=grp[k]||[]).push(u);}
   let s=`<div class="fight"><div class="fhead"><span>${{land:'Angriff',sea:'Seeschlacht',sbr:'Bombenangriff'}[kind]}</span><b>${esc(T[loc].name)}</b></div>`;
   if(kind!=='sbr')s+=`<div class="fodds"><div><span>Siegchance</span><b style="color:${col}">${o==null?'–':Math.round(o*100)+' %'}</b></div><span class="fbar"><i style="width:${o==null?0:Math.round(o*100)}%;background:${col}"></i></span><div><span class="fa">${mine.length} Angreifer</span><span class="fd">${def.length} Verteidiger</span></div></div>`;
   s+=`<div class="flbl fa">Deine Angreifer</div>`;
   for(const [k,us] of Object.entries(grp)){const back=us.filter(canReturn).length;
-    s+=`<div class="fgrp"><div class="fgh"><span>${k==='_'?'schon vor Ort':'aus <b>'+esc(T[k].name)+'</b>'} · ${us.length}</span>${k!=='_'&&back?`<button class="fx" data-act="retgrp" data-t="${k}">↩ alle zurück</button>`:''}</div>`;
+    const isL=k.startsWith('L:'),kn=isL?k.slice(2):k;
+    s+=`<div class="fgrp"><div class="fgh"><span>${k==='_'?'schon vor Ort':isL?'Landung von <b>'+esc(T[kn].name)+'</b>':'aus <b>'+esc(T[kn].name)+'</b>'} · ${us.length}</span>${k!=='_'&&back?`<button class="fx" data-act="retgrp" data-t="${k}">${isL?'↩ Landung abbrechen':'↩ alle zurück'}</button>`:''}</div>`;
     const bt={};for(const u of us)(bt[u.t]=bt[u.t]||[]).push(u);
     for(const t of UNIT_ORDER.filter(t=>bt[t])){const n=bt[t].length,r=bt[t].filter(canReturn).length;
       s+=`<div class="frow"><span class="fimg">${unitSVG(t,p,44)}</span><span class="fn">${esc(UT[t].n)}</span><b>× ${n}</b>${k==='_'?'':r?`<button class="fx" data-act="ret1" data-t="${k}|${t}" aria-label="eine ${esc(UT[t].n)} zurück">−1</button><button class="fx" data-act="retall" data-t="${k}|${t}">alle</button>`:'<span class="stat" title="Geladene oder gelandete Einheiten nur über „Rückgängig“">Rückgängig</span>'}</div>`;}
@@ -1061,7 +1063,7 @@ function bind(){
   $('nextbar').addEventListener('click',e=>{const b=e.target.closest('[data-nb]');if(!b||!isHuman())return;const a=b.dataset.nb;if(a==='next')nextUnit(1);if(a==='prev')nextUnit(-1);if(a==='stay')stayHere();});
   $('selbox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!isHuman())return;const a=b.dataset.act,t=b.dataset.t;const gs=groups();const g=gs.find(x=>x.k===t);
     if(a&&a.startsWith('ret')){const loc=UI.sel,p=cur();let us=G.units.filter(u=>u.loc===loc&&u.o===p&&canReturn(u));
-      if(a==='retgrp')us=us.filter(u=>u.org===t);else if(a==='ret1'||a==='retall'){const [o,ty]=t.split('|');us=us.filter(u=>u.org===o&&u.t===ty);if(a==='ret1')us=us.slice(0,1);}
+      if(a==='retgrp')us=us.filter(u=>retKey(u)===t);else if(a==='ret1'||a==='retall'){const i=t.lastIndexOf('|'),o=t.slice(0,i),ty=t.slice(i+1);us=us.filter(u=>retKey(u)===o&&u.t===ty);if(a==='ret1')us=us.slice(0,1);}
       const n=returnUnits(us.map(u=>u.id));if(n){const back=[...new Set(us.map(u=>T[u.loc].name))];toast(`${n} Einheit${n===1?'':'en'} zurück nach ${back.join(', ')}`);}
       UI.pick={};refresh();scheduleDraw();save();return;}
     if(a==='pk+'&&g)UI.pick[t]=Math.min(g.us.length,(UI.pick[t]||0)+1);

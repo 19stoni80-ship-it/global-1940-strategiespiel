@@ -339,7 +339,7 @@ function moveUnits(ids,dst,phase){
       u.from=u.loc;u.loc=dst;u.onT=tr.id;continue;}
     if(c.unload){const tr=G.units.find(x=>x.id===u.onT);u.from=u.loc;
       if(phase==='combat'){u.amph=u.loc;u.viaT=u.onT;}
-      u.onT=null;u.loc=dst;u.ml=0;if(tr){if(tr.o===p){tr.unloadedTo=dst;tr.ml=0;}else tr.unlBy={p,dst};}continue;}
+      u.preUnlMl=u.ml;u.onT=null;u.loc=dst;u.ml=0;if(tr){if(tr.o===p){if(tr.preUnlMl==null)tr.preUnlMl=tr.ml;tr.unloadedTo=dst;tr.ml=0;}else tr.unlBy={p,dst};}continue;}
     if(c.para){u.paraFrom=u.loc;u.from=u.loc;u.para=true;u.loc=dst;u.ml=0;continue;}
     // Blitz-Eroberungen unterwegs
     if(isLand(u)&&phase==='combat'){for(const n of c.path.slice(0,-1)){if(hostileCtrl(n,p)&&enemyAt(n,p).length===0){capture(n,p,true);u.blz=1;}}}
@@ -402,7 +402,7 @@ function startTurn(){
   for(const u of G.units)if(u.unlBy)delete u.unlBy;
   if(G.baseLock)for(const t in G.baseLock)if(G.baseLock[t]===p||!allied(G.ctrl[t],G.baseLock[t]))delete G.baseLock[t];
   for(const u of G.units){if(u.o!==p)continue;
-    u.ml=UT[u.t].m;delete u.cm;delete u.rideCv;delete u.org;delete u.orgMl;delete u.blz;delete u.mvn;delete u.from;delete u.amph;delete u.viaT;delete u.cmb;delete u.unloadedTo;delete u.bombarded;
+    u.ml=UT[u.t].m;delete u.cm;delete u.rideCv;delete u.org;delete u.orgMl;delete u.blz;delete u.mvn;delete u.from;delete u.amph;delete u.viaT;delete u.cmb;delete u.unloadedTo;delete u.bombarded;delete u.preUnlMl;
     if(isAir(u)&&!T[u.loc].sea&&G.fac[u.loc]&&abOk(u.loc)&&allied(G.ctrl[u.loc],p))u.ml++;
     if(isAir(u)&&hasTech(p,'lra'))u.ml++;
     delete u.para;delete u.paraFrom;
@@ -466,9 +466,25 @@ function planBattles(p=cur()){const B=[];const locs=new Set(G.units.filter(u=>u.
       B.push({loc:l,kind:sbrCandidate(l,p,mine)?'sbr':'land'});}}
   return B;}
 // Einzelne Einheiten aus der Kampfbewegung zurücknehmen
-function canReturn(u){return G.phase==='combat'&&u.o===cur()&&u.org!==undefined&&u.org!==u.loc&&!u.onT&&!u.amph&&!u.blz&&!(u.t==='tr'&&(cargoOf(u).length||u.unloadedTo));}
+// Zurücknehmen im Kampfzug: auch geplante Landungen (Truppen steigen wieder ein, der Transporter fährt mit seiner Fracht zurück)
+function canReturn(u){if(G.phase!=='combat'||u.o!==cur())return false;
+  if(u.amph)return !!G.units.find(x=>x.id===u.viaT);
+  if(u.onT)return u.org!==undefined&&u.org!==u.loc&&!T[u.org].sea;
+  if(u.t==='tr'&&u.unloadedTo)return false;
+  return u.org!==undefined&&u.org!==u.loc&&!u.blz;}
+function backHome(u){u.loc=u.org;u.ml=u.orgMl;delete u.org;delete u.orgMl;delete u.from;delete u.cm;delete u.para;delete u.paraFrom;}
 function returnUnits(ids){const us=ids.map(i=>G.units.find(u=>u.id===i)).filter(u=>u&&canReturn(u));if(!us.length)return 0;pushUndo();
-  for(const u of us){u.loc=u.org;u.ml=u.orgMl;delete u.org;delete u.orgMl;delete u.from;}return us.length;}
+  const trs=new Set();
+  for(const u of us){
+    if(u.amph){const tr=G.units.find(x=>x.id===u.viaT);u.loc=u.amph;u.onT=tr.id;u.ml=u.preUnlMl!=null?u.preUnlMl:0;delete u.preUnlMl;delete u.amph;delete u.viaT;delete u.from;trs.add(tr);continue;}
+    if(u.onT){u.onT=null;backHome(u);continue;}
+    if(u.t==='tr')for(const c of cargoOf(u))c.loc=u.org;
+    backHome(u);}
+  // Transporter ohne weitere Landung: wieder fahrbereit, und wenn er in diesem Zug gefahren ist, mit der Fracht zurück
+  for(const tr of trs){if(G.units.some(x=>x.amph&&x.viaT===tr.id))continue;delete tr.unloadedTo;if(tr.preUnlMl!=null){tr.ml=tr.preUnlMl;delete tr.preUnlMl;}
+    if(tr.org!==undefined&&tr.org!==tr.loc){for(const c of cargoOf(tr))c.loc=tr.org;backHome(tr);}
+    for(const c of cargoOf(tr))if(c.org!==undefined&&!T[c.org].sea&&T[tr.loc].adj.includes(c.org)){c.onT=null;backHome(c);}}
+  return us.length;}
 function computeBattles(){
   const p=cur();const B=[];const locs=new Set(G.units.filter(u=>u.o===p&&!u.onT).map(u=>u.loc));
   for(const l of locs){
