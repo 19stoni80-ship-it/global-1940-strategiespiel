@@ -1011,7 +1011,7 @@ function moveUnits(ids,dst,phase){
     for(const u of order){let ok=false;for(const c of sim){if(c.length<2&&!(c.length===1&&c[0]!=='inf'&&u.t!=='inf')){c.push(u.t);ok=true;break;}}
       if(!ok)return {ok:false,why:'Zu wenig Transportkapazität'};}}
   pushUndo();
-  const p=cur();
+  const p=cur(),start=new Map(us.map(u=>[u.id,u.loc]));
   for(const [u,c] of checks){
     if(phase==='combat'){u.cm=1;if(u.org===undefined){u.org=u.loc;u.orgMl=u.ml;}}
     if(phase==='noncombat')u.mvn=1;
@@ -1027,6 +1027,14 @@ function moveUnits(ids,dst,phase){
     if(phase==='combat'&&isLand(u)&&isHostile(dst,p))u.ml=0;
     if(u.t==='tr'){for(const cg of cargoOf(u))cg.loc=dst;}
   }
+  // Verbündete Flugzeuge auf einem Träger sind im Zug des Trägerbesitzers Fracht und fahren mit,
+  // soweit die zurückbleibenden Träger sie nicht mehr tragen können.
+  const cvs=checks.map(c=>c[0]).filter(u=>u.t==='cv');
+  for(const z of [...new Set(cvs.map(u=>start.get(u.id)))]){if(!z||!T[z]||!T[z].sea||z===dst)continue;
+    const guests=G.units.filter(a=>a.loc===z&&a.o!==p&&allied(a.o,p)&&(a.t==='ftr'||a.t==='tac'));if(!guests.length)continue;
+    const stay=G.units.filter(c=>c.loc===z&&c.t==='cv'&&allied(c.o,guests[0].o)).length;
+    let extra=guests.length-2*stay,room=2*cvs.filter(c=>start.get(c.id)===z).length;
+    for(const a of guests){if(extra<=0||room<=0)break;a.from=a.loc;a.loc=dst;a.rideCv=1;extra--;room--;}}
   return {ok:true};
 }
 
@@ -1054,7 +1062,7 @@ function startTurn(){
   const p=cur();
   G.phase='purchase';G.buy={};G.facBuy=[];G.toPlace={};G.facPlace=[];G.battles=[];G.captured=[];G.placed={};G.undo=[];G.chinaPlaced={};
   for(const u of G.units){if(u.o!==p)continue;
-    u.ml=UT[u.t].m;delete u.cm;delete u.org;delete u.orgMl;delete u.blz;delete u.mvn;delete u.from;delete u.amph;delete u.viaT;delete u.cmb;delete u.unloadedTo;delete u.bombarded;
+    u.ml=UT[u.t].m;delete u.cm;delete u.rideCv;delete u.org;delete u.orgMl;delete u.blz;delete u.mvn;delete u.from;delete u.amph;delete u.viaT;delete u.cmb;delete u.unloadedTo;delete u.bombarded;
     if(isAir(u)&&!T[u.loc].sea&&G.fac[u.loc]&&G.fac[u.loc].ab&&allied(G.ctrl[u.loc],p))u.ml++;
     if(isSeaU(u)&&T[u.loc].adj.some(n=>!T[n].sea&&G.fac[n]&&G.fac[n].nb&&allied(G.ctrl[n],p))){u.ml++;if(UT[u.t].hp&&u.dmg){u.dmg=0;log(`${UT[u.t].n} in ${T[u.loc].name} repariert`);}}
   }
@@ -1341,14 +1349,14 @@ function placeTargets(p,type){
       if(type==='icM'&&!f.ic&&t.orig===p&&t.ipc>=3&&!t.island)out.push(id);
       if(type==='icu'&&f.ic==='minor'&&t.orig===p&&t.ipc>=3)out.push(id);
       if(type==='ab'&&!f.ab)out.push(id);
-      if(type==='nb'&&!f.nb&&t.adj.some(n=>T[n].sea))out.push(id);}
+      if(type==='nb'&&!f.nb&&t.adj.some(n=>T[n].sea&&!T[n].imp))out.push(id);}
     return out;
   }
   if(p==='C'){for(const id in T)if(!T[id].sea&&G.ctrl[id]==='C'&&T[id].orig==='C'&&(G.chinaPlaced[id]||0)<3)out.push(id);return out;}
   const k=UT[type].k;
   for(const id in T){const t=T[id];
     if(k!=='sea'){if(!t.sea&&prodCap(id,p)>0)out.push(id);}
-    else if(t.sea&&!enemyAt(id,p).length&&t.adj.some(n=>!T[n].sea&&prodCap(n,p)>0))out.push(id);}
+    else if(t.sea&&!t.imp&&!enemyAt(id,p).length&&t.adj.some(n=>!T[n].sea&&prodCap(n,p)>0))out.push(id);}
   return out;
 }
 function place(type,loc){
@@ -2632,6 +2640,9 @@ async function runAI(){
   UI.busy=true;
   try{
     while(!G.winnerPause){
+      // Alle menschlichen Mächte ausgeschieden: anhalten und fragen, statt endlos weiterzuspielen
+      if(!G.winner&&ORDER.some(q=>G.players[q]==='human')&&!ORDER.some(q=>G.players[q]==='human'&&alivePower(q))&&!(G.watchTo>=G.round)){
+        showMenu('out');break;}
       const p=cur();
       if(!alivePower(p)){log(`${POWERS[p].n} ist ausgeschieden`);nextTurn();continue;}
       if(G.players[p]!=='ai')break;
@@ -2815,6 +2826,8 @@ async function aiBattlesHuman(){
 function showMenu(mode){
   const m=$('menubox');$('mMenu').classList.add('on');
   if(mode==='win'){m.innerHTML=`<h2>${G.winner==='X'?'Sieg der Achsenmächte':'Sieg der Alliierten'}</h2><p>${G.winner==='X'?'Die Achse hält genug Siegesstädte und eine eigene Hauptstadt.':'Berlin, Rom und Tokio sind in alliierter Hand.'} Nach ${G.round} Runden.</p><div class="btns"><button class="pri" data-mact="cont">Weiterspielen</button><button data-mact="setup">Neues Spiel</button></div>`;return;}
+  if(mode==='out'){const hs=ORDER.filter(q=>G.players[q]==='human').map(q=>POWERS[q].n).join(', ');
+    m.innerHTML=`<h2>Ausgeschieden</h2><p>${esc(hs)} ${hs.includes(',')?'sind':'ist'} vernichtet – du hast keine Einheiten und keine Gebiete mehr. Die anderen Mächte würden ohne dich weiterkämpfen.</p><p class="stat">Runde ${G.round}. Das Spiel endet erst, wenn eine Seite gewinnt – das kann lange dauern.</p><div class="btns"><button class="pri" data-mact="setup">Neues Spiel</button><button data-mact="watch" data-n="1">Eine Runde zuschauen</button><button data-mact="watch" data-n="5">Fünf Runden zuschauen</button></div>`;return;}
   if(mode==='setup'){
     const has=hasLocal()||!!SRV.auto;
     if(!UI.setupPl)setPreset(mode2preset);
@@ -2851,7 +2864,7 @@ function renderSetup(){const pl=UI.setupPl;if(!pl)return;
   const hum=ORDER.filter(p=>pl[p]==='human').map(p=>POWERS[p].n);
   if($('suSum'))$('suSum').textContent=!hum.length?'Alle Mächte spielt der Computer – du schaust zu.':hum.length===ORDER.length?'Du führst alle neun Mächte. Mehrere Menschen ziehen abwechselnd am selben Gerät.':'Du führst: '+hum.join(', ')+'. Den Rest übernimmt der Computer.';}
 // ---------- Spielserver: Anmeldung, Spielstände (5 Plätze + Autosave), Versionsprüfung ----------
-const SRV={on:false,user:null,last:0,busy:false,turnKey:'',auto:null};const BUILD='545ef1c79694';const SLOTS=5;
+const SRV={on:false,user:null,last:0,busy:false,turnKey:'',auto:null};const BUILD='4e11e9c55270';const SLOTS=5;
 const LKEY=()=>SAVEKEY+(SRV.user?'_'+SRV.user.username:'');
 async function srvApi(path,opt={}){const r=await fetch(path,{method:opt.method||'GET',credentials:'same-origin',keepalive:!!opt.keepalive,headers:opt.body?{'Content-Type':'application/json'}:{},body:opt.body?JSON.stringify(opt.body):undefined});let j={};try{j=await r.json();}catch(_){}
   if(r.status===401||(r.status===403&&j.mustChange)){location.href=j.mustChange?'/?passwort=1':'/?anmelden=1';throw new Error('abgemeldet');}
@@ -2991,6 +3004,7 @@ function bind(){
     const a=b.dataset.mact;
     if(a==='close'){$('mMenu').classList.remove('on');runAI();}
     if(a==='cont'){G.winnerPause=false;$('mMenu').classList.remove('on');runAI();}
+    if(a==='watch'){G.watchTo=G.round+(+b.dataset.n||1)-1;$('mMenu').classList.remove('on');runAI();}
     if(a==='setup')showMenu('setup');
     if(a==='help')showMenu('help');
     if(a==='io')showMenu('io');

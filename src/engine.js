@@ -251,7 +251,7 @@ function moveUnits(ids,dst,phase){
     for(const u of order){let ok=false;for(const c of sim){if(c.length<2&&!(c.length===1&&c[0]!=='inf'&&u.t!=='inf')){c.push(u.t);ok=true;break;}}
       if(!ok)return {ok:false,why:'Zu wenig Transportkapazität'};}}
   pushUndo();
-  const p=cur();
+  const p=cur(),start=new Map(us.map(u=>[u.id,u.loc]));
   for(const [u,c] of checks){
     if(phase==='combat'){u.cm=1;if(u.org===undefined){u.org=u.loc;u.orgMl=u.ml;}}
     if(phase==='noncombat')u.mvn=1;
@@ -267,6 +267,14 @@ function moveUnits(ids,dst,phase){
     if(phase==='combat'&&isLand(u)&&isHostile(dst,p))u.ml=0;
     if(u.t==='tr'){for(const cg of cargoOf(u))cg.loc=dst;}
   }
+  // Verbündete Flugzeuge auf einem Träger sind im Zug des Trägerbesitzers Fracht und fahren mit,
+  // soweit die zurückbleibenden Träger sie nicht mehr tragen können.
+  const cvs=checks.map(c=>c[0]).filter(u=>u.t==='cv');
+  for(const z of [...new Set(cvs.map(u=>start.get(u.id)))]){if(!z||!T[z]||!T[z].sea||z===dst)continue;
+    const guests=G.units.filter(a=>a.loc===z&&a.o!==p&&allied(a.o,p)&&(a.t==='ftr'||a.t==='tac'));if(!guests.length)continue;
+    const stay=G.units.filter(c=>c.loc===z&&c.t==='cv'&&allied(c.o,guests[0].o)).length;
+    let extra=guests.length-2*stay,room=2*cvs.filter(c=>start.get(c.id)===z).length;
+    for(const a of guests){if(extra<=0||room<=0)break;a.from=a.loc;a.loc=dst;a.rideCv=1;extra--;room--;}}
   return {ok:true};
 }
 
@@ -294,7 +302,7 @@ function startTurn(){
   const p=cur();
   G.phase='purchase';G.buy={};G.facBuy=[];G.toPlace={};G.facPlace=[];G.battles=[];G.captured=[];G.placed={};G.undo=[];G.chinaPlaced={};
   for(const u of G.units){if(u.o!==p)continue;
-    u.ml=UT[u.t].m;delete u.cm;delete u.org;delete u.orgMl;delete u.blz;delete u.mvn;delete u.from;delete u.amph;delete u.viaT;delete u.cmb;delete u.unloadedTo;delete u.bombarded;
+    u.ml=UT[u.t].m;delete u.cm;delete u.rideCv;delete u.org;delete u.orgMl;delete u.blz;delete u.mvn;delete u.from;delete u.amph;delete u.viaT;delete u.cmb;delete u.unloadedTo;delete u.bombarded;
     if(isAir(u)&&!T[u.loc].sea&&G.fac[u.loc]&&G.fac[u.loc].ab&&allied(G.ctrl[u.loc],p))u.ml++;
     if(isSeaU(u)&&T[u.loc].adj.some(n=>!T[n].sea&&G.fac[n]&&G.fac[n].nb&&allied(G.ctrl[n],p))){u.ml++;if(UT[u.t].hp&&u.dmg){u.dmg=0;log(`${UT[u.t].n} in ${T[u.loc].name} repariert`);}}
   }
@@ -581,14 +589,14 @@ function placeTargets(p,type){
       if(type==='icM'&&!f.ic&&t.orig===p&&t.ipc>=3&&!t.island)out.push(id);
       if(type==='icu'&&f.ic==='minor'&&t.orig===p&&t.ipc>=3)out.push(id);
       if(type==='ab'&&!f.ab)out.push(id);
-      if(type==='nb'&&!f.nb&&t.adj.some(n=>T[n].sea))out.push(id);}
+      if(type==='nb'&&!f.nb&&t.adj.some(n=>T[n].sea&&!T[n].imp))out.push(id);}
     return out;
   }
   if(p==='C'){for(const id in T)if(!T[id].sea&&G.ctrl[id]==='C'&&T[id].orig==='C'&&(G.chinaPlaced[id]||0)<3)out.push(id);return out;}
   const k=UT[type].k;
   for(const id in T){const t=T[id];
     if(k!=='sea'){if(!t.sea&&prodCap(id,p)>0)out.push(id);}
-    else if(t.sea&&!enemyAt(id,p).length&&t.adj.some(n=>!T[n].sea&&prodCap(n,p)>0))out.push(id);}
+    else if(t.sea&&!t.imp&&!enemyAt(id,p).length&&t.adj.some(n=>!T[n].sea&&prodCap(n,p)>0))out.push(id);}
   return out;
 }
 function place(type,loc){

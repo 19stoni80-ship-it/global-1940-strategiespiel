@@ -445,6 +445,9 @@ async function runAI(){
   UI.busy=true;
   try{
     while(!G.winnerPause){
+      // Alle menschlichen Mächte ausgeschieden: anhalten und fragen, statt endlos weiterzuspielen
+      if(!G.winner&&ORDER.some(q=>G.players[q]==='human')&&!ORDER.some(q=>G.players[q]==='human'&&alivePower(q))&&!(G.watchTo>=G.round)){
+        showMenu('out');break;}
       const p=cur();
       if(!alivePower(p)){log(`${POWERS[p].n} ist ausgeschieden`);nextTurn();continue;}
       if(G.players[p]!=='ai')break;
@@ -628,6 +631,8 @@ async function aiBattlesHuman(){
 function showMenu(mode){
   const m=$('menubox');$('mMenu').classList.add('on');
   if(mode==='win'){m.innerHTML=`<h2>${G.winner==='X'?'Sieg der Achsenmächte':'Sieg der Alliierten'}</h2><p>${G.winner==='X'?'Die Achse hält genug Siegesstädte und eine eigene Hauptstadt.':'Berlin, Rom und Tokio sind in alliierter Hand.'} Nach ${G.round} Runden.</p><div class="btns"><button class="pri" data-mact="cont">Weiterspielen</button><button data-mact="setup">Neues Spiel</button></div>`;return;}
+  if(mode==='out'){const hs=ORDER.filter(q=>G.players[q]==='human').map(q=>POWERS[q].n).join(', ');
+    m.innerHTML=`<h2>Ausgeschieden</h2><p>${esc(hs)} ${hs.includes(',')?'sind':'ist'} vernichtet – du hast keine Einheiten und keine Gebiete mehr. Die anderen Mächte würden ohne dich weiterkämpfen.</p><p class="stat">Runde ${G.round}. Das Spiel endet erst, wenn eine Seite gewinnt – das kann lange dauern.</p><div class="btns"><button class="pri" data-mact="setup">Neues Spiel</button><button data-mact="watch" data-n="1">Eine Runde zuschauen</button><button data-mact="watch" data-n="5">Fünf Runden zuschauen</button></div>`;return;}
   if(mode==='setup'){
     const has=hasLocal()||!!SRV.auto;
     if(!UI.setupPl)setPreset(mode2preset);
@@ -804,6 +809,7 @@ function bind(){
     const a=b.dataset.mact;
     if(a==='close'){$('mMenu').classList.remove('on');runAI();}
     if(a==='cont'){G.winnerPause=false;$('mMenu').classList.remove('on');runAI();}
+    if(a==='watch'){G.watchTo=G.round+(+b.dataset.n||1)-1;$('mMenu').classList.remove('on');runAI();}
     if(a==='setup')showMenu('setup');
     if(a==='help')showMenu('help');
     if(a==='io')showMenu('io');
