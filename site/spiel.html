@@ -140,6 +140,7 @@ textarea{width:100%;height:120px;background:#1c211e;color:var(--ink);border:1px 
 .rdie{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:6px;background:#efe6cf;color:#2a2418;font-weight:700}.rdie.six{background:var(--acc);box-shadow:0 0 8px var(--acc)}
 .rcharts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}.rchart{border:1px solid #5a4a2c;border-radius:8px;padding:6px 8px}.rchart ol{margin:4px 0 6px 18px;padding:0;font-size:12.5px}.rchart li.have{opacity:.55}
 .rnew{margin:6px 0;padding:6px 8px;border-radius:8px;background:#2f3a22;border:1px solid #7a9a4a}.trow2{margin:3px 0}
+.inrow{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid #3a3122}.inrow.ok{color:#9be08f}.inrow.bad{color:#ffb08f}.inrow.mute{color:var(--mute)}.inrow.mute small{color:var(--mute)}.inrow.sum{border-top:2px solid var(--acc);border-bottom:0;font-size:17px;margin-top:4px}.insub{margin:10px 0 2px;font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}#incbox{max-width:560px}
 .ivlist{margin:8px 0;border-top:1px solid #5a4a2c}.ivrow{padding:8px 0;border-bottom:1px solid #5a4a2c}.ivrow small{color:var(--mute)}.ivl{font-size:14px;margin-top:3px}.ivodds{font-size:13px;margin-top:3px;color:var(--mute)}.ivodds b{color:#9be08f}.ivodds b.bad{color:#ffb08f}
 .sbrtgt{margin-top:10px;background:#2b2418;border:1px solid #5a4a2c;border-radius:10px;padding:8px 10px}.tgtrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px}.tgtrow button{padding:4px 10px}.tgtrow button.on{background:var(--acc);color:#1a1408;border-color:var(--acc)}
 .choose{margin-top:10px;background:#3a2f1c;border:1px solid var(--acc);border-radius:10px;padding:10px}.choose h4{margin:0 0 4px;font-size:18px}.choose h4 small{color:var(--mute);font-weight:500}
@@ -312,6 +313,7 @@ main{position:relative}
 <div class="modal" id="mBattle"><div class="box" id="battlebox"></div></div>
 <div class="modal" id="mBuy"><div class="box wide" id="buybox"></div></div>
 <div class="modal" id="mMenu"><div class="box" id="menubox"></div></div>
+<div class="modal" id="mInc"><div class="box" id="incbox"></div></div>
 <script>
 // ===== Kartendaten v2: echte Kontinentformen + Gebietseinteilung nach Global 1940 =====
 // POLYS: Landmassen [lon,lat,...]; tag = ganze Insel gehört diesem Gebiet; water = Wasserloch; lake = Binnensee-Gebiet
@@ -1748,53 +1750,59 @@ function sideCtrl(s,ts){return ts.every(t=>side(G.ctrl[t])===s);}
 // Nationale Ziele nach Regelwerk (Global 1940, 2. Edition). Großbritannien ist eine Macht: Ziele von UK Europa und UK Pazifik zählen zusammen.
 const UK_PAC=t=>(T[t].lon>=65); // Gebiete auf dem Pazifik-Brett (Indien ostwärts, Pazifikinseln)
 function axisWarships(z){return G.units.some(u=>u.loc===z&&side(u.o)==='X'&&isSeaU(u)&&u.t!=='tr');}
-function objectives(p){
-  const o=[];const add=(c,v,t)=>{if(c)o.push([t,v]);};
+// Nationalziele: objectives(p) liefert die erfüllten [Name, IPC]; objectivesAll(p) alle mit Status und was noch fehlt
+function objectivesAll(p){
+  const o=[];const add=(c,v,t,miss)=>{o.push({t,v,ok:!!c,miss:c?'':(typeof miss==='function'?miss():miss)||''});};
   const X=t=>side(G.ctrl[t])==='X',A=t=>side(G.ctrl[t])==='A',own=(q,t)=>G.ctrl[t]===q;
+  const nm=t=>(T[t].vcName||T[t].name).replace(/_/g,' ');
+  const lack=(ts,f)=>{const m=ts.filter(t=>!f(t)).map(nm);return m.length?'fehlt: '+m.join(', '):'';};
   switch(p){
    case 'G':
-     add(!atWar('G','R'),5,'Handel mit der Sowjetunion');
-     for(const t of ['nov','vol','rus'])add(own('G',t),5,(T[t].vcName||T[t].name)+' erobert');
-     add(X('cau'),5,'Kaukasus');
-     add(G.units.some(u=>u.o==='G'&&u.loc==='egy'&&isLand(u)),5,'Deutsche Truppen in Ägypten');
-     {const sw=neuInfo('swe');add(own('G','den')&&own('G','nor')&&!A('swe')&&!(sw&&sw.al==='A'),5,'Schwedisches Eisenerz');}
-     for(const t of ['irq','per','nwp'])add(own('G',t),2,'Öl: '+T[t].name);
+     add(!atWar('G','R'),5,'Handel mit der Sowjetunion','im Krieg mit der Sowjetunion');
+     for(const t of ['nov','vol','rus'])add(own('G',t),5,nm(t)+' erobert','noch nicht deutsch');
+     add(X('cau'),5,'Kaukasus','Kaukasus nicht in Achsenhand');
+     add(G.units.some(u=>u.o==='G'&&u.loc==='egy'&&isLand(u)),5,'Deutsche Truppen in Ägypten','keine deutsche Landeinheit in Ägypten');
+     {const sw=neuInfo('swe');add(own('G','den')&&own('G','nor')&&!A('swe')&&!(sw&&sw.al==='A'),5,'Schwedisches Eisenerz',()=>{const m=lack(['den','nor'],t=>own('G',t));return m||'Schweden ist auf alliierter Seite';});}
+     for(const t of ['irq','per','nwp'])add(own('G',t),2,'Öl: '+T[t].name,'nicht deutsch');
      break;
    case 'R':
-     add(inAnyWar('R')&&own('R','arc')&&!axisWarships('z_bar')&&!G.units.some(u=>u.o!=='R'&&side(u.o)==='A'&&!T[u.loc].sea&&T[u.loc].orig==='R'),5,'Leih- und Pachtlieferungen über Archangelsk');
-     {const n=Object.keys(T).filter(t=>own('R',t)&&(T[t].orig==='G'||T[t].orig==='I'||NEU_AL[t]==='X')).length;add(n>0,3*n,`Ausbreitung des Kommunismus (${n} Gebiet${n>1?'e':''})`);}
+     add(inAnyWar('R')&&own('R','arc')&&!axisWarships('z_bar')&&!G.units.some(u=>u.o!=='R'&&side(u.o)==='A'&&!T[u.loc].sea&&T[u.loc].orig==='R'),5,'Leih- und Pachtlieferungen über Archangelsk',
+       ()=>!inAnyWar('R')?'erst im Krieg':!own('R','arc')?'Archangelsk nicht sowjetisch':axisWarships('z_bar')?'Achsen-Kriegsschiffe in der Barentssee':'verbündete Truppen auf sowjetischem Boden');
+     {const n=Object.keys(T).filter(t=>own('R',t)&&(T[t].orig==='G'||T[t].orig==='I'||NEU_AL[t]==='X')).length;add(n>0,3*n,`Ausbreitung des Kommunismus${n?` (${n} Gebiet${n>1?'e':''})`:''}`,'3 IPC je erobertem deutschen, italienischen oder achsenfreundlichen Gebiet – noch keines');}
      break;
    case 'J':
-     add(!atWar('J','U')&&!G.jAttackedIch&&!G.jDeclUK,10,'Handel mit den USA');
-     add(['gua','mid','wak','gil','sol'].every(X),5,'Strategischer Verteidigungsring');
-     for(const t of ['haw','ind','nsw','wus'])add(X(t),5,(T[t].vcName||T[t].name).replace(/_/g,' ')+' in Achsenhand');
-     add(['sum','jav','bor','cel'].every(X),5,'Niederländisch-Ostindien');
+     add(!atWar('J','U')&&!G.jAttackedIch&&!G.jDeclUK,10,'Handel mit den USA',()=>atWar('J','U')?'im Krieg mit den USA':G.jAttackedIch?'Französisch-Indochina angegriffen':'Großbritannien/ANZAC den Krieg erklärt');
+     add(['gua','mid','wak','gil','sol'].every(X),5,'Strategischer Verteidigungsring',()=>lack(['gua','mid','wak','gil','sol'],X));
+     for(const t of ['haw','ind','nsw','wus'])add(X(t),5,nm(t)+' in Achsenhand','noch nicht erobert');
+     add(['sum','jav','bor','cel'].every(X),5,'Niederländisch-Ostindien',()=>lack(['sum','jav','bor','cel'],X));
      break;
-   case 'U':if(inAnyWar('U')){
-       add(ctrlBy('U',['wus','cus','eus']),10,'Heimatland');
-       add(ctrlBy('U',['alaska','ale','haw','jon','lin']),5,'Außengebiete');
-       add(ctrlBy('U',['mex','cam','wind']),5,'Verteidigungspflichten (Mexiko, Mittelamerika, Westindien)');
-       add(own('U','phi'),5,'Philippinen');}
-     add(G.units.some(u=>u.o==='U'&&u.loc==='fra'&&isLand(u)),5,'US-Truppen in Frankreich');
+   case 'U':{const w=inAnyWar('U');
+       add(w&&ctrlBy('U',['wus','cus','eus']),10,'Heimatland',()=>!w?'erst im Krieg':lack(['wus','cus','eus'],t=>own('U',t)));
+       add(w&&ctrlBy('U',['alaska','ale','haw','jon','lin']),5,'Außengebiete',()=>!w?'erst im Krieg':lack(['alaska','ale','haw','jon','lin'],t=>own('U',t)));
+       add(w&&ctrlBy('U',['mex','cam','wind']),5,'Mexiko, Mittelamerika, Westindien',()=>!w?'erst im Krieg':lack(['mex','cam','wind'],t=>own('U',t)));
+       add(w&&own('U','phi'),5,'Philippinen',()=>!w?'erst im Krieg':'nicht amerikanisch');}
+     add(G.units.some(u=>u.o==='U'&&u.loc==='fra'&&isLand(u)),5,'US-Truppen in Frankreich','keine US-Landeinheit in Frankreich');
      break;
-   case 'C':add(chinaBurma(),6,'Burmastraße offen');break;
+   case 'C':add(chinaBurma(),6,'Burmastraße offen',()=>lack(['ind','bur','yun','sze'],A));break;
    case 'B':
-     if(allied(G.ctrl.uk,'B'))add(Object.keys(T).filter(t=>!T[t].sea&&T[t].orig==='B'&&!UK_PAC(t)).every(t=>own('B',t)),5,'UK Europa: alle Ursprungsgebiete');
-     if(allied(G.ctrl.ind,'B'))add(atWar('B','J')&&own('B','kwt')&&own('B','mal'),5,'UK Pazifik: Kwangtung & Malaya');
+     {const orig=Object.keys(T).filter(t=>!T[t].sea&&T[t].orig==='B'&&!UK_PAC(t));
+      add(allied(G.ctrl.uk,'B')&&orig.every(t=>own('B',t)),5,'UK Europa: alle Ursprungsgebiete',()=>!allied(G.ctrl.uk,'B')?'London besetzt':lack(orig,t=>own('B',t)));}
+     add(allied(G.ctrl.ind,'B')&&atWar('B','J')&&own('B','kwt')&&own('B','mal'),5,'UK Pazifik: Kwangtung & Malaya',()=>!allied(G.ctrl.ind,'B')?'Kalkutta besetzt':!atWar('B','J')?'erst im Krieg mit Japan':lack(['kwt','mal'],t=>own('B',t)));
      break;
-   case 'I':
-     add(!G.units.some(u=>['z_wme','z_tyr','z_cme','z_adr','z_ion','z_aeg','z_eme'].includes(u.loc)&&side(u.o)==='A'&&SURF.has(u.t)),5,'Mare Nostrum');
-     add(['gib','sfr','gre','egy'].filter(X).length>=3,5,'Römisches Reich');
-     add(['mor','alg','tun','lib','tob','alx'].every(X),5,'Nordafrika');
-     for(const t of ['irq','per','nwp'])add(own('I',t),2,'Öl: '+T[t].name);
+   case 'I':{const MED=['z_wme','z_tyr','z_cme','z_adr','z_ion','z_aeg','z_eme'];
+     add(!G.units.some(u=>MED.includes(u.loc)&&side(u.o)==='A'&&SURF.has(u.t)),5,'Mare Nostrum','alliierte Kriegsschiffe im Mittelmeer');}
+     add(['gib','sfr','gre','egy'].filter(X).length>=3,5,'Römisches Reich',()=>'3 von Gibraltar, Südfrankreich, Griechenland, Ägypten nötig – '+lack(['gib','sfr','gre','egy'],X));
+     add(['mor','alg','tun','lib','tob','alx'].every(X),5,'Nordafrika',()=>lack(['mor','alg','tun','lib','tob','alx'],X));
+     for(const t of ['irq','per','nwp'])add(own('I',t),2,'Öl: '+T[t].name,'nicht italienisch');
      break;
-   case 'A':
-     add(atWar('A','J')&&A('mal')&&Object.keys(T).filter(t=>!T[t].sea&&T[t].orig==='A').every(t=>own('A',t)),5,'Ursprungsgebiete und Malaya gehalten');
-     add(atWar('A','J')&&['dng','ngu','nbr','sol'].every(t=>A(t)&&G.ctrl[t]!=='N'),5,'Äußerer Verteidigungsring');
+   case 'A':{const orig=Object.keys(T).filter(t=>!T[t].sea&&T[t].orig==='A');
+     add(atWar('A','J')&&A('mal')&&orig.every(t=>own('A',t)),5,'Ursprungsgebiete und Malaya gehalten',()=>!atWar('A','J')?'erst im Krieg mit Japan':lack([...orig,'mal'],t=>t==='mal'?A(t):own('A',t)));}
+     add(atWar('A','J')&&['dng','ngu','nbr','sol'].every(t=>A(t)&&G.ctrl[t]!=='N'),5,'Äußerer Verteidigungsring',()=>!atWar('A','J')?'erst im Krieg mit Japan':lack(['dng','ngu','nbr','sol'],t=>A(t)&&G.ctrl[t]!=='N'));
      break;
   }
   return o;
 }
+function objectives(p){return objectivesAll(p).filter(x=>x.ok&&x.v>0).map(x=>[x.t,x.v]);}
 // Konvoi-Störung (2. Edition): U-Boote und Flugzeuge auf Trägern würfeln je 2, andere Kriegsschiffe (ohne Träger) je 1 Würfel;
 // Würfe von 1–3 zählen als IPC-Verlust, höchstens der Wert der eigenen Gebiete an dieser Konvoi-Zone.
 function convoyLoss(p,part){
@@ -1807,20 +1815,25 @@ function convoyLoss(p,part){
   return {loss,det};
 }
 function incomeOf(p,part){let s=0;for(const t in G.ctrl)if(G.ctrl[t]===p&&(!part||part(t)))s+=T[t].ipc;return s;}
+// Einkommensabrechnung für das Fenster am Zugende
+function incDetail(p,base,n,extra,cv,total,note){G.incDet=G.incDet||{};
+  G.incDet[p]={r:G.round,base,n,obj:objectivesAll(p),extra,conv:cv.det,convLoss:cv.loss,total,note,ipc:G.ipc[p]};}
 function collectIncome(){
   const p=cur();
   if(p==='B'){ // UK Europa (London) und UK Pazifik (Kalkutta) getrennt prüfen, Summe auszahlen
     const eu=allied(G.ctrl.uk,'B'),pa=allied(G.ctrl.ind,'B');
-    if(!eu&&!pa){log('Großbritannien: London und Kalkutta besetzt – kein Einkommen','battle');G.lastIncome.B=0;return;}
+    if(!eu&&!pa){log('Großbritannien: London und Kalkutta besetzt – kein Einkommen','battle');G.lastIncome.B=0;G.incDet=G.incDet||{};G.incDet.B={r:G.round,none:'London und Kalkutta sind besetzt – kein Einkommen.',total:0};return;}
     const fE=t=>!UK_PAC(t),fP=t=>UK_PAC(t);
     const base=(eu?incomeOf('B',fE):0)+(pa?incomeOf('B',fP):0);const ob=objectives('B');const bonus=ob.reduce((a,o)=>a+o[1],0);
     const cv=convoyLoss('B',t=>(eu&&fE(t))||(pa&&fP(t)));const wb=hasTech('B','bonds')?d6():0;const tot=Math.max(0,base+bonus+wb-cv.loss);G.ipc.B+=tot;G.lastIncome.B=tot;
+    incDetail('B',base,Object.keys(G.ctrl).filter(t=>G.ctrl[t]==='B'&&((eu&&fE(t))||(pa&&fP(t)))).length,wb?[['Kriegsanleihen',wb]]:[],cv,tot,!eu?'London besetzt – nur Pazifik-Gebiete zählen':!pa?'Kalkutta besetzt – nur Europa-Gebiete zählen':'');
     log(`Einkommen Großbritannien: ${base} Gebiete`+(!eu?' (London besetzt – nur Pazifik)':!pa?' (Kalkutta besetzt – nur Europa)':'')+(bonus?` + ${bonus} Ziele (${ob.map(o=>o[0]).join(', ')})`:'')+(wb?` + ${wb} Kriegsanleihen`:'')+(cv.loss?` − ${cv.loss} Konvoi (${cv.det.join(', ')})`:'')+` = ${tot} IPC`,'inc');return;}
-  if(!capitalHeld(p)){log(`${POWERS[p].n}: Hauptstadt besetzt – kein Einkommen`,'battle');G.lastIncome[p]=0;return;}
+  if(!capitalHeld(p)){log(`${POWERS[p].n}: Hauptstadt besetzt – kein Einkommen`,'battle');G.lastIncome[p]=0;G.incDet=G.incDet||{};G.incDet[p]={r:G.round,none:'Die Hauptstadt ist besetzt – kein Einkommen.',total:0};return;}
   const base=incomeOf(p);const ob=objectives(p);const bonus=ob.reduce((a,o)=>a+o[1],0);
   let extra=0;if(p==='R'&&!G.berlinPaid&&G.ctrl.ger==='R'){extra=10;G.berlinPaid=true;}
   const cv=convoyLoss(p);const wb=hasTech(p,'bonds')?d6():0;
   const tot=Math.max(0,base+bonus+extra+wb-cv.loss);G.ipc[p]+=tot;G.lastIncome[p]=tot;
+  incDetail(p,base,Object.keys(G.ctrl).filter(t=>G.ctrl[t]===p).length,[...(extra?[['Berlin erobert (einmalig)',extra]]:[]),...(wb?[['Kriegsanleihen',wb]]:[])],cv,tot,'');
   log(`Einkommen ${POWERS[p].n}: ${base} Gebiete`+(bonus?` + ${bonus} Ziele (${ob.map(o=>o[0]).join(', ')})`:'')+(extra?` + 10 Berlin`:'')+(wb?` + ${wb} Kriegsanleihen`:'')+(cv.loss?` − ${cv.loss} Konvoi (${cv.det.join(', ')})`:'')+` = ${tot} IPC`,'inc');
 }
 const VC_E=()=>Object.keys(T).filter(t=>T[t].vc==='E'),VC_P=()=>Object.keys(T).filter(t=>T[t].vc==='P');
@@ -3203,11 +3216,29 @@ function nextPhase(){
     case 'battle':if(!endBattles()){toast('Erst alle Kämpfe austragen');return;}break;
     case 'noncombat':{const st=strandedAir(p);if(st.length&&UI.warned!=='air'+G.round+p){UI.warned='air'+G.round+p;toast(`${st.length} Flugzeug(e) ohne Landeplatz – nochmal klicken zum Bestätigen`);return;}endNoncombat();break;}
     case 'mobilize':{if(remainingToPlace()&&UI.warned!=='mob'+G.round+p){UI.warned='mob'+G.round+p;toast('Noch nicht alles aufgestellt – nochmal klicken, um zu verfallen');return;}
-      endMobilize();collectIncome();nextTurn();break;}
-    case 'income':collectIncome();nextTurn();break;
+      endMobilize();collectIncome();UI.incFor=p;nextTurn();break;}
+    case 'income':collectIncome();UI.incFor=p;nextTurn();break;
   }
   UI.sel=null;UI.pick={};UI.placing=null;afterChange();
 }
+// Einkommensabrechnung am Ende des eigenen Zugs
+function incHidden(){try{return localStorage.getItem('g40-inc-hide')==='1';}catch(e){return false;}}
+function showIncome(p){const d=G.incDet&&G.incDet[p];if(!d||incHidden())return false;
+  const ok=(d.obj||[]).filter(o=>o.ok&&o.v>0),no=(d.obj||[]).filter(o=>!o.ok);
+  const row=(l,v,cls,ic)=>`<div class="inrow ${cls||''}"><span>${ic?ic+' ':''}${l}</span><b>${v}</b></div>`;
+  let h=`<h2>Einkommen ${esc(POWERS[p].n)} · Runde ${d.r}</h2>`;
+  if(d.none)h+=`<p>${esc(d.none)}</p>`;
+  else{h+=(d.note?`<p class="hint">${esc(d.note)}</p>`:'')+row(`Gebiete (${d.n})`,d.base,'','🗺');
+    h+=`<div class="insub">Nationalziele</div>`+(ok.length?ok.map(o=>row(esc(o.t),'+'+o.v,'ok','✓')).join(''):'<div class="inrow mute"><span>keines erfüllt</span><b>0</b></div>');
+    if((d.extra||[]).length)h+=`<div class="insub">Sonstiges</div>`;
+    for(const [l,v] of d.extra||[])h+=row(esc(l),'+'+v,'ok','★');
+    if((d.extra||[]).length===0&&(d.conv||[]).length)h+='';
+    if((d.conv||[]).length)h+=`<div class="insub">Konvoi-Störung</div>`;
+    for(const c of d.conv||[]){const m=c.match(/^(.*) −(\d+)$/);h+=row('Konvoi '+esc(m?m[1]:c),'−'+(m?m[2]:''),'bad','⚓');}
+    h+=`<div class="inrow sum"><span>Summe</span><b>${d.total} IPC</b></div><p class="hint" style="margin:4px 0 0">Kasse jetzt: ${d.ipc} IPC</p>`;
+    if(no.length)h+=`<div class="insub">Noch nicht erfüllt</div>`+no.map(o=>`<div class="inrow mute"><span>✗ ${esc(o.t)}${o.miss?` – <small>${esc(o.miss)}</small>`:''}</span><b>${o.v||'je 3'}</b></div>`).join('');}
+  h+=`<div class="btns" style="align-items:center"><label class="hint" style="margin:0;display:flex;gap:6px;align-items:center;flex:1"><input type="checkbox" id="incHide"> nicht mehr anzeigen</label><button class="pri" data-inact="ok">Weiter</button></div>`;
+  $('incbox').innerHTML=h;$('mInc').classList.add('on');return true;}
 // Hinweis vor der Kampfphase: mögliche Eingriffe des Gegners
 function showIntervene(w){const m=$('menubox');$('mMenu').classList.add('on');const pc=x=>Math.round(x*100)+' %';
   const ico={air:'✈',kami:'✹',intc:'🛡'};
@@ -3215,7 +3246,9 @@ function showIntervene(w){const m=$('menubox');$('mMenu').classList.add('on');co
    <div class="ivlist">${w.map(x=>`<div class="ivrow"><b>${esc(T[x.loc].name)}</b> <small>· ${esc(x.kind)}</small>${x.lines.map(l=>`<div class="ivl">${ico[l.k]||'•'} ${esc(l.t)}</div>`).join('')}${x.p1!=null?`<div class="ivodds">Siegchance ${x.kind==='Landung'&&x.p0===1?'(keine Seeschlacht geplant)':pc(x.p0)} → mit Eingreifen <b class="${x.p1<0.5?'bad':''}">${pc(x.p1)}</b></div>`:''}</div>`).join('')}</div>
    ${(()=>{const seen={};let dup=false;for(const x of w)for(const b of x.bases||[]){if(seen[b])dup=true;seen[b]=1;}return dup?'<p class="hint">Eine Luftwaffenbasis schickt ihre Flugzeuge nur in eine Seezone – sie können nicht überall gleichzeitig eingreifen.</p>':'';})()}
    <div class="btns"><button data-iact="check">Noch überprüfen</button><button class="pri" data-iact="go">Trotzdem angreifen</button></div>`;}
-function afterChange(){refresh();save();checkWin();maybeOpenBuy();
+function afterChange(){refresh();save();checkWin();
+  if(UI.incFor){const q=UI.incFor;UI.incFor=null;if(showIncome(q))return;}
+  maybeOpenBuy();
   if((G.scrPend&&G.scrPend.length)||G.rockPend){handleScramble().then(()=>handleRockets()).then(()=>{refresh();save();runAI();});return;}runAI();}
 // Alarmstart: menschliche Verteidiger entscheiden, wie viele Flugzeuge aufsteigen
 async function handleScramble(){if(UI.scrBusy||!G.scrPend||!G.scrPend.length)return;UI.scrBusy=true;
@@ -3546,7 +3579,7 @@ function renderSetup(){const pl=UI.setupPl;if(!pl)return;
   const hum=ORDER.filter(p=>pl[p]==='human').map(p=>POWERS[p].n);
   if($('suSum'))$('suSum').textContent=!hum.length?'Alle Mächte spielt der Computer – du schaust zu.':hum.length===ORDER.length?'Du führst alle neun Mächte. Mehrere Menschen ziehen abwechselnd am selben Gerät.':'Du führst: '+hum.join(', ')+'. Den Rest übernimmt der Computer.';}
 // ---------- Spielserver: Anmeldung, Spielstände (5 Plätze + Autosave), Versionsprüfung ----------
-const SRV={on:false,user:null,last:0,busy:false,turnKey:'',auto:null};const BUILD='2877b4c70cbf';const SLOTS=5;
+const SRV={on:false,user:null,last:0,busy:false,turnKey:'',auto:null};const BUILD='b42802412cab';const SLOTS=5;
 const LKEY=()=>SAVEKEY+(SRV.user?'_'+SRV.user.username:'');
 async function srvApi(path,opt={}){const r=await fetch(path,{method:opt.method||'GET',credentials:'same-origin',keepalive:!!opt.keepalive,headers:opt.body?{'Content-Type':'application/json'}:{},body:opt.body?JSON.stringify(opt.body):undefined});let j={};try{j=await r.json();}catch(_){}
   if(r.status===401||(r.status===403&&j.mustChange)){location.href=j.mustChange?'/?passwort=1':'/?anmelden=1';throw new Error('abgemeldet');}
@@ -3661,6 +3694,7 @@ function bind(){
   $('menubox').addEventListener('click',e=>{const r=e.target.closest('[data-ract]');if(r&&UI.rockRes){const f=UI.rockRes;UI.rockRes=null;f(r.dataset.ract==='fire'?$('rockSel').value:null);return;}});
   $('menubox').addEventListener('click',e=>{const b=e.target.closest('[data-iact]');if(!b)return;$('mMenu').classList.remove('on');if(b.dataset.iact==='go'){UI.warnOk=true;nextPhase();}else{refresh();}});
   $('menubox').addEventListener('click',e=>{const b=e.target.closest('[data-sact]');if(b&&UI.scrRes){const r=UI.scrRes;UI.scrRes=null;r(+b.dataset.sact);}});
+  $('incbox').addEventListener('click',e=>{const b=e.target.closest('[data-inact]');if(!b)return;if($('incHide').checked){try{localStorage.setItem('g40-inc-hide','1');}catch(err){}}$('mInc').classList.remove('on');afterChange();});
   $('battlebox').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.cact&&UI.choice){const c=UI.choice,k=b.dataset.k,a=b.dataset.cact;
       if(a==='+')c.sel[k]=(c.sel[k]||0)+1;if(a==='-')c.sel[k]=Math.max(0,(c.sel[k]||0)-1);

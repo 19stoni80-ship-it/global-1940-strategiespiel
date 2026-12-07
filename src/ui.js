@@ -595,11 +595,29 @@ function nextPhase(){
     case 'battle':if(!endBattles()){toast('Erst alle Kämpfe austragen');return;}break;
     case 'noncombat':{const st=strandedAir(p);if(st.length&&UI.warned!=='air'+G.round+p){UI.warned='air'+G.round+p;toast(`${st.length} Flugzeug(e) ohne Landeplatz – nochmal klicken zum Bestätigen`);return;}endNoncombat();break;}
     case 'mobilize':{if(remainingToPlace()&&UI.warned!=='mob'+G.round+p){UI.warned='mob'+G.round+p;toast('Noch nicht alles aufgestellt – nochmal klicken, um zu verfallen');return;}
-      endMobilize();collectIncome();nextTurn();break;}
-    case 'income':collectIncome();nextTurn();break;
+      endMobilize();collectIncome();UI.incFor=p;nextTurn();break;}
+    case 'income':collectIncome();UI.incFor=p;nextTurn();break;
   }
   UI.sel=null;UI.pick={};UI.placing=null;afterChange();
 }
+// Einkommensabrechnung am Ende des eigenen Zugs
+function incHidden(){try{return localStorage.getItem('g40-inc-hide')==='1';}catch(e){return false;}}
+function showIncome(p){const d=G.incDet&&G.incDet[p];if(!d||incHidden())return false;
+  const ok=(d.obj||[]).filter(o=>o.ok&&o.v>0),no=(d.obj||[]).filter(o=>!o.ok);
+  const row=(l,v,cls,ic)=>`<div class="inrow ${cls||''}"><span>${ic?ic+' ':''}${l}</span><b>${v}</b></div>`;
+  let h=`<h2>Einkommen ${esc(POWERS[p].n)} · Runde ${d.r}</h2>`;
+  if(d.none)h+=`<p>${esc(d.none)}</p>`;
+  else{h+=(d.note?`<p class="hint">${esc(d.note)}</p>`:'')+row(`Gebiete (${d.n})`,d.base,'','🗺');
+    h+=`<div class="insub">Nationalziele</div>`+(ok.length?ok.map(o=>row(esc(o.t),'+'+o.v,'ok','✓')).join(''):'<div class="inrow mute"><span>keines erfüllt</span><b>0</b></div>');
+    if((d.extra||[]).length)h+=`<div class="insub">Sonstiges</div>`;
+    for(const [l,v] of d.extra||[])h+=row(esc(l),'+'+v,'ok','★');
+    if((d.extra||[]).length===0&&(d.conv||[]).length)h+='';
+    if((d.conv||[]).length)h+=`<div class="insub">Konvoi-Störung</div>`;
+    for(const c of d.conv||[]){const m=c.match(/^(.*) −(\d+)$/);h+=row('Konvoi '+esc(m?m[1]:c),'−'+(m?m[2]:''),'bad','⚓');}
+    h+=`<div class="inrow sum"><span>Summe</span><b>${d.total} IPC</b></div><p class="hint" style="margin:4px 0 0">Kasse jetzt: ${d.ipc} IPC</p>`;
+    if(no.length)h+=`<div class="insub">Noch nicht erfüllt</div>`+no.map(o=>`<div class="inrow mute"><span>✗ ${esc(o.t)}${o.miss?` – <small>${esc(o.miss)}</small>`:''}</span><b>${o.v||'je 3'}</b></div>`).join('');}
+  h+=`<div class="btns" style="align-items:center"><label class="hint" style="margin:0;display:flex;gap:6px;align-items:center;flex:1"><input type="checkbox" id="incHide"> nicht mehr anzeigen</label><button class="pri" data-inact="ok">Weiter</button></div>`;
+  $('incbox').innerHTML=h;$('mInc').classList.add('on');return true;}
 // Hinweis vor der Kampfphase: mögliche Eingriffe des Gegners
 function showIntervene(w){const m=$('menubox');$('mMenu').classList.add('on');const pc=x=>Math.round(x*100)+' %';
   const ico={air:'✈',kami:'✹',intc:'🛡'};
@@ -607,7 +625,9 @@ function showIntervene(w){const m=$('menubox');$('mMenu').classList.add('on');co
    <div class="ivlist">${w.map(x=>`<div class="ivrow"><b>${esc(T[x.loc].name)}</b> <small>· ${esc(x.kind)}</small>${x.lines.map(l=>`<div class="ivl">${ico[l.k]||'•'} ${esc(l.t)}</div>`).join('')}${x.p1!=null?`<div class="ivodds">Siegchance ${x.kind==='Landung'&&x.p0===1?'(keine Seeschlacht geplant)':pc(x.p0)} → mit Eingreifen <b class="${x.p1<0.5?'bad':''}">${pc(x.p1)}</b></div>`:''}</div>`).join('')}</div>
    ${(()=>{const seen={};let dup=false;for(const x of w)for(const b of x.bases||[]){if(seen[b])dup=true;seen[b]=1;}return dup?'<p class="hint">Eine Luftwaffenbasis schickt ihre Flugzeuge nur in eine Seezone – sie können nicht überall gleichzeitig eingreifen.</p>':'';})()}
    <div class="btns"><button data-iact="check">Noch überprüfen</button><button class="pri" data-iact="go">Trotzdem angreifen</button></div>`;}
-function afterChange(){refresh();save();checkWin();maybeOpenBuy();
+function afterChange(){refresh();save();checkWin();
+  if(UI.incFor){const q=UI.incFor;UI.incFor=null;if(showIncome(q))return;}
+  maybeOpenBuy();
   if((G.scrPend&&G.scrPend.length)||G.rockPend){handleScramble().then(()=>handleRockets()).then(()=>{refresh();save();runAI();});return;}runAI();}
 // Alarmstart: menschliche Verteidiger entscheiden, wie viele Flugzeuge aufsteigen
 async function handleScramble(){if(UI.scrBusy||!G.scrPend||!G.scrPend.length)return;UI.scrBusy=true;
@@ -1053,6 +1073,7 @@ function bind(){
   $('menubox').addEventListener('click',e=>{const r=e.target.closest('[data-ract]');if(r&&UI.rockRes){const f=UI.rockRes;UI.rockRes=null;f(r.dataset.ract==='fire'?$('rockSel').value:null);return;}});
   $('menubox').addEventListener('click',e=>{const b=e.target.closest('[data-iact]');if(!b)return;$('mMenu').classList.remove('on');if(b.dataset.iact==='go'){UI.warnOk=true;nextPhase();}else{refresh();}});
   $('menubox').addEventListener('click',e=>{const b=e.target.closest('[data-sact]');if(b&&UI.scrRes){const r=UI.scrRes;UI.scrRes=null;r(+b.dataset.sact);}});
+  $('incbox').addEventListener('click',e=>{const b=e.target.closest('[data-inact]');if(!b)return;if($('incHide').checked){try{localStorage.setItem('g40-inc-hide','1');}catch(err){}}$('mInc').classList.remove('on');afterChange();});
   $('battlebox').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.cact&&UI.choice){const c=UI.choice,k=b.dataset.k,a=b.dataset.cact;
       if(a==='+')c.sel[k]=(c.sel[k]||0)+1;if(a==='-')c.sel[k]=Math.max(0,(c.sel[k]||0)-1);

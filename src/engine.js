@@ -925,53 +925,59 @@ function sideCtrl(s,ts){return ts.every(t=>side(G.ctrl[t])===s);}
 // Nationale Ziele nach Regelwerk (Global 1940, 2. Edition). Großbritannien ist eine Macht: Ziele von UK Europa und UK Pazifik zählen zusammen.
 const UK_PAC=t=>(T[t].lon>=65); // Gebiete auf dem Pazifik-Brett (Indien ostwärts, Pazifikinseln)
 function axisWarships(z){return G.units.some(u=>u.loc===z&&side(u.o)==='X'&&isSeaU(u)&&u.t!=='tr');}
-function objectives(p){
-  const o=[];const add=(c,v,t)=>{if(c)o.push([t,v]);};
+// Nationalziele: objectives(p) liefert die erfüllten [Name, IPC]; objectivesAll(p) alle mit Status und was noch fehlt
+function objectivesAll(p){
+  const o=[];const add=(c,v,t,miss)=>{o.push({t,v,ok:!!c,miss:c?'':(typeof miss==='function'?miss():miss)||''});};
   const X=t=>side(G.ctrl[t])==='X',A=t=>side(G.ctrl[t])==='A',own=(q,t)=>G.ctrl[t]===q;
+  const nm=t=>(T[t].vcName||T[t].name).replace(/_/g,' ');
+  const lack=(ts,f)=>{const m=ts.filter(t=>!f(t)).map(nm);return m.length?'fehlt: '+m.join(', '):'';};
   switch(p){
    case 'G':
-     add(!atWar('G','R'),5,'Handel mit der Sowjetunion');
-     for(const t of ['nov','vol','rus'])add(own('G',t),5,(T[t].vcName||T[t].name)+' erobert');
-     add(X('cau'),5,'Kaukasus');
-     add(G.units.some(u=>u.o==='G'&&u.loc==='egy'&&isLand(u)),5,'Deutsche Truppen in Ägypten');
-     {const sw=neuInfo('swe');add(own('G','den')&&own('G','nor')&&!A('swe')&&!(sw&&sw.al==='A'),5,'Schwedisches Eisenerz');}
-     for(const t of ['irq','per','nwp'])add(own('G',t),2,'Öl: '+T[t].name);
+     add(!atWar('G','R'),5,'Handel mit der Sowjetunion','im Krieg mit der Sowjetunion');
+     for(const t of ['nov','vol','rus'])add(own('G',t),5,nm(t)+' erobert','noch nicht deutsch');
+     add(X('cau'),5,'Kaukasus','Kaukasus nicht in Achsenhand');
+     add(G.units.some(u=>u.o==='G'&&u.loc==='egy'&&isLand(u)),5,'Deutsche Truppen in Ägypten','keine deutsche Landeinheit in Ägypten');
+     {const sw=neuInfo('swe');add(own('G','den')&&own('G','nor')&&!A('swe')&&!(sw&&sw.al==='A'),5,'Schwedisches Eisenerz',()=>{const m=lack(['den','nor'],t=>own('G',t));return m||'Schweden ist auf alliierter Seite';});}
+     for(const t of ['irq','per','nwp'])add(own('G',t),2,'Öl: '+T[t].name,'nicht deutsch');
      break;
    case 'R':
-     add(inAnyWar('R')&&own('R','arc')&&!axisWarships('z_bar')&&!G.units.some(u=>u.o!=='R'&&side(u.o)==='A'&&!T[u.loc].sea&&T[u.loc].orig==='R'),5,'Leih- und Pachtlieferungen über Archangelsk');
-     {const n=Object.keys(T).filter(t=>own('R',t)&&(T[t].orig==='G'||T[t].orig==='I'||NEU_AL[t]==='X')).length;add(n>0,3*n,`Ausbreitung des Kommunismus (${n} Gebiet${n>1?'e':''})`);}
+     add(inAnyWar('R')&&own('R','arc')&&!axisWarships('z_bar')&&!G.units.some(u=>u.o!=='R'&&side(u.o)==='A'&&!T[u.loc].sea&&T[u.loc].orig==='R'),5,'Leih- und Pachtlieferungen über Archangelsk',
+       ()=>!inAnyWar('R')?'erst im Krieg':!own('R','arc')?'Archangelsk nicht sowjetisch':axisWarships('z_bar')?'Achsen-Kriegsschiffe in der Barentssee':'verbündete Truppen auf sowjetischem Boden');
+     {const n=Object.keys(T).filter(t=>own('R',t)&&(T[t].orig==='G'||T[t].orig==='I'||NEU_AL[t]==='X')).length;add(n>0,3*n,`Ausbreitung des Kommunismus${n?` (${n} Gebiet${n>1?'e':''})`:''}`,'3 IPC je erobertem deutschen, italienischen oder achsenfreundlichen Gebiet – noch keines');}
      break;
    case 'J':
-     add(!atWar('J','U')&&!G.jAttackedIch&&!G.jDeclUK,10,'Handel mit den USA');
-     add(['gua','mid','wak','gil','sol'].every(X),5,'Strategischer Verteidigungsring');
-     for(const t of ['haw','ind','nsw','wus'])add(X(t),5,(T[t].vcName||T[t].name).replace(/_/g,' ')+' in Achsenhand');
-     add(['sum','jav','bor','cel'].every(X),5,'Niederländisch-Ostindien');
+     add(!atWar('J','U')&&!G.jAttackedIch&&!G.jDeclUK,10,'Handel mit den USA',()=>atWar('J','U')?'im Krieg mit den USA':G.jAttackedIch?'Französisch-Indochina angegriffen':'Großbritannien/ANZAC den Krieg erklärt');
+     add(['gua','mid','wak','gil','sol'].every(X),5,'Strategischer Verteidigungsring',()=>lack(['gua','mid','wak','gil','sol'],X));
+     for(const t of ['haw','ind','nsw','wus'])add(X(t),5,nm(t)+' in Achsenhand','noch nicht erobert');
+     add(['sum','jav','bor','cel'].every(X),5,'Niederländisch-Ostindien',()=>lack(['sum','jav','bor','cel'],X));
      break;
-   case 'U':if(inAnyWar('U')){
-       add(ctrlBy('U',['wus','cus','eus']),10,'Heimatland');
-       add(ctrlBy('U',['alaska','ale','haw','jon','lin']),5,'Außengebiete');
-       add(ctrlBy('U',['mex','cam','wind']),5,'Verteidigungspflichten (Mexiko, Mittelamerika, Westindien)');
-       add(own('U','phi'),5,'Philippinen');}
-     add(G.units.some(u=>u.o==='U'&&u.loc==='fra'&&isLand(u)),5,'US-Truppen in Frankreich');
+   case 'U':{const w=inAnyWar('U');
+       add(w&&ctrlBy('U',['wus','cus','eus']),10,'Heimatland',()=>!w?'erst im Krieg':lack(['wus','cus','eus'],t=>own('U',t)));
+       add(w&&ctrlBy('U',['alaska','ale','haw','jon','lin']),5,'Außengebiete',()=>!w?'erst im Krieg':lack(['alaska','ale','haw','jon','lin'],t=>own('U',t)));
+       add(w&&ctrlBy('U',['mex','cam','wind']),5,'Mexiko, Mittelamerika, Westindien',()=>!w?'erst im Krieg':lack(['mex','cam','wind'],t=>own('U',t)));
+       add(w&&own('U','phi'),5,'Philippinen',()=>!w?'erst im Krieg':'nicht amerikanisch');}
+     add(G.units.some(u=>u.o==='U'&&u.loc==='fra'&&isLand(u)),5,'US-Truppen in Frankreich','keine US-Landeinheit in Frankreich');
      break;
-   case 'C':add(chinaBurma(),6,'Burmastraße offen');break;
+   case 'C':add(chinaBurma(),6,'Burmastraße offen',()=>lack(['ind','bur','yun','sze'],A));break;
    case 'B':
-     if(allied(G.ctrl.uk,'B'))add(Object.keys(T).filter(t=>!T[t].sea&&T[t].orig==='B'&&!UK_PAC(t)).every(t=>own('B',t)),5,'UK Europa: alle Ursprungsgebiete');
-     if(allied(G.ctrl.ind,'B'))add(atWar('B','J')&&own('B','kwt')&&own('B','mal'),5,'UK Pazifik: Kwangtung & Malaya');
+     {const orig=Object.keys(T).filter(t=>!T[t].sea&&T[t].orig==='B'&&!UK_PAC(t));
+      add(allied(G.ctrl.uk,'B')&&orig.every(t=>own('B',t)),5,'UK Europa: alle Ursprungsgebiete',()=>!allied(G.ctrl.uk,'B')?'London besetzt':lack(orig,t=>own('B',t)));}
+     add(allied(G.ctrl.ind,'B')&&atWar('B','J')&&own('B','kwt')&&own('B','mal'),5,'UK Pazifik: Kwangtung & Malaya',()=>!allied(G.ctrl.ind,'B')?'Kalkutta besetzt':!atWar('B','J')?'erst im Krieg mit Japan':lack(['kwt','mal'],t=>own('B',t)));
      break;
-   case 'I':
-     add(!G.units.some(u=>['z_wme','z_tyr','z_cme','z_adr','z_ion','z_aeg','z_eme'].includes(u.loc)&&side(u.o)==='A'&&SURF.has(u.t)),5,'Mare Nostrum');
-     add(['gib','sfr','gre','egy'].filter(X).length>=3,5,'Römisches Reich');
-     add(['mor','alg','tun','lib','tob','alx'].every(X),5,'Nordafrika');
-     for(const t of ['irq','per','nwp'])add(own('I',t),2,'Öl: '+T[t].name);
+   case 'I':{const MED=['z_wme','z_tyr','z_cme','z_adr','z_ion','z_aeg','z_eme'];
+     add(!G.units.some(u=>MED.includes(u.loc)&&side(u.o)==='A'&&SURF.has(u.t)),5,'Mare Nostrum','alliierte Kriegsschiffe im Mittelmeer');}
+     add(['gib','sfr','gre','egy'].filter(X).length>=3,5,'Römisches Reich',()=>'3 von Gibraltar, Südfrankreich, Griechenland, Ägypten nötig – '+lack(['gib','sfr','gre','egy'],X));
+     add(['mor','alg','tun','lib','tob','alx'].every(X),5,'Nordafrika',()=>lack(['mor','alg','tun','lib','tob','alx'],X));
+     for(const t of ['irq','per','nwp'])add(own('I',t),2,'Öl: '+T[t].name,'nicht italienisch');
      break;
-   case 'A':
-     add(atWar('A','J')&&A('mal')&&Object.keys(T).filter(t=>!T[t].sea&&T[t].orig==='A').every(t=>own('A',t)),5,'Ursprungsgebiete und Malaya gehalten');
-     add(atWar('A','J')&&['dng','ngu','nbr','sol'].every(t=>A(t)&&G.ctrl[t]!=='N'),5,'Äußerer Verteidigungsring');
+   case 'A':{const orig=Object.keys(T).filter(t=>!T[t].sea&&T[t].orig==='A');
+     add(atWar('A','J')&&A('mal')&&orig.every(t=>own('A',t)),5,'Ursprungsgebiete und Malaya gehalten',()=>!atWar('A','J')?'erst im Krieg mit Japan':lack([...orig,'mal'],t=>t==='mal'?A(t):own('A',t)));}
+     add(atWar('A','J')&&['dng','ngu','nbr','sol'].every(t=>A(t)&&G.ctrl[t]!=='N'),5,'Äußerer Verteidigungsring',()=>!atWar('A','J')?'erst im Krieg mit Japan':lack(['dng','ngu','nbr','sol'],t=>A(t)&&G.ctrl[t]!=='N'));
      break;
   }
   return o;
 }
+function objectives(p){return objectivesAll(p).filter(x=>x.ok&&x.v>0).map(x=>[x.t,x.v]);}
 // Konvoi-Störung (2. Edition): U-Boote und Flugzeuge auf Trägern würfeln je 2, andere Kriegsschiffe (ohne Träger) je 1 Würfel;
 // Würfe von 1–3 zählen als IPC-Verlust, höchstens der Wert der eigenen Gebiete an dieser Konvoi-Zone.
 function convoyLoss(p,part){
@@ -984,20 +990,25 @@ function convoyLoss(p,part){
   return {loss,det};
 }
 function incomeOf(p,part){let s=0;for(const t in G.ctrl)if(G.ctrl[t]===p&&(!part||part(t)))s+=T[t].ipc;return s;}
+// Einkommensabrechnung für das Fenster am Zugende
+function incDetail(p,base,n,extra,cv,total,note){G.incDet=G.incDet||{};
+  G.incDet[p]={r:G.round,base,n,obj:objectivesAll(p),extra,conv:cv.det,convLoss:cv.loss,total,note,ipc:G.ipc[p]};}
 function collectIncome(){
   const p=cur();
   if(p==='B'){ // UK Europa (London) und UK Pazifik (Kalkutta) getrennt prüfen, Summe auszahlen
     const eu=allied(G.ctrl.uk,'B'),pa=allied(G.ctrl.ind,'B');
-    if(!eu&&!pa){log('Großbritannien: London und Kalkutta besetzt – kein Einkommen','battle');G.lastIncome.B=0;return;}
+    if(!eu&&!pa){log('Großbritannien: London und Kalkutta besetzt – kein Einkommen','battle');G.lastIncome.B=0;G.incDet=G.incDet||{};G.incDet.B={r:G.round,none:'London und Kalkutta sind besetzt – kein Einkommen.',total:0};return;}
     const fE=t=>!UK_PAC(t),fP=t=>UK_PAC(t);
     const base=(eu?incomeOf('B',fE):0)+(pa?incomeOf('B',fP):0);const ob=objectives('B');const bonus=ob.reduce((a,o)=>a+o[1],0);
     const cv=convoyLoss('B',t=>(eu&&fE(t))||(pa&&fP(t)));const wb=hasTech('B','bonds')?d6():0;const tot=Math.max(0,base+bonus+wb-cv.loss);G.ipc.B+=tot;G.lastIncome.B=tot;
+    incDetail('B',base,Object.keys(G.ctrl).filter(t=>G.ctrl[t]==='B'&&((eu&&fE(t))||(pa&&fP(t)))).length,wb?[['Kriegsanleihen',wb]]:[],cv,tot,!eu?'London besetzt – nur Pazifik-Gebiete zählen':!pa?'Kalkutta besetzt – nur Europa-Gebiete zählen':'');
     log(`Einkommen Großbritannien: ${base} Gebiete`+(!eu?' (London besetzt – nur Pazifik)':!pa?' (Kalkutta besetzt – nur Europa)':'')+(bonus?` + ${bonus} Ziele (${ob.map(o=>o[0]).join(', ')})`:'')+(wb?` + ${wb} Kriegsanleihen`:'')+(cv.loss?` − ${cv.loss} Konvoi (${cv.det.join(', ')})`:'')+` = ${tot} IPC`,'inc');return;}
-  if(!capitalHeld(p)){log(`${POWERS[p].n}: Hauptstadt besetzt – kein Einkommen`,'battle');G.lastIncome[p]=0;return;}
+  if(!capitalHeld(p)){log(`${POWERS[p].n}: Hauptstadt besetzt – kein Einkommen`,'battle');G.lastIncome[p]=0;G.incDet=G.incDet||{};G.incDet[p]={r:G.round,none:'Die Hauptstadt ist besetzt – kein Einkommen.',total:0};return;}
   const base=incomeOf(p);const ob=objectives(p);const bonus=ob.reduce((a,o)=>a+o[1],0);
   let extra=0;if(p==='R'&&!G.berlinPaid&&G.ctrl.ger==='R'){extra=10;G.berlinPaid=true;}
   const cv=convoyLoss(p);const wb=hasTech(p,'bonds')?d6():0;
   const tot=Math.max(0,base+bonus+extra+wb-cv.loss);G.ipc[p]+=tot;G.lastIncome[p]=tot;
+  incDetail(p,base,Object.keys(G.ctrl).filter(t=>G.ctrl[t]===p).length,[...(extra?[['Berlin erobert (einmalig)',extra]]:[]),...(wb?[['Kriegsanleihen',wb]]:[])],cv,tot,'');
   log(`Einkommen ${POWERS[p].n}: ${base} Gebiete`+(bonus?` + ${bonus} Ziele (${ob.map(o=>o[0]).join(', ')})`:'')+(extra?` + 10 Berlin`:'')+(wb?` + ${wb} Kriegsanleihen`:'')+(cv.loss?` − ${cv.loss} Konvoi (${cv.det.join(', ')})`:'')+` = ${tot} IPC`,'inc');
 }
 const VC_E=()=>Object.keys(T).filter(t=>T[t].vc==='E'),VC_P=()=>Object.keys(T).filter(t=>T[t].vc==='P');
