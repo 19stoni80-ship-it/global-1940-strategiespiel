@@ -177,15 +177,19 @@ function drawAttackPlan(ctx){UI.badges=[];const fights=Object.values(UI.fights||
   for(const f of flows){if(f.b===sel)continue;if(all)drawArrow(ctx,f,0.55);}
   for(const f of flows)if(f.b===sel)drawArrow(ctx,f,1);
   for(const b of fights)if(b.loc!==sel)drawBadge(ctx,b,false);
-  if(sel){drawBadge(ctx,UI.fights[sel],true);if(!pickedIds().length)drawFightCard(ctx,UI.fights[sel]);}}
+  if(sel){drawBadge(ctx,UI.fights[sel],true);if(!pickedIds().length&&!isPhone())drawFightCard(ctx,UI.fights[sel]);}}
 function badgeAt(e){if(G.phase!=='combat'||!UI.badges)return null;const [x,y]=mapXY(e);
   for(const b of UI.badges){if(Math.hypot(x-b.x,y-b.y)<=b.r||(Math.abs(x-b.x)<=b.w/2&&Math.abs(y-b.py)<=10/UI.zoom))return b.loc;}return null;}
 // Leiste „Geplante Angriffe“ oben über der Karte
 function renderFightBar(h){const fb=$('fightbar');if(!fb)return;const F=G.phase==='combat'&&h?Object.values(UI.fights||{}):[];
-  if(!F.length){fb.style.display='none';return;}fb.style.display='flex';const sel=selFight();
+  if(!F.length){fb.style.display='none';UI.fbOpen=false;return;}fb.style.display='flex';const sel=selFight();
+  if(isPhone()){fb.classList.toggle('sheet',!!UI.fbOpen);
+    if(!UI.fbOpen){fb.innerHTML=`<button class="fbtn" data-fb="*open">⚔ ${F.length} Angriff${F.length>1?'e':''} ▾</button>`;return;}}
+  else fb.classList.remove('sheet');
   fb.innerHTML=`<span class="fbt">Geplante Angriffe</span>`+F.map(b=>{const o=battleOdds(b.loc,b.kind),col=oddsCol(o),[na,nd]=fightCount(b.loc);
     return `<button class="fchip${b.loc===sel?' on':''}" data-fb="${esc(b.loc)}" style="--c:${col}"><span class="fdot">${b.kind==='sbr'?'Bomben':o==null?'?':Math.round(o*100)+' %'}</span><b>${esc(T[b.loc].name)}</b><small>${na} : ${nd}</small></button>`;}).join('')
-    +`<button class="fall${UI.showAllAtt?' on':''}" data-fb="*all" aria-pressed="${!!UI.showAllAtt}">${UI.showAllAtt?'✓ ':''}Alle Angriffe zeigen</button>`;}
+    +`<button class="fall${UI.showAllAtt?' on':''}" data-fb="*all" aria-pressed="${!!UI.showAllAtt}">${UI.showAllAtt?'✓ ':''}Alle Angriffe zeigen</button>`+(isPhone()?`<button class="fclose" data-fb="*close">Schließen ▴</button>`:'');}
+function isPhone(){return window.matchMedia&&matchMedia('(max-width:700px)').matches;}
 // Kurzes Aufleuchten des Gebiets, zu dem „Nächste Einheit“ springt
 function drawFlash(ctx){const f=UI.flash;if(!f)return;const el=performance.now()-f.t;if(el>1800){UI.flash=null;return;}const c=cellOf(f.loc);if(!c)return;
   const z=UI.zoom,k=el/1800,r=Math.max(22,Math.min(110,Math.sqrt(c.area)*0.6))*(1.25-0.25*Math.min(1,k*2));
@@ -208,7 +212,7 @@ function stayHere(){if(!UI.sel)return nextUnit(1);const L=pendingLocs();const i=
   if(!L2.length){UI.sel=null;refresh();toast('Alle Einheiten sind bewegt oder bleiben stehen.');return;}gotoLoc(L2[Math.max(0,Math.min(i,L2.length-1))].loc);}
 function renderNextBar(h){const nb=$('nextbar');if(!nb)return;const L=h?pendingLocs():[];
   if(!L.length){nb.style.display='none';return;}const n=L.reduce((a,x)=>a+x.n,0);nb.style.display='flex';
-  nb.innerHTML=`<span class="nbt">Noch nicht bewegt: <b>${n} Einheit${n===1?'':'en'}</b> in <b>${L.length} Gebiet${L.length===1?'':'en'}</b></span><button data-nb="prev" aria-label="Vorherige Einheit">◀</button><button class="pri" data-nb="next">Nächste Einheit ▶</button>${UI.sel&&L.some(x=>x.loc===UI.sel)?'<button data-nb="stay">✓ Hier bleiben</button>':''}<span class="nbk">Taste N</span>`;}
+  nb.innerHTML=`<span class="nbt"><span class="lng">Noch nicht bewegt: </span><b>${n}<span class="lng"> Einheit${n===1?'':'en'}</span></b><span class="lng"> in <b>${L.length} Gebiet${L.length===1?'':'en'}</b></span><span class="tshort"> offen</span></span><button data-nb="prev" aria-label="Vorherige Einheit">◀</button><button class="pri" data-nb="next">Nächste<span class="lng"> Einheit</span> ▶</button>${UI.sel&&L.some(x=>x.loc===UI.sel)?'<button data-nb="stay">✓ Hier bleiben</button>':''}<span class="nbk">Taste N</span>`;}
 let ovPending=false;
 const IMG={};
 // Kartenbild einer Einheit. Eigene Bilder (PNG in der SVG) werden direkt als PNG geladen –
@@ -286,8 +290,9 @@ const isHuman=()=>G.players[cur()]==='human'&&!UI.busy&&!G.winnerPause;
 function chip(p){return `<span class="chip" style="background:${POWERS[p].col};padding-left:4px">${markSVG(p,20)}${esc(POWERS[p].n)}</span>`;}
 function renderPanels(){
   const p=cur();
-  $('turninfo').innerHTML=`${chip(p)} <span>Runde <b>${G.round}</b></span> <span>· ${esc(PHASE_N[G.phase])}</span> <span class="stat" style="font-size:16px">· ${G.ipc[p]} IPC</span>`+(UI.busy?` <span class="stat" style="font-size:16px">· KI zieht …</span>`:'');
-  $('order').innerHTML=ORDER.map((q,i)=>`<div class="ord ${i===G.turn?'cur':''}" style="opacity:${alivePower(q)?1:.4}"><span class="sw" style="background:${POWERS[q].col}"></span><span style="display:flex;align-items:center;gap:5px">${markSVG(q,24)}<b>${esc(POWERS[q].n)}</b></span><span>${G.ipc[q]} IPC · +${incomeOf(q)}</span><span class="stat">${G.players[q]==='human'?'Mensch':'KI'}</span></div>`).join('');
+  const PS={purchase:'Kauf',combat:'Kampfzug',battle:'Kämpfe',noncombat:'Bewegung',mobilize:'Aufstellen',income:'Einkommen'};
+  $('turninfo').innerHTML=`${chip(p)} <span><span class="tlong">Runde </span><span class="tshort">R</span><b>${G.round}</b></span> <span>· <span class="tlong">${esc(PHASE_N[G.phase])}</span><span class="tshort">${PS[G.phase]||''}</span></span> <span class="stat" style="font-size:16px">· ${G.ipc[p]} IPC<span class="tshort"> +${incomeOf(p)}</span></span>`+(UI.busy?` <span class="stat" style="font-size:16px">· KI zieht …</span>`:'');
+  $('order').innerHTML=ORDER.map((q,i)=>`<div class="ord ${i===G.turn?'cur':''}" data-pw="${q}" title="${esc(POWERS[q].n)}" style="opacity:${alivePower(q)?1:.4}"><span class="sw" style="background:${POWERS[q].col}"></span><span style="display:flex;align-items:center;gap:5px">${markSVG(q,24)}<b>${esc(POWERS[q].n)}</b></span><span>${G.ipc[q]} IPC · +${incomeOf(q)}</span><span class="stat">${G.players[q]==='human'?'Mensch':'KI'}</span></div>`).join('');
   const h=isHuman();
   $('bNext').disabled=!h||(G.phase==='battle'&&G.battles.some(b=>!b.done));
   $('bNext').textContent={purchase:'Kauf bestätigen →',combat:'Kampfbewegung beenden →',battle:'Weiter zur Nichtkampfbewegung →',noncombat:'Bewegung beenden →',mobilize:'Zug beenden →',income:'Weiter →'}[G.phase];
@@ -815,7 +820,8 @@ function bind(){
     gp.addEventListener('dblclick',()=>{const L=logUI();delete L.h;saveLogUI();applyLogSize();});
     window.addEventListener('resize',()=>applyLogSize());}
   $('fightbar').addEventListener('click',e=>{const b=e.target.closest('[data-fb]');if(!b)return;const a=b.dataset.fb;
-    if(a==='*all'){UI.showAllAtt=!UI.showAllAtt;refresh();scheduleDraw();return;}if(UI.sel===a){UI.sel=null;UI.pick={};refresh();scheduleDraw();return;}gotoLoc(a);});
+    if(a==='*open'){UI.fbOpen=true;refresh();return;}if(a==='*close'){UI.fbOpen=false;refresh();return;}
+    if(a==='*all'){UI.showAllAtt=!UI.showAllAtt;UI.fbOpen=false;refresh();scheduleDraw();return;}UI.fbOpen=false;if(UI.sel===a){UI.sel=null;UI.pick={};refresh();scheduleDraw();return;}gotoLoc(a);});
   $('nextbar').addEventListener('click',e=>{const b=e.target.closest('[data-nb]');if(!b||!isHuman())return;const a=b.dataset.nb;if(a==='next')nextUnit(1);if(a==='prev')nextUnit(-1);if(a==='stay')stayHere();});
   $('selbox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!isHuman())return;const a=b.dataset.act,t=b.dataset.t;const gs=groups();const g=gs.find(x=>x.k===t);
     if(a&&a.startsWith('ret')){const loc=UI.sel,p=cur();let us=G.units.filter(u=>u.loc===loc&&u.o===p&&canReturn(u));
@@ -876,6 +882,14 @@ function bind(){
   $('bNext').onclick=nextPhase;
   $('bUndo').onclick=()=>{if(isHuman()&&doUndo()){UI.pick={};refresh();}};
   $('bMenu').onclick=()=>showMenu('menu');
+  UI.sheet=0;const sheetLbl=['Mehr anzeigen ▴','Noch mehr ▴','Kleiner ▾'];
+  const setSheet=n=>{UI.sheet=n;document.body.classList.toggle('sh1',n===1);document.body.classList.toggle('sh2',n===2);$('sheetgrip').querySelector('span').textContent=sheetLbl[n];};
+  setSheet(0);$('sheetgrip').onclick=()=>setSheet((UI.sheet+1)%3);
+  $('order').addEventListener('click',e=>{const o=e.target.closest('[data-pw]');if(!o||!isPhone())return;const q=o.dataset.pw,pop=$('infopop');
+    if(pop.style.display==='block'&&pop.dataset.k==='pw'+q){pop.style.display='none';pop.dataset.k='';return;}
+    pop.dataset.k='pw'+q;pop.innerHTML=`<div style="display:flex;align-items:center;gap:8px">${markSVG(q,32)}<b style="font-size:18px">${esc(POWERS[q].n)}</b></div><div style="margin-top:6px;font-size:15px">${G.ipc[q]} IPC · Einkommen +${incomeOf(q)}<br>${G.players[q]==='human'?'Mensch':'Computer'}${alivePower(q)?'':' · ausgeschieden'}${ORDER[G.turn]===q?' · <b>am Zug</b>':''}</div>`;
+    const r=o.getBoundingClientRect();pop.style.display='block';pop.style.left=Math.max(6,Math.min(innerWidth-286,r.left+r.width/2-140))+'px';pop.style.top=(r.bottom+6)+'px';e.stopPropagation();});
+  if(isPhone()){const lu=logUI();if(lu.col===undefined){lu.col=true;}}
   $('zIn').onclick=()=>setZoom(UI.zoom*1.25);$('zOut').onclick=()=>setZoom(UI.zoom/1.25);window.addEventListener('resize',()=>setZoom(UI.zoom));
   const wrap=$('mapwrap');let drag=null,ud=null,suppress=false;
   const ghost=document.createElement('div');ghost.id='ghost';ghost.style.cssText='position:fixed;pointer-events:none;z-index:70;display:none;filter:drop-shadow(0 4px 6px #000a);transform:translate(-50%,-60%)';document.body.appendChild(ghost);
