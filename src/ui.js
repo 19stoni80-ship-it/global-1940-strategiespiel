@@ -1032,28 +1032,63 @@ async function showOnline(){const m=$('menubox');$('mMenu').classList.add('on');
   if(!SRV.on){m.innerHTML=L`<h2>Online-Partien</h2><p>Online-Partien gibt es nur, wenn du angemeldet auf global-1940.tonisteiner.com spielst.</p><div class="btns"><button class="pri" data-mact="menu">Zurück</button></div>`;return;}
   m.innerHTML=L`<h2>Online-Partien</h2><p class="hint">Wird geladen …</p>`;
   let j;try{j=await srvApi('/api/games');}catch(e){m.innerHTML=L`<h2>Online-Partien</h2><p>${esc(e.message)}</p><div class="btns"><button class="pri" data-mact="menu">Zurück</button></div>`;return;}
-  const rows=j.games.map(g=>{const pl=[...new Set(Object.values(g.seats).filter(s=>s!=='ai').map(s=>s.id===meId()?L('du'):(s.display||s.username)))].join(', ');
-    const st=g.done?'beendet':g.myTurn?L('<b class="ok">du bist am Zug</b>'):L`am Zug: ${esc(POWERS[g.cur].n)} (${esc(seatTxt(g.seats[g.cur]))})`;
+  let lob=[];try{lob=(await srvApi('/api/lobby')).games.filter(g=>!g.joined);}catch(e){}
+  const rows=j.games.map(g=>{const pl=[...new Set(Object.values(g.seats).filter(s=>s!=='ai'&&s!=='open').map(s=>s.id===meId()?L('du'):(s.display||s.username)))].join(', ');
+    if(!g.started)return L`<tr><td><b>${esc(g.name)}</b> ${visIcon(g.vis)}<br><small>${esc(pl)}</small></td><td><small>wartet auf Mitspieler<br>${g.open.length} frei</small></td><td><small>${fmtAt(g.updated)}</small></td><td><button class="pri" data-on="wait" data-id="${g.id}">Warteraum</button>${g.mine?L`<button data-on="del" data-id="${g.id}">Löschen</button>`:''}</td></tr>`;
+    const st=g.done?L('beendet'):g.myTurn?L('<b class="ok">du bist am Zug</b>'):L`am Zug: ${esc(POWERS[g.cur].n)} (${esc(seatTxt(g.seats[g.cur]))})`;
     return L`<tr><td><b>${esc(g.name)}</b><br><small>${esc(pl)}</small></td><td>Runde ${g.meta.round||1}<br><small>${st}</small></td><td><small>${fmtAt(g.updated)}</small></td><td><button class="${g.myTurn?'pri':''}" data-on="open" data-id="${g.id}">Öffnen</button>${g.mine?L`<button data-on="del" data-id="${g.id}">Löschen</button>`:''}</td></tr>`;}).join('');
+  const lrows=lob.map(g=>L`<tr><td><b>${esc(g.name)}</b> ${visIcon(g.vis)}<br><small>von ${esc(g.ownerName.display||g.ownerName.username)}</small></td>
+    <td>${g.vis==='private'?L`<input type="password" data-onpw="${g.id}" placeholder="Passwort" maxlength="64" style="width:110px">`:''}</td>
+    <td>${g.open.map(q=>`<button data-on="join" data-id="${g.id}" data-p="${q}" title="${esc(POWERS[q].n)}">${markSVG(q,18)} ${esc(POWERS[q].n)}</button>`).join(' ')}</td></tr>`).join('');
   m.innerHTML=L`<h2>Online-Partien</h2><p class="hint">Fernpartie: Jeder zieht, wann er Zeit hat – der Server merkt sich den Stand und zeigt, wer dran ist. Sind mehrere gleichzeitig online, sehen sie die Züge live.</p>
    ${rows?`<table class="setup slots">${rows}</table>`:L('<p>Du hast noch keine Online-Partie.</p>')}
+   <h3 style="margin:12px 0 4px">Offene Partien zum Beitreten</h3>${lrows?L`<p class="hint" style="margin:0 0 4px">Auf eine freie Macht klicken, um mitzuspielen. 🔒 = privat, nur mit Passwort.</p><table class="setup slots">${lrows}</table>`:L('<p class="hint">Gerade gibt es keine offene Partie.</p>')}
    <div class="btns"><button class="pri" data-on="new">Neue Online-Partie</button>${ONL.g?L('<button data-on="leave">Online-Partie verlassen</button>'):''}<button data-mact="menu">Zurück</button></div>`;}
-function showOnlineNew(err){const m=$('menubox');$('mMenu').classList.add('on');$('menubox').classList.add('wide');const v=UI.onNew||(UI.onNew={name:'',seats:Object.fromEntries(ORDER.map(p=>[p,POWERS[p].side==='X'?'me':'ai'])),who:{}});
-  const sel=p=>{const x=v.seats[p];return L`<tr><td>${markSVG(p,24)} <b>${esc(POWERS[p].n)}</b></td><td><select data-onp="${p}"><option value="me" ${x==='me'?'selected':''}>Ich</option><option value="ai" ${x==='ai'?'selected':''}>Computer (KI)</option><option value="mate" ${x==='mate'?'selected':''}>Mitspieler …</option></select>
-     ${x==='mate'?`<input data-onu="${p}" placeholder="Benutzername" value="${esc(v.who[p]||'')}" style="width:150px">`:''}</td></tr>`;};
+function visIcon(v){return v==='private'?`<span title="${L('privat')}">🔒</span>`:v==='public'?`<span title="${L('öffentlich')}">🌍</span>`:'';}
+// Warteraum: wer sitzt wo, Ersteller startet die Partie; aktualisiert sich live
+async function showOnlineWait(id){const m=$('menubox');$('mMenu').classList.add('on');$('menubox').classList.add('wide');
+  let g;try{g=await srvApi('/api/games/'+id);}catch(e){toast(e.message);return showOnline();}
+  if(g.started){onlWaitClose();return onlStartGo(id,false);}
+  UI.waitId=id;
+  if(!ONL.wes||ONL.wesId!==id){onlWaitClose();UI.waitId=id;ONL.wesId=id;ONL.wes=new EventSource('/api/games/'+id+'/events');
+    ONL.wes.onmessage=ev=>{let d;try{d=JSON.parse(ev.data);}catch(e){return;}
+      if(UI.waitId!==id||!$('mMenu').classList.contains('on')||!$('menubox').querySelector(`[data-waitroom="${id}"]`)){onlWaitClose();return;}
+      if(d.deleted){onlWaitClose();toast(L('Die Partie wurde gelöscht.'));showOnline();return;}if(d.seats||d.started)showOnlineWait(id);};}
+  const me=meId(),mine=g.mine;
+  const row=q=>{const s=g.seats[q];const who=s==='open'?L('<i>frei</i>'):s==='ai'?L('Computer (KI)'):esc(s.id===me?L('du'):(s.display||s.username));
+    const act=s&&s!=='ai'&&s!=='open'?(s.id===me&&!(mine&&Object.values(g.seats).filter(x=>x&&x.id===me).length===1)?L`<button data-on="leaveseat" data-id="${id}" data-p="${q}">Platz verlassen</button>`:(mine&&s.id!==me?L`<button data-on="kick" data-id="${id}" data-p="${q}">Entfernen</button>`:'')):'';
+    return `<tr><td>${markSVG(q,24)} <b>${esc(POWERS[q].n)}</b></td><td>${who}</td><td>${act}</td></tr>`;};
+  m.innerHTML=L`<h2 data-waitroom="${id}">Warteraum – ${esc(g.name)} ${visIcon(g.vis)}</h2>
+   <p class="hint">${g.vis==='private'?L('Private Partie: Mitspieler finden sie unter „Online-Partien → Offene Partien“ und brauchen das Passwort, das du ihnen gibst.'):L('Öffentliche Partie: Alle angemeldeten Spieler sehen sie unter „Online-Partien → Offene Partien“ und können einen freien Platz nehmen.')} ${mine?L('Sobald du startest, spielt der Computer die freien Mächte bis zum Ende; später beitreten geht nicht.'):L('Die Partie beginnt, wenn der Ersteller sie startet.')}</p>
+   <table class="setup">${ORDER.map(row).join('')}</table>
+   ${mine&&g.vis==='private'?L`<p style="margin:8px 0 0">Neues Passwort: <input type="password" id="onPwNew" maxlength="64" style="width:160px"> <button data-on="setpw" data-id="${id}">Ändern</button></p>`:''}
+   <div class="btns"><button data-on="back">Zurück</button>${mine?L`<button data-on="del" data-id="${id}">Löschen</button><button class="pri" data-on="start" data-id="${id}">Partie starten</button>`:''}</div>`;}
+function onlWaitClose(){if(ONL.wes){try{ONL.wes.close();}catch(e){}}ONL.wes=null;ONL.wesId=null;UI.waitId=null;}
+async function onlStartGo(id,ai){try{await onlOpen(id);}catch(e){toast(e.message);return;}if(ai)ONL.aiRun=true;$('mMenu').classList.remove('on');refresh();scheduleDraw();maybeOpenBuy();runAI();}
+function showOnlineNew(err){const m=$('menubox');$('mMenu').classList.add('on');$('menubox').classList.add('wide');const v=UI.onNew||(UI.onNew={name:'',vis:'direct',pw:'',seats:Object.fromEntries(ORDER.map(p=>[p,POWERS[p].side==='X'?'me':'ai'])),who:{}});
+  if(v.vis==='direct')for(const p of ORDER)if(v.seats[p]==='open')v.seats[p]='ai';
+  const sel=p=>{const x=v.seats[p];return L`<tr><td>${markSVG(p,24)} <b>${esc(POWERS[p].n)}</b></td><td><select data-onp="${p}"><option value="me" ${x==='me'?'selected':''}>Ich</option><option value="ai" ${x==='ai'?'selected':''}>Computer (KI)</option><option value="mate" ${x==='mate'?'selected':''}>Mitspieler …</option>${v.vis!=='direct'?L`<option value="open" ${x==='open'?'selected':''}>Freier Platz</option>`:''}</select>
+     ${x==='mate'?`<input data-onu="${p}" placeholder="${L('Benutzername')}" value="${esc(v.who[p]||'')}" style="width:150px">`:''}</td></tr>`;};
   m.innerHTML=L`<h2>Neue Online-Partie</h2>${err?`<p style="color:#ffb08f">${esc(err)}</p>`:''}
    <p><label>Name der Partie <input id="onName" maxlength="40" value="${esc(v.name)}" placeholder="z. B. Familienkrieg 1940" style="width:240px"></label></p>
+   <p><label>Art <select id="onVis"><option value="direct" ${v.vis==='direct'?'selected':''}>Nur eingetragene Mitspieler</option><option value="public" ${v.vis==='public'?'selected':''}>Öffentlich – jeder kann beitreten</option><option value="private" ${v.vis==='private'?'selected':''}>Privat – beitreten mit Passwort</option></select></label>
+   ${v.vis==='private'?L`<label style="margin-left:10px">Passwort <input type="password" id="onPw" maxlength="64" value="${esc(v.pw)}" style="width:150px"></label>`:''}</p>
+   ${v.vis!=='direct'?L('<p class="hint">Mächte mit „Freier Platz“ können andere Spieler unter „Offene Partien“ übernehmen, bis du die Partie startest. Danach spielt sie der Computer.</p>'):''}
    <p class="hint">Mitspieler gibst du mit ihrem Benutzernamen an (so wie sie sich hier anmelden). Freie Mächte spielt der Computer – seine Züge laufen auf dem Gerät dessen, der vorher dran war.</p>
    <table class="setup">${ORDER.map(sel).join('')}</table>
    <div class="btns"><button data-on="back">Zurück</button><button class="pri" data-on="create">Partie anlegen</button></div>`;}
-async function onlCreate(){const v=UI.onNew;v.name=$('onName').value.trim();const seats={};
+async function onlCreate(){const v=UI.onNew;v.name=$('onName').value.trim();if($('onPw'))v.pw=$('onPw').value;const seats={};
+  if(v.vis==='private'&&(v.pw||'').length<4)return showOnlineNew(L('Das Passwort der Partie braucht mindestens 4 Zeichen.'));
+  if(v.vis!=='direct'&&!ORDER.some(p=>v.seats[p]==='open'))return showOnlineNew(L('Stell mindestens eine Macht auf „Freier Platz“, damit andere beitreten können.'));
   for(const p of ORDER){const x=v.seats[p];if(x==='mate'){const n=(v.who[p]||'').trim().toLowerCase();if(!n)return showOnlineNew(L`Bitte für ${POWERS[p].n} einen Benutzernamen eintragen.`);seats[p]=n===String(SRV.user.username).toLowerCase()?'me':n;}else seats[p]=x;}
   if(!Object.values(seats).includes('me'))return showOnlineNew(L('Du musst selbst mindestens eine Macht spielen.'));
   const keep=G?saveStr():null;
-  const pl=Object.fromEntries(ORDER.map(p=>[p,seats[p]==='me'?'human':seats[p]==='ai'?'ai':'remote']));
+  const pl=Object.fromEntries(ORDER.map(p=>[p,seats[p]==='me'?'human':(seats[p]==='ai'||seats[p]==='open')?'ai':'remote']));
   newGame(DATA,pl);startTurn();log('===== Runde 1 =====','round');
-  try{const j=await srvApi('/api/games',{method:'POST',body:{name:v.name||L('Partie'),seats,data:await gz64(saveStr()),meta:{...slotMeta(v.name),cur:ORDER[G.turn]},cur:ORDER[G.turn]}});
-    UI.onNew=null;await onlOpen(j.id,true);ONL.aiRun=true;$('mMenu').classList.remove('on');toast(L`Online-Partie „${j.name}“ angelegt`);afterChange();}
+  try{const j=await srvApi('/api/games',{method:'POST',body:{name:v.name||L('Partie'),vis:v.vis,password:v.vis==='private'?v.pw:undefined,seats,data:await gz64(saveStr()),meta:{...slotMeta(v.name),cur:ORDER[G.turn]},cur:ORDER[G.turn]}});
+    UI.onNew=null;
+    if(!j.started){if(keep)useState(keep);toast(L`Online-Partie „${j.name}“ angelegt`);return showOnlineWait(j.id);}
+    await onlOpen(j.id,true);ONL.aiRun=true;$('mMenu').classList.remove('on');toast(L`Online-Partie „${j.name}“ angelegt`);afterChange();}
   catch(e){if(keep)useState(keep);showOnlineNew(e.message);}}
 // Hot-Seat: mehrere Menschen an einem Gerät – Übergabe-Bildschirm beim Wechsel zwischen menschlichen Mächten
 // Spielstand einer Online-Partie als normales Spiel weiterführen: Mitspieler-Mächte werden menschlich
@@ -1215,19 +1250,27 @@ function bind(){
     if(a==='online')showOnline();
     if(a==='hsok'){$('mMenu').classList.remove('on');refresh();maybeOpenBuy();runAI();}
     if(b.dataset.on==='new'){UI.onNew=null;showOnlineNew();}
-    if(b.dataset.on==='back')showOnline();
+    if(b.dataset.on==='back'){onlWaitClose();showOnline();}
+    if(b.dataset.on==='wait')showOnlineWait(+b.dataset.id);
+    if(b.dataset.on==='join'){const pw=document.querySelector(`[data-onpw="${b.dataset.id}"]`);
+      srvApi('/api/games/'+b.dataset.id+'/join',{method:'POST',body:{power:b.dataset.p,password:pw?pw.value:''}}).then(g=>{toast(L`Du spielst ${POWERS[b.dataset.p].n} in „${g.name}“`);showOnlineWait(g.id);}).catch(err=>toast(err.message));}
+    if(b.dataset.on==='leaveseat'||b.dataset.on==='kick'){const id=+b.dataset.id;srvApi('/api/games/'+id+'/'+(b.dataset.on==='kick'?'kick':'leave'),{method:'POST',body:{power:b.dataset.p}})
+      .then(()=>{if(b.dataset.on==='leaveseat'){onlWaitClose();showOnline();}else showOnlineWait(id);}).catch(err=>toast(err.message));}
+    if(b.dataset.on==='start'){const id=+b.dataset.id;srvApi('/api/games/'+id+'/start',{method:'POST',body:{}}).then(()=>{onlWaitClose();onlStartGo(id,true);}).catch(err=>toast(err.message));}
+    if(b.dataset.on==='setpw'){const v=$('onPwNew').value;srvApi('/api/games/'+b.dataset.id+'/password',{method:'POST',body:{password:v}}).then(()=>toast(L('Passwort geändert'))).catch(err=>toast(err.message));}
     if(b.dataset.on==='create')onlCreate();
     if(b.dataset.on==='leave'){onlLeave();showMenu('setup');}
     if(b.dataset.on==='open'){onlOpen(+b.dataset.id).then(()=>{$('mMenu').classList.remove('on');refresh();scheduleDraw();maybeOpenBuy();runAI();}).catch(err=>toast(err.message));}
-    if(b.dataset.on==='del'){if(confirmDel(b))srvApi('/api/games/'+b.dataset.id,{method:'DELETE'}).then(()=>{if(ONL.g&&ONL.g.id===+b.dataset.id)onlLeave();showOnline();}).catch(err=>toast(err.message));}
+    if(b.dataset.on==='del'){if(confirmDel(b))srvApi('/api/games/'+b.dataset.id,{method:'DELETE'}).then(()=>{if(ONL.g&&ONL.g.id===+b.dataset.id)onlLeave();onlWaitClose();showOnline();}).catch(err=>toast(err.message));}
     if(a==='menu')showMenu('menu');
     if(a==='logout')logout();
     if(b.dataset.sv)slotAction(b.dataset.sv,+b.dataset.n);
     if(a==='copy'){const t=$('ioText');t.select();navigator.clipboard?.writeText(t.value).then(()=>toast(L('Kopiert')),()=>toast(L('Bitte manuell kopieren (Strg+C)')));}
     if(a==='import'){try{const g=JSON.parse($('ioText').value);if(!g.units||!g.ctrl)throw 0;onlLeave();G=g;offlineize();G.undo=[];SRV.turnKey='';UI.winShown=!!G.winner;$('mMenu').classList.remove('on');afterChange();toast(L('Spielstand geladen'));}catch(err){toast(L('Ungültiger Spielstand'));}}
   });
-  $('menubox').addEventListener('input',e=>{if(e.target.dataset.onu&&UI.onNew)UI.onNew.who[e.target.dataset.onu]=e.target.value;if(e.target.id==='onName'&&UI.onNew)UI.onNew.name=e.target.value;});
-  $('menubox').addEventListener('change',e=>{if(e.target.dataset.onp&&UI.onNew){UI.onNew.seats[e.target.dataset.onp]=e.target.value;showOnlineNew();return;}if(e.target.id==='speed')UI.speed=+e.target.value;if(e.target.dataset.pl&&ONL.g){toast(L('In einer Online-Partie werden die Mächte über die Partie verteilt.'));return;}if(e.target.dataset.pl){G.players[e.target.dataset.pl]=e.target.value;save();renderPanels();}});
+  $('menubox').addEventListener('input',e=>{if(e.target.dataset.onu&&UI.onNew)UI.onNew.who[e.target.dataset.onu]=e.target.value;if(e.target.id==='onPw'&&UI.onNew)UI.onNew.pw=e.target.value;if(e.target.id==='onName'&&UI.onNew)UI.onNew.name=e.target.value;});
+  $('menubox').addEventListener('change',e=>{if(e.target.dataset.onp&&UI.onNew){UI.onNew.seats[e.target.dataset.onp]=e.target.value;showOnlineNew();return;}
+    if(e.target.id==='onVis'&&UI.onNew){UI.onNew.name=$('onName').value;if($('onPw'))UI.onNew.pw=$('onPw').value;UI.onNew.vis=e.target.value;showOnlineNew();return;}if(e.target.id==='speed')UI.speed=+e.target.value;if(e.target.dataset.pl&&ONL.g){toast(L('In einer Online-Partie werden die Mächte über die Partie verteilt.'));return;}if(e.target.dataset.pl){G.players[e.target.dataset.pl]=e.target.value;save();renderPanels();}});
   $('bNext').onclick=nextPhase;
   $('bUndo').onclick=()=>{if(isHuman()&&doUndo()){UI.pick={};refresh();}};
   $('bMenu').onclick=()=>showMenu('menu');

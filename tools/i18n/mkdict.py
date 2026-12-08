@@ -40,6 +40,7 @@ names=json.load(open(D+'en/names.json'))
 for k,v in names.items():
   if k not in N:N[k]=v
 for k,v in {'Inf':'Inf','Art':'Art','Mech':'Mech','Pz':'Tank','Flak':'AAA','Jäg':'Ftr','TBo':'Tac','SBo':'Bmb','Tr':'Tr','UB':'Sub','Zer':'DD','Kr':'CA','FT':'CV','SS':'BB'}.items():N['#s:'+k]=v
+for k,v in json.load(open(D+'en/ui_more.json')).items():add(k,v)
 for k,v in json.load(open(D+'en/more.json')).items():
   if '{}' in k:add(k,v,True)
   else:N[k]=v
