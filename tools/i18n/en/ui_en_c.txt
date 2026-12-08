@@ -1,0 +1,279 @@
+132	<h2>Eliminated</h2><p>{} {1=sind:are|is} destroyed – you have no units and no territories left. The other powers would fight on without you.</p><p class="stat">Round {}. The game only ends when one side wins – that can take a long time.</p><div class="btns"><button class="pri" data-mact="setup">New game</button><button data-mact="watch" data-n="1">Watch one round</button><button data-mact="watch" data-n="5">Watch five rounds</button></div>
+150	<h5>Situation</h5>
+151	<p class="bwarn">More units than mobilization slots!</p>
+152	<p class="doomhint">Marked red: hit by shore bombardment – still rolls this round and is removed afterwards.</p>
+153	<p class="hint" style="color:#ffb08f">{} aircraft without a valid landing spot: {} – they crash at the end of the turn.</p>
+154	<p class="hint" style="margin:0 0 6px">Restriction: {}</p>
+155	<p class="hint" style="margin:0">Nothing selected yet.</p>
+156	<p class="hint" style="margin:4px 0 0">Research has already been done this turn.</p>
+157	<p class="hint" style="margin:6px 0">No events this round yet.</p>
+158	<p class="hint">Everything mobilized. “End turn” collects the income.</p>
+159	<p class="hint">An air base sends its aircraft into one sea zone only – they cannot intervene everywhere at once.</p>
+160	<p class="hint">Expected income: {} + {} from national objectives{}.</p>
+161	<p class="hint">At war with: {}</p></div>
+162	<p class="hint">No battles.</p>
+163	<p class="hint">{} unit(s) selected – {}</p>
+164	<p class="hint">✪ Capital · ★ Victory city · ■ Industrial complex (▌■ major) · ✈ Air base · ⚓ Naval base (in the water off the coast; red = damaged, crossed out = out of operation, faded = just captured) · Unit pictures with the count below (* = aboard a transport) · dashed border: neutral territory</p>
+165	<p class="nfoot">Aircraft may not fly over neutral territories. You don't have to declare war on them – they are simply attacked.</p>
+166	<p class="nme"><b>Mutual defense pact with the Soviet Union:</b> {}</p>
+167	<p>You don't have an online game yet.</p>
+168	<span class="fbt">Planned attacks</span>
+169	<span class="hint" style="margin:0">none yet</span>
+170	<span class="hint">{} attacks – the AI rolls.</span>
+171	<span class="jnow">to move</span>
+172	<span class="nbt"><span class="lng">Not moved yet: </span><b>{}<span class="lng"> unit{|s}</span></b><span class="lng"> in <b>{} territor{=:y|ies}</b></span><span class="tshort"> open</span></span><button data-nb="prev" aria-label="Previous unit">◀</button><button class="pri" data-nb="next">Next<span class="lng"> unit</span> ▶</button>{}<span class="nbk">Key N</span>
+173	<span class="onl-dot"></span><span><b>{}</b> · Round {} · to move: <b>{}</b> ({}){}</span>{}<button data-ob="list">Games</button>
+174	<span class="stat" title="Loaded or landed units only via “Undo”">Undo</span>
+175	<span class="stat">naval battles first</span>
+176	<span class="stat">— empty —</span>
+177	<span style="color:#3a3428">— no units —</span>
+178	<span><b>A new version of Global 1940 is online.</b> Your game is saved before reloading.</span><button class="pri" type="button">Reload now</button><button type="button">Later</button>
+179	<span>no breakthrough</span>
+180	<table class="utab" style="margin:6px 0"><tr><td>Attack</td><td><b>{}</b></td></tr><tr><td>Defense</td><td><b>{}</b></td></tr><tr><td>Movement</td><td><b>{}</b></td></tr><tr><td>Cost</td><td><b>{} IPC</b></td></tr>{}</table>
+181	<table class="utab" style="margin:6px 0"><tr><td>Cost</td><td><b>{} IPC</b></td></tr></table>
+182	<tr><td><b>Auto</b></td><td>{}</td><td>{}</td></tr>
+183	<tr><td><b>{}</b><br><small>{}</small></td><td>Round {}<br><small>{}</small></td><td><small>{}</small></td><td><button class="{}" data-on="open" data-id="{}">Open</button>{}</td></tr>
+184	<tr><td>Hit points</td><td><b>{}</b></td></tr>
+185	<tr><td>{} <b>{}</b></td><td><select data-onp="{}"><option value="me" {}>Me</option><option value="ai" {}>Computer (AI)</option><option value="mate" {}>Fellow player …</option></select>⏎     {}</td></tr>
+186	<tr><td>{}</td><td><select data-pl="{}"><option value="human" {}>Human</option><option value="ai" {}>AI</option></select></td></tr>
+187	Submerge
+188	Axis
+189	All units have moved or stay put.
+190	All powers
+191	The computer plays all powers – you watch.
+192	Scramble all {}
+193	Allies
+194	Attacker
+195	Attacker rolls
+196	Attacker {} : {} Defender
+197	Attack
+198	Attack 4 together with a fighter or tank. Can land on carriers. Can bomb air and naval bases (D6 damage) and defend sea zones by scrambling.
+199	Clicking a picture adds a unit. Grayed out = not affordable with the rest right now.
+200	Scramble
+201	Mobilize
+202	Automatic
+203	Autosaved game loaded.
+204	Upgrades a minor industrial complex to a major one (only in your own home territory, value 3 or more). Full production from the next round.
+205	Friendly – but {} is not at war yet. Taking over is only possible once you are at war.
+206	Escorts and bombers hit on 1, interceptors on 2
+207	Ready
+208	Berlin
+209	Berlin, Rome and Tokyo were in Allied hands for a complete round.
+210	Movement
+211	End move →
+212	Fight to the end
+213	Please enter a user name for {}.
+214	Please copy manually (Ctrl+C)
+215	Blitz: may move through empty enemy territories and capture them on the way. Supports a tac. bomber (attack 4).
+216	Bombs
+217	Bombing raid
+218	Bombing damage
+219	Bombers
+220	Bomber D6+2, tac. bomber D6
+221	China may not enter friendly neutral territories.
+222	China only buys infantry{}; up to 3 units per Chinese territory.
+223	Computer
+224	The attacker has no destroyer. Submerged submarines leave the battle and stay unharmed in the sea zone.
+225	The game server cannot be reached right now.
+226	The game is saved automatically on the server (at every change of power and every few minutes) – you can continue on any device.
+227	The game is saved automatically in this browser after every phase.
+228	Details and undo on the right
+229	The Axis held enough victory cities and one of its capitals for a complete round.
+230	The AI chooses its own casualties.
+231	The game was deleted.
+232	The game has been continued elsewhere in the meantime – loading the current state.
+233	The Soviet Union attacked Korea or a Japanese border territory – Mongolia stays neutral forever.
+234	The remaining units ({}) stay put and never move.
+235	This selection doesn't match the hits.
+236	Fight this round
+237	It's your turn!
+238	You lead all nine powers. Several people take turns on the same device.
+239	You lead: 
+240	You must play at least one power yourself.
+241	May not attack, move through or fly over it.
+242	A power {} that is at war takes over the territory with its units as soon as it moves a land unit in during the noncombat move.
+243	Income
+244	Income +{} IPC
+245	Facilities
+246	Single
+247	Done
+248	Resolve all battles first
+249	First choose the chart for the breakthrough
+250	Europe
+251	AAA
+252	AA fire at aircraft
+253	Facility AA
+254	Aircraft +1 range
+255	Aircraft may now fly over the territory.
+256	Retreat aircraft and overland troops to {}
+257	Research & Development
+258	Defender's free shot – always first
+259	Attacker's free shots
+260	Defender's free shots
+261	Territories ({})
+262	Landed troops cannot retreat and keep fighting
+263	Not possible together
+264	If Japan attacks a Soviet territory bordering Mongolia (or Amur), Mongolia joins the Soviet Union with its army at the end of Japan's combat phase. But if the Soviet Union attacks Korea, Manchuria or a Japanese territory bordering Mongolia, Mongolia stays neutral forever.
+265	Major
+266	Capital
+267	Capital 
+268	Cancels the submarine surprise strike and lets your aircraft hit submarines.
+269	Raises one infantry or mech. infantry to attack 2.
+270	Takes 2 hits. Shore bombardment at 4 during amphibious assaults.
+271	Takes 2 hits. Carries 2 fighters or tac. bombers. While damaged, no aircraft can take off or land on it until it is repaired at a naval base.
+272	In slot 
+273	In an online game the powers are assigned through the game.
+274	Island
+275	Japan attacks ships in its home waters – before the battle
+276	AI vs AI
+277	AI to move
+278	AI error: 
+279	Kamikaze
+280	Kamikaze on {}
+281	Combat
+282	End combat move →
+283	Combat move
+284	Can land on aircraft carriers. Supports a tac. bomber (attack 4). Only hits submarines with your own destroyer present. Escort and interceptor in bombing raids; scrambles from an air base into an adjacent sea zone.
+285	Can blitz through empty enemy territories – one mech. infantry for each tank moving along.
+286	Capacity full
+287	Purchase
+288	Confirm purchase →
+289	Purchase {} IPC
+290	No bombing raid – air attack on the troops
+291	No saved game found.
+292	None
+293	Minor
+294	Smaller ▾
+295	Convoy 
+296	Copied
+297	Battles
+298	Shore bombardment at 3 during amphibious assaults.
+299	Load
+300	Land & Production
+301	Land units
+302	Land battle
+303	Landing from <b>
+304	London
+305	Air & Sea
+306	Air combat
+307	Air force
+308	Air base
+309	Air base · {}/6
+310	Delete
+311	Navy
+312	Naval base
+313	Naval base · {}/6
+314	Show more ▴
+315	Human
+316	Human players choose their own casualties.
+317	Attack 2 with artillery support.
+318	Moscow
+319	Don't scramble
+320	Not enough IPC
+321	Dutch colony (government in exile, with the Allies) · 
+322	Even more ▴
+323	Not everything mobilized – click again to forfeit
+324	Nothing selected yet.
+325	Attacking only with aircraft does not capture the territory – the consequences still apply.
+326	Online game “{}” created
+327	Online game “{}” loaded
+328	Paris
+329	Game
+330	Pacific
+331	Produces up to 10 units per round. Only in originally owned territories with value 3 or more, not on small islands. Produces from the next round.
+332	Produces up to 3 units per round. Only in territories with value 2 or more that you have held since the start of the turn, not on small islands. Produces from the next round.
+333	Repairs
+334	Rome
+335	Round {}
+336	Round {} · {} to move · {}{}<br><span class="stat">{}</span>
+337	Retreat to {}
+338	Damage: {}
+339	Fires up to 3 times at attacking aircraft in the first combat round (hit on 1). Does not attack.
+340	Ships +1 movement, repair
+341	Close
+342	Fast
+343	Naval battle
+344	Axis victory
+345	Allied victory
+346	Victory city
+347	Instant
+348	Save
+349	Saving not possible.
+350	Slot 
+351	Game over
+352	Game 
+353	Game loaded
+354	The game could not be loaded.
+355	Strategic bombing raid
+356	Strategic bombing raid on industrial complexes or bases (D6+2 damage). Interceptors fight first, then the facility's AA fires (shot down on 1).
+357	Strict neutral
+358	Sydney
+359	Tac. Bomber
+360	Tokyo
+361	Transports may only be chosen once all other units are hit.
+362	Carries 2 units, at least one of them infantry – also troops of allied powers. Defenseless; taken as the last casualty.
+363	Hits: {}
+364	Invalid saved game
+365	Impassable
+366	Defender
+367	Defender rolls
+368	Defender: scramble interceptors?
+369	Defender: submerge submarines?
+370	Washington
+371	Continue
+372	Continue to noncombat move →
+373	Continue →
+374	Value {} IPC
+375	Saving …
+376	Really load?
+377	Really delete?
+378	End turn →
+379	all computer
+380	to move: {} ({})
+381	on the server – available on every device where you sign in
+382	from <b>
+383	up to 10 units per round
+384	up to 3 units per round
+385	the Allies
+386	the Axis
+387	the Allies
+388	the Axis
+389	the Allies
+390	disabled title="Resolve naval battles first"
+391	one shot at each bomber, hit on 1
+392	click a yellow highlighted target.
+393	major
+394	has fought
+395	moved in the combat move
+396	in this browser
+397	3 each
+398	every power at war
+399	no valid target.
+400	no army
+401	no aircraft (submarine hits)
+402	no submarines (hits from aircraft without a destroyer)
+403	minor → major
+404	aircraft only
+405	no capital
+406	already there
+407	originally {}
+408	too expensive
+409	{} <span><span class="tlong">Round </span><span class="tshort">R</span><b>{}</b></span> <span>· <span class="tlong">{}</span><span class="tshort">{}</span></span> <span class="stat" style="font-size:16px">· {} IPC<span class="tshort"> +{}</span></span>
+410	{} unit{|s} returned to {}
+411	{} aircraft without a landing spot – click again to confirm
+412	{} IC · {}/{}
+413	{} IC{}
+414	{} fighters are in {}. Interceptors fight one round against bombers and escorts (hit on 2, the attackers on 1). Those that don't scramble stay out of it.
+415	Scramble {}
+416	{} attacks {}!
+417	{} has been eliminated
+418	{} is not at war yet and can neither attack nor take over {}.
+419	{} was attacked and now belongs to {} – but to no power yet. Nobody gets the income.
+420	{} {} attack again – without further consequences.
+421	{}: no movement left
+422	Takeover: move a land unit in during the noncombat move (only powers at war, never China). The territory (+{} IPC) and army ({}) then belong to that power; the units move from its next round on.
+423	Surprise strike and submerging if the enemy has no destroyer. Cannot hit aircraft. Disrupts convoys (2 dice).
+424	Overwrite?
+425	↩ Cancel landing
+426	↩ all back
+427	● Your turn – Global 1940

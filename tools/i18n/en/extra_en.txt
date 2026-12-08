@@ -1,0 +1,19 @@
+{} erobert {}	{} captures {}
+{} überrollt {}	{} overruns {}
+{} erobert {} (befreit für {})	{} captures {} (liberated for {})
+{} überrollt {} (befreit für {})	{} overruns {} (liberated for {})
+Kauf ({} IPC): {}	Purchase ({} IPC): {}
+{} Gebiete	{} territories
+Einkommen Großbritannien: {} Gebiete (London besetzt – nur Pazifik)	Income United Kingdom: {} territories (London occupied – Pacific only)
+Einkommen Großbritannien: {} Gebiete (Kalkutta besetzt – nur Europa)	Income United Kingdom: {} territories (Calcutta occupied – Europe only)
+fehlt: {}	missing: {}
+{}× {}	{}× {}
+{} übernimmt {} mit {} Einheit{} (+{} IPC)	{} takes over {} with {} unit{|s} (+{} IPC)
+{} übernimmt {} (+{} IPC)	{} takes over {} (+{} IPC)
+Forschung: {} Würfel ({} IPC) – {} – Durchbruch!	Research: {} dice ({} IPC) – {} – breakthrough!
+Forschung: {} Würfel ({} IPC) – {} – kein Durchbruch	Research: {} dice ({} IPC) – {} – no breakthrough
+Öl: {}	Oil: {}
+{} erobert	{} captured
+{} in Achsenhand	{} in Axis hands
+{} Flugzeug(e) erreichen keinen Landeplatz mehr und stürzen ab: {}	{} aircraft can no longer reach a landing spot and crash: {}
+<p class="hint" style="color:#ffb08f">{} Flugzeug(e) warten auf einen neuen Flugzeugträger in: {} – stell ihn dort auf, sonst stürzen sie am Zugende ab.</p>	<p class="hint" style="color:#ffb08f">{} aircraft are waiting for a new aircraft carrier in: {} – place it there, or they crash at the end of the turn.</p>

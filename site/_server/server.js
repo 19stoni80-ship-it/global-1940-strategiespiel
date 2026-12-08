@@ -32,7 +32,12 @@ CREATE TABLE IF NOT EXISTS sessions(
 CREATE TABLE IF NOT EXISTS slots(
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, n INTEGER NOT NULL,
   data TEXT NOT NULL, meta TEXT NOT NULL, updated INTEGER NOT NULL, PRIMARY KEY(user_id, n));
+CREATE TABLE IF NOT EXISTS games(
+  id INTEGER PRIMARY KEY, name TEXT NOT NULL, owner INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  seats TEXT NOT NULL, cur TEXT NOT NULL, version INTEGER NOT NULL, data TEXT NOT NULL, meta TEXT NOT NULL,
+  created INTEGER NOT NULL, updated INTEGER NOT NULL, done INTEGER NOT NULL DEFAULT 0);
 `);
+try { db.exec('ALTER TABLE users ADD COLUMN mp_off INTEGER NOT NULL DEFAULT 0'); } catch {}
 
 const now = () => Date.now();
 const genPassword = () => {
@@ -187,6 +192,9 @@ async function api(req, res, url) {
     if (m === 'DELETE') { db.prepare('DELETE FROM slots WHERE user_id=? AND n=?').run(u.id, n); return send(res, 200, { ok: true }); }
   }
 
+  // ---------- Online-Partien (Fernpartie und Live) ----------
+  if (p.startsWith('/api/games')) return games(req, res, url, u);
+
   // ---------- Verwaltung (nur Admin) ----------
   if (p.startsWith('/api/admin/')) {
     if (!u.is_admin) return send(res, 403, { error: 'Nur für den Administrator.' });
@@ -226,6 +234,101 @@ async function api(req, res, url) {
   return send(res, 404, { error: 'Unbekannt' });
 }
 
+// ---------- Online-Partien ----------
+// Sitze: { G: userId | 'ai', ... }. Der Spielstand liegt gepackt (gzip+base64) beim Server, version zählt jede Änderung.
+// Hochladen darf, wer die Macht am Zug hält (laut letztem Stand) – oder jeder Mitspieler, wenn gerade eine KI-Macht am Zug ist.
+const POWERS9 = ['G', 'R', 'J', 'U', 'C', 'B', 'I', 'A', 'F'];
+const subs = new Map(); // gameId -> Set(res)
+function notify(id, ev) { const set = subs.get(id); if (!set) return; const line = `data: ${JSON.stringify(ev)}\n\n`; for (const r of set) { try { r.write(line); } catch {} } }
+const seatsOf = g => { try { return JSON.parse(g.seats); } catch { return {}; } };
+const inGame = (g, u) => Object.values(seatsOf(g)).includes(u.id);
+const nameOf = id => { const r = db.prepare('SELECT username,display FROM users WHERE id=?').get(id); return r ? { id, username: r.username, display: r.display } : { id, username: '?', display: 'Unbekannt' }; };
+function gameOut(g, u, withData) {
+  const seats = seatsOf(g), sn = {};
+  for (const [k, v] of Object.entries(seats)) sn[k] = v === 'ai' ? 'ai' : nameOf(v);
+  const o = { id: g.id, name: g.name, owner: g.owner, mine: g.owner === u.id, seats: sn, cur: g.cur, version: g.version, meta: metaOut(g.meta), updated: g.updated, done: !!g.done,
+    myTurn: !g.done && seats[g.cur] === u.id, aiTurn: !g.done && seats[g.cur] === 'ai' };
+  if (withData) o.data = g.data;
+  return o;
+}
+async function games(req, res, url, u) {
+  const m = req.method, p = url.pathname;
+  const mpOff = (() => { try { return !!db.prepare('SELECT mp_off FROM users WHERE id=?').get(u.id).mp_off; } catch { return false; } })();
+  if (mpOff) return send(res, 403, { error: 'Mehrspieler ist für diesen Zugang ausgeschaltet (Jugendschutz im Familien-Abo).' });
+  if (p === '/api/games' && m === 'GET') {
+    const rows = db.prepare('SELECT * FROM games ORDER BY updated DESC').all().filter(g => inGame(g, u));
+    return send(res, 200, { games: rows.map(g => gameOut(g, u, false)) });
+  }
+  if (p === '/api/games' && m === 'POST') {
+    const b = await readBody(req);
+    const name = String(b.name || '').trim().slice(0, 40) || 'Partie';
+    if (typeof b.data !== 'string' || b.data.length < 100) return send(res, 400, { error: 'Kein Spielstand' });
+    const seats = {}, bad = [];
+    for (const k of POWERS9) {
+      const v = b.seats && b.seats[k];
+      if (v === 'me') seats[k] = u.id;
+      else if (!v || v === 'ai') seats[k] = 'ai';
+      else {
+        const t = db.prepare('SELECT * FROM users WHERE username=?').get(String(v).trim().toLowerCase());
+        if (!t || t.disabled) { bad.push(String(v)); continue; }
+        if (t.mp_off) return send(res, 400, { error: `${t.display} darf wegen des Jugendschutzes nicht online mitspielen.` });
+        seats[k] = t.id;
+      }
+    }
+    if (bad.length) return send(res, 400, { error: 'Diese Zugänge gibt es nicht: ' + [...new Set(bad)].join(', ') });
+    if (!Object.values(seats).includes(u.id)) return send(res, 400, { error: 'Du musst selbst mindestens eine Macht spielen.' });
+    const cur = POWERS9.includes(b.cur) ? b.cur : 'G', t = now();
+    const r = db.prepare('INSERT INTO games(name,owner,seats,cur,version,data,meta,created,updated) VALUES(?,?,?,?,1,?,?,?,?)')
+      .run(name, u.id, JSON.stringify(seats), cur, b.data, JSON.stringify(b.meta || {}).slice(0, 4000), t, t);
+    const g = db.prepare('SELECT * FROM games WHERE id=?').get(r.lastInsertRowid);
+    return send(res, 200, gameOut(g, u, false));
+  }
+  const gm = p.match(/^\/api\/games\/(\d+)(\/(events|seat))?$/);
+  if (!gm) return send(res, 404, { error: 'Unbekannt' });
+  const id = +gm[1], g = db.prepare('SELECT * FROM games WHERE id=?').get(id);
+  if (!g || !inGame(g, u)) return send(res, 404, { error: 'Diese Partie gibt es nicht (mehr).' });
+  if (gm[3] === 'events' && m === 'GET') { // Live-Kanal: meldet jede neue Version
+    res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no', Connection: 'keep-alive', ...SEC });
+    res.write(`data: ${JSON.stringify({ version: g.version, cur: g.cur })}\n\n`);
+    if (!subs.has(id)) subs.set(id, new Set()); subs.get(id).add(res);
+    const ka = setInterval(() => { try { res.write(': da\n\n'); } catch {} }, 25000);
+    req.on('close', () => { clearInterval(ka); const s = subs.get(id); if (s) { s.delete(res); if (!s.size) subs.delete(id); } });
+    return;
+  }
+  if (gm[3] === 'seat' && m === 'POST') { // Sitz ändern (nur wer die Partie angelegt hat), z. B. KI übernehmen lassen
+    if (g.owner !== u.id) return send(res, 403, { error: 'Nur wer die Partie angelegt hat, kann Sitze ändern.' });
+    const b = await readBody(req); const k = String(b.power || ''); if (!POWERS9.includes(k)) return send(res, 400, { error: 'Unbekannte Macht' });
+    const seats = seatsOf(g);
+    if (b.to === 'ai') seats[k] = 'ai'; else if (b.to === 'me') seats[k] = u.id;
+    else { const t = db.prepare('SELECT * FROM users WHERE username=?').get(String(b.to || '').trim().toLowerCase()); if (!t || t.disabled) return send(res, 400, { error: 'Diesen Zugang gibt es nicht.' }); if (t.mp_off) return send(res, 400, { error: `${t.display} darf wegen des Jugendschutzes nicht online mitspielen.` }); seats[k] = t.id; }
+    if (!Object.values(seats).some(v => v !== 'ai')) return send(res, 400, { error: 'Mindestens ein Mensch muss mitspielen.' });
+    const t = now(); db.prepare('UPDATE games SET seats=?, version=version+1, updated=? WHERE id=?').run(JSON.stringify(seats), t, id);
+    const g2 = db.prepare('SELECT * FROM games WHERE id=?').get(id); notify(id, { version: g2.version, cur: g2.cur, seats: true });
+    return send(res, 200, gameOut(g2, u, false));
+  }
+  if (m === 'GET') return send(res, 200, gameOut(g, u, true));
+  if (m === 'PUT') {
+    const b = await readBody(req);
+    if (typeof b.data !== 'string' || b.data.length < 100) return send(res, 400, { error: 'Kein Spielstand' });
+    if (+b.base !== g.version) return send(res, 409, { error: 'Die Partie wurde inzwischen weitergespielt.', version: g.version });
+    const seats = seatsOf(g);
+    if (g.done) return send(res, 409, { error: 'Diese Partie ist beendet.', version: g.version });
+    if (!(seats[g.cur] === u.id || seats[g.cur] === 'ai')) return send(res, 403, { error: 'Du bist gerade nicht am Zug.', version: g.version });
+    const meta = b.meta && typeof b.meta === 'object' ? b.meta : {};
+    const cur = POWERS9.includes(meta.cur) ? meta.cur : g.cur, t = now();
+    db.prepare('UPDATE games SET data=?, meta=?, cur=?, version=version+1, updated=?, done=? WHERE id=?')
+      .run(b.data, JSON.stringify(meta).slice(0, 4000), cur, t, meta.winner ? 1 : 0, id);
+    notify(id, { version: g.version + 1, cur });
+    return send(res, 200, { version: g.version + 1, cur });
+  }
+  if (m === 'DELETE') {
+    if (g.owner !== u.id) return send(res, 403, { error: 'Nur wer die Partie angelegt hat, kann sie löschen.' });
+    db.prepare('DELETE FROM games WHERE id=?').run(id); notify(id, { deleted: true });
+    return send(res, 200, { ok: true });
+  }
+  return send(res, 404, { error: 'Unbekannt' });
+}
+
 // ---------- Seiten und Dateien ----------
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.webp': 'image/webp', '.pdf': 'application/pdf' };
 const PROTECTED = { '/spiel.html': 'user', '/verwaltung.html': 'admin' };
@@ -234,6 +337,7 @@ function serveStatic(req, res, url) {
   let rel = decodeURIComponent(url.pathname);
   if (rel === '/' || rel === '') rel = '/index.html';
   if (rel === '/spiel') rel = '/spiel.html';
+  if (rel === '/en' || rel === '/en/') rel = '/en/index.html';
   if (rel === '/verwaltung') rel = '/verwaltung.html';
   const need = PROTECTED[rel];
   if (need) {
@@ -253,7 +357,7 @@ function serveStatic(req, res, url) {
     if (cache.has(key)) { res.writeHead(200, h); return res.end(req.method === 'HEAD' ? undefined : cache.get(key)); }
     fs.readFile(f, (e2, buf) => {
       if (e2) { res.writeHead(404, SEC); return res.end('Nicht gefunden'); }
-      if (rel === '/spiel.html' || rel === '/index.html') buf = konto.inject(buf); // Spielzeit und Jugendschutz
+      if (rel === '/spiel.html' || rel === '/index.html' || rel === '/en/index.html') buf = konto.inject(buf); // Spielzeit und Jugendschutz
       const out = gz ? require('node:zlib').gzipSync(buf, { level: 6 }) : buf;
       if (out.length < 20e6) cache.set(key, out);
       res.writeHead(200, h); res.end(req.method === 'HEAD' ? undefined : out);

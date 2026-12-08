@@ -1,0 +1,93 @@
+0	 (on board)
+1	 (at every change of power and every few minutes on the server)
+2	 (damaged)
+3	 (fighters first, then tac. bombers)
+4	 ({} damage)
+5	 ({} damage{})
+6	 ({}, {} damage)
+7	<span class="nhit">no longer neutral after an attack</span>
+8	<span class="stat" style="font-size:16px">· AI moving …</span>
+9	<span class="stat">on board</span>
+10	<span class="stat">damaged</span>
+11	 fighters
+12	 damage
+13	 tac. bombers
+14	 hits
+15	 scramble
+16	 from 
+17	 loaded.
+18	 deleted.
+19	 saved.
+20	 to move
+21	 with artillery
+22	 with support
+23	 yourself
+24	 and artillery (Burma Road open)
+25	 of 
+26	 · <b>to move</b>
+27	 · victory 
+28	 · eliminated
+29	 · finished
+30	 · impassable
+31	 · {} · {} IPC
+32	 – <b>your turn</b>
+33	 – the AI is moving on this device
+34	 – the AI is moving on your partner's device
+35	 – you are watching live
+36	 – click to switch
+37	 – hit by shore bombardment, still fires back
+38	 (no naval battle planned)
+39	 +1 movement for ships in adjacent sea zones; repairs battleships and carriers.
+40	 +1 range for aircraft taking off here.
+41	, out of operation
+42	. The computer plays the rest.
+43	<a class="btn" href="/verwaltung">Administration</a>
+44	<b class="ok">Breakthrough!</b>
+45	<b class="ok">your turn</b>
+46	<b>You can attack {} in the combat move.</b> The consequences are listed below.
+47	<b>You can take over {}:</b> move a land unit in during the noncombat move. Then the territory (+{} IPC per round) and its army ({}) are yours.
+48	<b>If the attack succeeds</b> (at least one land unit survives): the territory belongs to the attacker and brings +{} IPC per round. It never becomes neutral again.
+49	<b>If the attack fails:</b> the surviving units stay and never move. The territory then belongs to the attacker's opposing side, but to no power. A power of that side can take it over, survivors included, with a land unit without a fight. After that anyone may fly over it.
+50	<b>Immediately:</b> {} joins the attacker's opposing side. <b>In addition, all {} other strict neutrals become pro-opposing side</b> – the attacker's enemies can then take them over with their armies without a fight.
+51	<b>Immediately:</b> {} joins {}. Other neutral territories are not affected.
+52	<br><span style="color:#f5e98a">valid target</span>
+53	<button class="fall{}" data-fb="*all" aria-pressed="{}">{}Show all attacks</button>
+54	<button class="fbtn" data-fb="*open">⚔ {} attack{|s} ▾</button>
+55	<button class="fclose" data-fb="*close">Close ▴</button>
+56	<button class="fx" data-act="ret1" data-t="{}|{}" aria-label="one {} back">−1</button><button class="fx" data-act="retall" data-t="{}|{}">all</button>
+57	<button class="pri" data-bact="round" {}>🎲 Roll round</button>{}{}<button data-bact="all" {}>Fight to the end</button>{}<button data-bact="close" {}>Later</button>
+58	<button class="pri" data-bact="round" {}>💣 Drop bombs</button>{}<button data-bact="close" {}>Later</button>
+59	<button class="pri" data-sv="load" data-n="0">Really load?</button>
+60	<button class="warn" data-act="war" data-t="{}">Declare war: {}</button>
+61	<button data-bact="nosbr" {}>Attack the troops instead</button>
+62	<button data-bact="skip">Skip ⏭</button>
+63	<button data-bact="skipb" {} title="Only enemy submarines and transports are here – you don't have to attack them">Don't attack</button>
+64	<button data-bact="subm" {}>Submerge submarines</button>
+65	<button data-mact="online">Online games …</button>
+66	<button data-mact="resume">Continue saved game</button>
+67	<button data-nb="stay">✓ Stay here</button>
+68	<button data-ob="ai">Run AI moves here</button>
+69	<button data-on="del" data-id="{}">Delete</button>
+70	<button data-on="leave">Leave online game</button>
+71	<button data-sv="load" data-n="0">Load</button>
+72	<button type="button" class="pwc" data-pw="{}" style="--c:{}">{}<span class="pwt"><b>{}</b><small>{} IPC · {}</small></span><span class="pwa"></span></button>
+73	<div class="acct"><span>Signed in as <b>{}</b></span><span class="btns" style="margin:0"><a class="btn" href="/?passwort=1">Change password</a>{}<button data-mact="logout">Sign out</button></span></div>
+74	<div class="bcap"><div><span>Mobilize at factories</span><b class="{}">{} / {}</b></div><span class="bbar"><i style="width:{}%"></i></span></div>
+75	<div class="bhead"><h2>Purchase · {}</h2><p class="hint">{}</p></div>⏎  <div class="bwrap"><div class="blist"><div class="bcol">{}{}</div><div class="bcol">{}</div></div>⏎  <aside class="bside"><span class="blbl">War chest</span>⏎    <div class="bkasse"><div class="bring {}" style="--p:{}%"><div><b>{}</b><small>IPC left</small></div></div>⏎      <dl><div><dt>Available</dt><dd>{} IPC</dd></div><div><dt>Spent</dt><dd>{} IPC</dd></div><div class="rest"><dt>Remaining</dt><dd class="{}">{} IPC</dd></div></dl></div>⏎    {}⏎    <div class="border"><span class="blbl">Order</span>⏎      {}⏎      <div class="bsum"><span>Total</span><b>{} IPC</b></div></div>⏎    {}⏎    <button class="pri bgo" data-bb="confirm">Confirm purchase →</button>⏎    <div class="bbtn2"><button data-bb="reset">Reset</button><button data-bb="close">Later</button></div>⏎  </aside></div>
+76	<div class="bline"><i style="background:{}"></i><span>{}</span><b>{} IPC</b></div>
+77	<div class="brow {} {}">⏎      <span class="bpic {}" data-bb="{}" data-t="{}" title="Add {}">{}<button class="qbtn" data-info="{}" data-o="{}" aria-label="Info on {}">?</button></span>⏎      <span class="bname"><b>{}</b><small>{}</small>{}</span>⏎      <b class="bcost">{} IPC</b>⏎      <span class="bctl"><button data-bb="{}" data-t="{}" {} aria-label="{} fewer">−</button><span class="num">{}</span><button data-bb="{}" data-t="{}" {} aria-label="{} more">+</button></span></div>
+78	<div class="brow"><span class="bname"><b>Research dice</b><small>{} × 5 = {} IPC</small></span><span class="bctl"><button data-bb="res-" {} aria-label="fewer">−</button><span class="num">{}</span><button data-bb="res+" {} aria-label="more">+</button></span><button class="pri" data-bb="research" {}>Roll</button></div>
+79	<div class="brow"><span class="bname"><b>{}</b><small>{} damage · 1 IPC per point, paid immediately</small></span><button data-bb="repair" data-t="{}">Repair</button></div>
+80	<div class="btns" style="align-items:center"><label class="hint" style="margin:0;display:flex;gap:6px;align-items:center;flex:1"><input type="checkbox" id="incHide"> don't show again</label><button class="pri" data-inact="ok">Continue</button></div>
+81	<div class="btns"><button class="pri" data-mact="close">Close</button></div>
+82	<div class="btns"><button class="warn" data-act="retbattle" data-t="{}">Cancel attack</button></div>
+83	<div class="btns"><button data-act="autobattles">Resolve all automatically</button></div>
+84	<div class="btns"><button data-act="autoplace">Mobilize automatically</button></div>
+85	<div class="btns"><button data-act="pickall">Select all</button><button data-act="picknone">None</button></div>
+86	<div class="choose"><h4>Japan: use kamikaze <small>({} token{|s} left)</small></h4>⏎   <p class="hint" style="margin:0 0 6px">Enemy warships in Japanese home waters. Each token attacks the chosen ship and hits on 1–2. Battleships and carriers need two hits. Used tokens are gone.</p>⏎   <div class="bunits">{}</div>⏎   <div class="btns"><button data-kact="none">Use none</button><button class="pri" data-kact="ok" {}>Use {} token{|s}</button></div></div>
+87	<div class="choose"><h4>{}: choose {} casualt{|ies} <small>({})</small></h4>⏎   {}⏎   <div class="bunits">{}</div>⏎   {}⏎   <p class="hint" style="margin:6px 0 0">Selected {} of {}. Battleships and carriers only take damage on the first hit and sink on the second.</p>⏎   <div class="btns"><button data-cact="auto">Choose automatically</button><button class="pri" data-cact="ok" {}>Confirm casualties</button></div></div>
+88	<div class="dicebox"><div class="stat">Not rolled yet.</div></div>
+89	<div class="flbl fa">Your attackers</div>
+90	<div class="flbl fd">Defenders</div><div class="fgrp def">{}</div>
+91	<div class="fodds"><div><span>Chance to win</span><b style="color:{}">{}</b></div><span class="fbar"><i style="width:{}%;background:{}"></i></span><div><span class="fa">{} attackers</span><span class="fd">{} defenders</span></div></div>
+92	<div class="handover" style="--c:{}">{}<h2>{} to move</h2><p>Pass the device to the player who leads {}.</p><p class="hint">Round {} · {} IPC in the treasury</p><div class="btns" style="justify-content:center"><button class="pri" data-mact="hsok">Ready – let's go</button></div></div>

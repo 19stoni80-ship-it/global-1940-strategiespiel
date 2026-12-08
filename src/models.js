@@ -206,7 +206,7 @@ const NM={
 NM.F={...NM.R,arm:'M4 Sherman',tr:NM.B.tr,sub:NM.B.sub,dd:NM.B.dd,ca:NM.B.ca,cv:NM.B.cv,bb:NM.B.bb,h:'fr'};
 NM.C={...NM.U,h:'cn'};
 NM.N={...NM.U,h:'us'};
-function modelName(t,o){const m=NM[o]||NM.U;return t==='inf'?null:m[t]||null;}
+function modelName(t,o){const m=NM[o]||NM.U;const r=t==='inf'?null:m[t]||null;return r&&typeof L==='function'?L(r):r;}
 const _svgCache=new Map();
 unitSVG=function(t,owner,w=64){
   const col=(POWERS[owner]||POWERS.N).col;const key=t+'|'+owner;let inner=_svgCache.get(key);

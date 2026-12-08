@@ -4,7 +4,7 @@ und schreibt die Versionskennung nach site/_build.txt (für die Neue-Version-Mel
 import hashlib
 from pathlib import Path
 ROOT = Path(__file__).parent
-FILES = ['data2.js', 'mapgen2.js', 'vec.js', 'engine.js', 'ai.js', 'gfx.js',
+FILES = ['data2.js', 'mapgen2.js', 'vec.js', 'engine.js', 'i18n.js', 'i18n_en.js', 'ai.js', 'gfx.js',
          'models.js', 'models2.js', 'models3.js', 'ui.js']
 code = "\n".join((ROOT / 'src' / f).read_text(encoding='utf-8') for f in FILES)
 code = "\n".join(l for l in code.split("\n") if "module.exports" not in l)

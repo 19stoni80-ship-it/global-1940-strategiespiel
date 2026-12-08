@@ -3,7 +3,7 @@ const DATA={POLYS,DOTS,LANDS,SEAS,EXTRA_LINKS,NO_LINKS,CANALS};
 let M=null,border=null,nbr=null;
 const $=id=>document.getElementById(id);
 const UI={icons:[],sel:null,pick:{},placing:null,zoom:1,hi:new Set(),busy:false,speed:350,battle:null,warned:'',winShown:false};
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=s=>String(trMsg(String(s))).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const rgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
 const mix=(a,b,t)=>a.map((v,i)=>Math.round(v*(1-t)+b[i]*t));
@@ -67,14 +67,14 @@ function drawMap(){
 // ---------- Kampfkarten (Phase „Kämpfe austragen“) ----------
 function unitStrip(list,o){const g={};for(const u of list)g[u.o+'|'+u.t]=(g[u.o+'|'+u.t]||0)+1;
   return Object.entries(g).sort((a,b)=>UNIT_ORDER.indexOf(a[0].split('|')[1])-UNIT_ORDER.indexOf(b[0].split('|')[1])).map(([k,n])=>{const [ow,t]=k.split('|');return `<span class="kun" title="${n}× ${esc(UT[t].n)} (${esc(POWERS[ow].n)})">${unitSVG(t,ow,34)}<b>${n}</b></span>`;}).join('');}
-function battleCard(b,lock){const p=cur();const kn={land:'Landschlacht',sea:'Seeschlacht',sbr:'Bombenangriff'}[b.kind];
+function battleCard(b,lock){const p=cur();const kn={land:L('Landschlacht'),sea:L('Seeschlacht'),sbr:L('Bombenangriff')}[b.kind];
   if(b.done){const col=b.ok?'#3f9a4f':'#c8432f';
-    return `<div class="kcard done" style="--c:${col}"><div class="kh"><b>${esc(T[b.loc].name)}</b><small>${kn}</small></div><div class="kres" style="color:${b.ok?'#7fd08a':'#ff9c86'}">${esc(b.msg||'Erledigt')}</div><button data-act="battle" data-t="${b.id}" class="kbtn2">Bericht</button></div>`;}
+    return L`<div class="kcard done" style="--c:${col}"><div class="kh"><b>${esc(T[b.loc].name)}</b><small>${kn}</small></div><div class="kres" style="color:${b.ok?'#7fd08a':'#ff9c86'}">${esc(b.msg||L('Erledigt'))}</div><button data-act="battle" data-t="${b.id}" class="kbtn2">Bericht</button></div>`;}
   const att=G.units.filter(u=>u.loc===b.loc&&u.o===p&&!u.onT&&u.t!=='aaa'),def=enemyAt(b.loc,p);
   const o=battleOdds(b.loc,b.kind),col=oddsCol(o);
-  return `<div class="kcard" style="--c:${col}"><div class="kh"><b>${esc(T[b.loc].name)}</b><small>${kn}</small>${o==null?'':`<span class="kodds" style="background:${col}">${Math.round(o*100)} %</span>`}</div>
+  return L`<div class="kcard" style="--c:${col}"><div class="kh"><b>${esc(T[b.loc].name)}</b><small>${kn}</small>${o==null?'':`<span class="kodds" style="background:${col}">${Math.round(o*100)} %</span>`}</div>
     <div class="kvs"><span class="kside">${unitStrip(att)}</span><span class="kgg">gegen</span><span class="kside r">${unitStrip(def)}</span></div>
-    <div class="kft"><button class="pri" data-act="battle" data-t="${b.id}" ${lock?'disabled title="Erst Seeschlachten austragen"':''}>Austragen</button>${lock?'<span class="stat">erst Seeschlachten</span>':''}</div></div>`;}
+    <div class="kft"><button class="pri" data-act="battle" data-t="${b.id}" ${lock?L('disabled title="Erst Seeschlachten austragen"'):''}>Austragen</button>${lock?L('<span class="stat">erst Seeschlachten</span>'):''}</div></div>`;}
 // ---------- Kriegstagebuch (unten im Seitenfeld) ----------
 const JICON={buy:'<path d="M3 4h2l2 11h11l2-8H6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="19" r="1.6" fill="currentColor"/><circle cx="17" cy="19" r="1.6" fill="currentColor"/>',
   win:'<path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -86,8 +86,8 @@ const JICON={buy:'<path d="M3 4h2l2 11h11l2-8H6" stroke="currentColor" stroke-wi
 const JCOL={buy:'#d8b25a',win:'#7fd08a',lose:'#ff9c86',cap:'#e9d9a0',inc:'#d8b25a',war:'#ff9f7a',info:'#9c9a8c'};
 const jic=(k,s=16)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true" style="color:${JCOL[k]};flex:none">${JICON[k]}</svg>`;
 function journalEntry(l){const m=l.m;let r;
-  if((r=m.match(/^Kauf \((\d+) IPC\): (.*)$/)))return {k:'buy',t:`Kauf ${r[1]} IPC`,s:r[2],v:+r[1]};
-  if((r=m.match(/^Einkommen [^:]+: (.*) = (\d+) IPC$/)))return {k:'inc',t:`Einkommen +${r[2]} IPC`,s:r[1],v:+r[2]};
+  if((r=m.match(/^Kauf \((\d+) IPC\): (.*)$/)))return {k:'buy',t:L`Kauf ${r[1]} IPC`,s:r[2],v:+r[1]};
+  if((r=m.match(/^Einkommen [^:]+: (.*) = (\d+) IPC$/)))return {k:'inc',t:L`Einkommen +${r[2]} IPC`,s:r[1],v:+r[2]};
   if(/^Sieg in|gewonnen/.test(m))return {k:'win',t:m};
   if(/erobert/.test(m)||l.c==='cap')return {k:'cap',t:m};
   if(/gescheitert|verloren|Rückzug|abgestürzt/.test(m))return {k:'lose',t:m};
@@ -97,22 +97,22 @@ function journalEntry(l){const m=l.m;let r;
 const LOGUI_KEY='g40-logui';
 function logUI(){if(!UI.logUI){try{UI.logUI=JSON.parse(localStorage.getItem(LOGUI_KEY)||'{}');}catch(e){UI.logUI={};}}return UI.logUI;}
 function saveLogUI(){try{localStorage.setItem(LOGUI_KEY,JSON.stringify(UI.logUI||{}));}catch(e){}}
-function applyLogSize(){const lg=$('log'),L=logUI();lg.classList.toggle('col',!!L.col);$('loggrip').style.display=L.col?'none':'';
-  if(L.col||!L.h){lg.style.height='';lg.style.maxHeight='';}else{const mx=Math.max(120,$('side').clientHeight-160);lg.style.height=Math.min(L.h,mx)+'px';lg.style.maxHeight='none';}}
+function applyLogSize(){const lg=$('log'),LL_=logUI();lg.classList.toggle('col',!!LL_.col);$('loggrip').style.display=LL_.col?'none':'';
+  if(LL_.col||!LL_.h){lg.style.height='';lg.style.maxHeight='';}else{const mx=Math.max(120,$('side').clientHeight-160);lg.style.height=Math.min(LL_.h,mx)+'px';lg.style.maxHeight='none';}}
 function journalHTML(){if(logUI().col){const l=[...G.log].reverse().find(x=>x.c!=='round');
     const e=l?journalEntry(l):null;
-    return `<div class="jhead jcol"><b>Kriegstagebuch</b>${e?`<span class="jlast">${jic(e.k,14)}<span>${esc(e.t)}</span>${markSVG(l.p,16)}</span>`:'<span class="jlast"></span>'}<button data-j="col" aria-label="Kriegstagebuch aufklappen" title="Aufklappen">▴</button></div>`;}
+    return L`<div class="jhead jcol"><b>Kriegstagebuch</b>${e?`<span class="jlast">${jic(e.k,14)}<span>${esc(e.t)}</span>${markSVG(l.p,16)}</span>`:'<span class="jlast"></span>'}<button data-j="col" aria-label="Kriegstagebuch aufklappen" title="Aufklappen">▴</button></div>`;}
   const R=UI.logRound||G.round;const maxR=G.round;
   const es=G.log.filter(l=>l.r===R&&l.c!=='round');
   const by=[];const idx={};let prev=null;for(const l of es){if(prev&&prev.p===l.p&&prev.m===l.m)continue;prev=l;if(!(l.p in idx)){idx[l.p]=by.length;by.push({p:l.p,es:[]});}by[idx[l.p]].es.push(journalEntry(l));}
   by.reverse();UI.logOpen=UI.logOpen||{};
-  let h=`<div class="jhead"><b>Kriegstagebuch</b><span class="jnav"><button data-j="prev" ${R<=1?'disabled':''} aria-label="Runde davor">◀</button><span>Runde ${R}</span><button data-j="next" ${R>=maxR?'disabled':''} aria-label="Runde danach">▶</button><button data-j="col" aria-label="Kriegstagebuch einklappen" title="Einklappen">▾</button></span></div>`;
-  if(!by.length)h+=`<p class="hint" style="margin:6px 0">Noch keine Ereignisse in dieser Runde.</p>`;
+  let h=L`<div class="jhead"><b>Kriegstagebuch</b><span class="jnav"><button data-j="prev" ${R<=1?'disabled':''} aria-label="Runde davor">◀</button><span>Runde ${R}</span><button data-j="next" ${R>=maxR?'disabled':''} aria-label="Runde danach">▶</button><button data-j="col" aria-label="Kriegstagebuch einklappen" title="Einklappen">▾</button></span></div>`;
+  if(!by.length)h+=L`<p class="hint" style="margin:6px 0">Noch keine Ereignisse in dieser Runde.</p>`;
   for(const g of by){const P=POWERS[g.p]||POWERS.N;const now=R===G.round&&g.p===cur();const key=R+'|'+g.p;const open=key in UI.logOpen?UI.logOpen[key]:now;
     const buy=g.es.filter(e=>e.k==='buy').reduce((a,e)=>a+e.v,0),inc=g.es.filter(e=>e.k==='inc').reduce((a,e)=>a+e.v,0);
     const win=g.es.filter(e=>e.k==='win').length,lose=g.es.filter(e=>e.k==='lose').length,cap=g.es.filter(e=>e.k==='cap').length;
     const chips=[buy?jic('buy',13)+buy:'',win?jic('win',13)+win:'',cap?jic('cap',13)+cap:'',lose?jic('lose',13)+lose:'',inc?jic('inc',13)+'+'+inc:''].filter(Boolean).map(c=>`<span class="jchip">${c}</span>`).join('');
-    h+=`<div class="jgrp" style="--c:${P.col}"><button class="jgh" data-j="tog" data-k="${key}" aria-expanded="${open}">${markSVG(g.p,22)}<b>${esc(P.n)}</b>${now?'<span class="jnow">am Zug</span>':''}<span class="jchips">${chips}</span><span class="jar">${open?'▾':'▸'}</span></button>`;
+    h+=`<div class="jgrp" style="--c:${P.col}"><button class="jgh" data-j="tog" data-k="${key}" aria-expanded="${open}">${markSVG(g.p,22)}<b>${esc(P.n)}</b>${now?L('<span class="jnow">am Zug</span>'):''}<span class="jchips">${chips}</span><span class="jar">${open?'▾':'▸'}</span></button>`;
     if(open)h+=`<div class="jbody">${g.es.slice().reverse().map(e=>`<div class="jrow">${jic(e.k)}<span><b>${esc(e.t)}</b>${e.s?`<small>${esc(e.s)}</small>`:''}</span></div>`).join('')}</div>`;
     h+=`</div>`;}
   return h;}
@@ -148,7 +148,7 @@ function drawArrow(ctx,f,alpha){const A=cellOf(f.a),B=cellOf(f.b),z=UI.zoom;if(!
   const ex=B.lx-ux*rB,ey=B.ly-uy*rB;let sx=A.lx+ux*Math.min(d*0.2,10),sy=A.ly+uy*Math.min(d*0.2,10);
   // Flugzeuge: nur ein kurzer gestrichelter Pfeil vor dem Ziel statt eines langen Bogens
   const maxA=150/z;if(f.air&&Math.hypot(ex-sx,ey-sy)>maxA){sx=ex-ux*maxA;sy=ey-uy*maxA;}
-  const L=Math.hypot(ex-sx,ey-sy),bend=f.air?0:0.16;const mx=(sx+ex)/2-uy*L*bend,my=(sy+ey)/2+ux*L*bend;
+  const LL_=Math.hypot(ex-sx,ey-sy),bend=f.air?0:0.16;const mx=(sx+ex)/2-uy*LL_*bend,my=(sy+ey)/2+ux*LL_*bend;
   ctx.save();ctx.globalAlpha=alpha;const col=f.air?'#f0a33a':'#e0533a',lw=(f.air?3.5:5)/z;ctx.lineCap='round';ctx.setLineDash(f.air?[9/z,6/z]:[]);
   ctx.strokeStyle='#000a';ctx.lineWidth=lw+3/z;ctx.beginPath();ctx.moveTo(sx,sy);ctx.quadraticCurveTo(mx,my,ex,ey);ctx.stroke();
   ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.beginPath();ctx.moveTo(sx,sy);ctx.quadraticCurveTo(mx,my,ex,ey);ctx.stroke();ctx.setLineDash([]);
@@ -165,13 +165,13 @@ function drawBadge(ctx,b,on){const P=badgePos(b.loc);if(!P)return;const z=UI.zoo
   if(b.kind==='sea'){ctx.moveTo(x-k*1.2,y+k*0.15);ctx.lineTo(x+k*1.2,y+k*0.15);ctx.lineTo(x+k*0.8,y+k*0.8);ctx.lineTo(x-k*0.8,y+k*0.8);ctx.closePath();ctx.fill();ctx.fillRect(x-k*0.35,y-k*0.6,k*0.7,k*0.75);ctx.beginPath();ctx.moveTo(x,y-k*0.6);ctx.lineTo(x,y-k*1.1);ctx.stroke();}
   else if(b.kind==='sbr'){ctx.arc(x,y+k*0.2,k*0.75,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.moveTo(x,y-k*0.5);ctx.lineTo(x+k*0.5,y-k*1.1);ctx.stroke();}
   else{ctx.moveTo(x-k,y-k);ctx.lineTo(x+k,y+k);ctx.moveTo(x+k,y-k);ctx.lineTo(x-k,y+k);ctx.stroke();ctx.lineWidth=1.8/z;ctx.beginPath();ctx.moveTo(x-k*1.05,y+k*0.45);ctx.lineTo(x-k*0.45,y+k*1.05);ctx.moveTo(x+k*1.05,y+k*0.45);ctx.lineTo(x+k*0.45,y+k*1.05);ctx.stroke();}
-  const txt=b.kind==='sbr'?'Bomben':o==null?'Kampf':Math.round(o*100)+' %',fs=11.5/z;ctx.font=`800 ${fs}px "Barlow Condensed",sans-serif`;
+  const txt=b.kind==='sbr'?L('Bomben'):o==null?L('Kampf'):Math.round(o*100)+' %',fs=11.5/z;ctx.font=`800 ${fs}px "Barlow Condensed",sans-serif`;
   const w=ctx.measureText(txt).width+10/z,py=y+r+fs*0.55;ctx.fillStyle=col;ctx.strokeStyle='#fff';ctx.lineWidth=1.5/z;rrect(ctx,x-w/2,py-fs*0.7,w,fs*1.4,fs*0.7);ctx.fill();ctx.stroke();
   ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,x,py+fs*0.05);ctx.restore();
   UI.badges.push({loc:b.loc,x,y,r:r+4/z,py,w});}
 function drawFightCard(ctx,b){const P=badgePos(b.loc);if(!P)return;const z=UI.zoom,o=battleOdds(b.loc,b.kind),col=oddsCol(o),[na,nd]=fightCount(b.loc);
-  const kn={land:'Landschlacht',sea:'Seeschlacht',sbr:'Bombenangriff'}[b.kind];
-  const lines=[[T[b.loc].name,`800 ${15/z}px "Barlow Condensed",sans-serif`,'#fff'],[kn+(o==null?'':' · Sieg '+Math.round(o*100)+' %'),`700 ${12.5/z}px "Barlow Condensed",sans-serif`,col==='#3f9a4f'?'#7fd08a':col==='#c8432f'?'#ff9c86':'#ffc46b'],[`Angreifer ${na} : ${nd} Verteidiger`,`600 ${12/z}px "Barlow Condensed",sans-serif`,'#cfcab9'],...fightFlows().filter(f=>f.b===b.loc).sort((a,c)=>c.n-a.n).slice(0,6).map(f=>[(f.air?'✈ ':'→ ')+f.n+' aus '+T[f.a].name,`600 ${12/z}px "Barlow Condensed",sans-serif`,f.air?'#f0c27a':'#ff9c86']),['Details und Zurücknehmen rechts',`500 ${11/z}px "Barlow Condensed",sans-serif`,'#9c9a8c']];
+  const kn={land:L('Landschlacht'),sea:L('Seeschlacht'),sbr:L('Bombenangriff')}[b.kind];
+  const lines=[[T[b.loc].name,`800 ${15/z}px "Barlow Condensed",sans-serif`,'#fff'],[kn+(o==null?'':L(' · Sieg ')+Math.round(o*100)+' %'),`700 ${12.5/z}px "Barlow Condensed",sans-serif`,col==='#3f9a4f'?'#7fd08a':col==='#c8432f'?'#ff9c86':'#ffc46b'],[L`Angreifer ${na} : ${nd} Verteidiger`,`600 ${12/z}px "Barlow Condensed",sans-serif`,'#cfcab9'],...fightFlows().filter(f=>f.b===b.loc).sort((a,c)=>c.n-a.n).slice(0,6).map(f=>[(f.air?'✈ ':'→ ')+f.n+L(' aus ')+T[f.a].name,`600 ${12/z}px "Barlow Condensed",sans-serif`,f.air?'#f0c27a':'#ff9c86']),[L('Details und Zurücknehmen rechts'),`500 ${11/z}px "Barlow Condensed",sans-serif`,'#9c9a8c']];
   ctx.save();let w=0;for(const [t,f] of lines){ctx.font=f;w=Math.max(w,ctx.measureText(t).width);}w+=22/z;const lh=17/z,h=lines.length*lh+12/z;
   const wr=$('mapwrap'),vx1=(wr.scrollLeft+wr.clientWidth)/z;let x=P.x+22/z,y=P.y-8/z;if(x+w>vx1-6/z)x=P.x-22/z-w;
   ctx.fillStyle='#0007';rrect(ctx,x+2/z,y+3/z,w,h,8/z);ctx.fill();ctx.fillStyle='#141a16f2';ctx.strokeStyle=col;ctx.lineWidth=2/z;rrect(ctx,x,y,w,h,8/z);ctx.fill();ctx.stroke();
@@ -192,11 +192,11 @@ function badgeAt(e){if(G.phase!=='combat'||!UI.badges)return null;const [x,y]=ma
 function renderFightBar(h){const fb=$('fightbar');if(!fb)return;const F=G.phase==='combat'&&h?Object.values(UI.fights||{}):[];
   if(!F.length){fb.style.display='none';UI.fbOpen=false;return;}fb.style.display='flex';const sel=selFight();
   if(isPhone()){fb.classList.toggle('sheet',!!UI.fbOpen);
-    if(!UI.fbOpen){fb.innerHTML=`<button class="fbtn" data-fb="*open">⚔ ${F.length} Angriff${F.length>1?'e':''} ▾</button>`;return;}}
+    if(!UI.fbOpen){fb.innerHTML=L`<button class="fbtn" data-fb="*open">⚔ ${F.length} Angriff${F.length>1?'e':''} ▾</button>`;return;}}
   else fb.classList.remove('sheet');
-  fb.innerHTML=`<span class="fbt">Geplante Angriffe</span>`+F.map(b=>{const o=battleOdds(b.loc,b.kind),col=oddsCol(o),[na,nd]=fightCount(b.loc);
-    return `<button class="fchip${b.loc===sel?' on':''}" data-fb="${esc(b.loc)}" style="--c:${col}"><span class="fdot">${b.kind==='sbr'?'Bomben':o==null?'?':Math.round(o*100)+' %'}</span><b>${esc(T[b.loc].name)}</b><small>${na} : ${nd}</small></button>`;}).join('')
-    +`<button class="fall${UI.showAllAtt?' on':''}" data-fb="*all" aria-pressed="${!!UI.showAllAtt}">${UI.showAllAtt?'✓ ':''}Alle Angriffe zeigen</button>`+(isPhone()?`<button class="fclose" data-fb="*close">Schließen ▴</button>`:'');}
+  fb.innerHTML=L`<span class="fbt">Geplante Angriffe</span>`+F.map(b=>{const o=battleOdds(b.loc,b.kind),col=oddsCol(o),[na,nd]=fightCount(b.loc);
+    return `<button class="fchip${b.loc===sel?' on':''}" data-fb="${esc(b.loc)}" style="--c:${col}"><span class="fdot">${b.kind==='sbr'?L('Bomben'):o==null?'?':Math.round(o*100)+' %'}</span><b>${esc(T[b.loc].name)}</b><small>${na} : ${nd}</small></button>`;}).join('')
+    +L`<button class="fall${UI.showAllAtt?' on':''}" data-fb="*all" aria-pressed="${!!UI.showAllAtt}">${UI.showAllAtt?'✓ ':''}Alle Angriffe zeigen</button>`+(isPhone()?L`<button class="fclose" data-fb="*close">Schließen ▴</button>`:'');}
 function isPhone(){return window.matchMedia&&matchMedia('(max-width:700px)').matches;}
 // Kurzes Aufleuchten des Gebiets, zu dem „Nächste Einheit“ springt
 function drawFlash(ctx){const f=UI.flash;if(!f)return;const el=performance.now()-f.t;if(el>1800){UI.flash=null;return;}const c=cellOf(f.loc);if(!c)return;
@@ -214,13 +214,13 @@ function focusLoc(loc){const wr=$('mapwrap'),c=cellOf(loc);if(!c)return;
   wr.scrollLeft=Math.max(0,c.lx*UI.zoom-wr.clientWidth/2);wr.scrollTop=Math.max(0,c.ly*UI.zoom-wr.clientHeight/2);UI.flash={loc,t:performance.now()};scheduleDraw();}
 function gotoLoc(loc){const wr=$('mapwrap'),c=cellOf(loc);if(!c)return;UI.sel=loc;UI.pick={};
   wr.scrollLeft=Math.max(0,c.lx*UI.zoom-wr.clientWidth/2);wr.scrollTop=Math.max(0,c.ly*UI.zoom-wr.clientHeight/2);UI.flash={loc,t:performance.now()};refresh();scheduleDraw();}
-function nextUnit(d=1){const L=pendingLocs();if(!L.length){toast('Alle Einheiten sind bewegt oder bleiben stehen.');return;}
-  let i=L.findIndex(x=>x.loc===UI.sel);i=i<0?(d>0?0:L.length-1):(i+d+L.length)%L.length;gotoLoc(L[i].loc);}
-function stayHere(){if(!UI.sel)return nextUnit(1);const L=pendingLocs();const i=L.findIndex(x=>x.loc===UI.sel);UI.stay[UI.sel]=true;const L2=pendingLocs();
-  if(!L2.length){UI.sel=null;refresh();toast('Alle Einheiten sind bewegt oder bleiben stehen.');return;}gotoLoc(L2[Math.max(0,Math.min(i,L2.length-1))].loc);}
-function renderNextBar(h){const nb=$('nextbar');if(!nb)return;const L=h?pendingLocs():[];
-  if(!L.length){nb.style.display='none';return;}const n=L.reduce((a,x)=>a+x.n,0);nb.style.display='flex';
-  nb.innerHTML=`<span class="nbt"><span class="lng">Noch nicht bewegt: </span><b>${n}<span class="lng"> Einheit${n===1?'':'en'}</span></b><span class="lng"> in <b>${L.length} Gebiet${L.length===1?'':'en'}</b></span><span class="tshort"> offen</span></span><button data-nb="prev" aria-label="Vorherige Einheit">◀</button><button class="pri" data-nb="next">Nächste<span class="lng"> Einheit</span> ▶</button>${UI.sel&&L.some(x=>x.loc===UI.sel)?'<button data-nb="stay">✓ Hier bleiben</button>':''}<span class="nbk">Taste N</span>`;}
+function nextUnit(d=1){const LL_=pendingLocs();if(!LL_.length){toast(L('Alle Einheiten sind bewegt oder bleiben stehen.'));return;}
+  let i=LL_.findIndex(x=>x.loc===UI.sel);i=i<0?(d>0?0:LL_.length-1):(i+d+LL_.length)%LL_.length;gotoLoc(LL_[i].loc);}
+function stayHere(){if(!UI.sel)return nextUnit(1);const LL_=pendingLocs();const i=LL_.findIndex(x=>x.loc===UI.sel);UI.stay[UI.sel]=true;const L2=pendingLocs();
+  if(!L2.length){UI.sel=null;refresh();toast(L('Alle Einheiten sind bewegt oder bleiben stehen.'));return;}gotoLoc(L2[Math.max(0,Math.min(i,L2.length-1))].loc);}
+function renderNextBar(h){const nb=$('nextbar');if(!nb)return;const LL_=h?pendingLocs():[];
+  if(!LL_.length){nb.style.display='none';return;}const n=LL_.reduce((a,x)=>a+x.n,0);nb.style.display='flex';
+  nb.innerHTML=L`<span class="nbt"><span class="lng">Noch nicht bewegt: </span><b>${n}<span class="lng"> Einheit${n===1?'':'en'}</span></b><span class="lng"> in <b>${LL_.length} Gebiet${LL_.length===1?'':'en'}</b></span><span class="tshort"> offen</span></span><button data-nb="prev" aria-label="Vorherige Einheit">◀</button><button class="pri" data-nb="next">Nächste<span class="lng"> Einheit</span> ▶</button>${UI.sel&&LL_.some(x=>x.loc===UI.sel)?L('<button data-nb="stay">✓ Hier bleiben</button>'):''}<span class="nbk">Taste N</span>`;}
 let ovPending=false;
 const IMG={};
 // Kartenbild einer Einheit. Eigene Bilder (PNG in der SVG) werden direkt als PNG geladen –
@@ -241,7 +241,7 @@ function renderOv(){scheduleDraw();}
 function cellSpan(ci,x,y){const W=M.W;y=Math.round(y);if(y<0||y>=M.H)return null;const at=xx=>xx>=0&&xx<W&&M.own[y*W+xx]===ci;let xi=Math.round(x);
   if(!at(xi)){let f=null;for(let d=1;d<=60&&f===null;d++){if(at(xi-d))f=xi-d;else if(at(xi+d))f=xi+d;}if(f===null)return null;xi=f;}
   let l=xi,r=xi;while(r-l<900&&at(l-1))l--;while(r-l<900&&at(r+1))r++;return [l,r+1];}
-function rowSpan(ci,x,y,h){let L=-1e9,R=1e9;const st=Math.max(2,Math.ceil(h/2));for(let i=0;i<=st;i++){const sp=cellSpan(ci,x,y+0.04*h+i*(0.92*h)/st);if(!sp)return null;L=Math.max(L,sp[0]);R=Math.min(R,sp[1]);}return R-L>0?[L,R]:null;}
+function rowSpan(ci,x,y,h){let LL_=-1e9,R=1e9;const st=Math.max(2,Math.ceil(h/2));for(let i=0;i<=st;i++){const sp=cellSpan(ci,x,y+0.04*h+i*(0.92*h)/st);if(!sp)return null;LL_=Math.max(LL_,sp[0]);R=Math.min(R,sp[1]);}return R-LL_>0?[LL_,R]:null;}
 // Einheiten-Reihen so legen, dass jedes Bild im Gebiet bleibt; Ergebnis je Gebiet und Anzahl zwischengespeichert
 function unitLayout(c,n,iw0,nameH,yTop){c._lay=c._lay||{};const key=n+'|'+iw0.toFixed(2)+'|'+nameH.toFixed(2)+'|'+Math.round(yTop);if(key in c._lay)return c._lay[key];
   const ci=M.idx[c.id],x0=c.lx0!==undefined?c.lx0:c.lx;let res=null;
@@ -393,14 +393,14 @@ const isHuman=()=>G.players[cur()]==='human'&&!UI.busy&&!G.winnerPause;
 function chip(p){return `<span class="chip" style="background:${POWERS[p].col};padding-left:4px">${markSVG(p,20)}${esc(POWERS[p].n)}</span>`;}
 function renderPanels(){
   const p=cur();
-  const PS={purchase:'Kauf',combat:'Kampfzug',battle:'Kämpfe',noncombat:'Bewegung',mobilize:'Aufstellen',income:'Einkommen'};
-  $('turninfo').innerHTML=`${chip(p)} <span><span class="tlong">Runde </span><span class="tshort">R</span><b>${G.round}</b></span> <span>· <span class="tlong">${esc(PHASE_N[G.phase])}</span><span class="tshort">${PS[G.phase]||''}</span></span> <span class="stat" style="font-size:16px">· ${G.ipc[p]} IPC<span class="tshort"> +${incomeOf(p)}</span></span>`+(UI.busy?` <span class="stat" style="font-size:16px">· KI zieht …</span>`:'');
-  $('order').innerHTML=ORDER.map((q,i)=>`<div class="ord ${i===G.turn?'cur':''}" data-pw="${q}" title="${esc(POWERS[q].n)}" style="opacity:${alivePower(q)?1:.4}"><span class="sw" style="background:${POWERS[q].col}"></span><span style="display:flex;align-items:center;gap:5px">${markSVG(q,24)}<b>${esc(POWERS[q].n)}</b></span><span>${G.ipc[q]} IPC · +${incomeOf(q)}</span><span class="stat">${G.players[q]==='human'?'Mensch':'KI'}</span></div>`).join('');
+  const PS={purchase:L('Kauf'),combat:L('Kampfzug'),battle:L('Kämpfe'),noncombat:L('Bewegung'),mobilize:L('Aufstellen'),income:L('Einkommen')};
+  $('turninfo').innerHTML=L`${chip(p)} <span><span class="tlong">Runde </span><span class="tshort">R</span><b>${G.round}</b></span> <span>· <span class="tlong">${esc(PHASE_N[G.phase])}</span><span class="tshort">${PS[G.phase]||''}</span></span> <span class="stat" style="font-size:16px">· ${G.ipc[p]} IPC<span class="tshort"> +${incomeOf(p)}</span></span>`+(UI.busy?L` <span class="stat" style="font-size:16px">· KI zieht …</span>`:'');
+  $('order').innerHTML=ORDER.map((q,i)=>L`<div class="ord ${i===G.turn?'cur':''}" data-pw="${q}" title="${esc(POWERS[q].n)}" style="opacity:${alivePower(q)?1:.4}"><span class="sw" style="background:${POWERS[q].col}"></span><span style="display:flex;align-items:center;gap:5px">${markSVG(q,24)}<b>${esc(POWERS[q].n)}</b></span><span>${G.ipc[q]} IPC · +${incomeOf(q)}</span><span class="stat">${(ONL.g&&ONL.g.seats[q]!=='ai'?esc(seatTxt(ONL.g.seats[q])):G.players[q]==='human'?L('Mensch'):L('KI'))}</span></div>`).join('');
   const h=isHuman();
   $('bNext').disabled=!h||(G.phase==='battle'&&G.battles.some(b=>!b.done));
-  $('bNext').textContent={purchase:'Kauf bestätigen →',combat:'Kampfbewegung beenden →',battle:'Weiter zur Nichtkampfbewegung →',noncombat:'Bewegung beenden →',mobilize:'Zug beenden →',income:'Weiter →'}[G.phase];
+  $('bNext').textContent={purchase:L('Kauf bestätigen →'),combat:L('Kampfbewegung beenden →'),battle:L('Weiter zur Nichtkampfbewegung →'),noncombat:L('Bewegung beenden →'),mobilize:L('Zug beenden →'),income:L('Weiter →')}[G.phase];
   $('bUndo').disabled=!h||!G.undo.length;
-  $('phasebox').innerHTML=phaseHTML(h)+(h&&G.undo.length&&['combat','noncombat','mobilize'].includes(G.phase)?`<div class="sec"><h3>Rückgängig <small>${G.undo.length} Schritt${G.undo.length===1?'':'e'}</small></h3><p class="hint">Alle Züge, Beladungen und Aufstellungen dieser Phase lassen sich zurücknehmen, bis du die Phase beendest.</p><div class="btns"><button data-act="undo1">↶ Letzten Schritt</button><button class="warn" data-act="undoall">Alle zurücknehmen</button></div></div>`:'');
+  $('phasebox').innerHTML=phaseHTML(h)+(h&&G.undo.length&&['combat','noncombat','mobilize'].includes(G.phase)?L`<div class="sec"><h3>Rückgängig <small>${G.undo.length} Schritt${G.undo.length===1?'':'e'}</small></h3><p class="hint">Alle Züge, Beladungen und Aufstellungen dieser Phase lassen sich zurücknehmen, bis du die Phase beendest.</p><div class="btns"><button data-act="undo1">↶ Letzten Schritt</button><button class="warn" data-act="undoall">Alle zurücknehmen</button></div></div>`:'');
   updFights();$('selbox').innerHTML=selHTML(h);
   renderNextBar(h);renderFightBar(h);
   if(UI.sel!==UI._lastSel){UI._lastSel=UI.sel;if(UI.sel&&UI.fights&&UI.fights[UI.sel]){const sc=$('sidescroll');sc.scrollTop=Math.max(0,$('selbox').offsetTop-sc.offsetTop-6);}}
@@ -408,44 +408,45 @@ function renderPanels(){
 }
 function phaseHTML(h){
   const p=cur();
-  if(!h)return `<div class="sec"><h3>${chip(p)} <small>${G.winnerPause?'Spiel beendet':'KI ist am Zug'}</small></h3><p class="hint">${esc(PHASE_N[G.phase])} … Du kannst Gebiete anklicken, um sie anzusehen.</p></div>`;
+  if(!h)return L`<div class="sec"><h3>${chip(p)} <small>${G.winnerPause?L('Spiel beendet'):G.players[p]==='remote'?esc(seatTxt(ONL.g&&ONL.g.seats[p]))+L(' ist am Zug'):L('KI ist am Zug')}</small></h3><p class="hint">${esc(PHASE_N[G.phase])} … Du kannst Gebiete anklicken, um sie anzusehen.</p></div>`;
   let s='';
   if(G.phase==='purchase'){
-    if(!canBuy(p))return `<div class="sec"><h3>Kauf</h3><p class="hint">Die Hauptstadt ist besetzt – ${esc(POWERS[p].n)} kann nichts kaufen.</p></div>`;
+    if(!canBuy(p))return L`<div class="sec"><h3>Kauf</h3><p class="hint">Die Hauptstadt ist besetzt – ${esc(POWERS[p].n)} kann nichts kaufen.</p></div>`;
     const parts=Object.entries(G.buy).filter(e=>e[1]>0).map(([t,n])=>`${n}× ${UT[t].n}`).concat(G.facBuy.map(f=>FAC[f].n));
-    s+=`<div class="sec"><h3>Einkauf <small>${buyCost()} / ${G.ipc[p]} IPC</small></h3><p class="hint">${parts.length?esc(parts.join(', ')):'Noch nichts gewählt.'}</p><div class="btns"><button class="pri" data-act="openbuy">Kaufmenü öffnen</button></div></div>`;
+    s+=L`<div class="sec"><h3>Einkauf <small>${buyCost()} / ${G.ipc[p]} IPC</small></h3><p class="hint">${parts.length?esc(parts.join(', ')):L('Noch nichts gewählt.')}</p><div class="btns"><button class="pri" data-act="openbuy">Kaufmenü öffnen</button></div></div>`;
     return s;
   }
   if(G.phase==='combat'){
-    s+=`<div class="sec"><h3>Kampfbewegung</h3><p class="hint">Einheitenbild anklicken (oder Gebiet anklicken und Anzahl wählen), dann ein <b>gelb markiertes</b> Ziel anklicken – oder das Bild direkt per Drag & Drop aufs Ziel ziehen. Landeinheiten ziehen nur in feindliche Gebiete; zum Verladen eine Seezone mit eigenem Transporter wählen, zum Anlanden die Fracht im Meer wählen und ein feindliches Küstengebiet anklicken.</p>`;
+    s+=L`<div class="sec"><h3>Kampfbewegung</h3><p class="hint">Einheitenbild anklicken (oder Gebiet anklicken und Anzahl wählen), dann ein <b>gelb markiertes</b> Ziel anklicken – oder das Bild direkt per Drag & Drop aufs Ziel ziehen. Landeinheiten ziehen nur in feindliche Gebiete; zum Verladen eine Seezone mit eigenem Transporter wählen, zum Anlanden die Fracht im Meer wählen und ein feindliches Küstengebiet anklicken.</p>`;
     const dec=ORDER.filter(q=>canDeclare(p,q));
-    if(dec.length)s+=`<div class="btns">${dec.map(q=>`<button class="warn" data-act="war" data-t="${q}">Krieg erklären: ${esc(POWERS[q].n)}</button>`).join('')}</div>`;
-    const atw=ORDER.filter(q=>atWar(p,q));s+=`<p class="hint">Im Krieg mit: ${atw.length?atw.map(q=>esc(POWERS[q].n)).join(', '):'niemandem'}</p></div>`;
+    if(dec.length)s+=`<div class="btns">${dec.map(q=>L`<button class="warn" data-act="war" data-t="${q}">Krieg erklären: ${esc(POWERS[q].n)}</button>`).join('')}</div>`;
+    const atw=ORDER.filter(q=>atWar(p,q));s+=L`<p class="hint">Im Krieg mit: ${atw.length?atw.map(q=>esc(POWERS[q].n)).join(', '):'niemandem'}</p></div>`;
     return s;
   }
   if(G.phase==='battle'){
     const nd=G.battles.filter(b=>b.done).length,nb=G.battles.length;
-    s+=`<div class="sec"><h3>Kämpfe <small>${nd} von ${nb} erledigt</small></h3>`;
-    if(!nb)s+=`<p class="hint">Keine Kämpfe.</p>`;
+    s+=L`<div class="sec"><h3>Kämpfe <small>${nd} von ${nb} erledigt</small></h3>`;
+    if(!nb)s+=L`<p class="hint">Keine Kämpfe.</p>`;
     else s+=`<span class="kprog"><i style="width:${Math.round(nd/nb*100)}%"></i></span>`;
     const seaOpen=G.battles.some(b=>b.kind==='sea'&&!b.done);
     for(const b of G.battles)s+=battleCard(b,b.kind==='land'&&seaOpen&&!b.done);
-    if(G.battles.some(b=>!b.done))s+=`<div class="btns"><button data-act="autobattles">Alle automatisch austragen</button></div>`;
+    if(G.battles.some(b=>!b.done))s+=L`<div class="btns"><button data-act="autobattles">Alle automatisch austragen</button></div>`;
     return s+`</div>`;
   }
   if(G.phase==='noncombat'){
-    const st=strandedAir(p);
-    s+=`<div class="sec"><h3>Nichtkampfbewegung</h3><p class="hint">Einheiten in eigene oder verbündete Gebiete verlegen. Einheiten, die im Kampfzug gezogen oder gekämpft haben, bleiben stehen – nur Flugzeuge fliegen weiter und müssen auf eigenem oder verbündetem Gebiet (nicht in dieser Runde erobert) oder auf einem Träger landen.</p>`;
-    if(st.length)s+=`<p class="hint" style="color:#ffb08f">${st.length} Flugzeug(e) ohne gültigen Landeplatz: ${[...new Set(st.map(u=>T[u.loc].name))].map(esc).join(', ')} – sie stürzen am Zugende ab.</p>`;
+    const st=strandedAir(p,true);
+    s+=L`<div class="sec"><h3>Nichtkampfbewegung</h3><p class="hint">Einheiten in eigene oder verbündete Gebiete verlegen. Einheiten, die im Kampfzug gezogen oder gekämpft haben, bleiben stehen – nur Flugzeuge fliegen weiter und müssen auf eigenem oder verbündetem Gebiet (nicht in dieser Runde erobert) oder auf einem Träger landen.</p>`;
+    if(st.length)s+=L`<p class="hint" style="color:#ffb08f">${st.length} Flugzeug(e) ohne gültigen Landeplatz: ${[...new Set(st.map(u=>T[u.loc].name))].map(esc).join(', ')} – sie stürzen am Zugende ab.</p>`;
     return s+`</div>`;
   }
   if(G.phase==='mobilize'){
-    s+=`<div class="sec"><h3>Aufstellen</h3><p class="hint">Typ wählen, dann ein markiertes Gebiet anklicken (Shift-Klick: alle).</p>`;
-    for(const t of Object.keys(G.toPlace))if(G.toPlace[t]>0)s+=`<div class="row"><span class="nm">${UT[t].n}</span><span class="num">${G.toPlace[t]}</span><button data-act="place" data-t="${t}" ${UI.placing===t?'class="pri"':''}>Platzieren</button></div>`;
-    for(const f of [...new Set(G.facPlace)])s+=`<div class="row"><span class="nm">${FAC[f].n}</span><span class="num">${G.facPlace.filter(x=>x===f).length}</span><button data-act="place" data-t="${f}" ${UI.placing===f?'class="pri"':''}>Platzieren</button></div>`;
-    if(remainingToPlace())s+=`<div class="btns"><button data-act="autoplace">Automatisch aufstellen</button></div>`;
-    else s+=`<p class="hint">Alles aufgestellt. „Zug beenden“ kassiert das Einkommen.</p>`;
-    const ob=objectives(p);s+=`<p class="hint">Erwartetes Einkommen: ${incomeOf(p)} + ${ob.reduce((a,o)=>a+o[1],0)} aus Nationalzielen${ob.length?' ('+ob.map(o=>esc(o[0])).join(', ')+')':''}.</p>`;
+    s+=L`<div class="sec"><h3>Aufstellen</h3><p class="hint">Typ wählen, dann ein markiertes Gebiet anklicken (Shift-Klick: alle).</p>`;
+    for(const t of Object.keys(G.toPlace))if(G.toPlace[t]>0)s+=L`<div class="row"><span class="nm">${UT[t].n}</span><span class="num">${G.toPlace[t]}</span><button data-act="place" data-t="${t}" ${UI.placing===t?'class="pri"':''}>Platzieren</button></div>`;
+    for(const f of [...new Set(G.facPlace)])s+=L`<div class="row"><span class="nm">${FAC[f].n}</span><span class="num">${G.facPlace.filter(x=>x===f).length}</span><button data-act="place" data-t="${f}" ${UI.placing===f?'class="pri"':''}>Platzieren</button></div>`;
+    if(remainingToPlace())s+=L`<div class="btns"><button data-act="autoplace">Automatisch aufstellen</button></div>`;
+    else s+=L`<p class="hint">Alles aufgestellt. „Zug beenden“ kassiert das Einkommen.</p>`;
+    {const st=strandedAir(p);if(st.length)s+=L`<p class="hint" style="color:#ffb08f">${st.length} Flugzeug(e) warten auf einen neuen Flugzeugträger in: ${[...new Set(st.map(u=>T[u.loc].name))].map(esc).join(', ')} – stell ihn dort auf, sonst stürzen sie am Zugende ab.</p>`;}
+    const ob=objectives(p);s+=L`<p class="hint">Erwartetes Einkommen: ${incomeOf(p)} + ${ob.reduce((a,o)=>a+o[1],0)} aus Nationalzielen${ob.length?' ('+ob.map(o=>esc(o[0])).join(', ')+')':''}.</p>`;
     return s+`</div>`;
   }
   return '';
@@ -458,63 +459,63 @@ function groups(){
 function pickedIds(){const out=[];for(const g of groups()){const n=UI.pick[g.k]||0;out.push(...g.us.slice(0,n).map(u=>u.id));}return out;}
 // ---------- Neutrale Länder: Infos ----------
 const NEU_COL={A:'#2f62b8',X:'#4a4e4c',S:'#8a7f5f'};
-const NEU_N={A:'Pro-alliiert',X:'Pro-Achse',S:'Streng neutral'};
+const NEU_N={A:L('Pro-alliiert'),X:L('Pro-Achse'),S:L('Streng neutral')};
 function neuHTML(t){const n=neuInfo(t);if(!n)return '';const p=cur(),T0=T[t];
   const army=G.units.filter(u=>u.loc===t&&u.o==='N');const ag={};for(const u of army)ag[u.t]=(ag[u.t]||0)+1;
-  const armyTxt=army.length?Object.entries(ag).map(([k,v])=>`${v} ${UT[k].n}`).join(', '):'keine Armee';
-  const sideN=x=>x==='A'?'den Alliierten':'der Achse',sideW=x=>x==='A'?'die Alliierten':'die Achse';
+  const armyTxt=army.length?Object.entries(ag).map(([k,v])=>`${v} ${UT[k].n}`).join(', '):L('keine Armee');
+  const sideN=x=>x==='A'?L('den Alliierten'):L('der Achse'),sideW=x=>x==='A'?L('die Alliierten'):L('die Achse');
   const nS=Object.keys(T).filter(id=>{const m=neuInfo(id);return m&&id!==t&&m.al==='S';}).length;
   const li=a=>`<ul class="nlist">${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
   let me;
-  if(canActivateNeu(t,p))me=`<b>Du kannst ${esc(T0.name)} übernehmen:</b> Zieh in der Nichtkampfbewegung eine Landeinheit hinein. Dann gehören dir das Land (+${T0.ipc} IPC je Runde) und seine Armee (${armyTxt}).`;
-  else if(friendlyNeu(t,p))me=p==='C'?'China darf befreundete neutrale Länder nicht betreten.':`Befreundet – aber ${POWERS[p].n} ist noch nicht im Krieg. Übernehmen geht erst, wenn du im Krieg bist.`;
-  else if(canAttackNeu(t,p))me=`<b>Du kannst ${esc(T0.name)} im Kampfzug angreifen.</b> Die Folgen stehen unten.`;
-  else me=`${POWERS[p].n} ist noch nicht im Krieg und kann ${esc(T0.name)} weder angreifen noch übernehmen.`;
-  let h=`<div class="neu" style="--nc:${NEU_COL[n.al]}"><div class="nhead"><span class="ni">i</span><b>${NEU_N[n.al]}</b>${n.hit?' <span class="nhit">nach Angriff nicht mehr neutral</span>':''}</div>
-    <p class="nmeta">${NEU_DUTCH.has(t)?'Niederländische Kolonie (Exilregierung, mit den Alliierten) · ':''}${esc(T0.name)} · ${T0.ipc} IPC · Armee: ${armyTxt}</p><p class="nme">${me}</p>`;
-  if(t==='mon')h+=`<p class="nme"><b>Beistandspakt mit der Sowjetunion:</b> ${G.monNever?'Die Sowjetunion hat Korea oder ein japanisches Grenzgebiet angegriffen – die Mongolei bleibt für immer neutral.':'Greift Japan ein sowjetisches Gebiet an der Grenze zur Mongolei (oder Amur) an, schließt sich die Mongolei am Ende von Japans Kampfphase der Sowjetunion an – mit ihrer Armee. Greift aber die Sowjetunion Korea, die Mandschurei oder ein japanisches Grenzgebiet zur Mongolei an, bleibt die Mongolei für immer neutral.'}</p>`;
+  if(canActivateNeu(t,p))me=L`<b>Du kannst ${esc(T0.name)} übernehmen:</b> Zieh in der Nichtkampfbewegung eine Landeinheit hinein. Dann gehören dir das Land (+${T0.ipc} IPC je Runde) und seine Armee (${armyTxt}).`;
+  else if(friendlyNeu(t,p))me=p==='C'?L('China darf befreundete neutrale Länder nicht betreten.'):L`Befreundet – aber ${POWERS[p].n} ist noch nicht im Krieg. Übernehmen geht erst, wenn du im Krieg bist.`;
+  else if(canAttackNeu(t,p))me=L`<b>Du kannst ${esc(T0.name)} im Kampfzug angreifen.</b> Die Folgen stehen unten.`;
+  else me=L`${POWERS[p].n} ist noch nicht im Krieg und kann ${esc(T0.name)} weder angreifen noch übernehmen.`;
+  let h=L`<div class="neu" style="--nc:${NEU_COL[n.al]}"><div class="nhead"><span class="ni">i</span><b>${NEU_N[n.al]}</b>${n.hit?L(' <span class="nhit">nach Angriff nicht mehr neutral</span>'):''}</div>
+    <p class="nmeta">${NEU_DUTCH.has(t)?L('Niederländische Kolonie (Exilregierung, mit den Alliierten) · '):''}${esc(T0.name)} · ${T0.ipc} IPC · Armee: ${armyTxt}</p><p class="nme">${me}</p>`;
+  if(t==='mon')h+=L`<p class="nme"><b>Beistandspakt mit der Sowjetunion:</b> ${G.monNever?L('Die Sowjetunion hat Korea oder ein japanisches Grenzgebiet angegriffen – die Mongolei bleibt für immer neutral.'):L('Greift Japan ein sowjetisches Gebiet an der Grenze zur Mongolei (oder Amur) an, schließt sich die Mongolei am Ende von Japans Kampfphase der Sowjetunion an – mit ihrer Armee. Greift aber die Sowjetunion Korea, die Mandschurei oder ein japanisches Grenzgebiet zur Mongolei an, bleibt die Mongolei für immer neutral.')}</p>`;
   if(n.hit){
-    h+=`<h5>Lage</h5>`+li([`${esc(T0.name)} wurde angegriffen und gehört jetzt zu ${sideN(n.al)} – aber noch keiner Macht. Niemand bekommt das Einkommen.`,
-      `Die verbliebenen Einheiten (${armyTxt}) bleiben stehen und bewegen sich nie.`,
-      `Eine Macht ${n.al==='A'?'der Alliierten':'der Achse'}, die im Krieg ist, übernimmt das Land samt Einheiten, sobald sie in der Nichtkampfbewegung eine Landeinheit hineinzieht.`,
-      `${sideW(oppSideOf(n.al))[0].toUpperCase()+sideW(oppSideOf(n.al)).slice(1)} ${n.al==='A'?'kann':'kann'} erneut angreifen – ohne weitere Folgen.`,`Flugzeuge dürfen das Land jetzt überfliegen.`]);
+    h+=L`<h5>Lage</h5>`+li([L`${esc(T0.name)} wurde angegriffen und gehört jetzt zu ${sideN(n.al)} – aber noch keiner Macht. Niemand bekommt das Einkommen.`,
+      L`Die verbliebenen Einheiten (${armyTxt}) bleiben stehen und bewegen sich nie.`,
+      L`Eine Macht ${n.al==='A'?L('der Alliierten'):L('der Achse')}, die im Krieg ist, übernimmt das Land samt Einheiten, sobald sie in der Nichtkampfbewegung eine Landeinheit hineinzieht.`,
+      L`${sideW(oppSideOf(n.al))[0].toUpperCase()+sideW(oppSideOf(n.al)).slice(1)} ${n.al==='A'?'kann':'kann'} erneut angreifen – ohne weitere Folgen.`,L`Flugzeuge dürfen das Land jetzt überfliegen.`]);
   }else{
-    if(n.al!=='S')h+=`<h5>Für ${sideW(n.al)} (befreundet)</h5>`+li(['Dürfen es nicht angreifen, nicht durchziehen und nicht überfliegen.',
-      `Übernahme: In der Nichtkampfbewegung eine Landeinheit hineinziehen (nur Mächte im Krieg, China nie). Land (+${T0.ipc} IPC) und Armee (${armyTxt}) gehören dann dieser Macht, die Einheiten ziehen ab ihrer nächsten Runde.`]);
-    const att=n.al==='S'?'jede Macht im Krieg':sideW(oppSideOf(n.al));
-    h+=`<h5>Angriff durch ${att}</h5>`+li([
-      n.al==='S'?`<b>Sofort:</b> ${esc(T0.name)} schließt sich der Gegenseite des Angreifers an. <b>Außerdem werden alle ${nS} anderen streng neutralen Länder pro-Gegenseite</b> – die Gegner des Angreifers können sie dann kampflos samt Armee übernehmen.`
-                 :`<b>Sofort:</b> ${esc(T0.name)} schließt sich ${sideN(n.al)} an. Andere neutrale Länder sind nicht betroffen.`,
-      `<b>Gelingt der Angriff</b> (mindestens eine Landeinheit überlebt): Das Land gehört dem Angreifer und bringt ihm +${T0.ipc} IPC je Runde. Es wird nie wieder neutral.`,
-      `<b>Scheitert der Angriff:</b> Die überlebenden Einheiten bleiben stehen und bewegen sich nie. Das Land gehört dann zur Gegenseite des Angreifers, aber keiner Macht. Eine Macht dieser Seite kann es mit einer Landeinheit kampflos samt Überlebenden übernehmen. Danach darf jeder das Land überfliegen.`,
-      `Nur mit Flugzeugen anzugreifen erobert das Land nicht – die Folgen treten trotzdem ein.`]);
-    h+=`<p class="nfoot">Flugzeuge dürfen neutrale Länder nicht überfliegen. Krieg erklären muss man ihnen nicht – sie werden einfach angegriffen.</p>`;}
+    if(n.al!=='S')h+=L`<h5>Für ${sideW(n.al)} (befreundet)</h5>`+li([L('Dürfen es nicht angreifen, nicht durchziehen und nicht überfliegen.'),
+      L`Übernahme: In der Nichtkampfbewegung eine Landeinheit hineinziehen (nur Mächte im Krieg, China nie). Land (+${T0.ipc} IPC) und Armee (${armyTxt}) gehören dann dieser Macht, die Einheiten ziehen ab ihrer nächsten Runde.`]);
+    const att=n.al==='S'?L('jede Macht im Krieg'):sideW(oppSideOf(n.al));
+    h+=L`<h5>Angriff durch ${att}</h5>`+li([
+      n.al==='S'?L`<b>Sofort:</b> ${esc(T0.name)} schließt sich der Gegenseite des Angreifers an. <b>Außerdem werden alle ${nS} anderen streng neutralen Länder pro-Gegenseite</b> – die Gegner des Angreifers können sie dann kampflos samt Armee übernehmen.`
+                 :L`<b>Sofort:</b> ${esc(T0.name)} schließt sich ${sideN(n.al)} an. Andere neutrale Länder sind nicht betroffen.`,
+      L`<b>Gelingt der Angriff</b> (mindestens eine Landeinheit überlebt): Das Land gehört dem Angreifer und bringt ihm +${T0.ipc} IPC je Runde. Es wird nie wieder neutral.`,
+      L`<b>Scheitert der Angriff:</b> Die überlebenden Einheiten bleiben stehen und bewegen sich nie. Das Land gehört dann zur Gegenseite des Angreifers, aber keiner Macht. Eine Macht dieser Seite kann es mit einer Landeinheit kampflos samt Überlebenden übernehmen. Danach darf jeder das Land überfliegen.`,
+      L`Nur mit Flugzeugen anzugreifen erobert das Land nicht – die Folgen treten trotzdem ein.`]);
+    h+=L`<p class="nfoot">Flugzeuge dürfen neutrale Länder nicht überfliegen. Krieg erklären muss man ihnen nicht – sie werden einfach angegriffen.</p>`;}
   return h+'</div>';}
 function oppSideOf(al){return al==='A'?'X':'A';}
 function neuIconAt(e){if(!UI.neuIcons)return null;const [x,y]=mapXY(e);for(const b of UI.neuIcons)if(Math.hypot(x-b.x,y-b.y)<=b.r)return b;return null;}
-function showNeuPop(b){const pop=$('infopop');pop.dataset.k='neu'+b.id;pop.innerHTML=`<div class="npop"><b style="font-size:18px">${esc(T[b.id].name)}</b><button class="nclose" aria-label="Schließen" data-nclose>✕</button></div>`+neuHTML(b.id);
+function showNeuPop(b){const pop=$('infopop');pop.dataset.k='neu'+b.id;pop.innerHTML=`<div class="npop"><b style="font-size:18px">${esc(T[b.id].name)}</b><button class="nclose" aria-label="${L('Schließen')}" data-nclose>✕</button></div>`+neuHTML(b.id);
   pop.classList.add('wide');const wr=$('mapwrap').getBoundingClientRect(),sx=wr.left+b.x*UI.zoom-$('mapwrap').scrollLeft,sy=wr.top+b.y*UI.zoom-$('mapwrap').scrollTop;
   pop.style.display='block';const W=Math.min(380,innerWidth-12);pop.style.width=W+'px';pop.style.left=Math.max(6,Math.min(innerWidth-W-6,sx-W/2))+'px';
   const ph=pop.offsetHeight;pop.style.top=Math.max(6,Math.min(innerHeight-ph-6,sy+14))+'px';}
 function techOverview(){const ps=ORDER.filter(p=>G.tech&&G.tech[p]&&G.tech[p].length);if(!ps.length)return '';
-  return `<div class="sec"><h3>Technologien</h3>${ps.map(p=>`<div class="trow2">${chip(p)} ${techChips(p)}</div>`).join('')}</div>`;}
+  return L`<div class="sec"><h3>Technologien</h3>${ps.map(p=>`<div class="trow2">${chip(p)} ${techChips(p)}</div>`).join('')}</div>`;}
 // Raketen: menschlicher Spieler wählt je Luftwaffenbasis ein Ziel
 async function handleRockets(){if(UI.rockBusy||!G.rockPend)return;UI.rockBusy=true;
   try{const opts=rocketOpts(cur());for(const o of opts){const v=await askRocket(o);if(v){const [t,k]=v.split('|');fireRocket(o.base,t,k);}}G.rocketsDone=true;G.rockPend=false;}finally{UI.rockBusy=false;}}
 function askRocket(o){return new Promise(res=>{focusLoc(o.base);const m=$('menubox');$('mMenu').classList.add('on');
-  const lbl=x=>`${T[x.t].name}: ${SBR_NAME[x.k]}${x.k==='ic'?` (${G.fac[x.t].ic==='major'?'groß':'klein'}, ${G.fac[x.t].dmg||0} Schaden)`:` (${G.fac[x.t][x.k+'Dmg']||0} Schaden)`}`;
-  m.innerHTML=`<h2>Raketenangriff von ${esc(T[o.base].name)}</h2><p>Die Luftwaffenbasis kann einmal in diesem Zug eine Rakete auf eine feindliche Anlage in bis zu 4 Feldern abfeuern (W6 Schaden).</p>
+  const lbl=x=>`${T[x.t].name}: ${SBR_NAME[x.k]}${x.k==='ic'?L` (${G.fac[x.t].ic==='major'?L('groß'):'klein'}, ${G.fac[x.t].dmg||0} Schaden)`:L` (${G.fac[x.t][x.k+'Dmg']||0} Schaden)`}`;
+  m.innerHTML=L`<h2>Raketenangriff von ${esc(T[o.base].name)}</h2><p>Die Luftwaffenbasis kann einmal in diesem Zug eine Rakete auf eine feindliche Anlage in bis zu 4 Feldern abfeuern (W6 Schaden).</p>
    <p><select id="rockSel" style="width:100%;padding:6px">${o.tg.map(x=>`<option value="${x.t}|${x.k}">${esc(lbl(x))}</option>`).join('')}</select></p>
    <div class="btns"><button data-ract="no">Nicht feuern</button><button class="pri" data-ract="fire">Abfeuern</button></div>`;
   UI.rockRes=v=>{$('mMenu').classList.remove('on');res(v);};});}
 function selHTML(h){
-  if(!UI.sel)return techOverview()+`<div class="sec"><h3>Lage</h3><p class="hint">Klicke ein Gebiet oder eine Seezone an. Mausrad zoomt, rechte Maustaste gedrückt halten verschiebt die Karte. Einheitenbild anklicken wählt sie aus, mit gedrückter linker Taste auf ein Ziel ziehen bewegt sie.</p>${legendHTML()}</div>`;
+  if(!UI.sel)return techOverview()+L`<div class="sec"><h3>Lage</h3><p class="hint">Klicke ein Gebiet oder eine Seezone an. Mausrad zoomt, rechte Maustaste gedrückt halten verschiebt die Karte. Einheitenbild anklicken wählt sie aus, mit gedrückter linker Taste auf ein Ziel ziehen bewegt sie.</p>${legendHTML()}</div>`;
   const t=T[UI.sel],p=cur();let s=`<div class="sec"><h3>${esc(t.name)} ${!t.sea&&G.ctrl[UI.sel]?chip(G.ctrl[UI.sel]):''}</h3>`;
   const info=[];
-  if(!t.sea){if(t.imp)info.push('Unpassierbar');else{info.push(`Wert ${t.ipc} IPC`);if(t.orig&&t.orig!==G.ctrl[UI.sel])info.push(`ursprünglich ${POWERS[t.orig].n}`);}
-    if(t.vc)info.push(`${t.cap?'Hauptstadt':'Siegesstadt'} ${t.vcName} (${t.vc==='E'?'Europa':'Pazifik'})`);
-    const f=G.fac[UI.sel];if(f){if(f.ic)info.push(`${f.ic==='major'?'Großer':'Kleiner'} IK${f.dmg?` (${f.dmg} Schaden)`:''}`);if(f.ab)info.push('Luftwaffenbasis'+(f.abDmg?` (${f.abDmg} Schaden${f.abDmg>=3?', außer Betrieb':''})`:''));if(f.nb)info.push('Marinebasis'+(f.nbDmg?` (${f.nbDmg} Schaden${f.nbDmg>=3?', außer Betrieb':''})`:''));}
-    if(t.island)info.push('Insel');}
+  if(!t.sea){if(t.imp)info.push(L('Unpassierbar'));else{info.push(L`Wert ${t.ipc} IPC`);if(t.orig&&t.orig!==G.ctrl[UI.sel])info.push(L`ursprünglich ${POWERS[t.orig].n}`);}
+    if(t.vc)info.push(`${t.cap?L('Hauptstadt'):L('Siegesstadt')} ${t.vcName} (${t.vc==='E'?L('Europa'):L('Pazifik')})`);
+    const f=G.fac[UI.sel];if(f){if(f.ic)info.push(L`${f.ic==='major'?L('Großer'):L('Kleiner')} IK${f.dmg?L` (${f.dmg} Schaden)`:''}`);if(f.ab)info.push(L('Luftwaffenbasis')+(f.abDmg?L` (${f.abDmg} Schaden${f.abDmg>=3?L(', außer Betrieb'):''})`:''));if(f.nb)info.push(L('Marinebasis')+(f.nbDmg?L` (${f.nbDmg} Schaden${f.nbDmg>=3?L(', außer Betrieb'):''})`:''));}
+    if(t.island)info.push(L('Insel'));}
   else{if(t.conv)info.push('Konvoi-Zone');const cn=T._canals.filter(c=>c.a===UI.sel||c.b===UI.sel);for(const c of cn)info.push(`${c.n} (${c.need.map(n=>T[n].name).join(', ')})`);}
   s+=`<p class="hint">${info.map(esc).join(' · ')}</p>`;
   if(neuInfo(UI.sel))s+=neuHTML(UI.sel);
@@ -522,18 +523,18 @@ function selHTML(h){
   if(isFight)s+=fightHTML(UI.sel,UI.fights[UI.sel].kind);
   const all=G.units.filter(u=>u.loc===UI.sel);
   const owners=[...new Set(all.map(u=>u.o))];
-  if(!isFight)for(const o of owners){const c={};for(const u of all.filter(u=>u.o===o)){const k=UT[u.t].n+(u.onT?' (an Bord)':'')+(u.dmg?' (beschädigt)':'');c[k]=(c[k]||0)+1;}
+  if(!isFight)for(const o of owners){const c={};for(const u of all.filter(u=>u.o===o)){const k=UT[u.t].n+(u.onT?L(' (an Bord)'):'')+(u.dmg?L(' (beschädigt)'):'');c[k]=(c[k]||0)+1;}
     s+=`<p style="margin:4px 0"><span class="chip" style="background:${POWERS[o].col};font-size:13px">${esc(POWERS[o].n)}</span> ${Object.entries(c).map(([k,n])=>`${n}× ${esc(k)}`).join(', ')}</p>`;}
   const mv=h&&(G.phase==='combat'||G.phase==='noncombat');
   const gs=mv?groups():[];
   if(gs.length){
-    s+=`<h3 style="margin-top:10px;font-size:16px">Einheiten bewegen</h3>`;
+    s+=L`<h3 style="margin-top:10px;font-size:16px">Einheiten bewegen</h3>`;
     for(const g of gs){const n=UI.pick[g.k]||0;
-      if(g.lock){s+=`<div class="row"><span class="nm">${UT[g.t].n}</span><span class="stat">${g.us.length}× · ${g.fought?'hat gekämpft':'hat im Kampfzug gezogen'} – bleibt stehen</span></div>`;continue;}
-      s+=`<div class="row"><span class="nm">${UT[g.t].n}${g.cargo?' <span class="stat">an Bord</span>':''}${g.dmg?' <span class="stat">beschädigt</span>':''}</span><span class="stat">${g.us.length}× · Bew. ${g.ml}</span><button data-act="pk-" data-t="${g.k}">−</button><span class="num">${n}</span><button data-act="pk+" data-t="${g.k}">+</button><button data-act="pkall" data-t="${g.k}">alle</button></div>`;}
-    s+=`<div class="btns"><button data-act="pickall">Alle wählen</button><button data-act="picknone">Keine</button></div>`;
+      if(g.lock){s+=L`<div class="row"><span class="nm">${UT[g.t].n}</span><span class="stat">${g.us.length}× · ${g.fought?L('hat gekämpft'):L('hat im Kampfzug gezogen')} – bleibt stehen</span></div>`;continue;}
+      s+=L`<div class="row"><span class="nm">${UT[g.t].n}${g.cargo?L(' <span class="stat">an Bord</span>'):''}${g.dmg?L(' <span class="stat">beschädigt</span>'):''}</span><span class="stat">${g.us.length}× · Bew. ${g.ml}</span><button data-act="pk-" data-t="${g.k}">−</button><span class="num">${n}</span><button data-act="pk+" data-t="${g.k}">+</button><button data-act="pkall" data-t="${g.k}">alle</button></div>`;}
+    s+=L`<div class="btns"><button data-act="pickall">Alle wählen</button><button data-act="picknone">Keine</button></div>`;
     const ids=pickedIds();
-    if(ids.length)s+=`<p class="hint">${ids.length} Einheit(en) gewählt – ${UI.hi.size?'gelb markiertes Ziel anklicken.':'kein gültiges Ziel.'}</p>`;
+    if(ids.length)s+=L`<p class="hint">${ids.length} Einheit(en) gewählt – ${UI.hi.size?L('gelb markiertes Ziel anklicken.'):L('kein gültiges Ziel.')}</p>`;
   }
   return s+`</div>`;
 }
@@ -541,37 +542,37 @@ function retKey(u){return u.amph?'L:'+u.amph:(u.org!==undefined&&u.org!==u.loc)?
 function fightHTML(loc,kind){const p=cur();const o=battleOdds(loc,kind);const col=oddsCol(o);
   const mine=G.units.filter(u=>u.loc===loc&&u.o===p&&!u.onT);const def=enemyAt(loc,p);
   const grp={};for(const u of mine){const k=retKey(u);(grp[k]=grp[k]||[]).push(u);}
-  let s=`<div class="fight"><div class="fhead"><span>${{land:'Angriff',sea:'Seeschlacht',sbr:'Bombenangriff'}[kind]}</span><b>${esc(T[loc].name)}</b></div>`;
-  if(kind!=='sbr')s+=`<div class="fodds"><div><span>Siegchance</span><b style="color:${col}">${o==null?'–':Math.round(o*100)+' %'}</b></div><span class="fbar"><i style="width:${o==null?0:Math.round(o*100)}%;background:${col}"></i></span><div><span class="fa">${mine.length} Angreifer</span><span class="fd">${def.length} Verteidiger</span></div></div>`;
-  s+=`<div class="flbl fa">Deine Angreifer</div>`;
+  let s=`<div class="fight"><div class="fhead"><span>${{land:L('Angriff'),sea:L('Seeschlacht'),sbr:L('Bombenangriff')}[kind]}</span><b>${esc(T[loc].name)}</b></div>`;
+  if(kind!=='sbr')s+=L`<div class="fodds"><div><span>Siegchance</span><b style="color:${col}">${o==null?'–':Math.round(o*100)+' %'}</b></div><span class="fbar"><i style="width:${o==null?0:Math.round(o*100)}%;background:${col}"></i></span><div><span class="fa">${mine.length} Angreifer</span><span class="fd">${def.length} Verteidiger</span></div></div>`;
+  s+=L`<div class="flbl fa">Deine Angreifer</div>`;
   for(const [k,us] of Object.entries(grp)){const back=us.filter(canReturn).length;
     const isL=k.startsWith('L:'),kn=isL?k.slice(2):k;
-    s+=`<div class="fgrp"><div class="fgh"><span>${k==='_'?'schon vor Ort':isL?'Landung von <b>'+esc(T[kn].name)+'</b>':'aus <b>'+esc(T[kn].name)+'</b>'} · ${us.length}</span>${k!=='_'&&back?`<button class="fx" data-act="retgrp" data-t="${k}">${isL?'↩ Landung abbrechen':'↩ alle zurück'}</button>`:''}</div>`;
+    s+=`<div class="fgrp"><div class="fgh"><span>${k==='_'?L('schon vor Ort'):isL?L('Landung von <b>')+esc(T[kn].name)+'</b>':L('aus <b>')+esc(T[kn].name)+'</b>'} · ${us.length}</span>${k!=='_'&&back?`<button class="fx" data-act="retgrp" data-t="${k}">${isL?L('↩ Landung abbrechen'):L('↩ alle zurück')}</button>`:''}</div>`;
     const bt={};for(const u of us)(bt[u.t]=bt[u.t]||[]).push(u);
     for(const t of UNIT_ORDER.filter(t=>bt[t])){const n=bt[t].length,r=bt[t].filter(canReturn).length;
-      s+=`<div class="frow"><span class="fimg">${unitSVG(t,p,44)}</span><span class="fn">${esc(UT[t].n)}</span><b>× ${n}</b>${k==='_'?'':r?`<button class="fx" data-act="ret1" data-t="${k}|${t}" aria-label="eine ${esc(UT[t].n)} zurück">−1</button><button class="fx" data-act="retall" data-t="${k}|${t}">alle</button>`:'<span class="stat" title="Geladene oder gelandete Einheiten nur über „Rückgängig“">Rückgängig</span>'}</div>`;}
+      s+=`<div class="frow"><span class="fimg">${unitSVG(t,p,44)}</span><span class="fn">${esc(UT[t].n)}</span><b>× ${n}</b>${k==='_'?'':r?L`<button class="fx" data-act="ret1" data-t="${k}|${t}" aria-label="eine ${esc(UT[t].n)} zurück">−1</button><button class="fx" data-act="retall" data-t="${k}|${t}">alle</button>`:L('<span class="stat" title="Geladene oder gelandete Einheiten nur über „Rückgängig“">Rückgängig</span>')}</div>`;}
     s+=`</div>`;}
   const dg={};for(const u of def){const k=u.o+'|'+u.t;dg[k]=(dg[k]||0)+1;}
-  s+=`<div class="flbl fd">Verteidiger</div><div class="fgrp def">${Object.entries(dg).sort((a,b)=>UNIT_ORDER.indexOf(a[0].split('|')[1])-UNIT_ORDER.indexOf(b[0].split('|')[1])).map(([k,n])=>{const [o,t]=k.split('|');return `<div class="frow"><span class="fimg">${unitSVG(t,o,44)}</span><span class="fn">${esc(UT[t].n)} <span class="stat">${esc(POWERS[o].n)}</span></span><b>× ${n}</b></div>`;}).join('')}</div>`;
-  if(mine.some(canReturn))s+=`<div class="btns"><button class="warn" data-act="retbattle" data-t="${loc}">Angriff abbrechen</button></div>`;
+  s+=L`<div class="flbl fd">Verteidiger</div><div class="fgrp def">${Object.entries(dg).sort((a,b)=>UNIT_ORDER.indexOf(a[0].split('|')[1])-UNIT_ORDER.indexOf(b[0].split('|')[1])).map(([k,n])=>{const [o,t]=k.split('|');return `<div class="frow"><span class="fimg">${unitSVG(t,o,44)}</span><span class="fn">${esc(UT[t].n)} <span class="stat">${esc(POWERS[o].n)}</span></span><b>× ${n}</b></div>`;}).join('')}</div>`;
+  if(mine.some(canReturn))s+=L`<div class="btns"><button class="warn" data-act="retbattle" data-t="${loc}">Angriff abbrechen</button></div>`;
   return s+`</div>`;}
-function legendHTML(){return `<p class="hint">✪ Hauptstadt · ★ Siegesstadt · ■ Industriekomplex (▌■ groß) · ✈ Luftwaffenbasis · ⚓ Marinebasis (im Wasser vor der Küste; rot = beschädigt, durchgestrichen = außer Betrieb, blass = gerade erobert) · Einheitenbilder mit Anzahl darunter (* = an Bord eines Transporters) · gestrichelte Grenze: neutrales Land</p>`;}
+function legendHTML(){return L`<p class="hint">✪ Hauptstadt · ★ Siegesstadt · ■ Industriekomplex (▌■ groß) · ✈ Luftwaffenbasis · ⚓ Marinebasis (im Wasser vor der Küste; rot = beschädigt, durchgestrichen = außer Betrieb, blass = gerade erobert) · Einheitenbilder mit Anzahl darunter (* = an Bord eines Transporters) · gestrichelte Grenze: neutrales Land</p>`;}
 function computeHi(){
   UI.hi=new Set();
   if(UI.placing){for(const t of placeTargets(cur(),UI.placing))UI.hi.add(t);return;}
   const ids=pickedIds();if(!ids.length)return;
   const ph=G.phase;const us=ids.map(i=>G.units.find(u=>u.id===i));const withTank=us.some(u=>u.t==='arm');
-  const R=new Map(),L={};const cand=new Set();
+  const R=new Map(),LL_={};const cand=new Set();
   for(const u of us){
     if(u.onT){for(const n of T[u.loc].adj)if(!T[n].sea)cand.add(n);continue;}
     const r=reach(u,ph,{withTank});R.set(u.id,r);for(const k of r.keys())cand.add(k);
     for(const k of paraTargets(u))cand.add(k);
     if(isLand(u))for(const n of T[u.loc].adj)if(T[n].sea)cand.add(n);
-    if(isAir(u)&&!L[u.t])L[u.t]=landingSpots(u.o,u.t);
+    if(isAir(u)&&!LL_[u.t])LL_[u.t]=landingSpots(u.o,u.t);
   }
-  for(const c of cand){if(us.every(u=>moveCheck(u,c,ph,{withTank,R:R.get(u.id),L:L[u.t]}).ok))UI.hi.add(c);}
+  for(const c of cand){if(us.every(u=>moveCheck(u,c,ph,{withTank,R:R.get(u.id),L:LL_[u.t]}).ok))UI.hi.add(c);}
 }
-function toast(msg){const t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',3200);}
+function toast(msg){const t=$('toast');t.textContent=trMsg(String(msg));t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',3200);}
 function refresh(){computeHi();render();}
 // ---------- Interaktion ----------
 function onCell(id,e){
@@ -590,13 +591,14 @@ function onCell(id,e){
   UI.sel=id;UI.pick={};refresh();
 }
 function nextPhase(){
-  if(!isHuman())return;const p=cur();
+  if(!isHuman())return;const p=cur();if(ONL.g)ONL.aiRun=true;
   switch(G.phase){
     case 'purchase':{const r=endPurchase();if(!r.ok){toast(r.why);return;}break;}
     case 'combat':{if(!UI.warnOk){const w=interveneInfo(p);if(w.length){showIntervene(w);return;}}UI.warnOk=false;endCombatMove();break;}
-    case 'battle':if(!endBattles()){toast('Erst alle Kämpfe austragen');return;}break;
-    case 'noncombat':{const st=strandedAir(p);if(st.length&&UI.warned!=='air'+G.round+p){UI.warned='air'+G.round+p;toast(`${st.length} Flugzeug(e) ohne Landeplatz – nochmal klicken zum Bestätigen`);return;}endNoncombat();break;}
-    case 'mobilize':{if(remainingToPlace()&&UI.warned!=='mob'+G.round+p){UI.warned='mob'+G.round+p;toast('Noch nicht alles aufgestellt – nochmal klicken, um zu verfallen');return;}
+    case 'battle':if(!endBattles()){toast(L('Erst alle Kämpfe austragen'));return;}break;
+    case 'noncombat':{const st=strandedAir(p,true);if(st.length&&UI.warned!=='air'+G.round+p){UI.warned='air'+G.round+p;toast(L`${st.length} Flugzeug(e) ohne Landeplatz – nochmal klicken zum Bestätigen`);return;}endNoncombat();break;}
+    case 'mobilize':{{const st=strandedAir(p);if(st.length&&UI.warned!=='airm'+G.round+p){UI.warned='airm'+G.round+p;toast(L`${st.length} Flugzeug(e) ohne Landeplatz – nochmal klicken zum Bestätigen`);return;}}
+      if(remainingToPlace()&&UI.warned!=='mob'+G.round+p){UI.warned='mob'+G.round+p;toast(L('Noch nicht alles aufgestellt – nochmal klicken, um zu verfallen'));return;}
       endMobilize();collectIncome();UI.incFor=p;nextTurn();break;}
     case 'income':collectIncome();UI.incFor=p;nextTurn();break;
   }
@@ -607,27 +609,28 @@ function incHidden(){try{return localStorage.getItem('g40-inc-hide')==='1';}catc
 function showIncome(p){const d=G.incDet&&G.incDet[p];if(!d||incHidden())return false;
   const ok=(d.obj||[]).filter(o=>o.ok&&o.v>0),no=(d.obj||[]).filter(o=>!o.ok);
   const row=(l,v,cls,ic)=>`<div class="inrow ${cls||''}"><span>${ic?ic+' ':''}${l}</span><b>${v}</b></div>`;
-  let h=`<h2>Einkommen ${esc(POWERS[p].n)} · Runde ${d.r}</h2>`;
+  let h=L`<h2>Einkommen ${esc(POWERS[p].n)} · Runde ${d.r}</h2>`;
   if(d.none)h+=`<p>${esc(d.none)}</p>`;
-  else{h+=(d.note?`<p class="hint">${esc(d.note)}</p>`:'')+row(`Gebiete (${d.n})`,d.base,'','🗺');
-    h+=`<div class="insub">Nationalziele</div>`+(ok.length?ok.map(o=>row(esc(o.t),'+'+o.v,'ok','✓')).join(''):'<div class="inrow mute"><span>keines erfüllt</span><b>0</b></div>');
-    if((d.extra||[]).length)h+=`<div class="insub">Sonstiges</div>`;
+  else{h+=(d.note?`<p class="hint">${esc(d.note)}</p>`:'')+row(L`Gebiete (${d.n})`,d.base,'','🗺');
+    h+=L`<div class="insub">Nationalziele</div>`+(ok.length?ok.map(o=>row(esc(o.t),'+'+o.v,'ok','✓')).join(''):L('<div class="inrow mute"><span>keines erfüllt</span><b>0</b></div>'));
+    if((d.extra||[]).length)h+=L`<div class="insub">Sonstiges</div>`;
     for(const [l,v] of d.extra||[])h+=row(esc(l),'+'+v,'ok','★');
     if((d.extra||[]).length===0&&(d.conv||[]).length)h+='';
-    if((d.conv||[]).length)h+=`<div class="insub">Konvoi-Störung</div>`;
-    for(const c of d.conv||[]){const m=c.match(/^(.*) −(\d+)$/);h+=row('Konvoi '+esc(m?m[1]:c),'−'+(m?m[2]:''),'bad','⚓');}
-    h+=`<div class="inrow sum"><span>Summe</span><b>${d.total} IPC</b></div><p class="hint" style="margin:4px 0 0">Kasse jetzt: ${d.ipc} IPC</p>`;
-    if(no.length)h+=`<div class="insub">Noch nicht erfüllt</div>`+no.map(o=>`<div class="inrow mute"><span>✗ ${esc(o.t)}${o.miss?` – <small>${esc(o.miss)}</small>`:''}</span><b>${o.v||'je 3'}</b></div>`).join('');}
-  h+=`<div class="btns" style="align-items:center"><label class="hint" style="margin:0;display:flex;gap:6px;align-items:center;flex:1"><input type="checkbox" id="incHide"> nicht mehr anzeigen</label><button class="pri" data-inact="ok">Weiter</button></div>`;
+    if((d.conv||[]).length)h+=L`<div class="insub">Konvoi-Störung</div>`;
+    for(const c of d.conv||[]){const m=c.match(/^(.*) −(\d+)$/);h+=row(L('Konvoi ')+esc(m?m[1]:c),'−'+(m?m[2]:''),'bad','⚓');}
+    h+=L`<div class="inrow sum"><span>Summe</span><b>${d.total} IPC</b></div><p class="hint" style="margin:4px 0 0">Kasse jetzt: ${d.ipc} IPC</p>`;
+    if(no.length)h+=L`<div class="insub">Noch nicht erfüllt</div>`+no.map(o=>`<div class="inrow mute"><span>✗ ${esc(o.t)}${o.miss?` – <small>${esc(o.miss)}</small>`:''}</span><b>${o.v||L('je 3')}</b></div>`).join('');}
+  h+=L`<div class="btns" style="align-items:center"><label class="hint" style="margin:0;display:flex;gap:6px;align-items:center;flex:1"><input type="checkbox" id="incHide"> nicht mehr anzeigen</label><button class="pri" data-inact="ok">Weiter</button></div>`;
   $('incbox').innerHTML=h;$('mInc').classList.add('on');return true;}
 // Hinweis vor der Kampfphase: mögliche Eingriffe des Gegners
 function showIntervene(w){const m=$('menubox');$('mMenu').classList.add('on');const pc=x=>Math.round(x*100)+' %';
   const ico={air:'✈',kami:'✹',intc:'🛡'};
-  m.innerHTML=`<h2>⚠ Der Gegner kann eingreifen</h2><p class="hint">Bei ${w.length} deiner Angriffe können noch feindliche Einheiten dazukommen.</p>
-   <div class="ivlist">${w.map(x=>`<div class="ivrow"><b>${esc(T[x.loc].name)}</b> <small>· ${esc(x.kind)}</small>${x.lines.map(l=>`<div class="ivl">${ico[l.k]||'•'} ${esc(l.t)}</div>`).join('')}${x.p1!=null?`<div class="ivodds">Siegchance ${x.kind==='Landung'&&x.p0===1?'(keine Seeschlacht geplant)':pc(x.p0)} → mit Eingreifen <b class="${x.p1<0.5?'bad':''}">${pc(x.p1)}</b></div>`:''}</div>`).join('')}</div>
-   ${(()=>{const seen={};let dup=false;for(const x of w)for(const b of x.bases||[]){if(seen[b])dup=true;seen[b]=1;}return dup?'<p class="hint">Eine Luftwaffenbasis schickt ihre Flugzeuge nur in eine Seezone – sie können nicht überall gleichzeitig eingreifen.</p>':'';})()}
+  m.innerHTML=L`<h2>⚠ Der Gegner kann eingreifen</h2><p class="hint">Bei ${w.length} deiner Angriffe können noch feindliche Einheiten dazukommen.</p>
+   <div class="ivlist">${w.map(x=>`<div class="ivrow"><b>${esc(T[x.loc].name)}</b> <small>· ${esc(x.kind)}</small>${x.lines.map(l=>`<div class="ivl">${ico[l.k]||'•'} ${esc(l.t)}</div>`).join('')}${x.p1!=null?L`<div class="ivodds">Siegchance ${x.kind==='Landung'&&x.p0===1?L('(keine Seeschlacht geplant)'):pc(x.p0)} → mit Eingreifen <b class="${x.p1<0.5?'bad':''}">${pc(x.p1)}</b></div>`:''}</div>`).join('')}</div>
+   ${(()=>{const seen={};let dup=false;for(const x of w)for(const b of x.bases||[]){if(seen[b])dup=true;seen[b]=1;}return dup?L('<p class="hint">Eine Luftwaffenbasis schickt ihre Flugzeuge nur in eine Seezone – sie können nicht überall gleichzeitig eingreifen.</p>'):'';})()}
    <div class="btns"><button data-iact="check">Noch überprüfen</button><button class="pri" data-iact="go">Trotzdem angreifen</button></div>`;}
-function afterChange(){refresh();save();checkWin();
+function afterChange(){refresh();save();checkWin();onlBar();
+  if(hotseatCheck())return;
   if(UI.incFor){const q=UI.incFor;UI.incFor=null;if(showIncome(q))return;}
   maybeOpenBuy();
   if((G.scrPend&&G.scrPend.length)||G.rockPend){handleScramble().then(()=>handleRockets()).then(()=>{refresh();save();runAI();});return;}runAI();}
@@ -636,9 +639,9 @@ async function handleScramble(){if(UI.scrBusy||!G.scrPend||!G.scrPend.length)ret
   try{for(const o of [...G.scrPend]){const n=await askScramble(o);if(n)doScramble(o,n);}scrambleDone();}finally{UI.scrBusy=false;}}
 function askScramble(o){return new Promise(res=>{focusLoc(o.z);const m=$('menubox');$('mMenu').classList.add('on');
   const us=o.ids.map(i=>G.units.find(u=>u.id===i)).filter(Boolean);const nf=us.filter(u=>u.t==='ftr').length,nt=us.length-nf;
-  m.innerHTML=`<h2>Alarmstart – ${esc(POWERS[o.o].n)}</h2><p>${esc(POWERS[cur()].n)} greift in <b>${esc(T[o.z].name)}</b> an. Von der Luftwaffenbasis in <b>${esc(T[o.base].name)}</b> können bis zu ${o.max} Flugzeuge aufsteigen und die Seezone mitverteidigen${nf&&nt?` (zuerst Jäger, dann Takt. Bomber)`:''}.</p>
-   <p class="stat">Bereit: ${nf?nf+' Jäger':''}${nf&&nt?', ':''}${nt?nt+' Takt. Bomber':''}. Aufgestiegene Flugzeuge fehlen bei der Verteidigung von ${esc(T[o.base].name)} und kehren nach dem Kampf dorthin zurück.</p>
-   <div class="btns">${Array.from({length:o.max+1},(_,n)=>`<button data-sact="${n}" class="${n===o.max?'pri':''}">${n?n+' aufsteigen lassen':'Nicht aufsteigen'}</button>`).join('')}</div>`;
+  m.innerHTML=L`<h2>Alarmstart – ${esc(POWERS[o.o].n)}</h2><p>${esc(POWERS[cur()].n)} greift in <b>${esc(T[o.z].name)}</b> an. Von der Luftwaffenbasis in <b>${esc(T[o.base].name)}</b> können bis zu ${o.max} Flugzeuge aufsteigen und die Seezone mitverteidigen${nf&&nt?L` (zuerst Jäger, dann Takt. Bomber)`:''}.</p>
+   <p class="stat">Bereit: ${nf?nf+L(' Jäger'):''}${nf&&nt?', ':''}${nt?nt+L(' Takt. Bomber'):''}. Aufgestiegene Flugzeuge fehlen bei der Verteidigung von ${esc(T[o.base].name)} und kehren nach dem Kampf dorthin zurück.</p>
+   <div class="btns">${Array.from({length:o.max+1},(_,n)=>`<button data-sact="${n}" class="${n===o.max?'pri':''}">${n?n+L(' aufsteigen lassen'):L('Nicht aufsteigen')}</button>`).join('')}</div>`;
   UI.scrRes=v=>{$('mMenu').classList.remove('on');res(v);};});}
 async function runAI(){
   if(UI.busy||G.winnerPause)return;
@@ -649,8 +652,10 @@ async function runAI(){
       if(!G.winner&&ORDER.some(q=>G.players[q]==='human')&&!ORDER.some(q=>G.players[q]==='human'&&alivePower(q))&&!(G.watchTo>=G.round)){
         showMenu('out');break;}
       const p=cur();
-      if(!alivePower(p)){log(`${POWERS[p].n} ist ausgeschieden`);nextTurn();continue;}
+      if(!alivePower(p)){log(L`${POWERS[p].n} ist ausgeschieden`);nextTurn();continue;}
       if(G.scrPend&&G.scrPend.length){await handleScramble();continue;}
+      if(G.players[p]==='remote'){if(ONL.g&&(ONL.aiRun||onlMayPush()))ONL.final=true;ONL.aiRun=false;onlSchedule(true);onlBar();break;}
+      if(ONL.g&&G.players[p]==='ai'&&!ONL.aiRun){onlBar();break;}
       if(G.players[p]!=='ai')break;
       if(G.phase==='battle'&&G.battles.some(b=>!b.done&&sideHuman(b,'D'))){await aiBattlesHuman();endBattles();}
       else aiPhase(p);
@@ -658,23 +663,23 @@ async function runAI(){
       if(UI.speed>0){UI.hi=new Set();render();await sleep(UI.speed);}
       else if(G.phase==='purchase'&&G.turn===0){render();await sleep(0);}
     }
-  }catch(err){console.error(err);log('KI-Fehler: '+err.message,'war');}
+  }catch(err){console.error(err);log(L('KI-Fehler: ')+err.message,'war');}
   UI.busy=false;UI.sel=null;UI.pick={};refresh();save();checkWin();maybeOpenBuy();
 }
 function checkWin(){if(G.winner&&!UI.winShown){UI.winShown=true;G.winnerPause=true;showMenu('win');}}
 
 
-const UINFO={inf:'Mit Artillerie-Unterstützung Angriff 2.',art:'Hebt eine Infanterie oder Mech. Infanterie auf Angriff 2.',mech:'Kann durch leere Feindgebiete blitzen – je Panzer, der mitzieht, eine Mech. Infanterie.',
- arm:'Blitz: darf durch leere Feindgebiete ziehen und sie dabei erobern. Unterstützt einen Takt. Bomber (Angriff 4).',aaa:'Schießt in der ersten Kampfrunde bis zu 3-mal auf angreifende Flugzeuge (Treffer bei 1). Greift nicht an.',
- ftr:'Kann auf Flugzeugträgern landen. Unterstützt einen Takt. Bomber (Angriff 4). Trifft U-Boote nur mit eigenem Zerstörer. Begleitschutz und Abfangjäger bei Bombenangriffen; Alarmstart von einer Luftwaffenbasis in eine angrenzende Seezone.',tac:'Angriff 4 zusammen mit Jäger oder Panzer. Kann auf Trägern landen. Kann Luftwaffen- und Marinebasen bombardieren (W6 Schaden) und per Alarmstart Seezonen verteidigen.',
- bmb:'Strategischer Bombenangriff auf Industriekomplexe oder Basen (W6+2 Schaden). Abfangjäger kämpfen zuerst, danach schießt die Flak der Anlage (Abschuss bei 1).',tr:'Transportiert 2 Einheiten, mindestens eine davon Infanterie – auch Truppen verbündeter Mächte. Wehrlos, wird als letzte Einheit getroffen.',
- sub:'Überraschungsangriff und Abtauchen, wenn der Gegner keinen Zerstörer hat. Trifft keine Flugzeuge. Stört Konvois (2 Würfel).',dd:'Hebt den U-Boot-Überraschungsangriff auf und lässt eigene Flugzeuge U-Boote treffen.',
- ca:'Küstenbeschuss bei Landungen mit 3.',cv:'Hält 2 Treffer aus. Trägt 2 Jäger oder Takt. Bomber. Beschädigt können darauf keine Flugzeuge starten oder landen, bis er an einer Marinebasis repariert ist.',bb:'Hält 2 Treffer aus. Küstenbeschuss bei Landungen mit 4.',
- icm:'Produziert bis zu 3 Einheiten pro Runde. Nur in Gebieten mit Wert 2 oder mehr, die du seit Zugbeginn hältst, nicht auf kleinen Inseln. Produziert ab der nächsten Runde.',icM:'Produziert bis zu 10 Einheiten pro Runde. Nur in ursprünglich eigenen Gebieten mit Wert 3 oder mehr, nicht auf kleinen Inseln. Produziert ab der nächsten Runde.',
- icu:'Baut einen kleinen Industriekomplex zu einem großen aus (nur im eigenen Kernland, Wert 3 oder mehr). Volle Leistung ab der nächsten Runde.',ab:'+1 Reichweite für Flugzeuge, die hier starten.',nb:'+1 Bewegung für Schiffe in angrenzenden Seezonen; repariert Schlachtschiffe und Träger.'};
+const UINFO={inf:L('Mit Artillerie-Unterstützung Angriff 2.'),art:L('Hebt eine Infanterie oder Mech. Infanterie auf Angriff 2.'),mech:L('Kann durch leere Feindgebiete blitzen – je Panzer, der mitzieht, eine Mech. Infanterie.'),
+ arm:L('Blitz: darf durch leere Feindgebiete ziehen und sie dabei erobern. Unterstützt einen Takt. Bomber (Angriff 4).'),aaa:L('Schießt in der ersten Kampfrunde bis zu 3-mal auf angreifende Flugzeuge (Treffer bei 1). Greift nicht an.'),
+ ftr:L('Kann auf Flugzeugträgern landen. Unterstützt einen Takt. Bomber (Angriff 4). Trifft U-Boote nur mit eigenem Zerstörer. Begleitschutz und Abfangjäger bei Bombenangriffen; Alarmstart von einer Luftwaffenbasis in eine angrenzende Seezone.'),tac:L('Angriff 4 zusammen mit Jäger oder Panzer. Kann auf Trägern landen. Kann Luftwaffen- und Marinebasen bombardieren (W6 Schaden) und per Alarmstart Seezonen verteidigen.'),
+ bmb:L('Strategischer Bombenangriff auf Industriekomplexe oder Basen (W6+2 Schaden). Abfangjäger kämpfen zuerst, danach schießt die Flak der Anlage (Abschuss bei 1).'),tr:L('Transportiert 2 Einheiten, mindestens eine davon Infanterie – auch Truppen verbündeter Mächte. Wehrlos, wird als letzte Einheit getroffen.'),
+ sub:L('Überraschungsangriff und Abtauchen, wenn der Gegner keinen Zerstörer hat. Trifft keine Flugzeuge. Stört Konvois (2 Würfel).'),dd:L('Hebt den U-Boot-Überraschungsangriff auf und lässt eigene Flugzeuge U-Boote treffen.'),
+ ca:L('Küstenbeschuss bei Landungen mit 3.'),cv:L('Hält 2 Treffer aus. Trägt 2 Jäger oder Takt. Bomber. Beschädigt können darauf keine Flugzeuge starten oder landen, bis er an einer Marinebasis repariert ist.'),bb:L('Hält 2 Treffer aus. Küstenbeschuss bei Landungen mit 4.'),
+ icm:L('Produziert bis zu 3 Einheiten pro Runde. Nur in Gebieten mit Wert 2 oder mehr, die du seit Zugbeginn hältst, nicht auf kleinen Inseln. Produziert ab der nächsten Runde.'),icM:L('Produziert bis zu 10 Einheiten pro Runde. Nur in ursprünglich eigenen Gebieten mit Wert 3 oder mehr, nicht auf kleinen Inseln. Produziert ab der nächsten Runde.'),
+ icu:L('Baut einen kleinen Industriekomplex zu einem großen aus (nur im eigenen Kernland, Wert 3 oder mehr). Volle Leistung ab der nächsten Runde.'),ab:L('+1 Reichweite für Flugzeuge, die hier starten.'),nb:L('+1 Bewegung für Schiffe in angrenzenden Seezonen; repariert Schlachtschiffe und Träger.')};
 function infoHTML(t,o){const u=UT[t],f=FAC[t];const mn=u?modelName(t,o):null;
   return `<div style="display:flex;gap:10px;align-items:center">${unitSVG(t,o,96)}<div><b style="font-size:18px">${esc((u||f).n)}</b>${mn?`<div class="stat">${esc(mn)}</div>`:''}<div class="stat">${esc(POWERS[o].n)}</div></div></div>
-  ${u?`<table class="utab" style="margin:6px 0"><tr><td>Angriffswert</td><td><b>${u.a}</b></td></tr><tr><td>Verteidigungswert</td><td><b>${u.d}</b></td></tr><tr><td>Bewegung</td><td><b>${u.m}</b></td></tr><tr><td>Kosten</td><td><b>${u.c} IPC</b></td></tr>${u.hp?`<tr><td>Trefferpunkte</td><td><b>${u.hp}</b></td></tr>`:''}</table>`:`<table class="utab" style="margin:6px 0"><tr><td>Kosten</td><td><b>${f.c} IPC</b></td></tr></table>`}
+  ${u?L`<table class="utab" style="margin:6px 0"><tr><td>Angriffswert</td><td><b>${u.a}</b></td></tr><tr><td>Verteidigungswert</td><td><b>${u.d}</b></td></tr><tr><td>Bewegung</td><td><b>${u.m}</b></td></tr><tr><td>Kosten</td><td><b>${u.c} IPC</b></td></tr>${u.hp?L`<tr><td>Trefferpunkte</td><td><b>${u.hp}</b></td></tr>`:''}</table>`:L`<table class="utab" style="margin:6px 0"><tr><td>Kosten</td><td><b>${f.c} IPC</b></td></tr></table>`}
   <p class="hint" style="margin:0">${esc(UINFO[t]||'')}</p>`;}
 function showInfo(btn){const pop=$('infopop');pop.innerHTML=infoHTML(btn.dataset.info,btn.dataset.o||cur());pop.style.display='block';
   const r=btn.getBoundingClientRect();const w=280;let x=Math.min(window.innerWidth-w-8,Math.max(8,r.left-w/2));let y=r.bottom+6;if(y+230>window.innerHeight)y=Math.max(8,r.top-236);pop.style.left=x+'px';pop.style.top=y+'px';}
@@ -684,58 +689,58 @@ document.addEventListener('click',e=>{const q=e.target.closest('.qbtn');if(q){e.
 // ---------- Kauf-Fenster ----------
 function openBuy(){UI.buyKey=G.round+'-'+G.turn;$('mBuy').classList.add('on');renderBuy();}
 function closeBuy(){$('mBuy').classList.remove('on');refresh();save();}
-function techChips(p){const ks=(G.tech&&G.tech[p])||[];return ks.length?ks.map(k=>`<span class="tchip" title="${esc(TECH[k].d)}">${esc(TECH[k].n)}</span>`).join(''):'<span class="hint" style="margin:0">noch keine</span>';}
+function techChips(p){const ks=(G.tech&&G.tech[p])||[];return ks.length?ks.map(k=>`<span class="tchip" title="${esc(TECH[k].d)}">${esc(TECH[k].n)}</span>`).join(''):L('<span class="hint" style="margin:0">noch keine</span>');}
 function resHTML(p,left){const n=UI.resN||1;const rr=UI.resRes&&UI.resRes.p===p&&UI.resRes.key===G.round+'-'+G.turn?UI.resRes:null;
-  let h=`<div class="res"><p class="hint" style="margin:0 0 6px">Jeder Forschungswürfel kostet 5 IPC. Mindestens eine 6 bringt einen Durchbruch: Dann wählst du eine Tabelle und würfelst die neue Technologie aus. Einmal pro Zug, Fehlwürfe sind verloren.</p>
+  let h=L`<div class="res"><p class="hint" style="margin:0 0 6px">Jeder Forschungswürfel kostet 5 IPC. Mindestens eine 6 bringt einen Durchbruch: Dann wählst du eine Tabelle und würfelst die neue Technologie aus. Einmal pro Zug, Fehlwürfe sind verloren.</p>
     <div class="tlist"><b>Deine Technologien:</b> ${techChips(p)}</div>`;
-  if(rr&&rr.rolls)h+=`<div class="rroll">Gewürfelt: ${rr.rolls.map(r=>`<span class="rdie ${r===6?'six':''}">${r}</span>`).join('')} ${rr.ok?'<b class="ok">Durchbruch!</b>':'<span>kein Durchbruch</span>'}</div>`;
-  if(G.resPend===p){h+=`<div class="rcharts">${[1,2].map(c=>`<div class="rchart"><b>Tabelle ${c} – ${c===1?'Land & Produktion':'Luft & See'}</b><ol>${TECH_CHART[c].map(k=>`<li class="${hasTech(p,k)?'have':''}" title="${esc(TECH[k].d)}">${esc(TECH[k].n)}${hasTech(p,k)?' ✓':''}</li>`).join('')}</ol><button class="pri" data-bb="rchart" data-t="${c}" ${techLeft(p,c).length?'':'disabled'}>Tabelle ${c} würfeln</button></div>`).join('')}</div>`;}
-  else if(rr&&rr.tech)h+=`<div class="rnew">Neu: <b>${esc(TECH[rr.tech].n)}</b> (Tabelle ${rr.c}, Wurf ${rr.r}) – ${esc(TECH[rr.tech].d)}</div>`;
-  if(canResearch(p))h+=`<div class="brow"><span class="bname"><b>Forschungswürfel</b><small>${n} × 5 = ${5*n} IPC</small></span><span class="bctl"><button data-bb="res-" ${n>1?'':'disabled'} aria-label="weniger">−</button><span class="num">${n}</span><button data-bb="res+" ${5*(n+1)<=left?'':'disabled'} aria-label="mehr">+</button></span><button class="pri" data-bb="research" ${5*n<=left?'':'disabled'}>Würfeln</button></div>`;
-  else if(!G.resPend&&!rr)h+=`<p class="hint" style="margin:4px 0 0">In diesem Zug wurde schon geforscht.</p>`;
+  if(rr&&rr.rolls)h+=L`<div class="rroll">Gewürfelt: ${rr.rolls.map(r=>`<span class="rdie ${r===6?'six':''}">${r}</span>`).join('')} ${rr.ok?L('<b class="ok">Durchbruch!</b>'):L('<span>kein Durchbruch</span>')}</div>`;
+  if(G.resPend===p){h+=`<div class="rcharts">${[1,2].map(c=>L`<div class="rchart"><b>Tabelle ${c} – ${c===1?L('Land & Produktion'):L('Luft & See')}</b><ol>${TECH_CHART[c].map(k=>`<li class="${hasTech(p,k)?'have':''}" title="${esc(TECH[k].d)}">${esc(TECH[k].n)}${hasTech(p,k)?' ✓':''}</li>`).join('')}</ol><button class="pri" data-bb="rchart" data-t="${c}" ${techLeft(p,c).length?'':'disabled'}>Tabelle ${c} würfeln</button></div>`).join('')}</div>`;}
+  else if(rr&&rr.tech)h+=L`<div class="rnew">Neu: <b>${esc(TECH[rr.tech].n)}</b> (Tabelle ${rr.c}, Wurf ${rr.r}) – ${esc(TECH[rr.tech].d)}</div>`;
+  if(canResearch(p))h+=L`<div class="brow"><span class="bname"><b>Forschungswürfel</b><small>${n} × 5 = ${5*n} IPC</small></span><span class="bctl"><button data-bb="res-" ${n>1?'':'disabled'} aria-label="weniger">−</button><span class="num">${n}</span><button data-bb="res+" ${5*(n+1)<=left?'':'disabled'} aria-label="mehr">+</button></span><button class="pri" data-bb="research" ${5*n<=left?'':'disabled'}>Würfeln</button></div>`;
+  else if(!G.resPend&&!rr)h+=L`<p class="hint" style="margin:4px 0 0">In diesem Zug wurde schon geforscht.</p>`;
   return h+'</div>';}
 function renderBuy(){
   const p=cur();const box=$('buybox');box.classList.add('buy2');
-  if(!canBuy(p)){box.innerHTML=`<h2>Einkauf · ${esc(POWERS[p].n)}</h2><p>Die Hauptstadt ist besetzt – es kann nichts gekauft werden.</p><div class="btns"><button class="pri" data-bb="close">Schließen</button></div>`;return;}
+  if(!canBuy(p)){box.innerHTML=L`<h2>Einkauf · ${esc(POWERS[p].n)}</h2><p>Die Hauptstadt ist besetzt – es kann nichts gekauft werden.</p><div class="btns"><button class="pri" data-bb="close">Schließen</button></div>`;return;}
   let cap=0;for(const id in G.fac)cap+=prodCap(id,p);
   const cost=buyCost(),bud=G.ipc[p],left=bud-cost;
   const nUnits=Object.values(G.buy).reduce((a,b)=>a+b,0);
   const capOK=p==='C'||nUnits<cap;
   const row=(t,n,isFac)=>{const u=isFac?FAC[t]:{...UT[t],c:unitCost(p,t)};const k=isFac?'fac':UT[t].k;const can=u.c<=left&&(isFac||capOK);const mdl=!isFac&&modelName(t,p);
-    const why=!can&&!n?(u.c>left?'zu teuer':'Kapazität voll'):'';
-    return `<div class="brow ${n?'has':''} ${!can&&!n?'off':''}">
+    const why=!can&&!n?(u.c>left?L('zu teuer'):L('Kapazität voll')):'';
+    return L`<div class="brow ${n?'has':''} ${!can&&!n?'off':''}">
       <span class="bpic ${k}" data-bb="${isFac?'fac+':'buy+'}" data-t="${t}" title="${esc(u.n)} hinzufügen">${unitSVG(t,p,80)}<button class="qbtn" data-info="${t}" data-o="${p}" aria-label="Info zu ${esc(u.n)}">?</button></span>
-      <span class="bname"><b>${esc(u.n)}</b><small>${isFac?esc(FAC_HINT[t]||''):`A ${u.a} · V ${u.d} · B ${u.m}${mdl?' · '+esc(mdl):''}`}</small>${why?`<em>${why}</em>`:''}</span>
+      <span class="bname"><b>${esc(u.n)}</b><small>${isFac?esc(FAC_HINT[t]||''):L`A ${u.a} · V ${u.d} · B ${u.m}`+(mdl?' · '+esc(mdl):'')}</small>${why?`<em>${why}</em>`:''}</span>
       <b class="bcost">${u.c} IPC</b>
       <span class="bctl"><button data-bb="${isFac?'fac-':'buy-'}" data-t="${t}" ${n?'':'disabled'} aria-label="${esc(u.n)} weniger">−</button><span class="num">${n}</span><button data-bb="${isFac?'fac+':'buy+'}" data-t="${t}" ${can?'':'disabled'} aria-label="${esc(u.n)} mehr">+</button></span></div>`;};
   const grp=(lbl,rows)=>rows?`<h3 class="bgrp">${lbl}</h3>${rows}`:'';
   const tsOf=k=>UNIT_ORDER.filter(t=>UT[t].k===k&&buyAllowed(p,t));
   const rowsOf=k=>tsOf(k).map(t=>row(t,G.buy[t]||0,false)).join('');
-  let col2=(p!=='C'?grp('Forschung & Entwicklung',resHTML(p,left)):'')+grp('Marine',rowsOf('sea'));
-  if(p!=='C'){col2+=grp('Einrichtungen',Object.keys(FAC).map(f=>row(f,G.facBuy.filter(x=>x===f).length,true)).join(''));
+  let col2=(p!=='C'?grp(L('Forschung & Entwicklung'),resHTML(p,left)):'')+grp(L('Marine'),rowsOf('sea'));
+  if(p!=='C'){col2+=grp(L('Einrichtungen'),Object.keys(FAC).map(f=>row(f,G.facBuy.filter(x=>x===f).length,true)).join(''));
     const dm=Object.keys(G.fac).filter(id=>G.ctrl[id]===p&&facDmgSum(G.fac[id]));
-    if(dm.length)col2+=grp('Reparaturen',dm.map(id=>`<div class="brow"><span class="bname"><b>${esc(T[id].name)}</b><small>${facDmgSum(G.fac[id])} Schaden · 1 IPC je Punkt, wird sofort bezahlt</small></span><button data-bb="repair" data-t="${id}">Reparieren</button></div>`).join(''));}
+    if(dm.length)col2+=grp(L('Reparaturen'),dm.map(id=>L`<div class="brow"><span class="bname"><b>${esc(T[id].name)}</b><small>${facDmgSum(G.fac[id])} Schaden · 1 IPC je Punkt, wird sofort bezahlt</small></span><button data-bb="repair" data-t="${id}">Reparieren</button></div>`).join(''));}
   // Bestellzettel
   const GC={land:'#c9a24a',air:'#6f9fc4',sea:'#5a8a7a',fac:'#a58fc0'};
   const lines=[];for(const t of UNIT_ORDER){const n=G.buy[t]||0;if(n)lines.push([GC[UT[t].k],n+'× '+UT[t].n,n*unitCost(p,t)]);}
   for(const f of Object.keys(FAC)){const n=G.facBuy.filter(x=>x===f).length;if(n)lines.push([GC.fac,n+'× '+FAC[f].n,n*FAC[f].c]);}
   const restPct=bud?Math.max(0,Math.min(100,left/bud*100)):0;const warn=left<3;
-  const hint=p==='C'?`China kauft nur Infanterie${chinaBurma()?' und Artillerie (Burmastraße offen)':''}; bis zu 3 Einheiten pro chinesischem Gebiet.`:'Auf ein Bild klicken fügt eine Einheit hinzu. Ausgegraut = mit dem Rest gerade nicht leistbar.';
-  box.innerHTML=`<div class="bhead"><h2>Einkauf · ${chip(p)}</h2><p class="hint">${hint}</p></div>
-  <div class="bwrap"><div class="blist"><div class="bcol">${grp('Landeinheiten',rowsOf('land'))}${grp('Luftwaffe',rowsOf('air'))}</div><div class="bcol">${col2}</div></div>
+  const hint=p==='C'?L`China kauft nur Infanterie${chinaBurma()?L(' und Artillerie (Burmastraße offen)'):''}; bis zu 3 Einheiten pro chinesischem Gebiet.`:L('Auf ein Bild klicken fügt eine Einheit hinzu. Ausgegraut = mit dem Rest gerade nicht leistbar.');
+  box.innerHTML=L`<div class="bhead"><h2>Einkauf · ${chip(p)}</h2><p class="hint">${hint}</p></div>
+  <div class="bwrap"><div class="blist"><div class="bcol">${grp(L('Landeinheiten'),rowsOf('land'))}${grp(L('Luftwaffe'),rowsOf('air'))}</div><div class="bcol">${col2}</div></div>
   <aside class="bside"><span class="blbl">Kriegskasse</span>
     <div class="bkasse"><div class="bring ${warn?'warn':''}" style="--p:${restPct.toFixed(1)}%"><div><b>${left}</b><small>IPC übrig</small></div></div>
       <dl><div><dt>Verfügbar</dt><dd>${bud} IPC</dd></div><div><dt>Ausgegeben</dt><dd>${cost} IPC</dd></div><div class="rest"><dt>Rest</dt><dd class="${warn?'warn':''}">${left} IPC</dd></div></dl></div>
-    ${p!=='C'?`<div class="bcap"><div><span>Aufstellen an Fabriken</span><b class="${nUnits>cap?'warn':''}">${nUnits} / ${cap}</b></div><span class="bbar"><i style="width:${cap?Math.min(100,nUnits/cap*100):0}%"></i></span></div>`:''}
+    ${p!=='C'?L`<div class="bcap"><div><span>Aufstellen an Fabriken</span><b class="${nUnits>cap?'warn':''}">${nUnits} / ${cap}</b></div><span class="bbar"><i style="width:${cap?Math.min(100,nUnits/cap*100):0}%"></i></span></div>`:''}
     <div class="border"><span class="blbl">Bestellzettel</span>
-      ${lines.length?lines.map(([c,l,v])=>`<div class="bline"><i style="background:${c}"></i><span>${esc(l)}</span><b>${v} IPC</b></div>`).join(''):'<p class="hint" style="margin:0">Noch nichts gewählt.</p>'}
+      ${lines.length?lines.map(([c,l,v])=>L`<div class="bline"><i style="background:${c}"></i><span>${esc(l)}</span><b>${v} IPC</b></div>`).join(''):L('<p class="hint" style="margin:0">Noch nichts gewählt.</p>')}
       <div class="bsum"><span>Summe</span><b>${cost} IPC</b></div></div>
-    ${nUnits>cap&&p!=='C'?'<p class="bwarn">Mehr Einheiten als Aufstellplätze!</p>':''}
+    ${nUnits>cap&&p!=='C'?L('<p class="bwarn">Mehr Einheiten als Aufstellplätze!</p>'):''}
     <button class="pri bgo" data-bb="confirm">Kauf bestätigen →</button>
     <div class="bbtn2"><button data-bb="reset">Zurücksetzen</button><button data-bb="close">Später</button></div>
   </aside></div>`;
 }
-const FAC_HINT={icm:'bis 3 Einheiten je Runde',icM:'bis 10 Einheiten je Runde',icu:'klein → groß',ab:'Flugzeuge +1 Reichweite',nb:'Schiffe +1 Bewegung, Reparatur'};
+const FAC_HINT={icm:L('bis 3 Einheiten je Runde'),icM:L('bis 10 Einheiten je Runde'),icu:L('klein → groß'),ab:L('Flugzeuge +1 Reichweite'),nb:L('Schiffe +1 Bewegung, Reparatur')};
 function maybeOpenBuy(){if(isHuman()&&G.phase==='purchase'&&UI.buyKey!==G.round+'-'+G.turn&&!$('mMenu').classList.contains('on'))openBuy();}
 // ---------- Kampfdialog ----------
 function openBattle(id){UI.battle=G.battles.find(b=>b.id===id);if(UI.battle)focusLoc(UI.battle.loc);$('mBattle').classList.add('on');renderBattle();}
@@ -745,14 +750,14 @@ function stacks(us,lostList){
   let h=arr.map(x=>`<div class="bunit ${x.dmg?'dmg':''}" title="${esc(POWERS[x.o].n)}: ${esc(UT[x.t].n)}${modelName(x.t,x.o)?' – '+esc(modelName(x.t,x.o)):''}">${x.n>1?`<span class="badge">${x.n}</span>`:''}${unitSVG(x.t,x.o,64)}<button class="qbtn sm" data-info="${x.t}" data-o="${x.o}" aria-label="Info">?</button><div>${UT[x.t].s}</div></div>`).join('');
   if(lostList&&lostList.length){const l={};for(const u of lostList){const k=u.o+'|'+u.t;l[k]=(l[k]||0)+1;}
     h+=Object.entries(l).map(([k,n])=>{const [o,t]=k.split('|');return `<div class="bunit lost" title="Verlust: ${esc(UT[t].n)}">${n>1?`<span class="badge">${n}</span>`:''}${unitSVG(t,o,64)}<div>${UT[t].s}</div></div>`;}).join('');}
-  return h||'<span style="color:#3a3428">— keine Einheiten —</span>';
+  return h||L('<span style="color:#3a3428">— keine Einheiten —</span>');
 }
 // Würfelbereich: Freischüsse zuerst, dann Angreifer, dann Verteidiger – Würfel werden einzeln aufgedeckt
-const DSPEED_N={einzeln:'Einzeln',schnell:'Schnell',sofort:'Sofort'};
+const DSPEED_N={einzeln:L('Einzeln'),schnell:L('Schnell'),sofort:L('Sofort')};
 function diceSpeed(){try{const v=localStorage.getItem('g40-dice');if(DSPEED_N[v])return v;}catch(e){}return 'einzeln';}
 function diceArea(cap,live){
   const all=cap?[...(cap.att||[]).map(r=>({...r,side:'A'})),...(cap.def||[]).map(r=>({...r,side:'D'}))]:[];
-  if(!all.length)return `<div class="dicebox"><div class="stat">Noch nicht gewürfelt.</div></div>`;
+  if(!all.length)return L`<div class="dicebox"><div class="stat">Noch nicht gewürfelt.</div></div>`;
   const rv=UI.revSet||new Set(),rl=UI.rollSet||new Set();
   const st=r=>!live||r.i==null||rv.has(r.i)?'still':rl.has(r.i)?'new':'wait';
   const dn=UI.battle?[...new Set(battleSides(UI.battle).D.map(u=>u.o))].map(chipTxt).join(', '):'';
@@ -764,20 +769,20 @@ function diceArea(cap,live){
     const fi=x=>Math.min(...x.rs.map(r=>r.i||0));g.sort((a,b)=>a.need-b.need||fi(a)-fi(b));
     const shown=rs.filter(r=>st(r)==='still'),hits=shown.filter(r=>r.r<=r.need).length,act=live&&rs.some(r=>st(r)==='new');
     const pend=live&&rs.some(r=>st(r)!=='still');
-    return `<div class="dsec${act?' act':''}${free?' free':''}"><div class="dsh"><b>${title}</b>${sub?` <small>${esc(sub)}</small>`:''}<span class="dhits${hits?' on':''}">${title==='Bombenschaden'?`Schaden: ${shown.reduce((a,r)=>a+r.r+(r.tag.includes('+2')?2:0),0)}`:`Treffer: ${hits}`}${pend?' …':''}</span></div>`
+    return `<div class="dsec${act?' act':''}${free?' free':''}"><div class="dsh"><b>${title}</b>${sub?` <small>${esc(sub)}</small>`:''}<span class="dhits${hits?' on':''}">${title===L('Bombenschaden')?L`Schaden: ${shown.reduce((a,r)=>a+r.r+(r.tag.includes('+2')?2:0),0)}`:L`Treffer: ${hits}`}${pend?' …':''}</span></div>`
       +g.map(x=>{const own=x.side==='A'||x.tag==='Kamikaze'?cur():guessOwner(x.t);const sh=x.rs.filter(r=>st(r)==='still');const h=sh.filter(r=>r.r<=x.need).length;
-        const lbl=x.tag==='Flak'?'Flak auf Flugzeuge':x.tag==='Kamikaze'?`Kamikaze auf ${UT[x.t].n}`:x.tag?`${x.tag} · ${UT[x.t].n}`:UT[x.t].n+(x.side==='A'&&(x.t==='inf'||x.t==='mech')&&x.need===2?' mit Artillerie':x.side==='A'&&x.t==='tac'&&x.need===4?' mit Unterstützung':'');
-        return `<div class="trow"><span class="lbl">${unitSVG(x.t,own,34)}<span>${esc(lbl)}<br><small>trifft bei ≤ ${x.need}</small></span></span><span class="dice">${x.rs.map(r=>{const s2=st(r);return s2==='wait'?'<span class="die wait"></span>':dieHTML(r.r,x.need,s2==='still');}).join('')}</span><span class="dres">${sh.length?(x.tag&&x.tag.startsWith('Bombenschaden')?sh.reduce((a,r)=>a+r.r+(x.tag.includes('+2')?2:0),0)+' Schaden':h+' Treffer'):''}</span></div>`;}).join('')+`</div>`;}).join('')+`</div>`;
+        const lbl=x.tag==='Flak'?L('Flak auf Flugzeuge'):x.tag==='Kamikaze'?L`Kamikaze auf ${UT[x.t].n}`:x.tag?`${L(x.tag)} · ${UT[x.t].n}`:UT[x.t].n+(x.side==='A'&&(x.t==='inf'||x.t==='mech')&&x.need===2?L(' mit Artillerie'):x.side==='A'&&x.t==='tac'&&x.need===4?L(' mit Unterstützung'):'');
+        return L`<div class="trow"><span class="lbl">${unitSVG(x.t,own,34)}<span>${esc(lbl)}<br><small>trifft bei ≤ ${x.need}</small></span></span><span class="dice">${x.rs.map(r=>{const s2=st(r);return s2==='wait'?'<span class="die wait"></span>':dieHTML(r.r,x.need,s2==='still');}).join('')}</span><span class="dres">${sh.length?(x.tag&&x.tag.startsWith('Bombenschaden')?sh.reduce((a,r)=>a+r.r+(x.tag.includes('+2')?2:0),0)+L(' Schaden'):h+L(' Treffer')):''}</span></div>`;}).join('')+`</div>`;}).join('')+`</div>`;
 }
 // Würfel-Abschnitte je Schlachtart; angezeigt in der Reihenfolge, in der gewürfelt wurde
 function secDefs(b,dn){const isA=r=>r.side==='A';
-  if(b&&b.kind==='sbr')return [['Luftkampf','Begleitjäger und Bomber treffen bei 1, Abfangjäger bei 2',r=>r.tag==='Luftkampf'||r.tag==='Abfangjäger',1],
-    ['Flak der Anlage','ein Schuss auf jeden Bomber, Treffer bei 1',r=>r.tag==='Flak',1],['Bombenschaden','Bomber W6+2, Takt. Bomber W6',r=>r.tag&&r.tag.startsWith('Bombenschaden')]];
-  return [['Kamikaze','Japan greift Schiffe in seinen Heimatgewässern an – vor der Schlacht',r=>r.tag==='Kamikaze',1],
-    ['Flak','Freischuss des Verteidigers – immer zuerst',r=>r.tag==='Flak',1],
-    ['Freischüsse Angreifer',chipTxt(cur()),r=>r.tag&&r.tag!=='Flak'&&r.tag!=='Kamikaze'&&isA(r),1],
-    ['Freischüsse Verteidiger',dn,r=>r.tag&&r.tag!=='Flak'&&r.tag!=='Kamikaze'&&!isA(r),1],
-    ['Angreifer würfelt',chipTxt(cur()),r=>!r.tag&&isA(r)],['Verteidiger würfelt',dn,r=>!r.tag&&!isA(r)]];}
+  if(b&&b.kind==='sbr')return [[L('Luftkampf'),L('Begleitjäger und Bomber treffen bei 1, Abfangjäger bei 2'),r=>r.tag==='Luftkampf'||r.tag==='Abfangjäger',1],
+    [L('Flak der Anlage'),L('ein Schuss auf jeden Bomber, Treffer bei 1'),r=>r.tag==='Flak',1],[L('Bombenschaden'),L('Bomber W6+2, Takt. Bomber W6'),r=>r.tag&&r.tag.startsWith('Bombenschaden')]];
+  return [[L('Kamikaze'),L('Japan greift Schiffe in seinen Heimatgewässern an – vor der Schlacht'),r=>r.tag==='Kamikaze',1],
+    [L('Flak'),L('Freischuss des Verteidigers – immer zuerst'),r=>r.tag==='Flak',1],
+    [L('Freischüsse Angreifer'),chipTxt(cur()),r=>r.tag&&r.tag!=='Flak'&&r.tag!=='Kamikaze'&&isA(r),1],
+    [L('Freischüsse Verteidiger'),dn,r=>r.tag&&r.tag!=='Flak'&&r.tag!=='Kamikaze'&&!isA(r),1],
+    [L('Angreifer würfelt'),chipTxt(cur()),r=>!r.tag&&isA(r)],[L('Verteidiger würfelt'),dn,r=>!r.tag&&!isA(r)]];}
 function chipTxt(p){return POWERS[p]?POWERS[p].n:'';}
 // Einheiten während einer laufenden Runde: zeigt Abschüsse sofort und vom Küstenbeschuss markierte Einheiten
 function stacksLive(snap){
@@ -785,7 +790,7 @@ function stacksLive(snap){
   const g={};for(const x of snap){const u=x.ref,hit=u.hitAt!=null&&rv>=u.hitAt;
     const state=(u.doomed||u.wasDoomed)?(u.wasDoomed&&rv>=fin&&!UI.choice?'lost':hit?'doomed':''):(u.dead&&hit?'lost':'');const k=`${x.o}|${x.t}|${x.dmg?1:0}|${state}`;(g[k]=g[k]||{o:x.o,t:x.t,dmg:x.dmg,state,n:0}).n++;}
   const arr=Object.values(g).sort((a,b)=>UNIT_ORDER.indexOf(a.t)-UNIT_ORDER.indexOf(b.t)||(a.state>b.state?1:-1));
-  return arr.map(x=>`<div class="bunit ${x.dmg?'dmg':''} ${x.state}" title="${esc(POWERS[x.o].n)}: ${esc(UT[x.t].n)}${x.state==='doomed'?' – vom Küstenbeschuss getroffen, schießt noch zurück':''}">${x.n>1?`<span class="badge">${x.n}</span>`:''}${unitSVG(x.t,x.o,64)}<div>${x.state==='doomed'?'getroffen':UT[x.t].s}</div></div>`).join('')||'<span style="color:#3a3428">— keine Einheiten —</span>';
+  return arr.map(x=>`<div class="bunit ${x.dmg?'dmg':''} ${x.state}" title="${esc(POWERS[x.o].n)}: ${esc(UT[x.t].n)}${x.state==='doomed'?L(' – vom Küstenbeschuss getroffen, schießt noch zurück'):''}">${x.n>1?`<span class="badge">${x.n}</span>`:''}${unitSVG(x.t,x.o,64)}<div>${x.state==='doomed'?'getroffen':UT[x.t].s}</div></div>`).join('')||L('<span style="color:#3a3428">— keine Einheiten —</span>');
 }
 function guessOwner(t){const b=UI.battle;const d=b?battleSides(b).D.find(u=>u.t===t):null;return d?d.o:(b?(G.units.find(u=>u.loc===b.loc&&atWar(cur(),u.o))||{}).o||'N':'N');}
 function sideHuman(b,side){if(side==='A')return G.players[cur()]==='human';return battleSides(b).D.some(u=>G.players[u.o]==='human');}
@@ -801,35 +806,35 @@ function chState(){const c=UI.choice,req=c.req,gs=chGroups(req);
   const need=maxMatch(req.hits,all);
   const picked=[];let tot=0;for(const g of gs){const n=c.sel[g.k]||0;tot+=n;let left=n;for(const u of g.us)for(let i=0;i<hpLeft(u)&&left>0;i++,left--)picked.push(u);}
   let err='';
-  if(tot===need&&maxMatch(req.hits,picked)<need)err='Diese Auswahl passt nicht zu den Treffern.';
-  if(!err&&gs.some(g=>g.t==='tr'&&c.sel[g.k])){const rest=gs.filter(g=>g.t!=='tr').some(g=>(c.sel[g.k]||0)<g.us.reduce((a,u)=>a+hpLeft(u),0)&&req.hits.some(h=>hitOK(h,g.us[0])));if(rest)err='Transporter dürfen erst gewählt werden, wenn alle anderen Einheiten getroffen sind.';}
+  if(tot===need&&maxMatch(req.hits,picked)<need)err=L('Diese Auswahl passt nicht zu den Treffern.');
+  if(!err&&gs.some(g=>g.t==='tr'&&c.sel[g.k])){const rest=gs.filter(g=>g.t!=='tr').some(g=>(c.sel[g.k]||0)<g.us.reduce((a,u)=>a+hpLeft(u),0)&&req.hits.some(h=>hitOK(h,g.us[0])));if(rest)err=L('Transporter dürfen erst gewählt werden, wenn alle anderen Einheiten getroffen sind.');}
   return {gs,need,tot,ok:tot===need&&!err,err};}
 function applyChoice(){const c=UI.choice;const {gs}=chState();
   for(const g of gs){let k=c.sel[g.k]||0;if(!k)continue;const hp=UT[g.t].hp||1;
     if(hp===2&&g.dmg===0){const n=g.us.length;const kill=Math.max(0,k-n);for(let i=0;i<Math.min(k,n);i++)g.us[i].dmg=1;for(let i=0;i<kill;i++)g.us[i].dead=true;}
     else for(let i=0;i<k;i++)g.us[i].dead=true;}}
 function chooserHTML(){const c=UI.choice;if(!c)return '';const st=chState();const req=c.req;
-  const filt=[...new Set(req.hits)].map(h=>({air:'nur Flugzeuge',noAir:'keine Flugzeuge (U-Boot-Treffer)',noSub:'keine U-Boote (Treffer von Flugzeugen ohne Zerstörer)',any:''}[h])).filter(Boolean);
-  const who=req.side==='A'?'Angreifer':'Verteidiger';
-  return `<div class="choose"><h4>${esc(who)}: ${st.need} Verlust${st.need===1?'':'e'} wählen <small>(${esc(req.label)})</small></h4>
-   ${filt.length?`<p class="hint" style="margin:0 0 6px">Einschränkung: ${filt.map(esc).join(' · ')}</p>`:''}
+  const filt=[...new Set(req.hits)].map(h=>({air:L('nur Flugzeuge'),noAir:L('keine Flugzeuge (U-Boot-Treffer)'),noSub:L('keine U-Boote (Treffer von Flugzeugen ohne Zerstörer)'),any:''}[h])).filter(Boolean);
+  const who=req.side==='A'?L('Angreifer'):L('Verteidiger');
+  return L`<div class="choose"><h4>${esc(who)}: ${st.need} Verlust${st.need===1?'':'e'} wählen <small>(${esc(req.label)})</small></h4>
+   ${filt.length?L`<p class="hint" style="margin:0 0 6px">Einschränkung: ${filt.map(esc).join(' · ')}</p>`:''}
    <div class="bunits">${st.gs.map(g=>{const n=c.sel[g.k]||0;const capn=g.us.reduce((a,u)=>a+hpLeft(u),0);const can=req.hits.some(h=>hitOK(h,g.us[0]));
-     return `<div class="bunit ${n?'picked':''} ${can?'':'nohit'}" style="padding-bottom:4px">${g.us.length>1?`<span class="badge">${g.us.length}</span>`:''}${unitSVG(g.t,g.o,64)}<div>${UT[g.t].s}${g.dmg?' (beschädigt)':''}</div>
+     return `<div class="bunit ${n?'picked':''} ${can?'':'nohit'}" style="padding-bottom:4px">${g.us.length>1?`<span class="badge">${g.us.length}</span>`:''}${unitSVG(g.t,g.o,64)}<div>${UT[g.t].s}${g.dmg?L(' (beschädigt)'):''}</div>
        <div class="ctl"><button data-cact="-" data-k="${esc(g.k)}" ${n?'':'disabled'} aria-label="weniger">−</button><b>${n}</b><button data-cact="+" data-k="${esc(g.k)}" ${can&&n<capn&&st.tot<st.need?'':'disabled'} aria-label="mehr">+</button></div></div>`;}).join('')}</div>
    ${st.err?`<p class="hint" style="color:#ffb08f">${esc(st.err)}</p>`:''}
    <p class="hint" style="margin:6px 0 0">Gewählt ${st.tot} von ${st.need}. Schlachtschiffe und Träger nehmen beim ersten Treffer nur Schaden, beim zweiten sinken sie.</p>
    <div class="btns"><button data-cact="auto">Automatisch wählen</button><button class="pri" data-cact="ok" ${st.ok?'':'disabled'}>Verluste bestätigen</button></div></div>`;}
 function sbrDefHTML(b,view,lost){const f=G.fac[b.loc],o=G.ctrl[b.loc];
-  const fac=[f.ic?['icm',`${f.ic==='major'?'Großer':'Kleiner'} IK · ${f.dmg||0}/${f.ic==='major'?20:6}`]:null,f.ab?['ab',`Luftwaffenbasis · ${f.abDmg||0}/6`]:null,f.nb?['nb',`Marinebasis · ${f.nbDmg||0}/6`]:null].filter(Boolean);
+  const fac=[f.ic?['icm',L`${f.ic==='major'?L('Großer'):L('Kleiner')} IK · ${f.dmg||0}/${f.ic==='major'?20:6}`]:null,f.ab?['ab',L`Luftwaffenbasis · ${f.abDmg||0}/6`]:null,f.nb?['nb',L`Marinebasis · ${f.nbDmg||0}/6`]:null].filter(Boolean);
   const S=battleSides(b);const ic=fac.map(([t,l])=>`<div class="bunit">${unitSVG(t==='icm'?'icm':t,o,64)}<div>${l}</div></div>`).join('');
   return ic+(view.D?stacksLive(view.D):S.D.length||(lost&&lost.D&&lost.D.length)?stacks(S.D,lost&&lost.D):'');}
 function sbrTgtHTML(b){const row=(t,n)=>{const opts=sbrTargets(b.loc,t);if(!opts.length||!battleSides(b).A.some(u=>u.t===t))return '';
-    return `<div class="tgtrow"><b>${n}</b> greifen an: ${opts.map(k=>`<button data-bact="tgt" data-k="${t}" data-v="${k}" class="${b.tgt[t]===k?'on':''}" aria-pressed="${b.tgt[t]===k}">${SBR_NAME[k]}</button>`).join('')}</div>`;};
-  return `<div class="sbrtgt"><p class="hint" style="margin:0 0 4px">Ziel wählen. Abfangjäger des Verteidigers kämpfen zuerst gegen Bomber und Begleitjäger, danach schießt die Flak der Anlage auf jeden Bomber.</p>${row('bmb','Bomber')}${row('tac','Takt. Bomber')}</div>`;}
+    return L`<div class="tgtrow"><b>${n}</b> greifen an: ${opts.map(k=>`<button data-bact="tgt" data-k="${t}" data-v="${k}" class="${b.tgt[t]===k?'on':''}" aria-pressed="${b.tgt[t]===k}">${SBR_NAME[k]}</button>`).join('')}</div>`;};
+  return L`<div class="sbrtgt"><p class="hint" style="margin:0 0 4px">Ziel wählen. Abfangjäger des Verteidigers kämpfen zuerst gegen Bomber und Begleitjäger, danach schießt die Flak der Anlage auf jeden Bomber.</p>${row('bmb',L('Bomber'))}${row('tac',L('Takt. Bomber'))}</div>`;}
 function kamiHTML(){const k=UI.kami;if(!k)return '';const used=Object.values(k.sel).reduce((a,b)=>a+b,0);const max=G.kami;
-  return `<div class="choose"><h4>Japan: Kamikaze einsetzen <small>(noch ${max} Marke${max===1?'':'n'})</small></h4>
+  return L`<div class="choose"><h4>Japan: Kamikaze einsetzen <small>(noch ${max} Marke${max===1?'':'n'})</small></h4>
    <p class="hint" style="margin:0 0 6px">Feindliche Kriegsschiffe in den japanischen Heimatgewässern. Jede Marke greift das gewählte Schiff an und trifft bei 1–2. Schlachtschiffe und Träger brauchen zwei Treffer. Verbrauchte Marken sind weg.</p>
-   <div class="bunits">${k.targets.map(u=>{const n=k.sel[u.id]||0;return `<div class="bunit ${n?'picked':''} ${u.dmg?'dmg':''}" style="padding-bottom:4px">${unitSVG(u.t,u.o,64)}<div>${UT[u.t].s}${u.dmg?' (beschädigt)':''}<br><small>${esc(T[u.loc].name)}</small></div>
+   <div class="bunits">${k.targets.map(u=>{const n=k.sel[u.id]||0;return `<div class="bunit ${n?'picked':''} ${u.dmg?'dmg':''}" style="padding-bottom:4px">${unitSVG(u.t,u.o,64)}<div>${UT[u.t].s}${u.dmg?L(' (beschädigt)'):''}<br><small>${esc(T[u.loc].name)}</small></div>
      <div class="ctl"><button data-kact="-" data-id="${u.id}" ${n?'':'disabled'} aria-label="weniger">−</button><b>${n}</b><button data-kact="+" data-id="${u.id}" ${used<max?'':'disabled'} aria-label="mehr">+</button></div></div>`;}).join('')}</div>
    <div class="btns"><button data-kact="none">Keine einsetzen</button><button class="pri" data-kact="ok" ${used?'':'disabled'}>${used} Marke${used===1?'':'n'} einsetzen</button></div></div>`;}
 // Rückfrage an einen menschlichen Spieler während der Schlacht (Abtauchen, Kamikaze)
@@ -842,7 +847,7 @@ function renderBattle(view){
   const b=UI.battle;if(!b)return;const S=battleSides(b);
   const A=view.A||S.A,D=view.D||S.D;
   let odds='';
-  if(!b.done&&!view.A&&b.kind!=='sbr'&&S.D.length){const r=simBattle(S.A,S.D,b.kind,300,b.round===0?(b.bombard||[]):[]);odds=`<div style="display:flex;align-items:center;gap:10px;margin-top:8px"><span class="hint" style="margin:0">Siegchance Angreifer <b>${Math.round(r.p*100)} %</b></span><span class="odds" style="flex:1"><i style="width:${r.p*100}%"></i></span></div>`;}
+  if(!b.done&&!view.A&&b.kind!=='sbr'&&S.D.length){const r=simBattle(S.A,S.D,b.kind,300,b.round===0?(b.bombard||[]):[]);odds=L`<div style="display:flex;align-items:center;gap:10px;margin-top:8px"><span class="hint" style="margin:0">Siegchance Angreifer <b>${Math.round(r.p*100)} %</b></span><span class="odds" style="flex:1"><i style="width:${r.p*100}%"></i></span></div>`;}
   const rt=!b.done&&b.round>=1&&b.kind!=='sbr'&&!UI.aiBattle?retreatTarget(b):null;
   const fld=b.kind==='sea'?'sea':'land';
   const defOwners=[...new Set(D.map(u=>u.o))];
@@ -851,23 +856,23 @@ function renderBattle(view){
   const still=view.rolls?false:true;
   const humanAny=sideHuman(b,'A')||sideHuman(b,'D');
   let btns;
-  if(b.done)btns=`<button class="pri" data-bact="close">${UI.aiBattle?'Weiter':'Schließen'}</button>`;
-  else if(UI.aiBattle)btns=`<span class="hint">${chip(cur())} greift an – die KI würfelt.</span>`;
-  else if(b.kind==='sbr')btns=`<button class="pri" data-bact="round" ${busy?'disabled':''}>💣 Bomben werfen</button>${b.alt&&b.round===0?`<button data-bact="nosbr" ${busy?'disabled':''}>Stattdessen die Truppen angreifen</button>`:''}<button data-bact="close" ${busy?'disabled':''}>Später</button>`;
-  else btns=`<button class="pri" data-bact="round" ${busy?'disabled':''}>🎲 Runde würfeln</button>${b.optional&&b.round===0&&sideHuman(b,'A')?`<button data-bact="skipb" ${busy?'disabled':''} title="Hier liegen nur feindliche U-Boote und Transporter – du musst sie nicht angreifen">Nicht angreifen</button>`:''}${sideHuman(b,'A')&&canSubmerge(b,'A')?`<button data-bact="subm" ${busy?'disabled':''}>U-Boote abtauchen</button>`:''}<button data-bact="all" ${busy?'disabled':''}>Bis zum Ende</button>${rt?`<button class="warn" data-bact="retreat" ${busy?'disabled':''} title="${retreatPartial(b)?'Gelandete Truppen können nicht zurück und kämpfen weiter':''}">${retreatPartial(b)?`Flugzeuge und Überland-Truppen nach ${esc(T[rt].name)} zurückziehen`:`Rückzug nach ${esc(T[rt].name)}`}</button>`:''}<button data-bact="close" ${busy?'disabled':''}>Später</button>`;
-  $('battlebox').innerHTML=`<h2>${{land:'Landschlacht',sea:'Seeschlacht',sbr:'Strategischer Bombenangriff'}[b.kind]} um ${esc(T[b.loc].name)}</h2>
-   <p class="hint">${b.round?`Runde ${b.round}`:'Bereit'}${b.done?' · beendet':''} · Treffer bei Wurf ≤ Kampfwert. ${humanAny?'Menschliche Spieler wählen ihre Verluste selbst.':'Die KI wählt ihre Verluste selbst.'}</p>
+  if(b.done)btns=`<button class="pri" data-bact="close">${UI.aiBattle?L('Weiter'):L('Schließen')}</button>`;
+  else if(UI.aiBattle)btns=L`<span class="hint">${chip(cur())} greift an – die KI würfelt.</span>`;
+  else if(b.kind==='sbr')btns=L`<button class="pri" data-bact="round" ${busy?'disabled':''}>💣 Bomben werfen</button>${b.alt&&b.round===0?L`<button data-bact="nosbr" ${busy?'disabled':''}>Stattdessen die Truppen angreifen</button>`:''}<button data-bact="close" ${busy?'disabled':''}>Später</button>`;
+  else btns=L`<button class="pri" data-bact="round" ${busy?'disabled':''}>🎲 Runde würfeln</button>${b.optional&&b.round===0&&sideHuman(b,'A')?L`<button data-bact="skipb" ${busy?'disabled':''} title="Hier liegen nur feindliche U-Boote und Transporter – du musst sie nicht angreifen">Nicht angreifen</button>`:''}${sideHuman(b,'A')&&canSubmerge(b,'A')?L`<button data-bact="subm" ${busy?'disabled':''}>U-Boote abtauchen</button>`:''}<button data-bact="all" ${busy?'disabled':''}>Bis zum Ende</button>${rt?`<button class="warn" data-bact="retreat" ${busy?'disabled':''} title="${retreatPartial(b)?L('Gelandete Truppen können nicht zurück und kämpfen weiter'):''}">${retreatPartial(b)?L`Flugzeuge und Überland-Truppen nach ${esc(T[rt].name)} zurückziehen`:L`Rückzug nach ${esc(T[rt].name)}`}</button>`:''}<button data-bact="close" ${busy?'disabled':''}>Später</button>`;
+  $('battlebox').innerHTML=L`<h2>${{land:L('Landschlacht'),sea:L('Seeschlacht'),sbr:L('Strategischer Bombenangriff')}[b.kind]} um ${esc(T[b.loc].name)}</h2>
+   <p class="hint">${b.round?L`Runde ${b.round}`:L('Bereit')}${b.done?L(' · beendet'):''} · Treffer bei Wurf ≤ Kampfwert. ${humanAny?L('Menschliche Spieler wählen ihre Verluste selbst.'):L('Die KI wählt ihre Verluste selbst.')}</p>
    <div class="arena">
      <div><div class="bfield ${fld}"><h4>Angreifer ${chip(cur())}</h4><div class="bunits">${view.A?stacksLive(view.A):stacks(A,lost&&lost.A)}</div></div></div>
      <div class="vs">⚔</div>
-     <div><div class="bfield ${fld}"><h4>Verteidiger ${defOwners.map(chip).join(' ')}</h4><div class="bunits">${b.kind==='sbr'?sbrDefHTML(b,view,lost):(view.D?stacksLive(view.D):stacks(D,lost&&lost.D))}</div></div>${view.D&&stacksLive(view.D).includes('doomed')?'<p class="doomhint">Rot markiert: vom Küstenbeschuss getroffen – würfelt in dieser Runde noch mit und fällt danach.</p>':''}</div>
+     <div><div class="bfield ${fld}"><h4>Verteidiger ${defOwners.map(chip).join(' ')}</h4><div class="bunits">${b.kind==='sbr'?sbrDefHTML(b,view,lost):(view.D?stacksLive(view.D):stacks(D,lost&&lost.D))}</div></div>${view.D&&stacksLive(view.D).includes('doomed')?L('<p class="doomhint">Rot markiert: vom Küstenbeschuss getroffen – würfelt in dieser Runde noch mit und fällt danach.</p>'):''}</div>
    </div>
    ${b.kind==='sbr'&&!b.done&&b.round===0&&!busy&&sideHuman(b,'A')?sbrTgtHTML(b):''}
    ${diceArea(view.rolls||b.lastRolls,!!view.rolls)}
    ${chooserHTML()}${askHTML()}${kamiHTML()}
    ${odds}
-   <details style="margin-top:8px"><summary class="hint" style="cursor:pointer">Kampfprotokoll</summary><div class="blog">${b.log.map(l=>`<div>${esc(l)}</div>`).join('')||'<div class="stat">Noch nicht gewürfelt.</div>'}</div></details>
-   <div class="btns">${UI.choice||UI.ask||UI.kami?'':UI.anim?`<button data-bact="skip">Überspringen ⏭</button>`:btns}<span class="dspd" role="group" aria-label="Würfeltempo">Würfel:${Object.entries(DSPEED_N).map(([k,l])=>`<button data-bact="spd" data-v="${k}" aria-pressed="${diceSpeed()===k}" class="${diceSpeed()===k?'on':''}">${l}</button>`).join('')}</span></div>`;
+   <details style="margin-top:8px"><summary class="hint" style="cursor:pointer">Kampfprotokoll</summary><div class="blog">${b.log.map(l=>`<div>${esc(l)}</div>`).join('')||L('<div class="stat">Noch nicht gewürfelt.</div>')}</div></details>
+   <div class="btns">${UI.choice||UI.ask||UI.kami?'':UI.anim?L`<button data-bact="skip">Überspringen ⏭</button>`:btns}<span class="dspd" role="group" aria-label="Würfeltempo">Würfel:${Object.entries(DSPEED_N).map(([k,l])=>`<button data-bact="spd" data-v="${k}" aria-pressed="${diceSpeed()===k}" class="${diceSpeed()===k?'on':''}">${l}</button>`).join('')}</span></div>`;
   const ch=$('battlebox').querySelector('.choose');if(ch)ch.scrollIntoView({block:'nearest'});
 }
 // Würfelgruppen: zuerst die Freischüsse (je Art), dann Angreifer und Verteidiger – jeweils alle 1er gleichzeitig, dann alle 2er, 3er, 4er
@@ -898,9 +903,9 @@ async function animRound(fast){
   const view={A:snap(S.A),D:snap(S.D),rolls:null};UI.view=view;
   UI.anim=true;UI.revealed=0;UI.revSet=new Set();UI.rollSet=new Set();UI.skipDice=false;
   const hook={isHuman:side=>sideHuman(b,side),
-    askSub:async()=>{if(b.noSubAsk)return false;renderBattle(view);const v=await askUser('Verteidiger: U-Boote abtauchen?','Der Angreifer hat keinen Zerstörer. Abgetauchte U-Boote verlassen die Schlacht und bleiben unversehrt in der Seezone.',[['no','Diese Runde kämpfen'],['yes','Abtauchen'],['never','Bis zum Ende kämpfen']]);if(v==='never')b.noSubAsk=true;return v==='yes';},
+    askSub:async()=>{if(b.noSubAsk)return false;renderBattle(view);const v=await askUser(L('Verteidiger: U-Boote abtauchen?'),L('Der Angreifer hat keinen Zerstörer. Abgetauchte U-Boote verlassen die Schlacht und bleiben unversehrt in der Seezone.'),[['no',L('Diese Runde kämpfen')],['yes',L('Abtauchen')],['never',L('Bis zum Ende kämpfen')]]);if(v==='never')b.noSubAsk=true;return v==='yes';},
     askKami:async(bt,targets)=>{renderBattle(view);return await new Promise(res=>{UI.kami={targets,sel:{},resolve:res};renderBattle(view);});},
-    askIntc:async(bt,n)=>{renderBattle(view);const v=await askUser(`Verteidiger: Abfangjäger aufsteigen lassen?`,`${n} Jäger stehen in ${T[bt.loc].name}. Abfangjäger kämpfen eine Runde gegen Bomber und Begleitjäger (Treffer bei 2, die Angreifer bei 1). Wer nicht aufsteigt, bleibt unbeteiligt.`,[[String(n),n>1?`Alle ${n} aufsteigen lassen`:'Aufsteigen lassen'],...Array.from({length:n-1},(_,i)=>[String(n-1-i),`${n-1-i} aufsteigen lassen`]).filter(x=>+x[0]>0),['0','Keiner']]);return +v;},
+    askIntc:async(bt,n)=>{renderBattle(view);const v=await askUser(L`Verteidiger: Abfangjäger aufsteigen lassen?`,L`${n} Jäger stehen in ${T[bt.loc].name}. Abfangjäger kämpfen eine Runde gegen Bomber und Begleitjäger (Treffer bei 2, die Angreifer bei 1). Wer nicht aufsteigt, bleibt unbeteiligt.`,[[String(n),n>1?L`Alle ${n} aufsteigen lassen`:L('Aufsteigen lassen')],...Array.from({length:n-1},(_,i)=>[String(n-1-i),L`${n-1-i} aufsteigen lassen`]).filter(x=>+x[0]>0),['0',L('Keiner')]]);return +v;},
     choose:async q=>{view.rolls=b.lastRolls;await showRolls(view,fast);
     await new Promise(res=>{UI.choice={req:q,sel:{},resolve:res};renderBattle(view);});UI.choice=null;}};
   try{await battleRoundAsync(b,hook);}catch(err){console.error(err);}
@@ -911,7 +916,7 @@ async function aiBattlesHuman(){
   for(const b of G.battles){if(b.done)continue;
     if(!sideHuman(b,'D')){let g=0;while(!b.done&&g++<150){battleRound(b);if(!b.done&&b.kind!=='sbr'){const S=battleSides(b);if(simBattle(S.A,S.D,b.kind,16).p<0.2&&retreatTarget(b))retreat(b);}}if(!b.done)finishBattle(b);continue;}
     // Zum Schlachtfeld springen, damit man sieht, wo der Angriff stattfindet
-    focusLoc(b.loc);toast(`${POWERS[cur()].n} greift ${T[b.loc].name} an!`);await sleep(UI.speed>0?1500:700);
+    focusLoc(b.loc);toast(L`${POWERS[cur()].n} greift ${T[b.loc].name} an!`);await sleep(UI.speed>0?1500:700);
     UI.battle=b;UI.aiBattle=true;$('mBattle').classList.add('on');renderBattle();await sleep(700);
     let g=0;while(!b.done&&g++<150){await animRound(true);if(!b.done&&b.kind!=='sbr'){const S=battleSides(b);if(simBattle(S.A,S.D,b.kind,16).p<0.2&&retreatTarget(b)){retreat(b);}}}
     if(!b.done)finishBattle(b);
@@ -921,50 +926,52 @@ async function aiBattlesHuman(){
 // ---------- Menü ----------
 function showMenu(mode){
   const m=$('menubox');$('mMenu').classList.add('on');
-  if(mode==='win'){m.innerHTML=`<h2>${G.winner==='X'?'Sieg der Achsenmächte':'Sieg der Alliierten'}</h2><p>${G.winner==='X'?'Die Achse hat eine ganze Runde lang genug Siegesstädte und eine eigene Hauptstadt gehalten.':'Berlin, Rom und Tokio waren eine ganze Runde lang in alliierter Hand.'} Nach ${G.round} Runden.</p><div class="btns"><button class="pri" data-mact="cont">Weiterspielen</button><button data-mact="setup">Neues Spiel</button></div>`;return;}
+  if(mode==='win'){m.innerHTML=L`<h2>${G.winner==='X'?L('Sieg der Achsenmächte'):L('Sieg der Alliierten')}</h2><p>${G.winner==='X'?L('Die Achse hat eine ganze Runde lang genug Siegesstädte und eine eigene Hauptstadt gehalten.'):L('Berlin, Rom und Tokio waren eine ganze Runde lang in alliierter Hand.')} Nach ${G.round} Runden.</p><div class="btns"><button class="pri" data-mact="cont">Weiterspielen</button><button data-mact="setup">Neues Spiel</button></div>`;return;}
   if(mode==='out'){const hs=ORDER.filter(q=>G.players[q]==='human').map(q=>POWERS[q].n).join(', ');
-    m.innerHTML=`<h2>Ausgeschieden</h2><p>${esc(hs)} ${hs.includes(',')?'sind':'ist'} vernichtet – du hast keine Einheiten und keine Gebiete mehr. Die anderen Mächte würden ohne dich weiterkämpfen.</p><p class="stat">Runde ${G.round}. Das Spiel endet erst, wenn eine Seite gewinnt – das kann lange dauern.</p><div class="btns"><button class="pri" data-mact="setup">Neues Spiel</button><button data-mact="watch" data-n="1">Eine Runde zuschauen</button><button data-mact="watch" data-n="5">Fünf Runden zuschauen</button></div>`;return;}
+    m.innerHTML=L`<h2>Ausgeschieden</h2><p>${esc(hs)} ${hs.includes(',')?'sind':'ist'} vernichtet – du hast keine Einheiten und keine Gebiete mehr. Die anderen Mächte würden ohne dich weiterkämpfen.</p><p class="stat">Runde ${G.round}. Das Spiel endet erst, wenn eine Seite gewinnt – das kann lange dauern.</p><div class="btns"><button class="pri" data-mact="setup">Neues Spiel</button><button data-mact="watch" data-n="1">Eine Runde zuschauen</button><button data-mact="watch" data-n="5">Fünf Runden zuschauen</button></div>`;return;}
   if(mode==='setup'){
     const has=hasLocal()||!!SRV.auto;
     if(!UI.setupPl)setPreset(mode2preset);
     $('menubox').classList.add('wide');
-    const card=p=>`<button type="button" class="pwc" data-pw="${p}" style="--c:${POWERS[p].col}">${markSVG(p,40)}<span class="pwt"><b>${esc(POWERS[p].n)}</b><small>${START_IPC[p]} IPC · ${CAPITAL[p]?'Hauptstadt '+esc(CAP_NAME[p]):'ohne Hauptstadt'}</small></span><span class="pwa"></span></button>`;
-    m.innerHTML=`<div class="suhead"><div><h2>Neues Spiel</h2><p class="hint">Klicke auf eine Macht, um sie selbst zu führen. Ein zweiter Klick übergibt sie wieder dem Computer.</p></div>
+    const card=p=>L`<button type="button" class="pwc" data-pw="${p}" style="--c:${POWERS[p].col}">${markSVG(p,40)}<span class="pwt"><b>${esc(POWERS[p].n)}</b><small>${START_IPC[p]} IPC · ${CAPITAL[p]?L('Hauptstadt ')+esc(CAP_NAME[p]):L('ohne Hauptstadt')}</small></span><span class="pwa"></span></button>`;
+    m.innerHTML=L`<div class="suhead"><div><h2>Neues Spiel</h2><p class="hint">Klicke auf eine Macht, um sie selbst zu führen. Ein zweiter Klick übergibt sie wieder dem Computer.</p></div>
     <div class="sulegend"><span>${AVA_H}Mensch</span><span>${AVA_C}Computer</span></div></div>
     <div class="btns"><button data-preset="X">Ich spiele die Achse</button><button data-preset="A">Ich spiele die Alliierten</button><button data-preset="all">Alle Mächte selbst</button><button data-preset="none">Nur zuschauen</button></div>
     <div class="sides"><section class="sidebox"><h3>Achse <small id="suX"></small></h3><div class="pwlist">${ORDER.filter(p=>POWERS[p].side==='X').map(card).join('')}</div></section>
     <section class="sidebox"><h3>Alliierte <small id="suA"></small></h3><div class="pwlist two">${ORDER.filter(p=>POWERS[p].side==='A').map(card).join('')}</div></section></div>
-    <div class="sufoot"><p id="suSum"></p><div class="btns"><button data-mact="slots">Spielstand laden …</button>${has?'<button data-mact="resume">Gespeichertes Spiel fortsetzen</button>':''}<button data-mact="help">Spielregeln</button><button class="pri" data-mact="start">Spiel starten</button></div></div>${accountHTML()}`;
-    renderSetup();return;}
+    <div class="sufoot"><p id="suSum"></p><div class="btns">${SRV.on?L('<button data-mact="online">Online-Partien …</button>'):''}<button data-mact="slots">Spielstand laden …</button>${has?L('<button data-mact="resume">Gespeichertes Spiel fortsetzen</button>'):''}<button data-mact="help">Spielregeln</button><button class="pri" data-mact="start">Spiel starten</button></div></div>${accountHTML()}`;
+    renderSetup();{const sf=m.querySelector('.sufoot');if(sf)sf.insertAdjacentHTML('beforeend',langSelHTML());}return;}
   $('menubox').classList.remove('wide');
-  if(mode==='help'){m.innerHTML=HELP+`<div class="btns"><button class="pri" data-mact="close">Schließen</button></div>`;return;}
-  if(mode==='io'){m.innerHTML=`<h2>Spielstand übertragen</h2><p class="hint">Kopiere den Text, um das Spiel auf einem anderen Gerät fortzusetzen, oder füge einen Spielstand ein.</p><textarea id="ioText">${esc(JSON.stringify({...G,undo:[]}))}</textarea><div class="btns"><button data-mact="copy">Kopieren</button><button data-mact="import">Eingefügten Stand laden</button><button data-mact="close">Schließen</button></div>`;return;}
-  m.innerHTML=`<h2>Menü</h2>
-   <div class="btns"><button data-mact="close" class="pri">Weiterspielen</button><button data-mact="setup">Neues Spiel</button><button data-mact="help">Spielregeln</button><button data-mact="slots">Spielstände …</button><button data-mact="io">Spielstand exportieren/importieren</button></div>
+  if(mode==='help'){m.innerHTML=HELP_F()+L`<div class="btns"><button class="pri" data-mact="close">Schließen</button></div>`;return;}
+  if(mode==='io'){m.innerHTML=L`<h2>Spielstand übertragen</h2><p class="hint">Kopiere den Text, um das Spiel auf einem anderen Gerät fortzusetzen, oder füge einen Spielstand ein.</p><textarea id="ioText">${esc(JSON.stringify({...G,undo:[]}))}</textarea><div class="btns"><button data-mact="copy">Kopieren</button><button data-mact="import">Eingefügten Stand laden</button><button data-mact="close">Schließen</button></div>`;return;}
+  m.innerHTML=L`<h2>Menü</h2>
+   <div class="btns"><button data-mact="close" class="pri">Weiterspielen</button><button data-mact="setup">Neues Spiel</button><button data-mact="help">Spielregeln</button><button data-mact="slots">Spielstände …</button><button data-mact="online">Online-Partien …</button><button data-mact="io">Spielstand exportieren/importieren</button></div>
    <p style="margin-top:14px">KI-Tempo: <select id="speed"><option value="700">langsam</option><option value="350">normal</option><option value="80">schnell</option><option value="0">sofort</option></select></p>
-   <p class="hint">${SRV.on?'Der Spielstand wird automatisch auf dem Server gespeichert (bei jedem Machtwechsel und alle paar Minuten) – du kannst auf jedem Gerät weiterspielen.':'Der Spielstand wird nach jeder Phase automatisch in diesem Browser gespeichert.'}</p>
-   <h3 style="margin:10px 0 4px">Spieler</h3><table class="setup">${ORDER.map(p=>`<tr><td>${chip(p)}</td><td><select data-pl="${p}"><option value="human" ${G.players[p]==='human'?'selected':''}>Mensch</option><option value="ai" ${G.players[p]==='ai'?'selected':''}>KI</option></select></td></tr>`).join('')}</table>${accountHTML()}`;
-  $('speed').value=String(UI.speed);
+   <p class="hint">${SRV.on?L('Der Spielstand wird automatisch auf dem Server gespeichert (bei jedem Machtwechsel und alle paar Minuten) – du kannst auf jedem Gerät weiterspielen.'):L('Der Spielstand wird nach jeder Phase automatisch in diesem Browser gespeichert.')}</p>
+   <h3 style="margin:10px 0 4px">Spieler</h3><table class="setup">${ORDER.map(p=>L`<tr><td>${chip(p)}</td><td><select data-pl="${p}"><option value="human" ${G.players[p]==='human'?'selected':''}>Mensch</option><option value="ai" ${G.players[p]==='ai'?'selected':''}>KI</option></select></td></tr>`).join('')}</table>${accountHTML()}`;
+  $('speed').value=String(UI.speed);$('speed').parentNode.insertAdjacentHTML('afterend',langSelHTML());
 }
+function langSelHTML(){return `<p>🌐 <select id="langSel" aria-label="Sprache / Language">${Object.entries(LANGS).map(([k,v])=>`<option value="${k}" ${k===LANG?'selected':''}>${v}</option>`).join('')}</select></p>`;}
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='langSel'){if(!document.querySelector('#menubox .suhead'))save();setLang(e.target.value);}});
 let mode2preset='X';
 const START_IPC={G:30,R:37,J:26,U:52,C:12,B:45,I:10,A:10,F:19};
-const CAP_NAME={G:'Berlin',R:'Moskau',J:'Tokio',U:'Washington',B:'London',I:'Rom',A:'Sydney',F:'Paris'};
+const CAP_NAME={G:L('Berlin'),R:L('Moskau'),J:L('Tokio'),U:L('Washington'),B:L('London'),I:L('Rom'),A:L('Sydney'),F:L('Paris')};
 const AVA_H='<i class="ava h" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 8.2c0-3 2.4-5.2 5.4-5.2s5.4 2.2 5.4 5.2H6.6z"/><rect x="5.6" y="8" width="12.8" height="1.6" rx=".8"/><circle cx="12" cy="12" r="3.3"/><path d="M4 21.5c.7-4.3 4-6.4 8-6.4s7.3 2.1 8 6.4z"/></svg></i>';
 const AVA_C='<i class="ava c" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><circle cx="9" cy="10" r="1.1" fill="currentColor"/><circle cx="15" cy="10" r="1.1" fill="currentColor"/></svg></i>';
 function setPreset(pr){UI.setupPl={};for(const p of ORDER)UI.setupPl[p]=pr==='all'?'human':pr==='none'?'ai':(POWERS[p].side===pr?'human':'ai');renderSetup();}
 function renderSetup(){const pl=UI.setupPl;if(!pl)return;
   for(const b of document.querySelectorAll('#menubox .pwc')){const p=b.dataset.pw,h=pl[p]==='human';b.classList.toggle('on',h);b.setAttribute('aria-pressed',h?'true':'false');
-    b.setAttribute('aria-label',POWERS[p].n+': '+(h?'Mensch':'Computer')+' – klicken zum Wechseln');b.querySelector('.pwa').innerHTML=(h?AVA_H:AVA_C)+'<em>'+(h?'Mensch':'Computer')+'</em>';}
-  const cnt=sd=>{const all=ORDER.filter(p=>POWERS[p].side===sd),n=all.filter(p=>pl[p]==='human').length;return n?n+' von '+all.length+' selbst':'alle Computer';};
+    b.setAttribute('aria-label',POWERS[p].n+': '+(h?L('Mensch'):L('Computer'))+L(' – klicken zum Wechseln'));b.querySelector('.pwa').innerHTML=(h?AVA_H:AVA_C)+'<em>'+(h?L('Mensch'):L('Computer'))+'</em>';}
+  const cnt=sd=>{const all=ORDER.filter(p=>POWERS[p].side===sd),n=all.filter(p=>pl[p]==='human').length;return n?n+L(' von ')+all.length+L(' selbst'):L('alle Computer');};
   if($('suX'))$('suX').textContent=cnt('X');if($('suA'))$('suA').textContent=cnt('A');
   const hum=ORDER.filter(p=>pl[p]==='human').map(p=>POWERS[p].n);
-  if($('suSum'))$('suSum').textContent=!hum.length?'Alle Mächte spielt der Computer – du schaust zu.':hum.length===ORDER.length?'Du führst alle neun Mächte. Mehrere Menschen ziehen abwechselnd am selben Gerät.':'Du führst: '+hum.join(', ')+'. Den Rest übernimmt der Computer.';}
+  if($('suSum'))$('suSum').textContent=!hum.length?L('Alle Mächte spielt der Computer – du schaust zu.'):hum.length===ORDER.length?L('Du führst alle neun Mächte. Mehrere Menschen ziehen abwechselnd am selben Gerät.'):L('Du führst: ')+hum.join(', ')+L('. Den Rest übernimmt der Computer.');}
 // ---------- Spielserver: Anmeldung, Spielstände (5 Plätze + Autosave), Versionsprüfung ----------
 const SRV={on:false,user:null,last:0,busy:false,turnKey:'',auto:null};const BUILD='__BUILD__';const SLOTS=5;
 const LKEY=()=>SAVEKEY+(SRV.user?'_'+SRV.user.username:'');
 async function srvApi(path,opt={}){const r=await fetch(path,{method:opt.method||'GET',credentials:'same-origin',keepalive:!!opt.keepalive,headers:opt.body?{'Content-Type':'application/json'}:{},body:opt.body?JSON.stringify(opt.body):undefined});let j={};try{j=await r.json();}catch(_){}
   if(r.status===401||(r.status===403&&j.mustChange)){location.href=j.mustChange?'/?passwort=1':'/?anmelden=1';throw new Error('abgemeldet');}
-  if(!r.ok)throw new Error(j.error||'Der Spielserver ist gerade nicht erreichbar.');return j;}
+  if(!r.ok)throw new Error(j.error||L('Der Spielserver ist gerade nicht erreichbar.'));return j;}
 async function srvInit(){if(!/^https?:$/.test(location.protocol)||/[?&]offline\b/.test(location.search))return;
   try{const r=await fetch('/api/me',{credentials:'same-origin',cache:'no-store'});if(!/json/.test(r.headers.get('content-type')||''))return;const j=await r.json().catch(()=>({}));
     if(r.status===401){location.href='/?anmelden=1';await new Promise(()=>{});}
@@ -972,18 +979,95 @@ async function srvInit(){if(!/^https?:$/.test(location.protocol)||/[?&]offline\b
     setInterval(verCheck,180000);document.addEventListener('visibilitychange',()=>{if(document.hidden)srvAutosave(true,true);else verCheck();});
   }catch(e){}}
 async function verCheck(){if(!SRV.on||$('newver'))return;try{const j=await (await fetch('/api/version',{cache:'no-store'})).json();if(j.build&&j.build!==BUILD){const d=document.createElement('div');d.id='newver';d.className='newver';
-  d.innerHTML='<span><b>Neue Version von Global 1940 ist online.</b> Dein Spielstand wird vor dem Neuladen gesichert.</span><button class="pri" type="button">Jetzt neu laden</button><button type="button">Später</button>';document.body.appendChild(d);
-  const[b1,b2]=d.querySelectorAll('button');b1.onclick=async()=>{b1.disabled=true;b1.textContent='Wird gesichert …';try{save();await srvPut(0,saveStr(),slotMeta('Automatisch'));}catch(e){}setTimeout(()=>location.reload(),300);};b2.onclick=()=>d.remove();}}catch(e){}}
+  d.innerHTML=L('<span><b>Neue Version von Global 1940 ist online.</b> Dein Spielstand wird vor dem Neuladen gesichert.</span><button class="pri" type="button">Jetzt neu laden</button><button type="button">Später</button>');document.body.appendChild(d);
+  const[b1,b2]=d.querySelectorAll('button');b1.onclick=async()=>{b1.disabled=true;b1.textContent=L('Wird gesichert …');try{save();await srvPut(0,saveStr(),slotMeta(L('Automatisch')));}catch(e){}setTimeout(()=>location.reload(),300);};b2.onclick=()=>d.remove();}}catch(e){}}
 async function gz64(str){const blob=await new Response(new Blob([str]).stream().pipeThrough(new CompressionStream('gzip'))).blob();return await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]);fr.onerror=no;fr.readAsDataURL(blob);});}
 async function ungz64(b64){const bl=await (await fetch('data:application/octet-stream;base64,'+b64)).blob();return await new Response(bl.stream().pipeThrough(new DecompressionStream('gzip'))).text();}
 async function srvPut(n,str,meta,keepalive){return srvApi('/api/slots/'+n,{method:'PUT',body:{data:await gz64(str),meta},keepalive});}
 const saveStr=()=>JSON.stringify({...G,undo:[]});
 function slotMeta(label){const hum=ORDER.filter(p=>G.players[p]==='human');return{label:String(label||'').trim().slice(0,40),round:G.round,power:POWERS[ORDER[G.turn]].n,phase:G.phase,
-  side:hum.length===ORDER.length?'Alle Mächte':!hum.length?'KI gegen KI':hum.every(p=>POWERS[p].side==='X')?'Achse':hum.every(p=>POWERS[p].side==='A')?'Alliierte':hum.map(p=>POWERS[p].n).join(', '),winner:G.winner||'',at:Date.now()};}
+  side:hum.length===ORDER.length?L('Alle Mächte'):!hum.length?L('KI gegen KI'):hum.every(p=>POWERS[p].side==='X')?L('Achse'):hum.every(p=>POWERS[p].side==='A')?L('Alliierte'):hum.map(p=>POWERS[p].n).join(', '),winner:G.winner||'',at:Date.now()};}
 function srvAutosave(force,keepalive){if(!SRV.on||SRV.busy||!G)return;if(!force&&Date.now()-SRV.last<180000)return;SRV.busy=true;SRV.last=Date.now();
-  srvPut(0,saveStr(),slotMeta('Automatisch'),keepalive).then(()=>{SRV.auto={updated:Date.now()};}).catch(()=>{}).finally(()=>{SRV.busy=false;});}
+  srvPut(0,saveStr(),slotMeta(L('Automatisch')),keepalive).then(()=>{SRV.auto={updated:Date.now()};}).catch(()=>{}).finally(()=>{SRV.busy=false;});}
 function save(){if(!G)return;try{localStorage.setItem(LKEY(),saveStr());localStorage.setItem(LKEY()+'_at',String(Date.now()));}catch(e){}
-  const tk=G.round+'-'+G.turn;const turnChanged=tk!==SRV.turnKey;SRV.turnKey=tk;srvAutosave(turnChanged);}
+  const tk=G.round+'-'+G.turn;const turnChanged=tk!==SRV.turnKey;SRV.turnKey=tk;if(ONL.g){onlSchedule(turnChanged);return;}srvAutosave(turnChanged);}
+// ---------- Online-Partien (Fernpartie und Live) ----------
+// Der Server hält den Spielstand. Wer am Zug ist (oder die KI-Züge danach ausführt), lädt laufend hoch; alle anderen sehen live zu.
+const ONL={g:null,es:null,busy:false,again:false,aiRun:false,t:0};
+const meId=()=>SRV.user&&SRV.user.id;
+function seatTxt(s){return s==='ai'?L('KI'):s?(s.id===meId()?L('du'):(s.display||s.username)):'?';}
+function onlLocal(){if(!ONL.g)return;for(const p of ORDER){const s=ONL.g.seats[p];G.players[p]=s==='ai'?'ai':(s&&s.id===meId())?'human':'remote';}G.onl={id:ONL.g.id,name:ONL.g.name};}
+function onlMayPush(){if(!ONL.g)return false;const sc=ONL.g.seats[ONL.g.cur];if(sc&&sc!=='ai'&&sc.id!==meId())return false;if(ONL.final)return true;const s=ONL.g.seats[ONL.g.cur];return s==='ai'?ONL.aiRun:!!(s&&s.id===meId());}
+function onlMeta(){return {...slotMeta(ONL.g.name),cur:ORDER[G.turn],round:G.round,phase:G.phase,winner:G.winner||''};}
+async function onlPush(){if(!ONL.g||!onlMayPush())return;if(ONL.busy){ONL.again=true;return;}ONL.busy=true;
+  try{const j=await srvApi('/api/games/'+ONL.g.id,{method:'PUT',body:{data:await gz64(saveStr()),meta:onlMeta(),base:ONL.g.version}});ONL.g.version=j.version;ONL.g.cur=j.cur;ONL.g.updated=Date.now();if(ONL.final&&!ONL.again&&G.players[ORDER[G.turn]]==='remote')ONL.final=false;onlBar();}
+  catch(e){if(/weitergespielt|nicht am Zug|beendet/.test(e.message)){toast(L('Die Partie wurde inzwischen woanders weitergespielt – der aktuelle Stand wird geladen.'));ONL.aiRun=false;await onlReload();}else toast(e.message);}
+  finally{ONL.busy=false;if(ONL.again){ONL.again=false;onlPush();}}}
+function onlSchedule(now){clearTimeout(ONL.t);if(now)onlPush();else ONL.t=setTimeout(onlPush,2500);}
+function onlLeave(){if(ONL.es){try{ONL.es.close();}catch(e){}}ONL.es=null;ONL.g=null;ONL.aiRun=false;if(G)delete G.onl;onlBar();document.title='Global 1940';}
+async function onlOpen(id,quiet){const j=await srvApi('/api/games/'+id);const str=await ungz64(j.data);onlLeave();useState(str);ONL.g=j;onlLocal();
+  ONL.aiRun=false;UI.sel=null;UI.pick={};UI.winShown=!!G.winner;
+  ONL.es=new EventSource('/api/games/'+id+'/events');
+  ONL.es.onmessage=ev=>{let d;try{d=JSON.parse(ev.data);}catch(e){return;}if(!ONL.g)return;
+    if(d.deleted){toast(L('Die Partie wurde gelöscht.'));onlLeave();return;}
+    if(d.version>ONL.g.version&&!ONL.busy&&!onlMayPushLocal())onlReload();};
+  onlBar();if(j.myTurn)document.title=L('● Du bist am Zug – Global 1940');if(!quiet)toast(L`Online-Partie „${j.name}“ geladen`);return true;}
+// Läuft gerade auf diesem Gerät ein Zug, der hochgeladen wird? Dann keine fremden Stände einspielen.
+function onlMayPushLocal(){const p=ORDER[G.turn];return G.players[p]==='human'||(G.players[p]==='ai'&&ONL.aiRun);}
+async function onlReload(){if(!ONL.g)return;try{const j=await srvApi('/api/games/'+ONL.g.id);const str=await ungz64(j.data);useState(str);ONL.g=j;ONL.aiRun=false;ONL.final=false;onlLocal();
+    UI.sel=null;UI.pick={};refresh();scheduleDraw();onlBar();
+    if(j.myTurn){toast(L('Du bist am Zug!'));document.title=L('● Du bist am Zug – Global 1940');maybeOpenBuy();}else document.title='Global 1940';
+    if(G.winner&&!UI.winShown)checkWin();}catch(e){toast(e.message);}}
+function onlBar(){let b=$('onlbar');if(!ONL.g){if(b)b.remove();document.body.classList.remove('onl');return;}
+  if(!b){b=document.createElement('div');b.id='onlbar';document.body.appendChild(b);b.addEventListener('click',e=>{const x=e.target.closest('[data-ob]');if(!x)return;
+    if(x.dataset.ob==='list')showOnline();if(x.dataset.ob==='ai'){ONL.aiRun=true;onlBar();runAI();}});}
+  document.body.classList.add('onl');
+  const p=ORDER[G.turn],s=ONL.g.seats[p],mine=s&&s!=='ai'&&s.id===meId();
+  const stale=s==='ai'&&!ONL.aiRun&&Date.now()-(ONL.g.updated||0)>90000;
+  b.className=mine?'mine':'';
+  b.innerHTML=L`<span class="onl-dot"></span><span><b>${esc(ONL.g.name)}</b> · Runde ${G.round} · am Zug: <b>${esc(POWERS[p].n)}</b> (${esc(seatTxt(s))})${mine?L(' – <b>du bist dran</b>'):s==='ai'?(ONL.aiRun?L(' – die KI zieht auf diesem Gerät'):L(' – die KI zieht beim Mitspieler')):L(' – du siehst live zu')}</span>${stale?L('<button data-ob="ai">KI-Züge hier ausführen</button>'):''}<button data-ob="list">Partien</button>`;}
+// Liste der Online-Partien und neue Partie anlegen
+async function showOnline(){const m=$('menubox');$('mMenu').classList.add('on');$('menubox').classList.remove('wide');
+  if(!SRV.on){m.innerHTML=L`<h2>Online-Partien</h2><p>Online-Partien gibt es nur, wenn du angemeldet auf global-1940.tonisteiner.com spielst.</p><div class="btns"><button class="pri" data-mact="menu">Zurück</button></div>`;return;}
+  m.innerHTML=L`<h2>Online-Partien</h2><p class="hint">Wird geladen …</p>`;
+  let j;try{j=await srvApi('/api/games');}catch(e){m.innerHTML=L`<h2>Online-Partien</h2><p>${esc(e.message)}</p><div class="btns"><button class="pri" data-mact="menu">Zurück</button></div>`;return;}
+  const rows=j.games.map(g=>{const pl=[...new Set(Object.values(g.seats).filter(s=>s!=='ai').map(s=>s.id===meId()?L('du'):(s.display||s.username)))].join(', ');
+    const st=g.done?'beendet':g.myTurn?L('<b class="ok">du bist am Zug</b>'):L`am Zug: ${esc(POWERS[g.cur].n)} (${esc(seatTxt(g.seats[g.cur]))})`;
+    return L`<tr><td><b>${esc(g.name)}</b><br><small>${esc(pl)}</small></td><td>Runde ${g.meta.round||1}<br><small>${st}</small></td><td><small>${fmtAt(g.updated)}</small></td><td><button class="${g.myTurn?'pri':''}" data-on="open" data-id="${g.id}">Öffnen</button>${g.mine?L`<button data-on="del" data-id="${g.id}">Löschen</button>`:''}</td></tr>`;}).join('');
+  m.innerHTML=L`<h2>Online-Partien</h2><p class="hint">Fernpartie: Jeder zieht, wann er Zeit hat – der Server merkt sich den Stand und zeigt, wer dran ist. Sind mehrere gleichzeitig online, sehen sie die Züge live.</p>
+   ${rows?`<table class="setup slots">${rows}</table>`:L('<p>Du hast noch keine Online-Partie.</p>')}
+   <div class="btns"><button class="pri" data-on="new">Neue Online-Partie</button>${ONL.g?L('<button data-on="leave">Online-Partie verlassen</button>'):''}<button data-mact="menu">Zurück</button></div>`;}
+function showOnlineNew(err){const m=$('menubox');$('mMenu').classList.add('on');$('menubox').classList.add('wide');const v=UI.onNew||(UI.onNew={name:'',seats:Object.fromEntries(ORDER.map(p=>[p,POWERS[p].side==='X'?'me':'ai'])),who:{}});
+  const sel=p=>{const x=v.seats[p];return L`<tr><td>${markSVG(p,24)} <b>${esc(POWERS[p].n)}</b></td><td><select data-onp="${p}"><option value="me" ${x==='me'?'selected':''}>Ich</option><option value="ai" ${x==='ai'?'selected':''}>Computer (KI)</option><option value="mate" ${x==='mate'?'selected':''}>Mitspieler …</option></select>
+     ${x==='mate'?`<input data-onu="${p}" placeholder="Benutzername" value="${esc(v.who[p]||'')}" style="width:150px">`:''}</td></tr>`;};
+  m.innerHTML=L`<h2>Neue Online-Partie</h2>${err?`<p style="color:#ffb08f">${esc(err)}</p>`:''}
+   <p><label>Name der Partie <input id="onName" maxlength="40" value="${esc(v.name)}" placeholder="z. B. Familienkrieg 1940" style="width:240px"></label></p>
+   <p class="hint">Mitspieler gibst du mit ihrem Benutzernamen an (so wie sie sich hier anmelden). Freie Mächte spielt der Computer – seine Züge laufen auf dem Gerät dessen, der vorher dran war.</p>
+   <table class="setup">${ORDER.map(sel).join('')}</table>
+   <div class="btns"><button data-on="back">Zurück</button><button class="pri" data-on="create">Partie anlegen</button></div>`;}
+async function onlCreate(){const v=UI.onNew;v.name=$('onName').value.trim();const seats={};
+  for(const p of ORDER){const x=v.seats[p];if(x==='mate'){const n=(v.who[p]||'').trim().toLowerCase();if(!n)return showOnlineNew(L`Bitte für ${POWERS[p].n} einen Benutzernamen eintragen.`);seats[p]=n===String(SRV.user.username).toLowerCase()?'me':n;}else seats[p]=x;}
+  if(!Object.values(seats).includes('me'))return showOnlineNew(L('Du musst selbst mindestens eine Macht spielen.'));
+  const keep=G?saveStr():null;
+  const pl=Object.fromEntries(ORDER.map(p=>[p,seats[p]==='me'?'human':seats[p]==='ai'?'ai':'remote']));
+  newGame(DATA,pl);startTurn();log('===== Runde 1 =====','round');
+  try{const j=await srvApi('/api/games',{method:'POST',body:{name:v.name||L('Partie'),seats,data:await gz64(saveStr()),meta:{...slotMeta(v.name),cur:ORDER[G.turn]},cur:ORDER[G.turn]}});
+    UI.onNew=null;await onlOpen(j.id,true);ONL.aiRun=true;$('mMenu').classList.remove('on');toast(L`Online-Partie „${j.name}“ angelegt`);afterChange();}
+  catch(e){if(keep)useState(keep);showOnlineNew(e.message);}}
+// Hot-Seat: mehrere Menschen an einem Gerät – Übergabe-Bildschirm beim Wechsel zwischen menschlichen Mächten
+// Spielstand einer Online-Partie als normales Spiel weiterführen: Mitspieler-Mächte werden menschlich
+function offlineize(){if(!G)return;delete G.onl;for(const q of ORDER)if(G.players[q]==='remote')G.players[q]='human';}
+function confirmDel(b){if(b.dataset.sure)return true;b.dataset.sure='1';b.textContent=L('Wirklich löschen?');b.classList.add('warn');return false;}
+function hotseatCheck(){if(ONL.g||!G||G.winnerPause)return false;const hum=ORDER.filter(q=>G.players[q]==='human');const p=ORDER[G.turn];
+  if(hum.length<2||G.players[p]!=='human'||G.phase!=='purchase'){return false;}
+  const key=G.round+'-'+G.turn;if(UI.hsShown===key)return false;
+  if(UI.hsLast===undefined){UI.hsLast=p;UI.hsShown=key;return false;}
+  if(UI.hsLast===p){UI.hsShown=key;return false;}
+  UI.hsShown=key;UI.hsLast=p;
+  const m=$('menubox');$('mMenu').classList.add('on');$('menubox').classList.remove('wide');
+  m.innerHTML=L`<div class="handover" style="--c:${POWERS[p].col}">${markSVG(p,72)}<h2>${esc(POWERS[p].n)} ist am Zug</h2><p>Gib das Gerät an den Spieler weiter, der ${esc(POWERS[p].n)} führt.</p><p class="hint">Runde ${G.round} · ${G.ipc[p]} IPC in der Kasse</p><div class="btns" style="justify-content:center"><button class="pri" data-mact="hsok">Bereit – los geht's</button></div></div>`;
+  return true;}
+
 function useState(str){const g=JSON.parse(str);if(!g||!g.units||!g.ctrl)throw new Error('ungültig');G=g;G.undo=[];SRV.turnKey=G.round+'-'+G.turn;return true;}
 function localAt(){try{return +(localStorage.getItem(LKEY()+'_at')||0);}catch(e){return 0;}}
 function hasLocal(){try{return !!localStorage.getItem(LKEY());}catch(e){return false;}}
@@ -1003,38 +1087,38 @@ async function slotWrite(n,label){const s=saveStr(),m=slotMeta(label);if(SRV.on)
 async function slotReadData(n){if(SRV.on){const j=await srvApi('/api/slots/'+n);return await ungz64(j.data);}return localStorage.getItem(slotLS(n));}
 async function slotDelete(n){if(SRV.on){try{await srvApi('/api/slots/'+n,{method:'DELETE'});}catch(e){toast(e.message);}return;}try{localStorage.removeItem(slotLS(n));localStorage.removeItem(slotLSM(n));}catch(e){}}
 function fmtAt(t){if(!t)return '';const d=new Date(t);return d.toLocaleDateString('de-AT',{day:'2-digit',month:'2-digit',year:'numeric'})+' '+d.toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'});}
-function metaLine(m){return m?`Runde ${m.round} · ${esc(m.power||'')} am Zug · ${esc(m.side||'')}${m.winner?' · beendet':''}<br><span class="stat">${fmtAt(m.at)}</span>`:'<span class="stat">— leer —</span>';}
+function metaLine(m){return m?L`Runde ${m.round} · ${esc(m.power||'')} am Zug · ${esc(m.side||'')}${m.winner?L(' · beendet'):''}<br><span class="stat">${fmtAt(m.at)}</span>`:L('<span class="stat">— leer —</span>');}
 async function showSlots(){UI.svc='';UI.svm=await slotsRead();renderSlots();}
 function renderSlots(){const m=$('menubox');$('mMenu').classList.add('on');const ms=UI.svm||[];const cf=UI.svc||'';
-  m.innerHTML=`<h2>Spielstände</h2><p class="hint">Bis zu ${SLOTS} Spielstände ${SRV.on?'auf dem Server – auf jedem Gerät abrufbar, auf dem du dich anmeldest':'in diesem Browser'}. Zusätzlich speichert das Spiel automatisch${SRV.on?' (bei jedem Machtwechsel und alle paar Minuten auf dem Server)':''}. Beim Laden geht der Fortschritt seit dem letzten Speichern verloren.</p>
-  <table class="setup slots">${SRV.auto?`<tr><td><b>Auto</b></td><td>${metaLine({...SRV.auto,at:SRV.auto.updated})}</td><td>${cf==='l0'?'<button class="pri" data-sv="load" data-n="0">Wirklich laden?</button>':'<button data-sv="load" data-n="0">Laden</button>'}</td></tr>`:''}
+  m.innerHTML=L`<h2>Spielstände</h2><p class="hint">Bis zu ${SLOTS} Spielstände ${SRV.on?L('auf dem Server – auf jedem Gerät abrufbar, auf dem du dich anmeldest'):L('in diesem Browser')}. Zusätzlich speichert das Spiel automatisch${SRV.on?L(' (bei jedem Machtwechsel und alle paar Minuten auf dem Server)'):''}. Beim Laden geht der Fortschritt seit dem letzten Speichern verloren.</p>
+  <table class="setup slots">${SRV.auto?L`<tr><td><b>Auto</b></td><td>${metaLine({...SRV.auto,at:SRV.auto.updated})}</td><td>${cf==='l0'?L('<button class="pri" data-sv="load" data-n="0">Wirklich laden?</button>'):L('<button data-sv="load" data-n="0">Laden</button>')}</td></tr>`:''}
   ${ms.map((x,i)=>{const n=i+1;return `<tr><td><b>${n}</b>${x&&x.label?'<br><span class="stat">'+esc(x.label)+'</span>':''}</td><td>${metaLine(x)}</td><td style="white-space:nowrap">
-   <button data-sv="save" data-n="${n}" ${cf==='s'+n?'class="pri"':''}>${cf==='s'+n?'Überschreiben?':'Speichern'}</button>
-   ${x?`<button data-sv="load" data-n="${n}" ${cf==='l'+n?'class="pri"':''}>${cf==='l'+n?'Wirklich laden?':'Laden'}</button><button data-sv="del" data-n="${n}" ${cf==='d'+n?'class="pri"':''}>${cf==='d'+n?'Wirklich löschen?':'Löschen'}</button>`:''}</td></tr>`;}).join('')}</table>
+   <button data-sv="save" data-n="${n}" ${cf==='s'+n?'class="pri"':''}>${cf==='s'+n?L('Überschreiben?'):L('Speichern')}</button>
+   ${x?`<button data-sv="load" data-n="${n}" ${cf==='l'+n?'class="pri"':''}>${cf==='l'+n?L('Wirklich laden?'):L('Laden')}</button><button data-sv="del" data-n="${n}" ${cf==='d'+n?'class="pri"':''}>${cf==='d'+n?L('Wirklich löschen?'):L('Löschen')}</button>`:''}</td></tr>`;}).join('')}</table>
   <p style="margin:8px 0 0">Bezeichnung beim Speichern: <input id="svLabel" maxlength="40" placeholder="z. B. Achse Runde ${G.round}" style="width:220px"></p>
   <div class="btns"><button class="pri" data-mact="close">Zurück zum Spiel</button><button data-mact="menu">Menü</button></div>`;}
 async function slotAction(act,n){const cf=UI.svc||'';
-  if(act==='save'){const x=UI.svm[n-1];if(x&&cf!=='s'+n){UI.svc='s'+n;return renderSlots();}UI.svc='';const lbl=($('svLabel')||{}).value||'';save();const ok=await slotWrite(n,lbl);toast(ok?'In Speicherplatz '+n+' gespeichert.':'Speichern nicht möglich.');return showSlots();}
+  if(act==='save'){const x=UI.svm[n-1];if(x&&cf!=='s'+n){UI.svc='s'+n;return renderSlots();}UI.svc='';const lbl=($('svLabel')||{}).value||'';save();const ok=await slotWrite(n,lbl);toast(ok?L('In Speicherplatz ')+n+L(' gespeichert.'):L('Speichern nicht möglich.'));return showSlots();}
   if(act==='load'){if(cf!=='l'+n){UI.svc='l'+n;return renderSlots();}UI.svc='';
-    try{const str=await slotReadData(n);if(!str)throw 0;useState(str);UI.sel=null;UI.pick={};UI.winShown=!!G.winner;$('mMenu').classList.remove('on');afterChange();toast(n?'Spielstand '+n+' geladen.':'Automatisch gespeicherten Stand geladen.');}catch(e){toast('Spielstand konnte nicht geladen werden.');}return;}
-  if(act==='del'){if(cf!=='d'+n){UI.svc='d'+n;return renderSlots();}UI.svc='';await slotDelete(n);toast('Speicherplatz '+n+' gelöscht.');return showSlots();}}
-async function logout(){try{save();if(SRV.on)await srvPut(0,saveStr(),slotMeta('Automatisch'));}catch(e){}try{await fetch('/api/logout',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:'{}'});}catch(e){}location.href='/';}
-function accountHTML(){return SRV.on?`<div class="acct"><span>Angemeldet als <b>${esc(SRV.user.display||SRV.user.username)}</b></span><span class="btns" style="margin:0"><a class="btn" href="/?passwort=1">Passwort ändern</a>${SRV.user.admin?'<a class="btn" href="/verwaltung">Verwaltung</a>':''}<button data-mact="logout">Abmelden</button></span></div>`:'';}
-function startNew(players){newGame(DATA,players);startTurn();log('===== Runde 1 =====','round');UI.sel=null;UI.pick={};UI.winShown=false;$('mMenu').classList.remove('on');afterChange();}
-const HELP=`<div class="help"><h2>Spielregeln (Kurzfassung)</h2>
+    try{const str=await slotReadData(n);if(!str)throw 0;onlLeave();useState(str);offlineize();UI.sel=null;UI.pick={};UI.winShown=!!G.winner;$('mMenu').classList.remove('on');afterChange();toast(n?L('Spielstand ')+n+L(' geladen.'):L('Automatisch gespeicherten Stand geladen.'));}catch(e){toast(L('Spielstand konnte nicht geladen werden.'));}return;}
+  if(act==='del'){if(cf!=='d'+n){UI.svc='d'+n;return renderSlots();}UI.svc='';await slotDelete(n);toast(L('Speicherplatz ')+n+L(' gelöscht.'));return showSlots();}}
+async function logout(){try{save();if(SRV.on)await srvPut(0,saveStr(),slotMeta(L('Automatisch')));}catch(e){}try{await fetch('/api/logout',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:'{}'});}catch(e){}location.href='/';}
+function accountHTML(){return SRV.on?L`<div class="acct"><span>Angemeldet als <b>${esc(SRV.user.display||SRV.user.username)}</b></span><span class="btns" style="margin:0"><a class="btn" href="/?passwort=1">Passwort ändern</a>${SRV.user.admin?L('<a class="btn" href="/verwaltung">Verwaltung</a>'):''}<button data-mact="logout">Abmelden</button></span></div>`:'';}
+function startNew(players){onlLeave();newGame(DATA,players);UI.hsLast=undefined;startTurn();log('===== Runde 1 =====','round');UI.sel=null;UI.pick={};UI.winShown=false;$('mMenu').classList.remove('on');afterChange();}
+const HELP_F=()=>L`<div class="help"><h2>Spielregeln (Kurzfassung)</h2>
 <p>Umsetzung der Regeln von <i>Axis &amp; Allies Global 1940, 2. Edition</i> auf einer verbundenen, stilisierten Weltkarte (Europa und Pazifik). Zugreihenfolge: Deutschland, Sowjetunion, Japan, USA, China, Großbritannien, Italien, ANZAC, Frankreich.</p>
-<h4>Zugablauf</h4><ol><li><b>Kauf &amp; Reparatur</b> – Einheiten und Einrichtungen kaufen, beschädigte Industriekomplexe reparieren (1 IPC je Schaden).</li><li><b>Kampfbewegung</b> – in feindliche Gebiete und Seezonen ziehen, Kriegserklärungen.</li><li><b>Kämpfe</b> – erst Bombenangriffe, dann Seeschlachten, dann Landschlachten.</li><li><b>Nichtkampfbewegung</b> – Verlegen, Flugzeuge landen.</li><li><b>Aufstellen</b> – Neue Einheiten an eigenen Industriekomplexen (groß: 10, klein: 3, minus Schaden).</li><li><b>Einkommen</b> – Gebiete + Nationalziele − Konvoi-Verluste.</li></ol>
+<h4>Zugablauf</h4><ol><li><b>Kauf &amp; Reparatur</b> – Einheiten und Einrichtungen kaufen, forschen, beschädigte Anlagen reparieren (1 IPC je Schaden).</li><li><b>Kampfbewegung</b> – in feindliche Gebiete und Seezonen ziehen, Kriegserklärungen.</li><li><b>Kämpfe</b> – erst Bombenangriffe, dann Seeschlachten, dann Landschlachten.</li><li><b>Nichtkampfbewegung</b> – Verlegen, Flugzeuge landen.</li><li><b>Aufstellen</b> – Neue Einheiten an eigenen Industriekomplexen (groß: 10, klein: 3, minus Schaden).</li><li><b>Einkommen</b> – Gebiete + Nationalziele − Konvoi-Verluste.</li></ol>
 <h4>Einheiten</h4><table class="utab"><tr><th>Einheit</th><th>Kosten</th><th>Angriff</th><th>Verteidigung</th><th>Bewegung</th></tr>${UNIT_ORDER.map(t=>`<tr><td>${UT[t].n}</td><td>${UT[t].c}</td><td>${UT[t].a}</td><td>${UT[t].d}</td><td>${UT[t].m}</td></tr>`).join('')}</table>
-<h4>Sonderregeln</h4><ul><li>Artillerie hebt eine Infanterie oder Mech. Infanterie auf Angriff 2. Ein Taktischer Bomber greift mit 4 an, wenn er mit Jäger oder Panzer kämpft.</li><li>Panzer (und Mech. Infanterie gemeinsam mit Panzern) können durch leere Feindgebiete hindurch blitzen.</li><li>U-Boote: Überraschungsangriff, wenn der Gegner keinen Zerstörer hat; sie treffen keine Flugzeuge. Flugzeuge treffen U-Boote nur mit eigenem Zerstörer.</li><li>Schlachtschiffe und Flugzeugträger halten zwei Treffer aus und werden in Seezonen neben eigenen Marinebasen repariert.</li><li>Flak schießt in der ersten Runde bis zu 3-mal auf angreifende Flugzeuge (Treffer bei 1).</li><li>Schlachtschiffe (4) und Kreuzer (3) beschießen bei Landungen einmal die Küste.</li><li>Transporter: 2 Einheiten, davon höchstens eine, die keine Infanterie ist. Wehrlose Transporter werden versenkt. Gelandete Einheiten können sich nicht zurückziehen.</li><li>Strategische Bomber greifen Industriekomplexe an (W6+2 Schaden; Abschuss bei 1).</li><li>Luftwaffenbasis: +1 Reichweite. Marinebasis: +1 Bewegung für Schiffe.</li><li>Kanäle und Meerengen (Gibraltar, Suez, Panama, Dänische Meerengen, Bosporus) sind nur offen, wenn deine Seite die Landgebiete hält.</li><li>Erobert man eine Hauptstadt, erbeutet man das gesamte Geld dieser Macht; ohne Hauptstadt gibt es weder Kauf noch Einkommen.</li></ul>
+<h4>Sonderregeln</h4><ul><li>Artillerie hebt eine Infanterie oder Mech. Infanterie auf Angriff 2. Ein Taktischer Bomber greift mit 4 an, wenn er mit Jäger oder Panzer kämpft.</li><li>Panzer (und Mech. Infanterie gemeinsam mit Panzern) können durch leere Feindgebiete hindurch blitzen.</li><li>U-Boote: Überraschungsangriff und Abtauchen, wenn der Gegner keinen Zerstörer hat; sie treffen keine Flugzeuge. Flugzeuge treffen U-Boote nur mit eigenem Zerstörer.</li><li>Schlachtschiffe und Flugzeugträger halten zwei Treffer aus und werden in Seezonen neben eigenen Marinebasen repariert.</li><li>Flak schießt in der ersten Runde bis zu 3-mal auf angreifende Flugzeuge (Treffer bei 1).</li><li>Schlachtschiffe (4) und Kreuzer (3) beschießen bei Landungen einmal die Küste.</li><li>Transporter: 2 Einheiten, davon höchstens eine, die keine Infanterie ist. Wehrlose Transporter werden versenkt. Gelandete Einheiten können sich nicht zurückziehen.</li><li>Strategische Bomber greifen Industriekomplexe und Basen an (W6+2 Schaden); Abfangjäger und die Flak der Anlage verteidigen.</li><li>Luftwaffenbasis: +1 Reichweite und Alarmstart. Marinebasis: +1 Bewegung für Schiffe.</li><li>Kanäle und Meerengen (Gibraltar, Suez, Panama, Dänische Meerengen, Bosporus) sind nur offen, wenn deine Seite die Landgebiete hält.</li><li>Erobert man eine Hauptstadt, erbeutet man das gesamte Geld dieser Macht; ohne Hauptstadt gibt es weder Kauf noch Einkommen.</li></ul>
 <h4>Politik</h4><p>Deutschland und Italien sind mit Großbritannien, ANZAC und Frankreich im Krieg, Japan mit China. Die USA bleiben neutral, bis sie angegriffen werden, Japan Großbritannien/ANZAC angreift oder Runde 4 beginnt. Die Sowjetunion darf Deutschland/Italien erst ab Runde 4 den Krieg erklären. Mächte, die mit niemandem im Krieg sind, dürfen keine Gebiete anderer Mächte betreten.</p>
 <h4>Sieg</h4><p>Die Achse gewinnt mit 8 Siegesstädten auf der Europa-Seite oder 6 auf der Pazifik-Seite plus einer eigenen Hauptstadt. Die Alliierten gewinnen, wenn sie Berlin, Rom und Tokio halten und eine eigene Hauptstadt besitzen. Die Bedingung muss eine ganze Runde lang durchgehend gelten.</p>
-<h4>Vereinfachungen gegenüber dem Brettspiel</h4><ul><li>Eigene Weltkarte mit echten Kontinentformen und der Gebietseinteilung des Originals (gut 190 Landgebiete, 85 Seezonen mit Namen statt Nummern); Grenzen, Werte und Startaufstellung nachempfunden, nicht exakt.</li><li>Großbritannien spielt mit einer gemeinsamen Kasse (Europa + Pazifik).</li><li>Menschliche Spieler wählen ihre Verluste selbst (auch als Verteidiger), die KI wählt automatisch; U-Boote tauchen nicht ab; keine Kamikaze, kein Abfangen (Scramble), keine Begleitjäger bei Bombenangriffen.</li><li>Neutrale Länder verteidigen sich mit ihren Truppen, lösen aber keine weiteren politischen Folgen aus. Mongolei und pro-alliierte/-achsen Neutrale schließen sich nicht an.</li><li>Nationalziele sind zusammengefasst, Frankreichs Befreiungsbonus entfällt.</li></ul></div>`;
+<h4>Vereinfachungen gegenüber dem Brettspiel</h4><ul><li>Eigene Weltkarte mit echten Kontinentformen und der Gebietseinteilung des Originals (gut 190 Landgebiete, 85 Seezonen mit Namen statt Nummern); Grenzen, Werte und Startaufstellung nachempfunden, nicht exakt.</li><li>Großbritannien spielt mit einer gemeinsamen Kasse (Europa + Pazifik).</li><li>Menschliche Spieler wählen ihre Verluste selbst (auch als Verteidiger), die KI wählt automatisch.</li><li>Nationalziele sind zusammengefasst.</li></ul></div>`;
 // ---------- Start ----------
 function bind(){
   $('phasebox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!isHuman())return;const a=b.dataset.act,t=b.dataset.t,p=cur();
-    if(a==='buy+'){if(buyCost()+unitCost(p,t)<=G.ipc[p])G.buy[t]=(G.buy[t]||0)+1;else toast('Nicht genug IPC');}
+    if(a==='buy+'){if(buyCost()+unitCost(p,t)<=G.ipc[p])G.buy[t]=(G.buy[t]||0)+1;else toast(L('Nicht genug IPC'));}
     if(a==='buy-'&&G.buy[t])G.buy[t]--;
-    if(a==='fac+'){if(buyCost()+FAC[t].c<=G.ipc[p])G.facBuy.push(t);else toast('Nicht genug IPC');}
+    if(a==='fac+'){if(buyCost()+FAC[t].c<=G.ipc[p])G.facBuy.push(t);else toast(L('Nicht genug IPC'));}
     if(a==='fac-'){const i=G.facBuy.indexOf(t);if(i>=0)G.facBuy.splice(i,1);}
     if(a==='repair')repair(t);
     if(a==='war'){pushUndo();declareWar(p,t);}
@@ -1049,13 +1133,13 @@ function bind(){
   $('log').addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(!b)return;const a=b.dataset.j;
     if(a==='tog'){UI.logOpen=UI.logOpen||{};const k=b.dataset.k;const now=b.getAttribute('aria-expanded')==='true';UI.logOpen[k]=!now;}
     if(a==='prev')UI.logRound=Math.max(1,(UI.logRound||G.round)-1);if(a==='next')UI.logRound=Math.min(G.round,(UI.logRound||G.round)+1);
-    if(a==='col'){const L=logUI();L.col=!L.col;saveLogUI();}
+    if(a==='col'){const LL_=logUI();LL_.col=!LL_.col;saveLogUI();}
     $('log').innerHTML=journalHTML();applyLogSize();});
   {const gp=$('loggrip');let dr=null;
     gp.addEventListener('pointerdown',e=>{dr={y:e.clientY,h:$('log').getBoundingClientRect().height};gp.setPointerCapture(e.pointerId);gp.classList.add('on');e.preventDefault();});
-    gp.addEventListener('pointermove',e=>{if(!dr)return;const L=logUI();L.h=Math.round(Math.max(70,dr.h+(dr.y-e.clientY)));applyLogSize();});
+    gp.addEventListener('pointermove',e=>{if(!dr)return;const LL_=logUI();LL_.h=Math.round(Math.max(70,dr.h+(dr.y-e.clientY)));applyLogSize();});
     const end=()=>{if(!dr)return;dr=null;gp.classList.remove('on');saveLogUI();};gp.addEventListener('pointerup',end);gp.addEventListener('pointercancel',end);
-    gp.addEventListener('dblclick',()=>{const L=logUI();delete L.h;saveLogUI();applyLogSize();});
+    gp.addEventListener('dblclick',()=>{const LL_=logUI();delete LL_.h;saveLogUI();applyLogSize();});
     window.addEventListener('resize',()=>applyLogSize());}
   $('fightbar').addEventListener('click',e=>{const b=e.target.closest('[data-fb]');if(!b)return;const a=b.dataset.fb;
     if(a==='*open'){UI.fbOpen=true;refresh();return;}if(a==='*close'){UI.fbOpen=false;refresh();return;}
@@ -1064,7 +1148,7 @@ function bind(){
   $('selbox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!isHuman())return;const a=b.dataset.act,t=b.dataset.t;const gs=groups();const g=gs.find(x=>x.k===t);
     if(a&&a.startsWith('ret')){const loc=UI.sel,p=cur();let us=G.units.filter(u=>u.loc===loc&&u.o===p&&canReturn(u));
       if(a==='retgrp')us=us.filter(u=>retKey(u)===t);else if(a==='ret1'||a==='retall'){const i=t.lastIndexOf('|'),o=t.slice(0,i),ty=t.slice(i+1);us=us.filter(u=>retKey(u)===o&&u.t===ty);if(a==='ret1')us=us.slice(0,1);}
-      const n=returnUnits(us.map(u=>u.id));if(n){const back=[...new Set(us.map(u=>T[u.loc].name))];toast(`${n} Einheit${n===1?'':'en'} zurück nach ${back.join(', ')}`);}
+      const n=returnUnits(us.map(u=>u.id));if(n){const back=[...new Set(us.map(u=>T[u.loc].name))];toast(L`${n} Einheit${n===1?'':'en'} zurück nach ${back.join(', ')}`);}
       UI.pick={};refresh();scheduleDraw();save();return;}
     if(a==='pk+'&&g)UI.pick[t]=Math.min(g.us.length,(UI.pick[t]||0)+1);
     if(a==='pk-'&&g)UI.pick[t]=Math.max(0,(UI.pick[t]||0)-1);
@@ -1089,7 +1173,7 @@ function bind(){
     if(b.dataset.aact&&UI.ask){const r=UI.ask.resolve;UI.ask=null;r(b.dataset.aact);return;}
     if(b.dataset.bact==='spd'){try{localStorage.setItem('g40-dice',b.dataset.v);}catch(err){}renderBattle();return;}
     if(b.dataset.bact==='tgt'&&UI.battle&&!UI.anim){UI.battle.tgt[b.dataset.k]=b.dataset.v;renderBattle();return;}
-    if(b.dataset.bact==='nosbr'&&UI.battle&&!UI.anim){UI.battle.kind='land';UI.battle.log.push('Kein Bombenangriff – Luftangriff auf die Truppen');renderBattle();return;}
+    if(b.dataset.bact==='nosbr'&&UI.battle&&!UI.anim){UI.battle.kind='land';UI.battle.log.push(L('Kein Bombenangriff – Luftangriff auf die Truppen'));renderBattle();return;}
     if(b.dataset.bact==='skipb'&&UI.battle&&!UI.anim){skipBattle(UI.battle);renderBattle();render();return;}
     if(b.dataset.bact==='subm'&&UI.battle&&!UI.anim){submerge(UI.battle,'A');renderBattle();render();return;}
     if(b.dataset.bact==='skip'){UI.skipDice=true;return;}
@@ -1101,18 +1185,18 @@ function bind(){
     if(a==='retreat')retreat(bt);
     renderBattle();render();});
   $('buybox').addEventListener('click',e=>{const b=e.target.closest('[data-bb]');if(!b||!isHuman())return;const a=b.dataset.bb,t=b.dataset.t,p=cur();
-    if(a==='buy+'){if(buyCost()+unitCost(p,t)<=G.ipc[p])G.buy[t]=(G.buy[t]||0)+1;else toast('Nicht genug IPC');}
+    if(a==='buy+'){if(buyCost()+unitCost(p,t)<=G.ipc[p])G.buy[t]=(G.buy[t]||0)+1;else toast(L('Nicht genug IPC'));}
     if(a==='buy-'&&G.buy[t])G.buy[t]--;
-    if(a==='fac+'){if(buyCost()+FAC[t].c<=G.ipc[p])G.facBuy.push(t);else toast('Nicht genug IPC');}
+    if(a==='fac+'){if(buyCost()+FAC[t].c<=G.ipc[p])G.facBuy.push(t);else toast(L('Nicht genug IPC'));}
     if(a==='fac-'){const i=G.facBuy.indexOf(t);if(i>=0)G.facBuy.splice(i,1);}
     if(a==='repair')repair(t);
     if(a==='reset'){G.buy={};G.facBuy=[];}
     if(a==='close'){closeBuy();return;}
     if(a==='res+'){UI.resN=(UI.resN||1)+1;}
     if(a==='res-'){UI.resN=Math.max(1,(UI.resN||1)-1);}
-    if(a==='research'){const n=UI.resN||1;if(5*n>G.ipc[p]-buyCost()){toast('Nicht genug IPC');}else{const r=researchRoll(n);if(r)UI.resRes={p,key:G.round+'-'+G.turn,rolls:r.rolls,ok:r.ok};}}
+    if(a==='research'){const n=UI.resN||1;if(5*n>G.ipc[p]-buyCost()){toast(L('Nicht genug IPC'));}else{const r=researchRoll(n);if(r)UI.resRes={p,key:G.round+'-'+G.turn,rolls:r.rolls,ok:r.ok};}}
     if(a==='rchart'){const r=researchChart(+t);if(r)UI.resRes={...(UI.resRes||{}),p,key:G.round+'-'+G.turn,tech:r.k,c:r.c,r:r.r};}
-    if(a==='confirm'){if(G.resPend===p){toast('Erst die Tabelle für den Durchbruch wählen');renderBuy();return;}$('mBuy').classList.remove('on');nextPhase();return;}
+    if(a==='confirm'){if(G.resPend===p){toast(L('Erst die Tabelle für den Durchbruch wählen'));renderBuy();return;}$('mBuy').classList.remove('on');nextPhase();return;}
     renderBuy();renderPanels();});
   $('menubox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.preset){setPreset(b.dataset.preset);return;}
@@ -1125,24 +1209,33 @@ function bind(){
     if(a==='help')showMenu('help');
     if(a==='io')showMenu('io');
     if(a==='start'){const pl={...UI.setupPl};startNew(pl);}
-    if(a==='resume'){loadSaved().then(ok=>{if(ok){UI.winShown=!!G.winner;$('mMenu').classList.remove('on');afterChange();}else toast('Kein gespeicherter Stand gefunden.');});}
+    if(a==='resume'){onlLeave();loadSaved().then(ok=>{if(ok){offlineize();UI.winShown=!!G.winner;$('mMenu').classList.remove('on');afterChange();}else toast(L('Kein gespeicherter Stand gefunden.'));});}
     if(a==='slots')showSlots();
+    if(a==='online')showOnline();
+    if(a==='hsok'){$('mMenu').classList.remove('on');refresh();maybeOpenBuy();runAI();}
+    if(b.dataset.on==='new'){UI.onNew=null;showOnlineNew();}
+    if(b.dataset.on==='back')showOnline();
+    if(b.dataset.on==='create')onlCreate();
+    if(b.dataset.on==='leave'){onlLeave();showMenu('setup');}
+    if(b.dataset.on==='open'){onlOpen(+b.dataset.id).then(()=>{$('mMenu').classList.remove('on');refresh();scheduleDraw();maybeOpenBuy();runAI();}).catch(err=>toast(err.message));}
+    if(b.dataset.on==='del'){if(confirmDel(b))srvApi('/api/games/'+b.dataset.id,{method:'DELETE'}).then(()=>{if(ONL.g&&ONL.g.id===+b.dataset.id)onlLeave();showOnline();}).catch(err=>toast(err.message));}
     if(a==='menu')showMenu('menu');
     if(a==='logout')logout();
     if(b.dataset.sv)slotAction(b.dataset.sv,+b.dataset.n);
-    if(a==='copy'){const t=$('ioText');t.select();navigator.clipboard?.writeText(t.value).then(()=>toast('Kopiert'),()=>toast('Bitte manuell kopieren (Strg+C)'));}
-    if(a==='import'){try{const g=JSON.parse($('ioText').value);if(!g.units||!g.ctrl)throw 0;G=g;G.undo=[];SRV.turnKey='';UI.winShown=!!G.winner;$('mMenu').classList.remove('on');afterChange();toast('Spielstand geladen');}catch(err){toast('Ungültiger Spielstand');}}
+    if(a==='copy'){const t=$('ioText');t.select();navigator.clipboard?.writeText(t.value).then(()=>toast(L('Kopiert')),()=>toast(L('Bitte manuell kopieren (Strg+C)')));}
+    if(a==='import'){try{const g=JSON.parse($('ioText').value);if(!g.units||!g.ctrl)throw 0;onlLeave();G=g;offlineize();G.undo=[];SRV.turnKey='';UI.winShown=!!G.winner;$('mMenu').classList.remove('on');afterChange();toast(L('Spielstand geladen'));}catch(err){toast(L('Ungültiger Spielstand'));}}
   });
-  $('menubox').addEventListener('change',e=>{if(e.target.id==='speed')UI.speed=+e.target.value;if(e.target.dataset.pl){G.players[e.target.dataset.pl]=e.target.value;save();renderPanels();}});
+  $('menubox').addEventListener('input',e=>{if(e.target.dataset.onu&&UI.onNew)UI.onNew.who[e.target.dataset.onu]=e.target.value;if(e.target.id==='onName'&&UI.onNew)UI.onNew.name=e.target.value;});
+  $('menubox').addEventListener('change',e=>{if(e.target.dataset.onp&&UI.onNew){UI.onNew.seats[e.target.dataset.onp]=e.target.value;showOnlineNew();return;}if(e.target.id==='speed')UI.speed=+e.target.value;if(e.target.dataset.pl&&ONL.g){toast(L('In einer Online-Partie werden die Mächte über die Partie verteilt.'));return;}if(e.target.dataset.pl){G.players[e.target.dataset.pl]=e.target.value;save();renderPanels();}});
   $('bNext').onclick=nextPhase;
   $('bUndo').onclick=()=>{if(isHuman()&&doUndo()){UI.pick={};refresh();}};
   $('bMenu').onclick=()=>showMenu('menu');
-  UI.sheet=0;const sheetLbl=['Mehr anzeigen ▴','Noch mehr ▴','Kleiner ▾'];
+  UI.sheet=0;const sheetLbl=[L('Mehr anzeigen ▴'),L('Noch mehr ▴'),L('Kleiner ▾')];
   const setSheet=n=>{UI.sheet=n;document.body.classList.toggle('sh1',n===1);document.body.classList.toggle('sh2',n===2);$('sheetgrip').querySelector('span').textContent=sheetLbl[n];};
   setSheet(0);$('sheetgrip').onclick=()=>setSheet((UI.sheet+1)%3);
   $('order').addEventListener('click',e=>{const o=e.target.closest('[data-pw]');if(!o||!isPhone())return;const q=o.dataset.pw,pop=$('infopop');
     if(pop.style.display==='block'&&pop.dataset.k==='pw'+q){pop.style.display='none';pop.dataset.k='';return;}
-    pop.dataset.k='pw'+q;pop.innerHTML=`<div style="display:flex;align-items:center;gap:8px">${markSVG(q,32)}<b style="font-size:18px">${esc(POWERS[q].n)}</b></div><div style="margin-top:6px;font-size:15px">${G.ipc[q]} IPC · Einkommen +${incomeOf(q)}<br>${G.players[q]==='human'?'Mensch':'Computer'}${alivePower(q)?'':' · ausgeschieden'}${ORDER[G.turn]===q?' · <b>am Zug</b>':''}</div>`;
+    pop.dataset.k='pw'+q;pop.innerHTML=L`<div style="display:flex;align-items:center;gap:8px">${markSVG(q,32)}<b style="font-size:18px">${esc(POWERS[q].n)}</b></div><div style="margin-top:6px;font-size:15px">${G.ipc[q]} IPC · Einkommen +${incomeOf(q)}<br>${G.players[q]==='human'?L('Mensch'):L('Computer')}${alivePower(q)?'':L(' · ausgeschieden')}${ORDER[G.turn]===q?L(' · <b>am Zug</b>'):''}</div>`;
     const r=o.getBoundingClientRect();pop.style.display='block';pop.style.left=Math.max(6,Math.min(innerWidth-286,r.left+r.width/2-140))+'px';pop.style.top=(r.bottom+6)+'px';e.stopPropagation();});
   if(isPhone()){const lu=logUI();if(lu.col===undefined){lu.col=true;}}
   $('zIn').onclick=()=>setZoom(UI.zoom*1.25);$('zOut').onclick=()=>setZoom(UI.zoom/1.25);window.addEventListener('resize',()=>setZoom(UI.zoom));
@@ -1170,7 +1263,7 @@ function bind(){
     if(ud&&ud.started){suppress=true;ghost.style.display='none';wrap.style.cursor='';
       const id=cellAt(e);
       if(id&&id!==ud.h.loc){if(UI.hi.has(id)){let ids=pickedIds();if(T[id].sea&&!T[ud.h.loc].sea&&UT[ud.h.t].k==='land')ids=ids.slice(0,1);const r=moveUnits(ids,id,G.phase);if(!r.ok)toast(r.why);UI.pick={};}
-        else{const u=G.units.find(x=>x.id===pickedIds()[0]);if(u){const c=moveCheck(u,id,G.phase,{withTank:true});toast(`${T[id].name}: ${c.ok?'Gemeinsam nicht möglich':c.why}`);}}}
+        else{const u=G.units.find(x=>x.id===pickedIds()[0]);if(u){const c=moveCheck(u,id,G.phase,{withTank:true});toast(`${T[id].name}: ${c.ok?L('Gemeinsam nicht möglich'):c.why}`);}}}
       refresh();}
     ud=null;
     if(drag&&drag.moved)suppress=true;
@@ -1191,26 +1284,27 @@ function iconAt(e){const [x,y]=mapXY(e);const hits=UI.icons.filter(h=>x>=h.x&&x<
 function groupKeysFor(h){const old=UI.sel;UI.sel=h.loc;const ks=groups().filter(g=>g.t===h.t&&g.cargo===h.c&&(g.ml>0||g.cargo)).map(g=>g.k);UI.sel=old;return ks;}
 function selectIcon(h,toggle){
   if(UI.sel!==h.loc){UI.sel=h.loc;UI.pick={};UI.placing=null;}
-  const ks=groupKeysFor(h);if(!ks.length){toast(`${UT[h.t].n}: keine Bewegung übrig`);return;}
+  const ks=groupKeysFor(h);if(!ks.length){toast(L`${UT[h.t].n}: keine Bewegung übrig`);return;}
   const on=ks.every(k=>UI.pick[k]);
   for(const g of groups())if(ks.includes(g.k))UI.pick[g.k]=(toggle&&on)?0:g.us.length;
 }
 function cellAt(e){const r=$('mapinner').getBoundingClientRect();const x=Math.floor((e.clientX-r.left)/UI.zoom),y=Math.floor((e.clientY-r.top)/UI.zoom);
   if(x<0||y<0||x>=M.W||y>=M.H)return null;return M.cells[M.own[y*M.W+x]].id;}
 function tipHTML(id){const t=T[id];let s=`<b>${esc(t.name)}</b>`;
-  if(!t.sea&&!t.imp){const o=G.ctrl[id];s+=` · ${esc(POWERS[o]?POWERS[o].n:'')} · ${t.ipc} IPC`;}
-  if(t.imp)s+=' · unpassierbar';
+  if(!t.sea&&!t.imp){const o=G.ctrl[id];s+=L` · ${esc(POWERS[o]?POWERS[o].n:'')} · ${t.ipc} IPC`;}
+  if(t.imp)s+=L(' · unpassierbar');
   const c={};for(const u of G.units.filter(u=>u.loc===id)){const k=u.o+' '+UT[u.t].s+(u.onT?'*':'');c[k]=(c[k]||0)+1;}
   const e=Object.entries(c);if(e.length)s+='<br>'+e.map(([k,n])=>`${n} ${esc(k)}`).join(', ');
-  if(UI.hi.has(id))s+='<br><span style="color:#f5e98a">gültiges Ziel</span>';return s;}
+  if(UI.hi.has(id))s+=L('<br><span style="color:#f5e98a">gültiges Ziel</span>');return s;}
 async function boot(){
-  M=buildMap(DATA,8);initStatic(M,DATA);V=vectorize(M);V.adjS=M.cells.map(c=>new Set(c.adj.map(id=>M.idx[id])));
+  M=buildMap(DATA,8);initStatic(M,DATA);applyLangNames();i18nDOM();if(LANG!=='de')document.title='Global 1940 Strategy Game';V=vectorize(M);V.adjS=M.cells.map(c=>new Set(c.adj.map(id=>M.idx[id])));
   const b=$('base');baseCtx=b.getContext('2d');$('ov').style.display='none';$('mapwrap').addEventListener('scroll',scheduleDraw);window.addEventListener('resize',scheduleDraw);
   const tst=document.createElement('div');tst.id='toast';tst.style.cssText='position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#121614f2;border:1px solid var(--acc);padding:8px 14px;border-radius:8px;z-index:60;display:none;max-width:90vw';document.body.appendChild(tst);
   bind();
   await srvInit();
   if(SRV.on)await slotsRead();
   let ok=await loadSaved();
+  if(ok&&G.onl&&SRV.on){try{await onlOpen(G.onl.id,true);}catch(e){onlLeave();ok=false;}}else if(ok&&G.onl){delete G.onl;}
   if(!ok){newGame(DATA,Object.fromEntries(ORDER.map(p=>[p,POWERS[p].side==='X'?'human':'ai'])));startTurn();}
   const wr=$('mapwrap');setZoom(1);
   wr.scrollLeft=Math.max(0,T.ger.lx*UI.zoom-wr.clientWidth*0.45);

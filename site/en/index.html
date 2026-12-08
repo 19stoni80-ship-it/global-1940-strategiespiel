@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Global 1940 – World War Strategy in the Browser · with Manual</title>
+<meta name="description" content="Global 1940: turn-based World War II strategy in the browser. Nine powers, one world map, battles with visible dice. With a complete manual.">
+<meta name="theme-color" content="#101512">
+<link rel="alternate" hreflang="de" href="https://global-1940.tonisteiner.com/">
+<link rel="alternate" hreflang="en" href="https://global-1940.tonisteiner.com/en/">
+<script>/* Language: remember an explicit choice */
+(function(){var q=new URLSearchParams(location.search),l=null;try{if(q.get('lang'))localStorage.setItem('g40-lang',q.get('lang'));l=localStorage.getItem('g40-lang')}catch(e){}
+})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#0f1411; --night2:#161d18; --panel:#1c241f; --line:#2c372f;
+  --brass:#d8b25a; --brass2:#b8923a; --brass3:#8a6a1f;
+  --paper:#f3eee0; --paper2:#e9e2cf; --ink:#1f241f; --mu:#5e6356; --ln:#d6ceb6;
+  --red:#a8321f; --olive:#5d6b3a;
+  --disp:"Saira Condensed","Fira Sans Extra Condensed","Arial Narrow",sans-serif;
+  --sans:Barlow,"Fira Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono","DejaVu Sans Mono",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;font:400 18px/1.6 var(--sans);color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit}
+h1,h2,h3,h4{font-family:var(--disp);line-height:1.02;margin:0;letter-spacing:.005em}
+.wrap{max-width:1220px;margin:0 auto;padding:0 28px}
+.mono{font-family:var(--mono);font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;padding:13px 22px;font:700 16px/1.2 var(--sans);text-decoration:none;cursor:pointer;border:1.5px solid transparent;background:#fff;color:var(--ink);transition:transform .15s,filter .15s,background .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn[disabled]{opacity:.6;cursor:default;transform:none}
+.btn.red{background:linear-gradient(180deg,#e7c470,var(--brass2));color:#1d1a10;border-color:#a8842e;box-shadow:0 8px 22px rgba(216,178,90,.28)}
+.btn.red:hover{filter:brightness(1.06)}
+.btn.line{background:transparent;color:#f3eee0;border-color:rgba(243,238,224,.4)}
+.btn.line:hover{border-color:#f3eee0;background:rgba(255,255,255,.06)}
+.btn.ghost{background:#fff;border-color:var(--ln)}
+.btn.ghost:hover{border-color:#a69c80}
+.btn svg{flex:none}
+
+/* Kopfleiste */
+.top{position:sticky;top:0;z-index:50;background:rgba(15,20,17,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(216,178,90,.18);color:#f3eee0}
+.top .wrap{display:flex;align-items:center;gap:22px;height:64px}
+.brand{font:800 26px/1 var(--disp);letter-spacing:.04em;text-decoration:none;color:#f3eee0;white-space:nowrap;display:flex;align-items:center;gap:10px}
+.brand b{color:var(--brass)}
+.brand .seal{width:30px;height:30px;border-radius:50%;border:2px solid var(--brass);display:grid;place-items:center;font:700 11px/1 var(--mono);color:var(--brass)}
+.top nav{margin-left:auto;display:flex;align-items:center;gap:4px}
+.top nav a:not(.btn){text-decoration:none;font-weight:600;font-size:15.5px;padding:8px 12px;border-radius:8px;color:rgba(243,238,224,.82)}
+.top nav a:not(.btn):hover{color:#fff;background:rgba(255,255,255,.07)}
+.top .btn{padding:9px 18px;font-size:15px;margin-left:8px}
+
+/* Hero */
+.hero{position:relative;color:#f3eee0;background:var(--night);overflow:hidden;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;background:url(../img/en/welt.jpg) 30% 40%/cover;opacity:.42;z-index:-2;filter:saturate(.85) contrast(1.05)}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:
+  linear-gradient(90deg,rgba(15,20,17,.97) 0%,rgba(15,20,17,.86) 38%,rgba(15,20,17,.35) 70%,rgba(15,20,17,.6) 100%),
+  linear-gradient(180deg,rgba(15,20,17,0) 60%,var(--night) 100%),
+  repeating-linear-gradient(0deg,rgba(216,178,90,.05) 0 1px,transparent 1px 80px),
+  repeating-linear-gradient(90deg,rgba(216,178,90,.05) 0 1px,transparent 1px 80px)}
+.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;padding-top:86px;padding-bottom:96px}
+.stamp{display:inline-flex;align-items:center;gap:10px;color:var(--brass);border:1.5px solid rgba(216,178,90,.55);border-radius:6px;padding:7px 12px}
+.hero h1{font-size:clamp(68px,10vw,148px);font-weight:800;text-transform:uppercase;letter-spacing:-.01em;margin:22px 0 4px;line-height:.86}
+.hero h1 span{display:block;color:var(--brass);font-size:.62em;letter-spacing:.06em}
+.hero .lead{font-size:21px;line-height:1.55;max-width:34em;color:rgba(243,238,224,.86);margin:22px 0 32px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.hero .stats{display:grid;grid-template-columns:repeat(4,auto);gap:30px;justify-content:start;margin-top:46px;padding-top:24px;border-top:1px solid rgba(216,178,90,.22)}
+.stats b{display:block;font:800 44px/1 var(--disp);color:#fff}
+.stats span{font:500 12.5px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:rgba(243,238,224,.62)}
+.hero .shotframe{position:relative;transform:perspective(1400px) rotateY(-9deg) rotateX(3deg);transform-origin:left center}
+.shotframe{border-radius:14px;overflow:hidden;border:1px solid rgba(216,178,90,.35);box-shadow:0 40px 80px -30px rgba(0,0,0,.85),0 0 0 8px rgba(255,255,255,.03)}
+.shotframe .bar{display:flex;gap:6px;align-items:center;padding:9px 12px;background:#1b221d;border-bottom:1px solid rgba(255,255,255,.06)}
+.shotframe .bar i{width:10px;height:10px;border-radius:50%;background:#3b463e}
+.shotframe .bar span{margin-left:10px;font:500 12px/1 var(--mono);color:rgba(243,238,224,.5)}
+
+/* Abschnitte */
+section{padding:104px 0}
+.kicker{display:block;color:var(--brass3);margin-bottom:14px}
+.dark .kicker{color:var(--brass)}
+h2.sec{font-size:clamp(38px,5.4vw,72px);overflow-wrap:break-word;hyphens:auto;text-transform:uppercase;font-weight:800;margin-bottom:18px}
+.intro{font-size:20px;max-width:44em;color:var(--mu);margin:0 0 54px}
+.dark{background:var(--night);color:#f3eee0}
+.dark .intro{color:rgba(243,238,224,.72)}
+
+/* Ablauf in vier Takten */
+.beats{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--ln);border-radius:16px;overflow:hidden;background:#fbf8f0}
+.beat{padding:28px 26px 30px;border-right:1px solid var(--ln);position:relative}
+.beat:last-child{border-right:0}
+.beat .n{font:800 64px/1 var(--disp);color:var(--paper2);position:absolute;right:18px;top:12px}
+.beat h3{font-size:28px;text-transform:uppercase;margin:0 0 10px;position:relative}
+.beat p{margin:0;color:var(--mu);font-size:16.5px;position:relative}
+.beat svg{color:var(--brass3);margin-bottom:16px;position:relative}
+
+/* Features */
+.feat{display:grid;grid-template-columns:.85fr 1.15fr;gap:56px;align-items:center;margin-top:90px}
+.feat.flip{grid-template-columns:1.15fr .85fr}
+.feat.flip .txt{order:2}
+.feat h3{font-size:clamp(34px,5vw,44px);text-transform:uppercase;font-weight:800;margin-bottom:14px}
+.feat p{color:var(--mu);margin:0 0 18px}
+.feat ul{list-style:none;padding:0;margin:0}
+.feat li{position:relative;padding:9px 0 9px 32px;border-top:1px dashed var(--ln);font-weight:500}
+.feat li::before{content:"";position:absolute;left:4px;top:17px;width:12px;height:12px;border:2px solid var(--brass2);transform:rotate(45deg)}
+.feat .shotframe{border-color:var(--ln);box-shadow:0 30px 60px -30px rgba(31,36,31,.55)}
+
+/* Mächte */
+.sides{display:grid;grid-template-columns:1fr 1.6fr;gap:22px}
+.side{border:1px solid var(--line);border-radius:16px;padding:26px 26px 22px;background:linear-gradient(180deg,#19211c,#131915)}
+.side h3{font-size:34px;text-transform:uppercase;display:flex;justify-content:space-between;align-items:baseline;margin-bottom:18px}
+.side h3 small{font:500 12px/1 var(--mono);letter-spacing:.12em;color:rgba(243,238,224,.5)}
+.side ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.side.al ul{grid-template-columns:1fr 1fr}
+.side li{display:flex;align-items:center;gap:14px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.03);border-left:4px solid var(--c)}
+.side li img{width:40px;height:40px;flex:none}
+.side li b{display:block;font-size:18px;line-height:1.2}
+.side li small{color:rgba(243,238,224,.6);font-size:14px}
+.wide{margin:26px 0 0;border-radius:16px;overflow:hidden;border:1px solid var(--line);position:relative}
+.wide figcaption{position:absolute;left:16px;bottom:14px;background:rgba(15,20,17,.82);border:1px solid rgba(216,178,90,.3);border-radius:8px;padding:8px 12px;color:rgba(243,238,224,.85)}
+
+/* Handbuch */
+.manual{background:var(--paper);position:relative}
+.manual::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(31,36,31,.035) 0 1px,transparent 1px 32px)}
+.mhead{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap;margin-bottom:46px;position:relative}
+.mhead .intro{margin:0}
+.chapters{min-width:0}
+.mgrid{display:grid;grid-template-columns:250px minmax(0,1fr);gap:56px;align-items:start;position:relative}
+.toc{position:sticky;top:90px;border-left:2px solid var(--ln);padding-left:0}
+.toc .mono{display:block;padding:0 0 12px 18px;color:var(--mu)}
+.toc a{display:flex;gap:10px;text-decoration:none;padding:6px 10px 6px 16px;margin-left:-2px;border-left:2px solid transparent;font-weight:600;font-size:15.5px;color:var(--mu);line-height:1.35}
+.toc a span{font:500 12px/1.9 var(--mono);color:#a69c80;min-width:20px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--ink);border-left-color:var(--brass2)}
+.toc a.on span{color:var(--brass3)}
+.toc .pdf{margin:22px 0 0 16px;font-size:15px;padding:10px 14px}
+.chap{padding:0 0 60px;margin:0 0 60px;border-bottom:1px solid var(--ln)}
+.chap:last-child{border-bottom:0;margin-bottom:0}
+.chap>.mono{display:block;color:var(--brass3);margin-bottom:8px}
+.chap h3{font-size:clamp(34px,8vw,46px);overflow-wrap:break-word;hyphens:auto;text-transform:uppercase;font-weight:800;margin:0 0 18px}
+.chap h3.ugrp{font-size:22px;letter-spacing:.06em;margin:34px 0 14px;color:var(--mu)}
+.chap h4{font-size:24px;text-transform:uppercase;margin:30px 0 10px}
+.chap p{margin:0 0 14px;max-width:46em}
+.chap ul.std{margin:0 0 14px;padding-left:22px;max-width:46em}
+.chap ul.std li{margin:4px 0}
+.box{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:20px 22px;margin:18px 0}
+.box.tip{border-left:5px solid var(--olive)}
+.box.warn{border-left:5px solid var(--red)}
+.box b.l{display:block;font:500 12.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--olive);margin-bottom:8px}
+.box.warn b.l{color:var(--red)}
+.box p:last-child{margin-bottom:0}
+
+.quick{counter-reset:q;list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.quick li{counter-increment:q;background:#fff;border:1px solid var(--ln);border-radius:14px;padding:18px 20px 18px 66px;position:relative}
+.quick li::before{content:counter(q);position:absolute;left:18px;top:16px;width:34px;height:34px;border-radius:50%;background:var(--night);color:var(--brass);display:grid;place-items:center;font:800 20px/1 var(--disp)}
+.quick b{display:block;font-size:18px;margin-bottom:2px}
+.quick span{color:var(--mu);font-size:16px}
+
+table{border-collapse:collapse;width:100%}
+.tbl{background:#fff;border:1px solid var(--ln);border-radius:14px;overflow:hidden;margin:16px 0}
+.tbl table{font-size:16px}
+.tbl th{font:500 12px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;text-align:left;color:var(--mu);background:#f8f4e8;padding:12px 14px;border-bottom:1px solid var(--ln)}
+.tbl td{padding:12px 14px;border-bottom:1px solid #ece5d2;vertical-align:top}
+.tbl tr:last-child td{border-bottom:0}
+.tbl .num{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+kbd{display:inline-block;font:600 13px/1 var(--mono);padding:5px 8px;border-radius:6px;border:1px solid #c9c0a6;border-bottom-width:3px;background:#fffdf6;white-space:nowrap}
+
+.phases{list-style:none;margin:20px 0;padding:0;position:relative}
+.phases::before{content:"";position:absolute;left:23px;top:10px;bottom:10px;width:2px;background:repeating-linear-gradient(180deg,var(--brass2) 0 6px,transparent 6px 12px)}
+.phases li{position:relative;padding:4px 0 22px 70px}
+.phases li i{position:absolute;left:0;top:0;width:48px;height:48px;border-radius:12px;background:var(--night);color:var(--brass);display:grid;place-items:center;font:800 22px/1 var(--disp);font-style:normal;box-shadow:0 0 0 5px var(--paper)}
+.phases li>b{display:block;font:800 26px/1.1 var(--disp);text-transform:uppercase;padding-top:2px}
+.phases span{display:block;color:var(--mu);max-width:44em}
+
+.units{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.unit{display:grid;grid-template-columns:128px minmax(0,1fr);gap:4px 16px;background:#fff;border:1px solid var(--ln);border-radius:14px;padding:16px;break-inside:avoid}
+.uimg{background:radial-gradient(ellipse at 50% 70%,#efe8d4,#fbf8f0 70%);border-radius:10px;display:grid;place-items:center;padding:8px;aspect-ratio:5/3}
+.unit h4{margin:0 0 8px;font-size:23px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tag{font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;background:var(--night);color:var(--brass);padding:5px 7px;border-radius:5px}
+.ustat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 10px}
+.ustat div{background:#faf6ea;border:1px solid #ece4cd;border-radius:8px;padding:6px 8px}
+.ustat dt{font:500 9.5px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--mu);margin-bottom:4px}
+.ustat dd{margin:0;display:flex;align-items:baseline;gap:4px;flex-wrap:wrap;font-size:13px;color:var(--mu)}
+.ustat dd .pips{flex-basis:100%;margin-top:3px}
+.ustat dd b{font:800 20px/1 var(--disp)}
+.pips{display:inline-flex;gap:2px}
+.pips i{width:5px;height:10px;border-radius:2px;background:#e8e1cc}
+.pips i.on{background:var(--brass2)}
+.unit p{margin:0;font-size:15px;color:var(--mu);grid-column:1/-1}
+
+.dice{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin:16px 0}
+.die{width:54px;height:54px;border-radius:11px;background:#fff;border:1.5px solid #cfc6ac;box-shadow:0 3px 0 #cfc6ac;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:8px;gap:2px}
+.die i{width:9px;height:9px;border-radius:50%;background:var(--ink);place-self:center}
+.die.hit{border-color:var(--olive);box-shadow:0 3px 0 var(--olive),0 0 0 4px rgba(93,107,58,.18)}
+.die.hit i{background:var(--olive)}
+.dice small{color:var(--mu);font-size:15px;max-width:28em}
+
+.pchip{display:inline-flex;align-items:center;gap:8px;font-weight:700;white-space:nowrap}
+.pchip img{width:24px;height:24px}
+ul.obj{margin:0;padding-left:18px;font-size:15px;color:var(--mu)}
+ul.obj li{margin:2px 0}
+
+.vc{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+.vc>div{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:18px 20px}
+.vc h4{margin:0 0 4px}
+.vc p{font-size:15px;color:var(--mu);margin:0 0 10px}
+.vc ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.vc li{font-weight:600;font-size:15px;background:#f6f1e2;border:1px solid #e4dcc4;border-radius:999px;padding:3px 11px}
+.faq details{background:#fff;border:1px solid var(--ln);border-radius:12px;margin:10px 0;padding:0 18px}
+.faq summary{cursor:pointer;font-weight:700;padding:14px 0;list-style:none;display:flex;justify-content:space-between;gap:16px}
+.faq summary::after{content:"+";font:800 24px/1 var(--disp);color:var(--brass3)}
+.faq details[open] summary::after{content:"–"}
+.faq details p{margin:0 0 16px;color:var(--mu)}
+
+/* Anmeldung */
+.login{background:linear-gradient(180deg,var(--night) 0,var(--night2) 100%);color:#f3eee0}
+.login .grid{display:grid;grid-template-columns:1fr minmax(0,470px);gap:64px;align-items:start}
+.steps{list-style:none;padding:0;margin:34px 0 0;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:18px;padding:18px 0;border-top:1px solid var(--line)}
+.steps li::before{content:counter(s,decimal-leading-zero);font:800 34px/1 var(--disp);color:var(--brass);min-width:48px}
+.steps b{display:block;font-size:19px}
+.steps span{color:rgba(243,238,224,.68)}
+.acct{margin-top:26px;padding:16px 18px;border:1px dashed rgba(216,178,90,.4);border-radius:12px;color:rgba(243,238,224,.8);font-size:16px}
+.acct a{color:var(--brass);font-weight:700}
+.card{background:#fbf8f0;color:var(--ink);border:1px solid var(--ln);border-radius:18px;padding:34px;box-shadow:0 40px 80px -30px rgba(0,0,0,.7);position:relative}
+.card::before{content:"ACCESS";position:absolute;top:18px;right:20px;font:500 11px/1 var(--mono);letter-spacing:.2em;color:var(--brass3);border:1px solid var(--brass2);padding:5px 8px;border-radius:4px;transform:rotate(3deg)}
+.card h3{font-size:38px;text-transform:uppercase;margin:0 0 6px}
+.card .sub{color:var(--mu);margin:0 0 22px}
+.field{display:block;font-weight:600;font-size:15px;margin-bottom:16px}
+.field input{display:block;width:100%;margin-top:6px;font:500 17px/1.3 var(--sans);padding:12px 14px;border:1.5px solid var(--ln);border-radius:10px;background:#fff;color:var(--ink)}
+.field input:focus{border-color:var(--ink);outline:none}
+.pw{position:relative;display:block}
+.pw input{padding-right:50px}
+.pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);margin-top:3px;border:0;background:none;cursor:pointer;padding:8px;color:var(--mu)}
+.err{color:#b3261e;font-weight:600;min-height:1.6em;margin:0 0 10px}
+.ok{color:var(--olive);font-weight:600}
+.card .btn{width:100%}
+.card .row{display:flex;gap:10px;flex-wrap:wrap}
+.card .row .btn{flex:1 1 170px;width:auto;white-space:nowrap}
+.small{font-size:14.5px;color:var(--mu);margin:18px 0 0}
+dialog#ldlg{border:0;padding:0;background:transparent;width:min(460px,calc(100vw - 32px));max-width:none;max-height:calc(100vh - 32px);overflow:auto}
+dialog#ldlg::backdrop{background:rgba(7,9,13,.66);backdrop-filter:blur(3px)}
+dialog#ldlg[open]{animation:lin .22s ease-out}@keyframes lin{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){dialog#ldlg[open]{animation:none}}
+[hidden]{display:none!important}
+dialog#ldlg .card{margin:0;position:relative}
+dialog#ldlg .card::before{display:none}
+.dx{position:absolute;top:14px;right:14px;z-index:2;width:40px;height:40px;border-radius:50%;border:1px solid var(--ln);background:#fff;color:#111;font:400 26px/1 sans-serif;cursor:pointer}
+.dx:hover{background:#f3f3f3}.dx:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.who,.pwc{display:none}
+.card.in #lform{display:none}.card.in .who{display:block}
+.card.pwmode .who,.card.pwmode #lform{display:none}.card.pwmode .pwc{display:block}
+.who p{margin:0 0 18px;font-size:18px}
+.note{background:#fff7e0;border:1px solid #f0d58a;border-radius:10px;padding:12px 14px;font-size:15px;margin:0 0 18px}
+
+footer{background:#0b0f0c;color:rgba(243,238,224,.6);padding:34px 0;font-size:15px}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+footer a{color:rgba(243,238,224,.8)}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+
+@media (max-width:1040px){
+  .hero .wrap{grid-template-columns:1fr;padding-top:60px}
+  .hero .shotframe{transform:none}
+  .beats{grid-template-columns:1fr 1fr}.beat:nth-child(2){border-right:0}.beat:nth-child(-n+2){border-bottom:1px solid var(--ln)}
+  .feat,.feat.flip{grid-template-columns:1fr;gap:28px}.feat.flip .txt{order:0}
+  .sides{grid-template-columns:1fr}
+  .mgrid{grid-template-columns:minmax(0,1fr)}.toc{display:none}
+  .units{grid-template-columns:1fr}
+  .login .grid{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  body{font-size:17px}.wrap{padding:0 18px}section{padding:72px 0}
+  .top nav a:not(.btn){display:none}
+  .top .wrap{gap:10px}.brand{font-size:22px}.brand .seal{width:26px;height:26px}.top .btn{margin-left:0;padding:8px 14px}
+  .hero .stats{grid-template-columns:repeat(2,auto)}
+  .beats{grid-template-columns:1fr}.beat{border-right:0;border-bottom:1px solid var(--ln)}
+  .quick,.vc,.side.al ul{grid-template-columns:1fr}
+  .unit{grid-template-columns:1fr}.uimg{max-width:240px}
+  .tbl{overflow-x:auto}.tbl table{min-width:560px}
+  .card{padding:24px}
+  .phases li>b{font-size:21px;overflow-wrap:anywhere}
+  .phases li{padding-left:62px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+
+/* Print: manual only (auch Grundlage für das PDF) */
+.pcover{display:none}
+@media print{
+  @page{size:A4;margin:16mm 14mm 18mm}
+  body{background:#fff;font-size:10.5pt;line-height:1.5}
+  .top,.hero,#spiel,#maechte,#anmelden,footer,.toc,.mhead .btn,.mhead .cta{display:none!important}
+  .manual{padding:0;background:#fff}.manual::before{display:none}
+  .wrap{max-width:none;padding:0}
+  .mgrid{display:block}
+  .pcover{display:flex;flex-direction:column;justify-content:space-between;height:258mm;page-break-after:always;background:#0f1411;color:#f3eee0;margin:-16mm -14mm 0;padding:30mm 22mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pcover h1{font:800 64pt/0.9 var(--disp);text-transform:uppercase}
+  .pcover h1 span{display:block;color:#d8b25a;font-size:.55em;letter-spacing:.08em;margin-top:6pt}
+  .pcover p{font-size:13pt;color:rgba(243,238,224,.8);max-width:30em}
+  .pcover img{border-radius:8pt;border:1pt solid rgba(216,178,90,.4)}
+  .mhead{margin-bottom:10mm}
+  h2.sec{font-size:34pt}
+  .chap{page-break-before:always;border:0;padding:0;margin:0}
+  .chap:first-child{page-break-before:auto}
+  .chap figure.shotframe{display:none}
+  .chap h3{font-size:30pt}
+  .unit,.box,.tbl tr,.quick li,.phases li,.vc>div,.faq details{break-inside:avoid}
+  .units{grid-template-columns:1fr 1fr;gap:8pt}
+  .unit{grid-template-columns:90pt 1fr;padding:9pt}
+  .unit p{font-size:9pt}.unit h4{font-size:15pt}
+  .quick{grid-template-columns:1fr 1fr}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact;box-shadow:none!important}
+  .faq details{display:block}.faq summary::after{display:none}
+  a{text-decoration:none}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/en/"><span class="seal">40</span>GLOBAL <b>1940</b></a>
+    <nav aria-label="Main menu">
+      <a href="#spiel">The Game</a>
+      <a href="#maechte">Powers</a>
+      <a href="#handbuch">Manual</a>
+      <a href="/?lang=de" hreflang="de" lang="de" title="Deutsch">DE</a>
+      <a class="btn red" href="#anmelden" data-login>Sign in</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero" aria-label="Global 1940">
+  <div class="wrap">
+    <div>
+      <span class="stamp mono"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg>Situation briefing · Spring 1940</span>
+      <h1>Global<span>1940</span></h1>
+      <p class="lead">World War II as turn-based strategy – Europe and the Pacific on a single world map. You lead one or more of nine powers, buy troops, move armies and fleets across land and sea, and decide every battle with the dice.</p>
+      <div class="cta">
+        <a class="btn red" href="#anmelden" data-login>Play now</a>
+        <a class="btn line" href="#handbuch">Read the manual</a>
+      </div>
+      <div class="stats">
+        <div><b>9</b><span>Powers</span></div>
+        <div><b>192</b><span>Land territories</span></div>
+        <div><b>86</b><span>Sea zones</span></div>
+        <div><b>14</b><span>Units</span></div>
+      </div>
+    </div>
+    <div class="shotframe" aria-hidden="true">
+      <div class="bar"><i></i><i></i><i></i><span>global-1940 · Pacific</span></div>
+      <img src="../img/en/pazifik.jpg" alt="" width="1600" height="1000">
+    </div>
+  </div>
+</section>
+
+<section id="spiel">
+  <div class="wrap">
+    <span class="kicker mono">The game</span>
+    <h2 class="sec">One round, four beats</h2>
+    <p class="intro">The powers move one after another. A turn always follows the same rhythm – quick to learn, but with endless ways to use your forces.</p>
+    <div class="beats">
+      <div class="beat"><span class="n">01</span><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.2a1 1 0 0 0 1 .8h9.7a1 1 0 0 0 1-.8L21 7H6"/></svg><h3>Buy</h3><p>Spend your IPCs on infantry, tanks, aircraft, ships or new factories.</p></div>
+      <div class="beat"><span class="n">02</span><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12h13M12 5l7 7-7 7"/></svg><h3>Attack</h3><p>Drag and drop units into enemy territory, send fleets into enemy sea zones.</p></div>
+      <div class="beat"><span class="n">03</span><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg><h3>Roll</h3><p>Battles are fought round by round with visible dice. You choose your own casualties.</p></div>
+      <div class="beat"><span class="n">04</span><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 21V9l6 4V9l6 4V5h6v16z"/></svg><h3>Mobilize</h3><p>New troops appear at your industrial complexes. Then your income is counted.</p></div>
+    </div>
+
+    <div class="feat">
+      <div class="txt">
+        <span class="kicker mono">The map</span>
+        <h3>The whole world on the table</h3>
+        <p>From Alaska to Australia, razor-sharp at every zoom level. Every territory shows its units as pictures with the count below.</p>
+        <ul>
+          <li>The mouse wheel zooms, the right mouse button pans the map</li>
+          <li>Click a unit and drag it onto a target – valid targets light up</li>
+          <li>Every move can be taken back until the phase is over</li>
+        </ul>
+      </div>
+      <div class="shotframe"><img src="../img/en/europa.jpg" alt="Western Europe with unit pictures in France and Germany" width="1600" height="1000" loading="lazy"></div>
+    </div>
+
+    <div class="feat flip">
+      <div class="txt">
+        <span class="kicker mono">Purchasing</span>
+        <h3>Every unit with picture and values</h3>
+        <p>The purchase window shows everything at a glance: cost, attack, defense and movement. A click on the question mark explains the unit.</p>
+        <ul>
+          <li>Fourteen units on land, at sea and in the air</li>
+          <li>Build industrial complexes, air bases and naval bases</li>
+          <li>Repair damaged factories</li>
+        </ul>
+      </div>
+      <div class="shotframe"><img src="../img/en/kauf.jpg" alt="Purchase window with all units as pictures" width="1600" height="1000" loading="lazy"></div>
+    </div>
+
+    <div class="feat">
+      <div class="txt">
+        <span class="kicker mono">The battle</span>
+        <h3>The dice roll in plain sight</h3>
+        <p>Every battle has its own window: attacker on the left, defender on the right, the dice in between. Hits light up.</p>
+        <ul>
+          <li>Choose casualties yourself or let them be chosen automatically</li>
+          <li>Keep fighting or retreat after every round</li>
+          <li>Shore bombardment, anti-aircraft fire and submarine surprise strikes included</li>
+        </ul>
+      </div>
+      <div class="shotframe"><img src="../img/en/schlacht.jpg" alt="Battle window with dice and casualty selection" width="1600" height="1000" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<section class="dark" id="maechte">
+  <div class="wrap">
+    <span class="kicker mono">The powers</span>
+    <h2 class="sec">Axis versus Allies</h2>
+    <p class="intro">Play one side, a single power or all nine. Several people can take turns on the same device or play online against each other; the AI leads all other powers. Or watch the AI wage war against itself.</p>
+    <div class="sides">
+      <div class="side"><h3>Axis <small>3 powers</small></h3><ul><li style="--c:#5d615f"><img src="../img/maechte/G.png" alt="" width="40" height="40"><span><b>Germany</b><small>30 IPC at start · Capital Berlin</small></span></li><li style="--c:#d4962a"><img src="../img/maechte/J.png" alt="" width="40" height="40"><span><b>Japan</b><small>26 IPC at start · Capital Tokyo</small></span></li><li style="--c:#7a5634"><img src="../img/maechte/I.png" alt="" width="40" height="40"><span><b>Italy</b><small>10 IPC at start · Capital Rome</small></span></li></ul></div>
+      <div class="side al"><h3>Allies <small>6 powers</small></h3><ul><li style="--c:#9e2f2a"><img src="../img/maechte/R.png" alt="" width="40" height="40"><span><b>Soviet Union</b><small>37 IPC at start · Capital Moscow</small></span></li><li style="--c:#5b7a37"><img src="../img/maechte/U.png" alt="" width="40" height="40"><span><b>USA</b><small>52 IPC at start · Capital Washington</small></span></li><li style="--c:#8c9440"><img src="../img/maechte/C.png" alt="" width="40" height="40"><span><b>China</b><small>12 IPC at start · no capital</small></span></li><li style="--c:#b8925a"><img src="../img/maechte/B.png" alt="" width="40" height="40"><span><b>United Kingdom</b><small>45 IPC at start · Capital London</small></span></li><li style="--c:#4f7d8c"><img src="../img/maechte/A.png" alt="" width="40" height="40"><span><b>ANZAC</b><small>10 IPC at start · Capital Sydney</small></span></li><li style="--c:#3b67ad"><img src="../img/maechte/F.png" alt="" width="40" height="40"><span><b>France</b><small>19 IPC at start · Capital Paris</small></span></li></ul></div>
+    </div>
+    <figure class="wide" style="margin-bottom:0"><img src="../img/en/welt.jpg" alt="World map with all powers in their colors" width="1230" height="640" loading="lazy"><figcaption class="mono">Situation at the start · Spring 1940</figcaption></figure>
+  </div>
+</section>
+
+<section class="manual" id="handbuch">
+  <div class="wrap">
+    <div class="pcover">
+      <div><span class="mono" style="color:#d8b25a">Manual</span><h1>Global<span>1940</span></h1><p>World War strategy in the browser. Everything you need to play: controls, turn sequence, units, combat, politics and victory.</p></div>
+      <img src="../img/en/welt.jpg" alt="">
+      <p class="mono" style="font-size:9pt">global-1940.tonisteiner.com</p>
+    </div>
+    <div class="mhead">
+      <div>
+        <span class="kicker mono">Manual</span>
+        <h2 class="sec">Everything for the map table</h2>
+        <p class="intro">From the first five minutes to the finer points of naval warfare. You can also find a summary in the game under “Menu → Rules”.</p>
+      </div>
+      <div class="cta"><a class="btn ghost" href="../handbuch/Global-1940-Manual.pdf" download><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>Manual as PDF</a></div>
+    </div>
+
+    <div class="mgrid">
+      <nav class="toc" aria-label="Contents of the manual">
+        <span class="mono">Contents</span>
+        <a href="#h-start"><span>01</span>Quick start</a>
+        <a href="#h-bedienung"><span>02</span>Controls</a>
+        <a href="#h-zug"><span>03</span>Turn sequence</a>
+        <a href="#h-einheiten"><span>04</span>Units</a>
+        <a href="#h-bauten"><span>05</span>Factories &amp; bases</a>
+        <a href="#h-bewegung"><span>06</span>Movement &amp; transport</a>
+        <a href="#h-kampf"><span>07</span>Combat</a>
+        <a href="#h-politik"><span>08</span>Politics &amp; war</a>
+        <a href="#h-einkommen"><span>09</span>Income &amp; objectives</a>
+        <a href="#h-sieg"><span>10</span>Victory</a>
+        <a href="#h-speichern"><span>11</span>Saved games &amp; account</a>
+        <a href="#h-fragen"><span>12</span>FAQ</a>
+        <a class="btn ghost pdf" href="../handbuch/Global-1940-Manual.pdf" download>Download PDF</a>
+      </nav>
+
+      <div class="chapters">
+        <article class="chap" id="h-start">
+          <span class="mono">Chapter 01</span>
+          <h3>Quick start</h3>
+          <p>Your first battle in five minutes:</p>
+          <ol class="quick">
+            <li><b>Sign in</b><span>Sign in with your account on this page and choose “Continue to the game”.</span></li>
+            <li><b>Choose a side</b><span>In the “New game” window choose e.g. “I play the Axis” – or set human or AI for each power.</span></li>
+            <li><b>Shop</b><span>Choose units in the purchase window and “Confirm purchase”. Your money (IPC) is shown at the top next to your power.</span></li>
+            <li><b>Attack</b><span>Click a unit, choose how many and drag them onto an enemy territory. Then “Continue” to the combat phase.</span></li>
+            <li><b>Roll</b><span>Open the battle, “Roll round” – keep fighting or retreat after every round.</span></li>
+            <li><b>Finish</b><span>Reposition troops, mobilize new units, collect income. Then it is the next power’s turn.</span></li>
+          </ol>
+          <div class="box tip"><b class="l">Tip for beginners</b><p>Play the Axis with Germany: the Wehrmacht starts with strong armored forces right on the French border. An attack on France in round 1 is the classic opening.</p></div>
+          <figure class="shotframe" style="margin:24px 0 0;border-color:var(--ln)"><img src="../img/en/start.jpg" alt="New game window with the choice of human or AI for each power" width="1600" height="1000" loading="lazy"></figure>
+        </article>
+
+        <article class="chap" id="h-bedienung">
+          <span class="mono">Chapter 02</span>
+          <h3>Controls</h3>
+          <div class="tbl"><table>
+            <tr><th style="width:38%">Action</th><th>How to</th></tr>
+            <tr><td><b>Zoom</b></td><td>Mouse wheel or the <kbd>+</kbd> / <kbd>−</kbd> buttons at the top right</td></tr>
+            <tr><td><b>Pan the map</b></td><td>Hold the <kbd>right mouse button</kbd> and drag</td></tr>
+            <tr><td><b>Inspect a territory</b></td><td>Click the territory – owner, value and all units appear on the right</td></tr>
+            <tr><td><b>Select units</b></td><td>Click a unit picture; choose the number in the side panel with <kbd>+</kbd> <kbd>−</kbd> or “all”</td></tr>
+            <tr><td><b>Move units</b></td><td>Hold a unit picture with the <kbd>left mouse button</kbd> and drag it onto the target. Only the dragged type is moved</td></tr>
+            <tr><td><b>Clear selection</b></td><td><kbd>Esc</kbd> or a short right-click</td></tr>
+            <tr><td><b>Take back a move</b></td><td>“Undo” at the top or <kbd>Ctrl</kbd> + <kbd>Z</kbd>; “Undo all” resets the whole phase</td></tr>
+            <tr><td><b>Unit info</b></td><td>Click the <kbd>?</kbd> next to the unit</td></tr>
+            <tr><td><b>Menu</b></td><td>“Menu” at the top right: saved games, rules, AI speed, language, human/AI per power, sign out</td></tr>
+          </table></div>
+          <div class="box tip"><b class="l">Good to know</b><p>When you drag units onto a sea zone with your own transport, exactly one unit is loaded per drop – so you can put together loads like “infantry + tank” precisely.</p></div>
+        </article>
+
+        <article class="chap" id="h-zug">
+          <span class="mono">Chapter 03</span>
+          <h3>Turn sequence</h3>
+          <p>The powers always move in this order: <b>Germany, Soviet Union, Japan, USA, China, United Kingdom, Italy, ANZAC, France</b>. When all nine have moved, a new round begins. Each turn has six phases:</p>
+          <ol class="phases">
+            <li><i>1</i><b>Purchase &amp; repair</b><span>Buy units and facilities, research, repair damaged facilities (1 IPC per damage point). You pay immediately; units are placed in phase 5.</span></li>
+            <li><i>2</i><b>Combat move</b><span>All moves that lead to combat: into enemy territories and sea zones, amphibious landings, bombing raids. This is also where you declare war.</span></li>
+            <li><i>3</i><b>Combat</b><span>First bombing raids on factories and bases, then naval battles, then land battles. Each battle is rolled separately.</span></li>
+            <li><i>4</i><b>Noncombat move</b><span>Move troops that have not moved yet and land aircraft safely – on your own or allied territory or on an aircraft carrier.</span></li>
+            <li><i>5</i><b>Mobilize</b><span>Purchased units appear at your industrial complexes: major up to 10, minor up to 3 units, each minus damage. Ships go into an adjacent sea zone, new fighters and tactical bombers can go straight onto a carrier there. <b>China</b> has no factories: it places up to 3 units in each of its own Chinese territories.</span></li>
+            <li><i>6</i><b>Collect income</b><span>The value of all your territories plus fulfilled national objectives, minus losses from enemy convoy attacks.</span></li>
+          </ol>
+        </article>
+
+        <article class="chap" id="h-einheiten">
+          <span class="mono">Chapter 04</span>
+          <h3>Units</h3>
+          <p>Each unit rolls one six-sided die. It hits if the result is <b>equal to or less</b> than its combat value – the attack value when attacking, the defense value when defending.</p>
+          <h3 class="ugrp">Land</h3><div class="units"><article class="unit">
+  <div class="uimg"><img src="../img/einheiten/inf.png" alt="Infantry" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>Infantry </h4>
+    <dl class="ustat">
+      <div><dt>Cost</dt><dd><b>3</b> IPC</dd></div>
+      <div><dt>Attack</dt><dd><b>1</b><span class="pips"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="Defense">Defense</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>Move</dt><dd><b>1</b><span class="pips"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>The backbone of every front. Attacks at 2 together with artillery.</p>
+  </div>
+</article>
+<article class="unit">
+  <div class="uimg"><img src="../img/einheiten/art.png" alt="Artillery" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>Artillery </h4>
+    <dl class="ustat">
+      <div><dt>Cost</dt><dd><b>4</b> IPC</dd></div>
+      <div><dt>Attack</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="Defense">Defense</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>Move</dt><dd><b>1</b><span class="pips"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>Raises one infantry or mech. infantry each to attack 2.</p>
+  </div>
+</article>
+<article class="unit">
+  <div class="uimg"><img src="../img/einheiten/mech.png" alt="Mech. Infantry" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>Mech. Infantry </h4>
+    <dl class="ustat">
+      <div><dt>Cost</dt><dd><b>4</b> IPC</dd></div>
+      <div><dt>Attack</dt><dd><b>1</b><span class="pips"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="Defense">Defense</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>Move</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>Moves two spaces. Blitzes with tanks through empty enemy territories – one mech. infantry per tank.</p>
+  </div>
+</article>
+<article class="unit">
+  <div class="uimg"><img src="../img/einheiten/arm.png" alt="Tank" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>Tank </h4>
+    <dl class="ustat">
+      <div><dt>Cost</dt><dd><b>6</b> IPC</dd></div>
+      <div><dt>Attack</dt><dd><b>3</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="Defense">Defense</dt><dd><b>3</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>Move</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>Strong in attack and defense. Can move on through an empty enemy territory (blitz).</p>
+  </div>
+</article>
+<article class="unit">
+  <div class="uimg"><img src="../img/einheiten/aaa.png" alt="AAA" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>AAA </h4>
+    <dl class="ustat">
+      <div><dt>Cost</dt><dd><b>5</b> IPC</dd></div>
+      <div><dt>Attack</dt><dd><b>0</b><span class="pips"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="Defense">Defense</dt><dd><b>0</b><span class="pips"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>Move</dt><dd><b>1</b><span class="pips"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>Never attacks. Fires up to 3 times at attacking aircraft in the first combat round – hit on 1.</p>
+  </div>
+</article></div>
+<h3 class="ugrp">Air</h3><div class="units"><article class="unit">
+  <div class="uimg"><img src="../img/einheiten/ftr.png" alt="Fighter" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>Fighter </h4>
+    <dl class="ustat">
+      <div><dt>Cost</dt><dd><b>10</b> IPC</dd></div>
+      <div><dt>Attack</dt><dd><b>3</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="Defense">Defense</dt><dd><b>4</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>Move</dt><dd><b>4</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>The best defender in the air. Also lands on aircraft carriers. With your own destroyer present it can hit submarines.</p>
+  </div>
+</article>
+<article class="unit">
+  <div class="uimg"><img src="../img/einheiten/tac.png" alt="Tac. Bomber" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>Tac. Bomber </h4>
+    <dl class="ustat">
+      <div><dt>Cost</dt><dd><b>11</b> IPC</dd></div>
+      <div><dt>Attack</dt><dd><b>3</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="Defense">Defense</dt><dd><b>3</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>Move</dt><dd><b>4</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>Attacks at 4 when a fighter or tank fights alongside. Fits on aircraft carriers.</p>
+  </div>
+</article>
+<article class="unit">
+  <div class="uimg"><img src="../img/einheiten/bmb.png" alt="Strat. Bomber" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>Strat. Bomber </h4>
+    <dl class="ustat">
+      <div><dt>Cost</dt><dd><b>12</b> IPC</dd></div>
+      <div><dt>Attack</dt><dd><b>4</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="Defense">Defense</dt><dd><b>1</b><span class="pips"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>Move</dt><dd><b>6</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></dd></div>
+    </dl>
+    <p>Longest range. Can bomb industrial complexes and bases (D6+2 damage).</p>
+  </div>
+</article></div>
+<h3 class="ugrp">Sea</h3><div class="units"><article class="unit">
+  <div class="uimg"><img src="../img/einheiten/tr.png" alt="Transport" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>Transport </h4>
+    <dl class="ustat">
+      <div><dt>Cost</dt><dd><b>7</b> IPC</dd></div>
+      <div><dt>Attack</dt><dd><b>0</b><span class="pips"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="Defense">Defense</dt><dd><b>0</b><span class="pips"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>Move</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>Carries 2 units across the sea – at most one of them not infantry. Defenseless when alone.</p>
+  </div>
+</article>
+<article class="unit">
+  <div class="uimg"><img src="../img/einheiten/sub.png" alt="Submarine" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>Submarine </h4>
+    <dl class="ustat">
+      <div><dt>Cost</dt><dd><b>6</b> IPC</dd></div>
+      <div><dt>Attack</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="Defense">Defense</dt><dd><b>1</b><span class="pips"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>Move</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>Surprise strike as long as the enemy has no destroyer. Cannot hit aircraft. Disrupts convoys.</p>
+  </div>
+</article>
+<article class="unit">
+  <div class="uimg"><img src="../img/einheiten/dd.png" alt="Destroyer" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>Destroyer </h4>
+    <dl class="ustat">
+      <div><dt>Cost</dt><dd><b>8</b> IPC</dd></div>
+      <div><dt>Attack</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="Defense">Defense</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>Move</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>Cancels the surprise strike of enemy submarines and makes them vulnerable to aircraft.</p>
+  </div>
+</article>
+<article class="unit">
+  <div class="uimg"><img src="../img/einheiten/ca.png" alt="Cruiser" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>Cruiser </h4>
+    <dl class="ustat">
+      <div><dt>Cost</dt><dd><b>12</b> IPC</dd></div>
+      <div><dt>Attack</dt><dd><b>3</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="Defense">Defense</dt><dd><b>3</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>Move</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>Bombards the shore once during amphibious assaults (hits up to 3).</p>
+  </div>
+</article>
+<article class="unit">
+  <div class="uimg"><img src="../img/einheiten/cv.png" alt="Aircraft Carrier" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>Aircraft Carrier <span class="tag">2 hits</span></h4>
+    <dl class="ustat">
+      <div><dt>Cost</dt><dd><b>16</b> IPC</dd></div>
+      <div><dt>Attack</dt><dd><b>0</b><span class="pips"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="Defense">Defense</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>Move</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>Carries 2 fighters or tactical bombers. Takes 2 hits.</p>
+  </div>
+</article>
+<article class="unit">
+  <div class="uimg"><img src="../img/einheiten/bb.png" alt="Battleship" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>Battleship <span class="tag">2 hits</span></h4>
+    <dl class="ustat">
+      <div><dt>Cost</dt><dd><b>20</b> IPC</dd></div>
+      <div><dt>Attack</dt><dd><b>4</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="Defense">Defense</dt><dd><b>4</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>Move</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>The strongest ship. Takes 2 hits and bombards the shore during amphibious assaults (hits up to 4).</p>
+  </div>
+</article></div>
+        </article>
+
+        <article class="chap" id="h-bauten">
+          <span class="mono">Chapter 05</span>
+          <h3>Factories &amp; bases</h3>
+          <p>You buy facilities in phase 1 like units and place them in phase 5 on a territory of yours that you did not capture this turn. A naval base needs a coast.</p>
+          <div class="tbl"><table>
+            <tr><th>Facility</th><th style="text-align:right">IPC</th><th>Effect</th></tr>
+            <tr><td><b>Minor industrial complex</b></td><td class="num">12</td><td>On an own or captured territory worth at least 2 IPC that you have held since the start of the turn (not on small islands). Mobilizes up to 3 units per round – from the next round on.</td></tr>
+<tr><td><b>Major industrial complex</b></td><td class="num">30</td><td>Only in your original home territory on a territory worth at least 3 IPC (not on small islands). Mobilizes up to 10 units per round – from the next round on.</td></tr>
+<tr><td><b>Upgrade to major IC</b></td><td class="num">20</td><td>Turns a minor into a major industrial complex – in your home territory, territory worth 3 IPC or more. Full production from the next round.</td></tr>
+<tr><td><b>Air base</b></td><td class="num">15</td><td>Aircraft taking off here fly one space farther. Fighters and tactical bombers can scramble from here.</td></tr>
+<tr><td><b>Naval base</b></td><td class="num">15</td><td>Ships starting here move one space farther. Damaged capital ships are repaired next to it.</td></tr>
+          </table></div>
+          <div class="box warn"><b class="l">Caution</b><p>Enemy strategic bombers can damage your industrial complexes. Every damage point lowers the number of units that may be mobilized there. Repairs cost 1 IPC per point.</p></div>
+          <div class="box"><b class="l">Captured facilities</b><p>Whoever captures a territory takes over its industrial complex, air base and naval base. A <b>major industrial complex permanently becomes a minor one</b> – even after liberation; upgrading costs 20 IPC again. A captured factory can only mobilize from your next turn on, and captured bases only then give range and repairs. Industrial complexes captured by China or liberated on Chinese soil are torn down.</p></div>
+        </article>
+
+        <article class="chap" id="h-bewegung">
+          <span class="mono">Chapter 06</span>
+          <h3>Movement &amp; transport</h3>
+          <h4>On land</h4>
+          <ul class="std">
+            <li>Land units move as many spaces as their movement value allows. Combat ends the movement.</li>
+            <li><b>Blitz:</b> tanks – and one mech. infantry moving along with each tank – may move on through an <i>empty</i> enemy territory and capture it on the way.</li>
+            <li><b>Planned attacks:</b> every engagement shows a round badge with the chance to win on the map (green good, orange risky, red bad). The bar at the top lists all attacks. Clicking a badge or entry shows the arrows of that engagement and the details on the right. “Show all attacks” displays all arrows at once. Planned landings can be cancelled with “↩ Cancel landing”.</li>
+            <li><b>After the combat move:</b> units that moved or fought in the combat move may not move in the noncombat move. Aircraft are the exception: they have to land.</li>
+                      </ul>
+          <h4>In the air</h4>
+          <ul class="std">
+            <li>The movement value covers the flight out <i>and</i> back. When attacking, enough movement must remain for the aircraft to reach a landing spot afterwards – the game does not allow other attacks.</li>
+            <li>Aircraft land on your own or allied territories that were not captured this turn, or on an aircraft carrier (2 spaces; strategic bombers only on land).</li>
+            <li>An air base extends the range of aircraft taking off by 1.</li>
+            <li><b>Landing on a carrier:</b> fighters and tactical bombers may use all but one movement point to attack if one of your aircraft carriers can be in an adjacent sea zone afterwards – one already there, one moving there in the noncombat move, or one bought this turn and mobilized there. If that carrier is sunk or even just hit in combat and no other landing spot is in range, the aircraft crash.</li>
+          </ul>
+          <h4>At sea</h4>
+          <ul class="std">
+            <li>Ships move 2 sea zones, 3 from a naval base. Enemy warships stop the movement.</li>
+            <li><b>Canals and straits</b> – Gibraltar, Suez, Panama, the Danish Straits and the Bosporus – are only open if your side holds the adjacent land territories.</li>
+            <li><b>Transports</b> hold 2 units, at most one of them not infantry: 2 × infantry, or infantry plus artillery, tank, mech. infantry or AAA. Troops of allied powers may ride along too: they board in their own turn, the transport moves in its owner’s turn, and they unload again in their own turn.</li>
+            <li>Loading and unloading costs no movement, but a unit that has gone ashore cannot retreat in the following battle. Aircraft and troops attacking overland may retreat, however – the landed troops then fight on alone.</li>
+          </ul>
+        </article>
+
+        <article class="chap" id="h-kampf">
+          <span class="mono">Chapter 07</span>
+          <h3>Combat</h3>
+          <p>When enemy units meet in a territory or sea zone, a battle takes place. It is fought in combat rounds:</p>
+          <ol class="std">
+            <li><b>First:</b> AAA fires at attacking aircraft, battleships and cruisers bombard the shore once during landings, submarines fire their surprise strike.</li>
+            <li><b>Attacker rolls:</b> each unit once, a hit when the roll ≤ attack value.</li>
+            <li><b>Defender rolls:</b> the same with the defense value – units that were just hit still fire back.</li>
+            <li><b>Choose casualties:</b> each side removes as many of its own units as it received hits.</li>
+            <li><b>Press on or retreat:</b> the attacker decides whether to roll another round or retreat.</li>
+          </ol>
+          <div class="dice" aria-label="Example: tank attacks at 3">
+            <div class="die hit"><i style="grid-area:2/2"></i></div>
+            <div class="die hit"><i style="grid-area:1/1"></i><i style="grid-area:3/3"></i></div>
+            <div class="die hit"><i style="grid-area:1/1"></i><i style="grid-area:2/2"></i><i style="grid-area:3/3"></i></div>
+            <div class="die"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></div>
+            <small>Example: a tank attacks at <b>3</b>. Rolls of 1, 2 or 3 are hits; from 4 up the shot misses.</small>
+          </div>
+          <h4>Special rules</h4>
+          <ul class="std">
+            <li><b>Artillery</b> raises one infantry or mech. infantry each from attack 1 to 2.</li>
+            <li><b>Tactical bombers</b> attack at 4 when a fighter or tank fights alongside.</li>
+            <li><b>Submarines</b> fire first and without return fire as long as the enemy has no destroyer. They cannot hit aircraft, and aircraft only hit them when a friendly destroyer is present. Without an enemy destroyer, submarines may <b>submerge</b> before each round: they leave the battle unharmed and stay in the sea zone.</li>
+            <li><b>Battleships and aircraft carriers</b> take two hits. Damaged ships are repaired in a sea zone next to your own naval base. No aircraft can take off from or land on a damaged carrier.</li>
+            <li><b>Transports</b> do not count in combat. If they are left without protection, they are sunk.</li>
+            <li><b>Only submarines and transports:</b> if a sea zone holds only enemy submarines and transports, you don’t have to attack them (“Don’t attack”). A landing from there is still possible.</li>
+            <li><b>Bombing raids:</b> if only aircraft attack a territory with facilities, it is a bombing raid (you may attack the troops instead). Strategic bombers hit an industrial complex or a base (D6+2 damage), tactical bombers only bases (D6). First one round of air combat: escorts and bombers hit on 1, the defender’s interceptors on 2 – the defender decides how many of his fighters scramble. Then the facility’s AA fires at every bomber (hit on 1). Bases take at most 6 damage and are out of operation from 3 damage – until they are repaired (1 IPC per point).</li>
+            <li><b>Scramble:</b> if the enemy attacks in a sea zone – with ships or with a landing from there – up to 3 fighters or tactical bombers may take off from an adjacent operational air base and help defend. Afterwards they return.</li>
+            <li><b>Kamikaze:</b> Japan has 6 kamikaze tokens for its home waters (Sea of Japan, Yellow Sea and East China Sea, waters off Iwo Jima and the Marianas, Philippine Sea). If an enemy attacks there, each token can hit a warship of your choice before the battle (on 1–2). Used tokens are gone.</li>
+          </ul>
+          <div class="box tip"><b class="l">Choose your own casualties</b><p>As a human player – also as defender – you decide which units fall. Usually you sacrifice the cheapest infantry first and protect expensive tanks and aircraft. With “Choose automatically” the game picks for you.</p></div>
+          <h4>Capture</h4>
+          <p>If the attacker wins a land battle with at least one land unit left, the territory is his. Whoever captures a <b>capital</b> seizes all of that power’s money – and as long as a power has no capital, it can neither buy nor collect income. If an allied power liberates a territory, it returns to its original owner – but only if that owner’s capital is free (for the United Kingdom, London counts for Europe and Africa, Calcutta for Asia and the Pacific). Otherwise the liberator keeps it until the capital is liberated; then all these territories return at once.</p>
+        </article>
+
+        <article class="chap" id="h-politik">
+          <span class="mono">Chapter 08</span>
+          <h3>Politics &amp; war</h3>
+          <p>In 1940 not everyone is at war with everyone yet. At the start of the game:</p>
+          <ul class="std">
+            <li>Germany and Italy fight the United Kingdom, ANZAC and France.</li>
+            <li>Japan is at war with China.</li>
+            <li>The <b>USA</b> stays neutral until it is attacked, Japan attacks the United Kingdom or ANZAC – or at the latest until round 4 begins.</li>
+            <li>The <b>Soviet Union</b> may only declare war on Germany and Italy from round 4. The Axis, on the other hand, can attack at any time.</li>
+            <li>A power that is at war with no one may not enter other powers’ territories.</li>
+          </ul>
+          <p>You declare war during the combat move with the button in the side panel.</p>
+          <p><b>Neutral territories</b> have a dashed border on the map and an <b>i button</b> next to their name – it shows everything about the territory and the consequences of an attack. There are three kinds:</p>
+          <ul>
+            <li><b>Pro-Allied</b> (Yugoslavia, Greece, Persia, Northwest Persia, Brazil, Ireland) and <b>pro-Axis</b> (Bulgaria, Finland, Siam): the friendly side may not attack them, but may march in with a land unit during the noncombat move – then the territory, its income and the whole army belong to it. Only powers at war can do this; China never. If the opposing side attacks, the territory immediately joins the friendly side.</li>
+            <li><b>Strict neutrals</b> (all others, e.g. Spain, Sweden, Switzerland, Turkey): any power at war may attack – but then <b>all other strict neutrals</b> become friends of the opposing side, which can take them over with their armies without a fight.</li>
+            <li><b>Mongolia</b> (strict neutral, with a mutual defense pact): if Japan attacks a Soviet territory bordering Mongolia or Amur, Mongolia joins the Soviet Union with its army at the end of Japan’s combat phase. But if the Soviet Union attacks Korea, Manchuria or a Japanese territory bordering Mongolia, it stays neutral forever.</li>
+            <li>If an attack <b>succeeds</b>, the territory belongs to the attacker. If it <b>fails</b>, the survivors stay put; the territory then belongs to the attacker’s opposing side and can be taken over by it without a fight.</li>
+            <li>Neutral territories may not be crossed or flown over (only after an attack). You don’t have to declare war on them.</li>
+          </ul>
+        </article>
+
+        <article class="chap" id="h-einkommen">
+          <span class="mono">Chapter 09</span>
+          <h3>Income &amp; national objectives</h3>
+          <p>Every territory has a value in IPC (industrial production certificates). At the end of your turn you receive the sum of all your territories plus bonuses for fulfilled national objectives. Enemy submarines and warships in convoy sea zones next to your territories can rob you of income. A window then shows exactly what the power received its points for.</p>
+          <div class="tbl"><table>
+            <tr><th>Power</th><th>Side</th><th>Capital</th><th style="text-align:right">Starting IPC</th><th style="text-align:right">Territories</th><th>National objectives (bonus per round)</th></tr>
+            <tr><td><span class="pchip" style="--c:#5d615f"><img src="../img/maechte/G.png" alt="" width="24" height="24">Germany</span></td><td>Axis</td><td>Berlin</td><td class="num">30</td><td class="num">29</td><td><ul class="obj"><li>+5 while at peace with the Soviet Union (trade)</li><li>once war in the east has begun: +5 each for Leningrad, Stalingrad, Moscow and +5 for the Caucasus</li><li>+5 Scandinavia (Norway and Denmark, Sweden not Allied)</li><li>+2 oil of Iraq</li></ul></td></tr>
+<tr><td><span class="pchip" style="--c:#9e2f2a"><img src="../img/maechte/R.png" alt="" width="24" height="24">Soviet Union</span></td><td>Allies</td><td>Moscow</td><td class="num">37</td><td class="num">43</td><td><ul class="obj"><li>at war with the Axis: +5 convoy to Archangel (Barents Sea clear)</li><li>+3 per originally German or Italian territory (also Finland, Bulgaria) in Soviet hands</li></ul></td></tr>
+<tr><td><span class="pchip" style="--c:#d4962a"><img src="../img/maechte/J.png" alt="" width="24" height="24">Japan</span></td><td>Axis</td><td>Tokyo</td><td class="num">26</td><td class="num">21</td><td><ul class="obj"><li>+10 while at peace with the USA (trade)</li><li>at war with the USA or the United Kingdom: +5 each for India, New South Wales, Hawaii</li><li>+5 Dutch East Indies (Sumatra, Java, Borneo, Celebes)</li></ul></td></tr>
+<tr><td><span class="pchip" style="--c:#5b7a37"><img src="../img/maechte/U.png" alt="" width="24" height="24">USA</span></td><td>Allies</td><td>Washington</td><td class="num">52</td><td class="num">50</td><td><ul class="obj"><li>at war: +10 all of North America in own hands</li><li>+5 Philippines (at war with Japan)</li><li>+5 own land troops in France (at war with Germany)</li></ul></td></tr>
+<tr><td><span class="pchip" style="--c:#8c9440"><img src="../img/maechte/C.png" alt="" width="24" height="24">China</span></td><td>Allies</td><td>none</td><td class="num">12</td><td class="num">17</td><td><ul class="obj"><li>+6 Burma Road open</li></ul></td></tr>
+<tr><td><span class="pchip" style="--c:#b8925a"><img src="../img/maechte/B.png" alt="" width="24" height="24">United Kingdom</span></td><td>Allies</td><td>London</td><td class="num">45</td><td class="num">62</td><td><ul class="obj"><li>+5 all British territories in Europe and Africa in Allied hands</li><li>+5 Kwangtung and Malaya (at war with Japan)</li></ul></td></tr>
+<tr><td><span class="pchip" style="--c:#7a5634"><img src="../img/maechte/I.png" alt="" width="24" height="24">Italy</span></td><td>Axis</td><td>Rome</td><td class="num">10</td><td class="num">13</td><td><ul class="obj"><li>+5 Mare Nostrum (no Allied surface warships in the Mediterranean)</li><li>+5 at least three of Gibraltar, Southern France, Greece, Egypt</li><li>+5 all of North Africa</li><li>+2 Middle East oil (Iraq and Persia)</li></ul></td></tr>
+<tr><td><span class="pchip" style="--c:#4f7d8c"><img src="../img/maechte/A.png" alt="" width="24" height="24">ANZAC</span></td><td>Allies</td><td>Sydney</td><td class="num">10</td><td class="num">11</td><td><ul class="obj"><li>+5 Malaya held (at war with Japan)</li><li>+5 outer defense perimeter (Dutch New Guinea, New Guinea, New Britain, Solomon Islands)</li></ul></td></tr>
+<tr><td><span class="pchip" style="--c:#3b67ad"><img src="../img/maechte/F.png" alt="" width="24" height="24">France</span></td><td>Allies</td><td>Paris</td><td class="num">19</td><td class="num">20</td><td><ul class="obj"><li>none; when Paris is liberated, France receives 4 infantry once</li></ul></td></tr>
+          </table></div>
+          <p style="font-size:15px;color:var(--mu)">“Territories” is the value of all territories at the start of the game. The United Kingdom plays with a single treasury for Europe and the Pacific.</p>
+          <h4>Research &amp; development</h4>
+          <p>At the start of the purchase phase you can buy research dice in the purchase window, 5 IPC each, once per turn. If at least one die shows a 6, you make a breakthrough: you choose one of the two charts and roll for the technology you get (duplicates are rerolled). It takes effect immediately. Without a 6 the IPCs are lost. China does not research. The computer opponents research occasionally from round 2.</p>
+          <p><b>Chart 1 – Land &amp; production</b></p><ol class="std"><li><b>Improved Artillery:</b> each artillery supports up to 2 infantry or mech. infantry (attack 2).</li><li><b>Rockets:</b> each of your operational air bases fires one rocket per turn at an enemy industrial complex or base up to 4 spaces away (D6 damage), not across neutral territories.</li><li><b>Paratroopers:</b> up to 2 infantry per territory with an operational air base jump up to 3 spaces into an enemy territory that is also attacked by your land troops. AAA fires at them as at aircraft.</li><li><b>Increased Factory Production:</b> major industrial complexes mobilize up to 12, minor ones up to 4 units. Repair: 2 damage points for 1 IPC.</li><li><b>War Bonds:</b> an extra D6 IPC when collecting income.</li><li><b>Improved Mech. Infantry:</b> mech. infantry attacks at 2 when paired with a tank or artillery and blitzes even without a tank.</li></ol>
+          <p><b>Chart 2 – Air &amp; sea</b></p><ol class="std"><li><b>Super Submarines:</b> submarines attack at 3.</li><li><b>Jet Fighters:</b> fighters attack at 4; in bombing raids escorts and interceptors hit on 1–2.</li><li><b>Improved Shipyards:</b> battleship 17, carrier 13, cruiser 9, destroyer 7, transport 6, submarine 5 IPC.</li><li><b>Radar:</b> your AAA and facility anti-aircraft hit on 1–2.</li><li><b>Long-Range Aircraft:</b> all aircraft get 1 extra space of range.</li><li><b>Heavy Bombers:</b> strategic bombers roll 2 dice in attacks and bombing raids; the better one counts.</li></ol>
+        </article>
+
+        <article class="chap" id="h-sieg">
+          <span class="mono">Chapter 10</span>
+          <h3>Victory</h3>
+          <p>The victory condition must hold <b>for a complete round</b>: whoever meets it must keep it continuously until the end of the same turn in the next round. The game checks after every turn and reports in the war diary when a side reaches or loses the condition.</p>
+          <div class="vc">
+            <div><h4>Victory cities Europe</h4><p>11 cities – the Axis needs 8 of them.</p><ul><li>Washington</li><li>Ottawa</li><li>London</li><li>Paris</li><li>Berlin</li><li>Rome</li><li>Warsaw</li><li>Leningrad</li><li>Moscow</li><li>Stalingrad</li><li>Cairo</li></ul></div>
+            <div><h4>Victory cities Pacific</h4><p>8 cities – the Axis needs 6 of them.</p><ul><li>San Francisco</li><li>Calcutta</li><li>Shanghai</li><li>Hong Kong</li><li>Tokyo</li><li>Manila</li><li>Honolulu</li><li>Sydney</li></ul></div>
+          </div>
+          <div class="box"><b class="l" style="color:var(--brass3)">The Axis wins …</b><p>… with <b>8 victory cities in Europe</b> or <b>6 in the Pacific</b> – and at least one of its own capitals (Berlin, Rome or Tokyo).</p></div>
+          <div class="box"><b class="l" style="color:var(--brass3)">The Allies win …</b><p>… if they hold <b>Berlin, Rome and Tokyo</b> and at the same time own at least one of their capitals – Washington, London, Paris or Moscow.</p></div>
+        </article>
+
+        <article class="chap" id="h-speichern">
+          <span class="mono">Chapter 11</span>
+          <h3>Saved games &amp; account</h3>
+          <ul class="std">
+            <li><b>Saved automatically:</b> at every change of the power to move and every few minutes – on the server, not just in the browser. After signing in on another device you continue exactly where you left off.</li>
+            <li><b>5 save slots</b> per account: “Menu → Saved games …”, optionally with your own label. Loading and deleting ask again to be safe.</li>
+            <li><b>Export/import:</b> in the menu a game can be copied as text and pasted back – handy as a backup.</li>
+            <li><b>New version:</b> when the game is improved, a notice appears at the top. Your game is saved before reloading.</li>
+            <li><b>Change password and sign out:</b> at the bottom of the menu or here on the home page.</li><li><b>Language:</b> the game follows your browser language; you can switch between German and English in the menu.</li>
+          </ul>
+          <h4>Several players on one device</h4>
+          <p>In a new game, set several powers to “Human”. When the turn passes to another human power, a handover screen appears: pass the device on, press “Ready”, keep playing.</p>
+          <h4>Online games</h4>
+          <ul class="std">
+            <li><b>Create:</b> “Menu → Online games … → New online game”. Give the game a name and decide for each power: you, the computer or a fellow player (their user name here in the game).</li>
+            <li><b>Remote play:</b> everyone moves when they have time. The server keeps the game. “Online games” shows whose turn it is – “your turn” is highlighted.</li>
+            <li><b>Live:</b> if several players are in the game at the same time, they see the others’ moves on the map within a few seconds. A bar at the bottom left shows who is moving.</li>
+            <li><b>Computer powers</b> move on the device of whoever moved before. If that gets stuck (for example because the window was closed), “Run AI moves here” appears after a short while.</li>
+            <li><b>Defending:</b> if someone attacks your troops while it is not your turn, the game chooses your casualties automatically and also decides on scrambling, submerging and kamikaze.</li>
+            <li>Only the creator of a game can delete it. Online games are blocked for accounts with youth protection in the family plan.</li>
+          </ul>
+        </article>
+
+        <article class="chap faq" id="h-fragen">
+          <span class="mono">Chapter 12</span>
+          <h3>Frequently asked questions</h3>
+          <details><summary>I can’t drag a unit onto a territory – why?</summary><p>The target is too far away, the unit has already moved, the path leads through a closed strait, or you are not at war with the owner. Valid targets light up while dragging.</p></details>
+          <details><summary>My aircraft disappeared after the attack.</summary><p>Aircraft that can no longer reach a landing spot after combat crash. Plan the way back when you attack, or bring an aircraft carrier close.</p></details>
+          <details><summary>Why don’t I get any income?</summary><p>Your capital is occupied. Only when it is liberated can you buy and collect again.</p></details>
+          <details><summary>How long does a game take?</summary><p>A full round with one human-led side takes about 15 to 30 minutes. A game until the decision usually stretches over several evenings – no problem thanks to server saving.</p></details>
+          <details><summary>The AI moves too fast or too slow for me.</summary><p>Choose between slow, normal, fast and instant under “Menu → AI speed”.</p></details>
+          <details><summary>How closely does the game follow the board game?</summary><p>Rules and setup follow the 2nd edition of Global 1940; the map is a custom world map with a layout modeled on the original. Research &amp; development (an optional rule in the board game) is always included. Simplifications include: the United Kingdom plays as one power (income and objectives of Europe and the Pacific combined).</p></details>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="login" id="anmelden">
+  <div class="wrap grid">
+    <div>
+      <span class="kicker mono">Join in</span>
+      <h2 class="sec">To the map table</h2>
+      <p class="intro" style="margin-bottom:0;color:rgba(243,238,224,.72)">Global 1940 runs right in the browser – no installation, on any computer with a current Chrome, Edge, Firefox or Safari.</p>
+      <ol class="steps">
+        <li><div><b>Get access</b><span>You get your user name and initial password from the game master – or you use your Tonisteiner Spiele account.</span></div></li>
+        <li><div><b>Sign in</b><span>The first time, you set your own password.</span></div></li>
+        <li><div><b>Play</b><span>Start a new game or continue – your saved games are on the server and available on every device.</span></div></li>
+      </ol>
+      <p class="acct">Already signed in at <a href="https://spiele.tonisteiner.com/">Tonisteiner Spiele</a> with Global 1940 in your subscription? Then you can go straight <a href="/spiel">into the game</a> without signing in again.</p>
+    </div>
+    <div class="card" id="lcard">
+      <form id="lform" novalidate>
+        <h3>Sign in</h3>
+        <p class="sub">Your account takes you straight into the game.</p>
+        <label class="field">User name<input id="lu" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+        <label class="field">Password<span class="pw"><input id="lp" name="password" type="password" autocomplete="current-password" required><button type="button" class="eye" data-for="lp" aria-label="Show password" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
+        <p class="err" id="lerr" role="alert"></p>
+        <button class="btn red" type="submit" id="lbtn">Sign in and play</button>
+        <p class="small">No account yet? The game master hands them out.</p>
+      </form>
+
+      <div class="who">
+        <h3>Hello, <span id="wname"></span></h3>
+        <p class="sub">You are signed in.</p>
+        <div class="row"><a class="btn red" href="/spiel">Continue to the game</a></div>
+        <div class="row" style="margin-top:10px"><button class="btn ghost" type="button" id="topw">Change password</button><a class="btn ghost" href="/verwaltung" id="tadm" hidden>Administration</a><button class="btn ghost" type="button" id="lout">Sign out</button></div>
+      </div>
+
+      <form class="pwc" id="pform" novalidate>
+        <h3>Set password</h3>
+        <p class="note" id="pnote" hidden>You are signing in for the first time (or your password was reset). Please set your own password now.</p>
+        <label class="field">Current password<span class="pw"><input id="po" type="password" autocomplete="current-password" required><button type="button" class="eye" data-for="po" aria-label="Show password" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
+        <label class="field">New password <span style="font-weight:500;color:var(--mu)">(at least 8 characters)</span><span class="pw"><input id="pn" type="password" autocomplete="new-password" minlength="8" required><button type="button" class="eye" data-for="pn" aria-label="Show password" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
+        <label class="field">Repeat new password<input id="pn2" type="password" autocomplete="new-password" required></label>
+        <p class="err" id="perr" role="alert"></p>
+        <div class="row"><button class="btn red" type="submit" id="pbtn">Save password</button><button class="btn ghost" type="button" id="pcancel">Cancel</button></div>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+
+<dialog id="ldlg" aria-label="Sign in"><button type="button" class="dx" id="ldx" aria-label="Close">×</button><div id="lslot"></div></dialog>
+
+<footer>
+  <div class="wrap">
+    <span class="brand"><span class="seal">40</span>GLOBAL <b>1940</b></span>
+    <span>Strategy game in the browser · <a href="#handbuch">Manual</a> · <a href="https://spiele.tonisteiner.com/">Tonisteiner Spiele</a> · <a href="/?lang=de" hreflang="de">Deutsch</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const card=$('#lcard');let me=null;
+  async function api(path,opt){
+    opt=opt||{};
+    const r=await fetch(path,{method:opt.method||'GET',credentials:'same-origin',headers:opt.body?{'Content-Type':'application/json'}:{},body:opt.body?JSON.stringify(opt.body):undefined});
+    let j={};try{j=await r.json()}catch(_){}
+    const TR={'Benutzername oder Passwort falsch.':'Wrong user name or password.','Zu viele Versuche – bitte 10 Minuten warten.':'Too many attempts – please wait 10 minutes.','Dieser Zugang ist gesperrt.':'This account is locked.','Das bisherige Passwort stimmt nicht.':'The current password is wrong.','Das neue Passwort braucht mindestens 8 Zeichen.':'The new password needs at least 8 characters.','Bitte ein anderes Passwort als bisher wählen.':'Please choose a password different from the current one.','Bitte anmelden.':'Please sign in.','Bitte zuerst ein eigenes Passwort festlegen.':'Please set your own password first.'};
+    if(!r.ok){const e=new Error(TR[j.error]||j.error||'The game server cannot be reached right now.');e.status=r.status;throw e}
+    return j;
+  }
+  function show(u,pw){
+    me=u;$('#wname').textContent=u.display||u.username;$('#tadm').hidden=!u.admin;
+    card.classList.add('in');card.classList.toggle('pwmode',!!(u.mustChange||pw));
+    $('#pnote').hidden=!u.mustChange;$('#pcancel').hidden=!!u.mustChange;
+  }
+  const q=new URLSearchParams(location.search);
+  if(q.has('anmelden')||q.has('passwort'))setTimeout(()=>document.getElementById('anmelden').scrollIntoView(),50);
+  api('/api/me').then(j=>{if(j&&j.user){show(j.user,q.has('passwort'));if(q.has('passwort'))$('#po').focus()}}).catch(()=>{if(q.has('anmelden'))$('#lu').focus()});
+  document.querySelectorAll('.eye').forEach(b=>b.addEventListener('click',()=>{const i=document.getElementById(b.dataset.for),on=i.type==='password';i.type=on?'text':'password';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Hide password':'Show password')}));
+  $('#lform').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const u=$('#lu').value.trim(),p=$('#lp').value,err=$('#lerr');
+    if(!u||!p){err.textContent='Please enter user name and password.';return}
+    err.textContent='';$('#lbtn').disabled=true;$('#lbtn').textContent='Signing in …';
+    try{const j=await api('/api/login',{method:'POST',body:{username:u,password:p}});
+      if(j.user.mustChange){show(j.user);$('#po').value=p;$('#pn').focus()}else location.href='/spiel'}
+    catch(x){err.textContent=x.status===404||x.status===405?'The game server cannot be reached right now.':x.message}
+    $('#lbtn').disabled=false;$('#lbtn').textContent='Sign in and play';
+  });
+  $('#topw').addEventListener('click',()=>{card.classList.add('pwmode');$('#po').focus()});
+  $('#pcancel').addEventListener('click',()=>{card.classList.remove('pwmode');$('#perr').textContent=''});
+  $('#pform').addEventListener('submit',async e=>{
+    e.preventDefault();const err=$('#perr');const o=$('#po').value,n=$('#pn').value,n2=$('#pn2').value;
+    if(n.length<8){err.textContent='The new password needs at least 8 characters.';return}
+    if(n!==n2){err.textContent='The two new passwords do not match.';return}
+    err.textContent='';$('#pbtn').disabled=true;
+    try{await api('/api/password',{method:'POST',body:{old:o,new:n}});me.mustChange=false;
+      ['#po','#pn','#pn2'].forEach(s=>$(s).value='');card.classList.remove('pwmode');
+      $('.who .sub').innerHTML='<span class="ok">Password saved.</span> Enjoy the game!';$('#pnote').hidden=true;$('#pcancel').hidden=false;
+      history.replaceState(null,'',location.pathname+'#anmelden')}
+    catch(x){err.textContent=x.message}
+    $('#pbtn').disabled=false;
+  });
+
+  /* „Jetzt spielen“ / „Anmelden“: Anmeldung im Fenster wie bei Die Erben; angemeldet direkt „Weiter zum Spiel“ */
+  const dlg=$('#ldlg'),home=card.parentNode,next=card.nextSibling;
+  function openLogin(){if(!dlg||!dlg.showModal)return false;$('#lslot').appendChild(card);dlg.showModal();
+    setTimeout(()=>{const f=card.classList.contains('pwmode')?$('#po'):card.classList.contains('in')?card.querySelector('.who .btn'):$('#lu');if(f)f.focus()},60);return true}
+  dlg.addEventListener('close',()=>{home.insertBefore(card,next)});
+  $('#ldx').addEventListener('click',()=>dlg.close());
+  dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+  document.querySelectorAll('[data-login]').forEach(a=>a.addEventListener('click',e=>{if(openLogin())e.preventDefault()}));
+  if(q.has('anmelden')&&!q.has('passwort'))api('/api/me').catch(()=>null).then(()=>openLogin()); // vom Spiel hierher geschickt: gleich das Anmeldefenster
+  $('#lout').addEventListener('click',async()=>{try{await api('/api/logout',{method:'POST',body:{}})}catch(_){}location.href='/en/'});
+})();
+</script>
+<script>
+// Inhaltsverzeichnis des Handbuchs: aktuelles Kapitel markieren
+(function(){const links=[...document.querySelectorAll('.toc a[href^="#h-"]')];if(!links.length||!('IntersectionObserver' in window))return;
+  const map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
+  const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){links.forEach(a=>a.classList.remove('on'));const a=map.get(e.target.id);if(a)a.classList.add('on');}},{rootMargin:'-30% 0px -60% 0px'});
+  document.querySelectorAll('.chap').forEach(c=>io.observe(c));})();
+</script>
+</body>
+</html>

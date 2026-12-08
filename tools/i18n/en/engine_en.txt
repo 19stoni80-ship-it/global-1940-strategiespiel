@@ -1,0 +1,254 @@
+0	Infantry
+1	Inf
+2	Artillery
+3	Art
+4	Mech. Infantry
+5	Mech
+6	Tank
+7	AAA
+9	Fighter
+10	Ftr
+11	Tac. Bomber
+12	Strat. Bomber
+13	Transport
+14	Destroyer
+15	DD
+16	Cruiser
+17	Aircraft Carrier
+18	Battleship
+19	Minor Industrial Complex
+20	Major Industrial Complex
+21	Upgrade to Major IC
+22	Air Base
+23	Naval Base
+24	Germany
+25	Soviet Union
+26	Japan
+27	China
+28	United Kingdom
+29	Italy
+30	France
+31	Neutral
+32	Purchase & Repair
+33	Combat Move
+34	Conduct Combat
+35	Noncombat Move
+36	Mobilize New Units
+37	Collect Income
+38	Improved Artillery
+39	Each artillery supports up to 2 infantry or mech. infantry (attack 2).
+40	Rockets
+41	Each of your operational air bases may fire one rocket per turn at an enemy industrial complex or base up to 4 spaces away (D6 damage), not across neutral territories.
+42	Paratroopers
+43	Up to 2 infantry per territory with an operational air base may jump up to 3 spaces into an enemy territory that is also attacked by land units. AAA fires at them as at aircraft.
+44	Increased Factory Production
+45	Major industrial complexes mobilize up to 12 units, minor ones up to 4. Repair: 2 damage points for 1 IPC.
+46	War Bonds
+47	An extra D6 IPCs when collecting income.
+48	Improved Mech. Infantry
+49	Mech. infantry attacks at 2 when paired with a tank or artillery and can blitz without a tank.
+50	Submarines attack at 3.
+51	Jet Fighters
+52	Fighters attack at 4. In bombing raids, escorts and interceptors hit on 1–2.
+53	Improved Shipyards
+54	Cheaper ships: battleship 17, carrier 13, cruiser 9, destroyer 7, transport 6, submarine 5.
+55	Radar
+56	Your AAA and facility anti-aircraft hit on 1–2.
+57	Long-Range Aircraft
+58	All aircraft get 1 extra space of range.
+59	Heavy Bombers
+60	Strategic bombers roll 2 dice in attacks and bombing raids; the better one counts.
+61	USA at war: industrial complexes in {} become major industrial complexes for free
+62	{0} declares war on {1}!
+63	Neutral territory – only possible once you are at war
+64	Friendly neutral territory – don't attack, just take it over during noncombat movement
+65	Neutral territory – can only be attacked in the combat move
+66	the Allies
+67	the Axis
+68	{} is attacked and joins {}
+69	Attack on a strict neutral: {} more neutral territories become pro-{} ({})
+70	Axis
+71	{} takes over {}{} (+{} IPC)
+72	 with {} unit{|s}
+73	Japan attacks {} – Mongolia will join the Soviet Union at the end of the combat phase
+74	The Soviet Union attacks {} – Mongolia stays neutral forever
+75	Mutual defense pact: Mongolia joins the Soviet Union
+76	Not your unit
+77	Can only unload into an adjacent territory
+78	Blocked
+79	China may not go there
+80	In the combat move only to attack (amphibious assault)
+81	Not in the noncombat move
+82	AAA does not attack
+83	A transport unloads into one territory only
+85	Fought this round – cannot move any more
+86	Moved in the combat move – cannot move any more
+87	Too far
+88	No movement left
+89	Enemy ships in the zone
+90	China may not board transports
+91	No free transport
+94	AAA moves only in the noncombat move
+95	Transport has already unloaded
+96	Not reachable
+97	In the combat move only into enemy territories
+98	Aircraft only attack enemies (bombers also ICs)
+99	No landing spot in range for the return flight
+100	No valid landing spot
+101	only blitzes together with one tank each
+102	Not enough transport capacity
+103	{} captures the capital {} and seizes {} IPC!
+104	{} industrial complex in {} is destroyed (China uses no industry)
+105	Major
+106	Minor
+107	Major industrial complex in {} is downgraded to a minor one
+108	{} liberated – returned to {}: {}
+109	Paris liberated: France receives 4 infantry (12 IPC) in France
+110	overrun
+111	 (liberated for {})
+112	{} in {} repaired
+113	{} aircraft in {} are stuck on a damaged carrier
+114	Research: {} dice ({} IPC) – {}{}
+115	 – Breakthrough!
+116	 – no breakthrough
+117	{} develops {} (chart {}, roll {}): {}
+118	{}: {} damage repaired ({} IPC)
+119	Not enough IPC
+120	Purchase ({} IPC): 
+121	Industrial Complex
+124	Paratroopers return – no land attack on the target
+126	Rocket from {} at {} in {}: roll {} – {} damage (now {}/{})
+127	{} from {}
+128	up to {} {} scrambling ({})
+129	aircraft
+130	fighters
+131	Fighter
+132	Tac. Bomber
+133	up to {} kamikaze attacks on your warships (Japan has {} tokens left)
+134	Landing
+135	Naval battle
+136	Bombing raid
+137	{} interceptors in the territory
+138	Scramble: {} aircraft from {} defend {}
+139	No battles this turn.
+140	{} lands in {} after scrambling
+141	{} finds no landing spot after scrambling and is lost
+143	AA fire: {} shots, {} aircraft shot down
+144	Shore bombardment
+145	Shore bombardment: rolls {} → {} hits
+146	Shore bombardment – hit units still fire back this round
+147	Surprise strike
+149	Submarine surprise strike
+151	Submarine surprise strike: attacker {}, defender {} hits
+152	Attacker hits
+153	Defender hits
+154	Attacker rolls [{}] → {} hits
+155	Defender rolls [{}] → {} hits
+156	Defenseless transports sunk
+158	Kamikaze: {} attack(s), {} hits ({} tokens left)
+159	{}: enemy submarines/transports not attacked
+160	{} went down with the transport
+161	{} could not land (sea zone contested)
+162	Air combat
+163	Interceptors
+166	Air combat: {} attackers vs {} interceptors – {} : {} hits
+168	Facility AA: {} of {} bombers shot down
+169	Bombing damage (+2)
+170	Bombing damage
+172	{} in {}: {} damage (now {}/{})
+173	 – out of operation
+174	Bombing raid on {} finished
+175	{} of {} fighters intercept
+176	Attacker losses: {} · Defender: {}
+177	 · damaged: {}
+178	— Round {} —
+179	Victory in {}
+180	Attack on {} failed
+181	{}: defenders destroyed, but no land unit to occupy
+182	Stalemate in {}
+183	Naval battle {} won
+184	Naval battle {} lost
+185	Naval battle {}: no further combat possible
+186	{} evades to {}
+187	{} lost without a landing spot
+188	{} submarine(s) of the {} submerge
+189	attacker
+190	defender
+191	Partial retreat from {} to {}: {} unit(s) – the landed troops keep fighting
+192	Retreat from {} to {}
+193	{} aircraft crashed without a landing spot
+194	{} built in {}
+195	{} purchased unit(s) could not be mobilized and are lost
+196	missing: 
+197	Trade with the Soviet Union
+198	at war with the Soviet Union
+199	 captured
+200	not yet German
+201	Caucasus
+202	Caucasus not in Axis hands
+203	German troops in Egypt
+204	no German land unit in Egypt
+205	Swedish iron ore
+206	Sweden is on the Allied side
+207	Oil: 
+208	not German
+209	Lend-Lease via Archangel
+210	only at war
+211	Archangel not Soviet
+212	Axis warships in the Barents Sea
+213	allied troops on Soviet soil
+214	Spread of Communism{}
+215	 ({} territor{=:y|ies})
+216	3 IPC per captured German, Italian or pro-Axis territory – none yet
+217	Trade with the USA
+218	at war with the USA
+219	French Indo-China attacked
+220	declared war on the United Kingdom/ANZAC
+221	Strategic defense perimeter
+222	 in Axis hands
+223	not yet captured
+224	Dutch East Indies
+225	Homeland
+227	Outlying territories
+229	Mexico, Central America, West India
+231	Philippines
+233	not American
+234	US troops in France
+235	no US land unit in France
+236	Burma Road open
+237	UK Europe: all original territories
+238	London occupied
+239	UK Pacific: Kwangtung & Malaya
+240	Calcutta occupied
+241	only at war with Japan
+242	Mare Nostrum
+243	Allied warships in the Mediterranean
+244	Roman Empire
+245	3 of Gibraltar, Southern France, Greece, Egypt needed – 
+246	North Africa
+248	not Italian
+249	Original territories and Malaya held
+251	Outer defense perimeter
+253	United Kingdom: London and Calcutta occupied – no income
+254	London and Calcutta are occupied – no income.
+256	London occupied – only Pacific territories count
+257	Calcutta occupied – only Europe territories count
+258	Income United Kingdom: {} territories
+259	 (London occupied – Pacific only)
+260	 (Calcutta occupied – Europe only)
+261	 + {} objectives ({})
+262	 + {} war bonds
+263	 − {} convoy ({})
+264	 = {} IPC
+265	{}: capital occupied – no income
+266	The capital is occupied – no income.
+267	Berlin captured (one time)
+269	Income {}: {} territories
+271	 + 10 Berlin
+275	{} no longer meet the victory condition
+276	The Axis
+277	The Allies
+278	{} meet the victory condition! If they hold it until the end of {}'s turn in round {}, the war is won.
+281	The Axis powers have won!
+282	The Allies have won!
+283	===== Round {} =====

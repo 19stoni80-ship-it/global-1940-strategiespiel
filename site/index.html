@@ -6,6 +6,12 @@
 <title>Global 1940 – Weltkriegs-Strategie im Browser · mit Handbuch</title>
 <meta name="description" content="Global 1940: rundenbasiertes Weltkriegs-Strategiespiel im Browser. Neun Mächte, eine Weltkarte, Schlachten mit sichtbaren Würfeln. Mit vollständigem Handbuch.">
 <meta name="theme-color" content="#101512">
+<link rel="alternate" hreflang="de" href="https://global-1940.tonisteiner.com/">
+<link rel="alternate" hreflang="en" href="https://global-1940.tonisteiner.com/en/">
+<script>/* Sprache: gespeicherte Wahl oder Browsersprache; nicht-deutsche Browser bekommen die englische Seite */
+(function(){var q=new URLSearchParams(location.search),l=null;try{if(q.get('lang'))localStorage.setItem('g40-lang',q.get('lang'));l=localStorage.getItem('g40-lang')}catch(e){}
+if(!l){var n=((navigator.languages&&navigator.languages[0])||navigator.language||'de').slice(0,2).toLowerCase();l=n==='de'?'de':'en'}
+if(l==='en'){q.delete('lang');var r=q.toString();location.replace('/en/'+(r?'?'+r:'')+location.hash)}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
@@ -319,6 +325,7 @@ footer a{color:rgba(243,238,224,.8)}
       <a href="#spiel">Das Spiel</a>
       <a href="#maechte">Mächte</a>
       <a href="#handbuch">Handbuch</a>
+      <a href="/en/?lang=en" hreflang="en" lang="en" title="English">EN</a>
       <a class="btn red" href="#anmelden" data-login>Anmelden</a>
     </nav>
   </div>
@@ -720,6 +727,7 @@ footer a{color:rgba(243,238,224,.8)}
             <li>Der Bewegungswert gilt für Hin- <i>und</i> Rückflug. Beim Angriff müssen so viele Bewegungspunkte übrig bleiben, dass das Flugzeug danach ein Landefeld erreicht – das Spiel lässt andere Angriffe gar nicht erst zu.</li>
             <li>Flugzeuge landen auf eigenen oder verbündeten Gebieten, die nicht erst in diesem Zug erobert wurden, oder auf einem Flugzeugträger (2 Plätze; Strategische Bomber nur an Land).</li>
             <li>Eine Luftwaffenbasis verlängert die Reichweite startender Flugzeuge um 1.</li>
+            <li><b>Landung auf einem Träger:</b> Jäger und taktische Bomber dürfen beim Angriff alle Bewegungspunkte bis auf einen verbrauchen, wenn danach ein eigener Flugzeugträger in einer benachbarten Seezone sein kann – einer, der schon dort steht, in der Nichtkampfbewegung hinfährt oder in diesem Zug gekauft und dort aufgestellt wird. Wird dieser Träger im Kampf versenkt oder auch nur getroffen und gibt es keinen anderen Landeplatz in Reichweite, stürzen die Flugzeuge ab.</li>
           </ul>
           <h4>Zur See</h4>
           <ul class="std">
@@ -801,7 +809,7 @@ footer a{color:rgba(243,238,224,.8)}
 <tr><td><span class="pchip" style="--c:#b8925a"><img src="img/maechte/B.png" alt="" width="24" height="24">Großbritannien</span></td><td>Alliierte</td><td>London</td><td class="num">45</td><td class="num">62</td><td><ul class="obj"><li>+5 alle britischen Gebiete in Europa und Afrika in alliierter Hand</li><li>+5 Kwangtung und Malaya (im Krieg mit Japan)</li></ul></td></tr>
 <tr><td><span class="pchip" style="--c:#7a5634"><img src="img/maechte/I.png" alt="" width="24" height="24">Italien</span></td><td>Achse</td><td>Rom</td><td class="num">10</td><td class="num">13</td><td><ul class="obj"><li>+5 Mare Nostrum (keine alliierten Überwasserschiffe im Mittelmeer)</li><li>+5 mindestens drei von Gibraltar, Südfrankreich, Griechenland, Ägypten</li><li>+5 ganz Nordafrika</li><li>+2 Öl im Nahen Osten (Irak und Persien)</li></ul></td></tr>
 <tr><td><span class="pchip" style="--c:#4f7d8c"><img src="img/maechte/A.png" alt="" width="24" height="24">ANZAC</span></td><td>Alliierte</td><td>Sydney</td><td class="num">10</td><td class="num">11</td><td><ul class="obj"><li>+5 Malaya gehalten (im Krieg mit Japan)</li><li>+5 äußerer Verteidigungsring (Niederländisch-Neuguinea, Neuguinea, Neubritannien, Salomonen)</li></ul></td></tr>
-<tr><td><span class="pchip" style="--c:#3b67ad"><img src="img/maechte/F.png" alt="" width="24" height="24">Frankreich</span></td><td>Alliierte</td><td>Paris</td><td class="num">19</td><td class="num">20</td><td><ul class="obj"><li>keine (der Befreiungsbonus des Brettspiels entfällt)</li></ul></td></tr>
+<tr><td><span class="pchip" style="--c:#3b67ad"><img src="img/maechte/F.png" alt="" width="24" height="24">Frankreich</span></td><td>Alliierte</td><td>Paris</td><td class="num">19</td><td class="num">20</td><td><ul class="obj"><li>keine; bei der Befreiung von Paris erhält Frankreich einmalig 4 Infanterie</li></ul></td></tr>
           </table></div>
           <p style="font-size:15px;color:var(--mu)">„Gebiete“ ist der Wert aller Gebiete zu Spielbeginn. Großbritannien spielt mit einer gemeinsamen Kasse für Europa und den Pazifik.</p>
           <h4>Forschung &amp; Entwicklung</h4>
@@ -831,6 +839,17 @@ footer a{color:rgba(243,238,224,.8)}
             <li><b>Export/Import:</b> Im Menü lässt sich ein Spielstand als Text kopieren und wieder einfügen – praktisch als Sicherung.</li>
             <li><b>Neue Version:</b> Wird das Spiel verbessert, erscheint oben ein Hinweis. Beim Neuladen wird dein Stand vorher gesichert.</li>
             <li><b>Passwort ändern und Abmelden:</b> unten im Menü oder hier auf der Startseite.</li>
+          </ul>
+          <h4>Mehrere Spieler an einem Gerät</h4>
+          <p>Wähle beim neuen Spiel mehrere Mächte als „Mensch“. Wechselt der Zug zu einer anderen menschlichen Macht, erscheint ein Übergabe-Bildschirm: Gerät weitergeben, „Bereit“ drücken, weiterspielen.</p>
+          <h4>Online-Partien</h4>
+          <ul class="std">
+            <li><b>Anlegen:</b> „Menü → Online-Partien … → Neue Online-Partie“. Gib der Partie einen Namen und lege für jede Macht fest: du selbst, der Computer oder ein Mitspieler (sein Benutzername hier im Spiel).</li>
+            <li><b>Fernpartie:</b> Jeder zieht, wann er Zeit hat. Der Server merkt sich den Stand. In „Online-Partien“ steht, wer dran ist – „du bist am Zug“ ist hervorgehoben.</li>
+            <li><b>Live:</b> Sind mehrere gleichzeitig in der Partie, sehen sie die Züge der anderen nach wenigen Sekunden auf der Karte. Unten links zeigt eine Leiste, wer gerade zieht.</li>
+            <li><b>Computer-Mächte</b> ziehen auf dem Gerät dessen, der vorher dran war. Bleibt das hängen (zum Beispiel weil das Fenster geschlossen wurde), erscheint nach kurzer Zeit „KI-Züge hier ausführen“.</li>
+            <li><b>Verteidigen:</b> Greift jemand deine Truppen an, während du nicht dran bist, wählt das Spiel deine Verluste automatisch und entscheidet auch über Alarmstart, Abtauchen und Kamikaze.</li>
+            <li>Nur wer die Partie angelegt hat, kann sie löschen. Bei Konten mit Jugendschutz im Familien-Abo sind Online-Partien gesperrt.</li>
           </ul>
         </article>
 
@@ -899,7 +918,7 @@ footer a{color:rgba(243,238,224,.8)}
 <footer>
   <div class="wrap">
     <span class="brand"><span class="seal">40</span>GLOBAL <b>1940</b></span>
-    <span>Strategiespiel im Browser · <a href="#handbuch">Handbuch</a> · <a href="https://spiele.tonisteiner.com/">Tonisteiner Spiele</a></span>
+    <span>Strategiespiel im Browser · <a href="#handbuch">Handbuch</a> · <a href="https://spiele.tonisteiner.com/">Tonisteiner Spiele</a> · <a href="/en/?lang=en" hreflang="en" lang="en">English</a></span>
   </div>
 </footer>
 

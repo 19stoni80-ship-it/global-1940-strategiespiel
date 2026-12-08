@@ -1,0 +1,1706 @@
+[
+{
+"k": "s",
+"a": 85,
+"b": 97,
+"text": "Infanterie"
+},
+{
+"k": "s",
+"a": 100,
+"b": 105,
+"text": "Inf"
+},
+{
+"k": "s",
+"a": 141,
+"b": 153,
+"text": "Artillerie"
+},
+{
+"k": "s",
+"a": 156,
+"b": 161,
+"text": "Art"
+},
+{
+"k": "s",
+"a": 198,
+"b": 216,
+"text": "Mech. Infanterie"
+},
+{
+"k": "s",
+"a": 219,
+"b": 225,
+"text": "Mech"
+},
+{
+"k": "s",
+"a": 261,
+"b": 269,
+"text": "Panzer"
+},
+{
+"k": "s",
+"a": 312,
+"b": 318,
+"text": "Flak"
+},
+{
+"k": "s",
+"a": 321,
+"b": 327,
+"text": "Flak"
+},
+{
+"k": "s",
+"a": 363,
+"b": 370,
+"text": "Jäger"
+},
+{
+"k": "s",
+"a": 373,
+"b": 378,
+"text": "Jäg"
+},
+{
+"k": "s",
+"a": 414,
+"b": 428,
+"text": "Takt. Bomber"
+},
+{
+"k": "s",
+"a": 472,
+"b": 487,
+"text": "Strat. Bomber"
+},
+{
+"k": "s",
+"a": 530,
+"b": 543,
+"text": "Transporter"
+},
+{
+"k": "s",
+"a": 634,
+"b": 645,
+"text": "Zerstörer"
+},
+{
+"k": "s",
+"a": 648,
+"b": 653,
+"text": "Zer"
+},
+{
+"k": "s",
+"a": 687,
+"b": 696,
+"text": "Kreuzer"
+},
+{
+"k": "s",
+"a": 738,
+"b": 754,
+"text": "Flugzeugträger"
+},
+{
+"k": "s",
+"a": 801,
+"b": 817,
+"text": "Schlachtschiff"
+},
+{
+"k": "s",
+"a": 978,
+"b": 1004,
+"text": "Kleiner Industriekomplex"
+},
+{
+"k": "s",
+"a": 1018,
+"b": 1043,
+"text": "Großer Industriekomplex"
+},
+{
+"k": "s",
+"a": 1057,
+"b": 1078,
+"text": "Ausbau zu großem IK"
+},
+{
+"k": "s",
+"a": 1091,
+"b": 1108,
+"text": "Luftwaffenbasis"
+},
+{
+"k": "s",
+"a": 1121,
+"b": 1134,
+"text": "Marinebasis"
+},
+{
+"k": "s",
+"a": 1164,
+"b": 1177,
+"text": "Deutschland"
+},
+{
+"k": "s",
+"a": 1222,
+"b": 1235,
+"text": "Sowjetunion"
+},
+{
+"k": "s",
+"a": 1280,
+"b": 1287,
+"text": "Japan"
+},
+{
+"k": "s",
+"a": 1382,
+"b": 1389,
+"text": "China"
+},
+{
+"k": "s",
+"a": 1434,
+"b": 1450,
+"text": "Großbritannien"
+},
+{
+"k": "s",
+"a": 1495,
+"b": 1504,
+"text": "Italien"
+},
+{
+"k": "s",
+"a": 1601,
+"b": 1613,
+"text": "Frankreich"
+},
+{
+"k": "s",
+"a": 1658,
+"b": 1667,
+"text": "Neutral"
+},
+{
+"k": "s",
+"a": 1861,
+"b": 1879,
+"text": "Kauf & Reparatur"
+},
+{
+"k": "s",
+"a": 1887,
+"b": 1902,
+"text": "Kampfbewegung"
+},
+{
+"k": "s",
+"a": 1910,
+"b": 1928,
+"text": "Kämpfe austragen"
+},
+{
+"k": "s",
+"a": 1939,
+"b": 1959,
+"text": "Nichtkampfbewegung"
+},
+{
+"k": "s",
+"a": 1969,
+"b": 1996,
+"text": "Neue Einheiten aufstellen"
+},
+{
+"k": "s",
+"a": 2004,
+"b": 2015,
+"text": "Einkommen"
+},
+{
+"k": "s",
+"a": 2430,
+"b": 2454,
+"text": "Verbesserte Artillerie"
+},
+{
+"k": "s",
+"a": 2457,
+"b": 2541,
+"text": "Jede Artillerie unterstützt bis zu 2 Infanterie oder Mech. Infanterie (Angriff 2)."
+},
+{
+"k": "s",
+"a": 2560,
+"b": 2569,
+"text": "Raketen"
+},
+{
+"k": "s",
+"a": 2572,
+"b": 2774,
+"text": "Jede einsatzbereite eigene Luftwaffenbasis kann einmal pro Zug eine Rakete auf einen feindlichen Industriekomplex oder eine Basis in bis zu 4 Feldern abfeuern (W6 Schaden), nicht über neutrale Länder."
+},
+{
+"k": "s",
+"a": 2791,
+"b": 2808,
+"text": "Fallschirmjäger"
+},
+{
+"k": "s",
+"a": 2811,
+"b": 3015,
+"text": "Bis zu 2 Infanterie je Gebiet mit einsatzbereiter Luftwaffenbasis springen bis zu 3 Felder weit in ein Feindgebiet, das auch von Landtruppen angegriffen wird. Die Flak schießt auf sie wie auf Flugzeuge."
+},
+{
+"k": "s",
+"a": 3032,
+"b": 3055,
+"text": "Höhere Fabrikleistung"
+},
+{
+"k": "s",
+"a": 3058,
+"b": 3172,
+"text": "Große Industriekomplexe stellen bis zu 12, kleine bis zu 4 Einheiten auf. Reparatur: 2 Schadenspunkte für 1 IPC."
+},
+{
+"k": "s",
+"a": 3190,
+"b": 3206,
+"text": "Kriegsanleihen"
+},
+{
+"k": "s",
+"a": 3209,
+"b": 3244,
+"text": "Beim Einkommen zusätzlich W6 IPC."
+},
+{
+"k": "s",
+"a": 3262,
+"b": 3292,
+"text": "Verbesserte Mech. Infanterie"
+},
+{
+"k": "s",
+"a": 3295,
+"b": 3420,
+"text": "Mech. Infanterie greift mit 2 an, wenn sie mit einem Panzer oder einer Artillerie gepaart ist, und blitzt auch ohne Panzer."
+},
+{
+"k": "s",
+"a": 3455,
+"b": 3482,
+"text": "U-Boote greifen mit 3 an."
+},
+{
+"k": "s",
+"a": 3498,
+"b": 3510,
+"text": "Düsenjäger"
+},
+{
+"k": "s",
+"a": 3513,
+"b": 3600,
+"text": "Jäger greifen mit 4 an. Bei Bombenangriffen treffen Begleit- und Abfangjäger bei 1–2."
+},
+{
+"k": "s",
+"a": 3617,
+"b": 3638,
+"text": "Verbesserte Werften"
+},
+{
+"k": "s",
+"a": 3641,
+"b": 3739,
+"text": "Schiffe billiger: Schlachtschiff 17, Träger 13, Kreuzer 9, Zerstörer 7, Transporter 6, U-Boot 5."
+},
+{
+"k": "s",
+"a": 3757,
+"b": 3764,
+"text": "Radar"
+},
+{
+"k": "s",
+"a": 3767,
+"b": 3822,
+"text": "Eigene Flak und die Flak der Anlagen treffen bei 1–2."
+},
+{
+"k": "s",
+"a": 3838,
+"b": 3861,
+"text": "Langstreckenflugzeuge"
+},
+{
+"k": "s",
+"a": 3864,
+"b": 3910,
+"text": "Alle Flugzeuge haben 1 Feld mehr Reichweite."
+},
+{
+"k": "s",
+"a": 3928,
+"b": 3944,
+"text": "Schwere Bomber"
+},
+{
+"k": "s",
+"a": 3947,
+"b": 4038,
+"text": "Strat. Bomber würfeln im Angriff und beim Bombenangriff mit 2 Würfeln, der bessere zählt."
+},
+{
+"k": "t",
+"a": 6625,
+"b": 6724,
+"text": "USA im Krieg: Industriekomplexe in {} werden kostenlos zu großen Industriekomplexen"
+},
+{
+"k": "t",
+"a": 7799,
+"b": 7849,
+"text": "{} erklärt {} den Krieg!"
+},
+{
+"k": "s",
+"a": 8975,
+"b": 9029,
+"text": "Neutrales Land – erst möglich, wenn du im Krieg bist"
+},
+{
+"k": "s",
+"a": 9058,
+"b": 9147,
+"text": "Befreundetes neutrales Land – nicht angreifen, nur in der Nichtkampfbewegung übernehmen"
+},
+{
+"k": "s",
+"a": 9155,
+"b": 9199,
+"text": "Neutrales Land – nur im Kampfzug angreifen"
+},
+{
+"k": "s",
+"a": 9544,
+"b": 9560,
+"text": "den Alliierten"
+},
+{
+"k": "s",
+"a": 9561,
+"b": 9572,
+"text": "der Achse"
+},
+{
+"k": "t",
+"a": 9599,
+"b": 9658,
+"text": "{} wird angegriffen und schließt sich {} an"
+},
+{
+"k": "t",
+"a": 9821,
+"b": 9965,
+"text": "Angriff auf ein streng neutrales Land: {} weitere neutrale Länder werden pro-{} ({})"
+},
+{
+"k": "s",
+"a": 9934,
+"b": 9941,
+"text": "Achse"
+},
+{
+"k": "t",
+"a": 10246,
+"b": 10375,
+"text": "{} übernimmt {}{} (+{} IPC)"
+},
+{
+"k": "t",
+"a": 10298,
+"b": 10351,
+"text": " mit {} Einheit{}"
+},
+{
+"k": "t",
+"a": 11168,
+"b": 11274,
+"text": "Japan greift {} an – die Mongolei wird sich am Ende der Kampfphase der Sowjetunion anschließen"
+},
+{
+"k": "t",
+"a": 11385,
+"b": 11465,
+"text": "Die Sowjetunion greift {} an – die Mongolei bleibt für immer neutral"
+},
+{
+"k": "s",
+"a": 11591,
+"b": 11653,
+"text": "Beistandspakt: Die Mongolei schließt sich der Sowjetunion an"
+},
+{
+"k": "s",
+"a": 17605,
+"b": 17626,
+"text": "Nicht deine Einheit"
+},
+{
+"k": "s",
+"a": 17766,
+"b": 17801,
+"text": "Nur in angrenzendes Land entladen"
+},
+{
+"k": "s",
+"a": 17862,
+"b": 17872,
+"text": "Gesperrt"
+},
+{
+"k": "s",
+"a": 17927,
+"b": 17954,
+"text": "China darf dort nicht hin"
+},
+{
+"k": "s",
+"a": 18160,
+"b": 18205,
+"text": "Im Kampfzug nur Angriff (Landungsoperation)"
+},
+{
+"k": "s",
+"a": 18261,
+"b": 18285,
+"text": "Nicht im Nichtkampfzug"
+},
+{
+"k": "s",
+"a": 18346,
+"b": 18368,
+"text": "Flak greift nicht an"
+},
+{
+"k": "s",
+"a": 18448,
+"b": 18492,
+"text": "Transporter entlädt nur in ein Territorium"
+},
+{
+"k": "s",
+"a": 18582,
+"b": 18626,
+"text": "Transporter entlädt nur in ein Territorium"
+},
+{
+"k": "s",
+"a": 18764,
+"b": 18819,
+"text": "Hat in dieser Runde gekämpft – darf nicht mehr ziehen"
+},
+{
+"k": "s",
+"a": 18820,
+"b": 18870,
+"text": "Hat im Kampfzug gezogen – darf nicht mehr ziehen"
+},
+{
+"k": "s",
+"a": 18968,
+"b": 18977,
+"text": "Zu weit"
+},
+{
+"k": "s",
+"a": 19015,
+"b": 19037,
+"text": "Keine Bewegung übrig"
+},
+{
+"k": "s",
+"a": 19090,
+"b": 19122,
+"text": "Feindliche Schiffe in der Zone"
+},
+{
+"k": "s",
+"a": 19161,
+"b": 19195,
+"text": "China darf nicht auf Transporter"
+},
+{
+"k": "s",
+"a": 19316,
+"b": 19341,
+"text": "Kein freier Transporter"
+},
+{
+"k": "s",
+"a": 19477,
+"b": 19532,
+"text": "Hat in dieser Runde gekämpft – darf nicht mehr ziehen"
+},
+{
+"k": "s",
+"a": 19533,
+"b": 19583,
+"text": "Hat im Kampfzug gezogen – darf nicht mehr ziehen"
+},
+{
+"k": "s",
+"a": 19642,
+"b": 19681,
+"text": "Flak bewegt sich nur im Nichtkampfzug"
+},
+{
+"k": "s",
+"a": 19735,
+"b": 19769,
+"text": "Transporter hat bereits entladen"
+},
+{
+"k": "s",
+"a": 20065,
+"b": 20083,
+"text": "Nicht erreichbar"
+},
+{
+"k": "s",
+"a": 20187,
+"b": 20226,
+"text": "Im Kampfzug nur in feindliche Gebiete"
+},
+{
+"k": "s",
+"a": 20442,
+"b": 20492,
+"text": "Flugzeuge greifen nur Feinde an (Bomber auch IK)"
+},
+{
+"k": "s",
+"a": 20591,
+"b": 20639,
+"text": "Kein Landeplatz in Reichweite für den Rückflug"
+},
+{
+"k": "s",
+"a": 20738,
+"b": 20764,
+"text": "Kein gültiger Landeplatz"
+},
+{
+"k": "s",
+"a": 21757,
+"b": 21798,
+"text": "blitzt nur zusammen mit je einem Panzer"
+},
+{
+"k": "s",
+"a": 22478,
+"b": 22507,
+"text": "Zu wenig Transportkapazität"
+},
+{
+"k": "t",
+"a": 25444,
+"b": 25542,
+"text": "{} erobert die Hauptstadt {} und erbeutet {} IPC!"
+},
+{
+"k": "t",
+"a": 26016,
+"b": 26131,
+"text": "{} Industriekomplex in {} wird zerstört (China nutzt keine Industrie)"
+},
+{
+"k": "s",
+"a": 26034,
+"b": 26042,
+"text": "Großer"
+},
+{
+"k": "s",
+"a": 26043,
+"b": 26052,
+"text": "Kleiner"
+},
+{
+"k": "t",
+"a": 26225,
+"b": 26296,
+"text": "Großer Industriekomplex in {} wird zum kleinen herabgestuft"
+},
+{
+"k": "t",
+"a": 26935,
+"b": 27017,
+"text": "{} befreit – an {} zurück: {}"
+},
+{
+"k": "s",
+"a": 27249,
+"b": 27319,
+"text": "Paris befreit: Frankreich erhält 4 Infanterie (12 IPC) in Frankreich"
+},
+{
+"k": "s",
+"a": 27435,
+"b": 27446,
+"text": "überrollt"
+},
+{
+"k": "t",
+"a": 27480,
+"b": 27512,
+"text": " (befreit für {})"
+},
+{
+"k": "t",
+"a": 28521,
+"b": 28565,
+"text": "{} in {} repariert"
+},
+{
+"k": "t",
+"a": 29363,
+"b": 29447,
+"text": "{} Flugzeug(e) in {} sitzen auf einem beschädigten Flugzeugträger fest"
+},
+{
+"k": "t",
+"a": 29998,
+"b": 30100,
+"text": "Forschung: {} Würfel ({} IPC) – {}{}"
+},
+{
+"k": "s",
+"a": 30061,
+"b": 30077,
+"text": " – Durchbruch!"
+},
+{
+"k": "s",
+"a": 30078,
+"b": 30098,
+"text": " – kein Durchbruch"
+},
+{
+"k": "t",
+"a": 30505,
+"b": 30585,
+"text": "{} entwickelt {} (Tabelle {}, Wurf {}): {}"
+},
+{
+"k": "t",
+"a": 31481,
+"b": 31533,
+"text": "{}: {} Schaden repariert ({} IPC)"
+},
+{
+"k": "s",
+"a": 31932,
+"b": 31946,
+"text": "Zu wenig IPC"
+},
+{
+"k": "t",
+"a": 32154,
+"b": 32173,
+"text": "Kauf ({} IPC): "
+},
+{
+"k": "s",
+"a": 32870,
+"b": 32888,
+"text": "Industriekomplex"
+},
+{
+"k": "s",
+"a": 32892,
+"b": 32909,
+"text": "Luftwaffenbasis"
+},
+{
+"k": "s",
+"a": 32913,
+"b": 32926,
+"text": "Marinebasis"
+},
+{
+"k": "s",
+"a": 36454,
+"b": 36517,
+"text": "Fallschirmjäger kehren zurück – kein Landangriff auf das Ziel"
+},
+{
+"k": "s",
+"a": 38259,
+"b": 38264,
+"text": "Dmg"
+},
+{
+"k": "t",
+"a": 38384,
+"b": 38510,
+"text": "Rakete von {} auf {} in {}: Wurf {} – {} Schaden (jetzt {}/{})"
+},
+{
+"k": "t",
+"a": 39672,
+"b": 39703,
+"text": "{} aus {}"
+},
+{
+"k": "t",
+"a": 40283,
+"b": 40400,
+"text": "bis {} {} per Alarmstart ({})"
+},
+{
+"k": "s",
+"a": 40311,
+"b": 40322,
+"text": "Flugzeuge"
+},
+{
+"k": "s",
+"a": 40332,
+"b": 40339,
+"text": "Jäger"
+},
+{
+"k": "s",
+"a": 40340,
+"b": 40347,
+"text": "Jäger"
+},
+{
+"k": "s",
+"a": 40349,
+"b": 40363,
+"text": "Takt. Bomber"
+},
+{
+"k": "t",
+"a": 40439,
+"b": 40527,
+"text": "bis {} Kamikaze-Angriffe auf deine Kriegsschiffe (Japan hat noch {} Marken)"
+},
+{
+"k": "s",
+"a": 40576,
+"b": 40585,
+"text": "Landung"
+},
+{
+"k": "s",
+"a": 40613,
+"b": 40626,
+"text": "Seeschlacht"
+},
+{
+"k": "s",
+"a": 40852,
+"b": 40867,
+"text": "Bombenangriff"
+},
+{
+"k": "t",
+"a": 40887,
+"b": 40922,
+"text": "{} Abfangjäger im Gebiet"
+},
+{
+"k": "t",
+"a": 42046,
+"b": 42133,
+"text": "Alarmstart: {} Flugzeug(e) von {} verteidigen {}"
+},
+{
+"k": "s",
+"a": 42383,
+"b": 42412,
+"text": "Keine Kämpfe in diesem Zug."
+},
+{
+"k": "t",
+"a": 43149,
+"b": 43208,
+"text": "{} landet nach dem Alarmstart in {}"
+},
+{
+"k": "t",
+"a": 43237,
+"b": 43314,
+"text": "{} findet nach dem Alarmstart keinen Landeplatz und geht verloren"
+},
+{
+"k": "s",
+"a": 46281,
+"b": 46287,
+"text": "Flak"
+},
+{
+"k": "t",
+"a": 46413,
+"b": 46473,
+"text": "Flakfeuer: {} Schüsse, {} Flugzeug(e) abgeschossen"
+},
+{
+"k": "s",
+"a": 46638,
+"b": 46654,
+"text": "Küstenbeschuss"
+},
+{
+"k": "t",
+"a": 46698,
+"b": 46752,
+"text": "Küstenbeschuss: Würfe {} → {} Treffer"
+},
+{
+"k": "s",
+"a": 46887,
+"b": 46963,
+"text": "Küstenbeschuss – getroffene Einheiten schießen in dieser Runde noch zurück"
+},
+{
+"k": "s",
+"a": 47443,
+"b": 47465,
+"text": "Überraschungsangriff"
+},
+{
+"k": "s",
+"a": 47513,
+"b": 47535,
+"text": "Überraschungsangriff"
+},
+{
+"k": "s",
+"a": 47634,
+"b": 47663,
+"text": "U-Boot-Überraschungsangriff"
+},
+{
+"k": "s",
+"a": 47746,
+"b": 47775,
+"text": "U-Boot-Überraschungsangriff"
+},
+{
+"k": "t",
+"a": 47854,
+"b": 47927,
+"text": "U-Boot-Überraschungsangriff: Angreifer {}, Verteidiger {} Treffer"
+},
+{
+"k": "s",
+"a": 48443,
+"b": 48467,
+"text": "Treffer des Angreifers"
+},
+{
+"k": "s",
+"a": 48546,
+"b": 48572,
+"text": "Treffer des Verteidigers"
+},
+{
+"k": "t",
+"a": 48663,
+"b": 48734,
+"text": "Angreifer würfelt [{}] → {} Treffer"
+},
+{
+"k": "t",
+"a": 48746,
+"b": 48819,
+"text": "Verteidiger würfelt [{}] → {} Treffer"
+},
+{
+"k": "s",
+"a": 49059,
+"b": 49090,
+"text": "Wehrlose Transporter versenkt"
+},
+{
+"k": "s",
+"a": 52417,
+"b": 52427,
+"text": "Kamikaze"
+},
+{
+"k": "t",
+"a": 52513,
+"b": 52581,
+"text": "Kamikaze: {} Angriff(e), {} Treffer (noch {} Marken)"
+},
+{
+"k": "t",
+"a": 53000,
+"b": 53068,
+"text": "{}: feindliche U-Boote/Transporter nicht angegriffen"
+},
+{
+"k": "t",
+"a": 53736,
+"b": 53781,
+"text": "{} ging mit dem Transporter unter"
+},
+{
+"k": "t",
+"a": 53926,
+"b": 53979,
+"text": "{} konnte nicht landen (Seezone umkämpft)"
+},
+{
+"k": "s",
+"a": 55373,
+"b": 55384,
+"text": "Luftkampf"
+},
+{
+"k": "s",
+"a": 55466,
+"b": 55479,
+"text": "Abfangjäger"
+},
+{
+"k": "s",
+"a": 55588,
+"b": 55599,
+"text": "Luftkampf"
+},
+{
+"k": "s",
+"a": 55692,
+"b": 55703,
+"text": "Luftkampf"
+},
+{
+"k": "t",
+"a": 55717,
+"b": 55805,
+"text": "Luftkampf: {} Angreifer gegen {} Abfangjäger – {} : {} Treffer"
+},
+{
+"k": "s",
+"a": 56043,
+"b": 56049,
+"text": "Flak"
+},
+{
+"k": "t",
+"a": 56127,
+"b": 56197,
+"text": "Flak der Anlagen: {} von {} Bombern abgeschossen"
+},
+{
+"k": "s",
+"a": 56422,
+"b": 56442,
+"text": "Bombenschaden (+2)"
+},
+{
+"k": "s",
+"a": 56443,
+"b": 56458,
+"text": "Bombenschaden"
+},
+{
+"k": "s",
+"a": 56571,
+"b": 56576,
+"text": "Dmg"
+},
+{
+"k": "t",
+"a": 56694,
+"b": 56781,
+"text": "{} in {}: {} Schaden (jetzt {}/{})"
+},
+{
+"k": "s",
+"a": 56803,
+"b": 56821,
+"text": " – außer Betrieb"
+},
+{
+"k": "t",
+"a": 57198,
+"b": 57242,
+"text": "Bombenangriff auf {} beendet"
+},
+{
+"k": "t",
+"a": 58468,
+"b": 58505,
+"text": "{} von {} Jägern fangen ab"
+},
+{
+"k": "t",
+"a": 59902,
+"b": 59990,
+"text": "Verluste Angreifer: {} · Verteidiger: {}"
+},
+{
+"k": "t",
+"a": 60004,
+"b": 60057,
+"text": " · beschädigt: {}"
+},
+{
+"k": "t",
+"a": 60240,
+"b": 60262,
+"text": "— Runde {} —"
+},
+{
+"k": "t",
+"a": 60549,
+"b": 60575,
+"text": "Sieg in {}"
+},
+{
+"k": "t",
+"a": 60604,
+"b": 60646,
+"text": "Angriff auf {} gescheitert"
+},
+{
+"k": "t",
+"a": 60674,
+"b": 60753,
+"text": "{}: Verteidiger vernichtet, aber keine Landeinheit zum Besetzen"
+},
+{
+"k": "t",
+"a": 60768,
+"b": 60794,
+"text": "Patt in {}"
+},
+{
+"k": "t",
+"a": 60826,
+"b": 60865,
+"text": "Seeschlacht {} gewonnen"
+},
+{
+"k": "t",
+"a": 60888,
+"b": 60927,
+"text": "Seeschlacht {} verloren"
+},
+{
+"k": "t",
+"a": 60937,
+"b": 60996,
+"text": "Seeschlacht {}: kein weiterer Kampf möglich"
+},
+{
+"k": "t",
+"a": 61253,
+"b": 61299,
+"text": "{} weicht nach {} aus"
+},
+{
+"k": "t",
+"a": 61358,
+"b": 61397,
+"text": "{} ohne Landeplatz verloren"
+},
+{
+"k": "t",
+"a": 61941,
+"b": 62022,
+"text": "{} U-Boot(e) des {} tauchen ab"
+},
+{
+"k": "s",
+"a": 61982,
+"b": 61994,
+"text": "Angreifers"
+},
+{
+"k": "s",
+"a": 61995,
+"b": 62009,
+"text": "Verteidigers"
+},
+{
+"k": "t",
+"a": 63903,
+"b": 64020,
+"text": "Teilrückzug aus {} nach {}: {} Einheit(en) – die gelandeten Truppen kämpfen weiter"
+},
+{
+"k": "t",
+"a": 64161,
+"b": 64209,
+"text": "Rückzug aus {} nach {}"
+},
+{
+"k": "t",
+"a": 65341,
+"b": 65393,
+"text": "{} Flugzeug(e) ohne Landeplatz abgestürzt"
+},
+{
+"k": "t",
+"a": 67947,
+"b": 67988,
+"text": "{} in {} gebaut"
+},
+{
+"k": "t",
+"a": 68470,
+"b": 68544,
+"text": "{} gekaufte Einheit(en) konnten nicht aufgestellt werden und verfallen"
+},
+{
+"k": "s",
+"a": 69571,
+"b": 69580,
+"text": "fehlt: "
+},
+{
+"k": "s",
+"a": 69653,
+"b": 69681,
+"text": "Handel mit der Sowjetunion"
+},
+{
+"k": "s",
+"a": 69682,
+"b": 69712,
+"text": "im Krieg mit der Sowjetunion"
+},
+{
+"k": "s",
+"a": 69778,
+"b": 69788,
+"text": " erobert"
+},
+{
+"k": "s",
+"a": 69789,
+"b": 69809,
+"text": "noch nicht deutsch"
+},
+{
+"k": "s",
+"a": 69832,
+"b": 69842,
+"text": "Kaukasus"
+},
+{
+"k": "s",
+"a": 69843,
+"b": 69873,
+"text": "Kaukasus nicht in Achsenhand"
+},
+{
+"k": "s",
+"a": 69940,
+"b": 69969,
+"text": "Deutsche Truppen in Ägypten"
+},
+{
+"k": "s",
+"a": 69970,
+"b": 70009,
+"text": "keine deutsche Landeinheit in Ägypten"
+},
+{
+"k": "s",
+"a": 70110,
+"b": 70133,
+"text": "Schwedisches Eisenerz"
+},
+{
+"k": "s",
+"a": 70191,
+"b": 70226,
+"text": "Schweden ist auf alliierter Seite"
+},
+{
+"k": "s",
+"a": 70289,
+"b": 70295,
+"text": "Öl: "
+},
+{
+"k": "s",
+"a": 70306,
+"b": 70321,
+"text": "nicht deutsch"
+},
+{
+"k": "s",
+"a": 70496,
+"b": 70541,
+"text": "Leih- und Pachtlieferungen über Archangelsk"
+},
+{
+"k": "s",
+"a": 70569,
+"b": 70584,
+"text": "erst im Krieg"
+},
+{
+"k": "s",
+"a": 70601,
+"b": 70631,
+"text": "Archangelsk nicht sowjetisch"
+},
+{
+"k": "s",
+"a": 70654,
+"b": 70694,
+"text": "Achsen-Kriegsschiffe in der Barentssee"
+},
+{
+"k": "s",
+"a": 70695,
+"b": 70738,
+"text": "verbündete Truppen auf sowjetischem Boden"
+},
+{
+"k": "t",
+"a": 70864,
+"b": 70930,
+"text": "Ausbreitung des Kommunismus{}"
+},
+{
+"k": "t",
+"a": 70896,
+"b": 70925,
+"text": " ({} Gebiet{})"
+},
+{
+"k": "s",
+"a": 70931,
+"b": 71021,
+"text": "3 IPC je erobertem deutschen, italienischen oder achsenfreundlichen Gebiet – noch keines"
+},
+{
+"k": "s",
+"a": 71107,
+"b": 71127,
+"text": "Handel mit den USA"
+},
+{
+"k": "s",
+"a": 71147,
+"b": 71169,
+"text": "im Krieg mit den USA"
+},
+{
+"k": "s",
+"a": 71185,
+"b": 71220,
+"text": "Französisch-Indochina angegriffen"
+},
+{
+"k": "s",
+"a": 71221,
+"b": 71261,
+"text": "Großbritannien/ANZAC den Krieg erklärt"
+},
+{
+"k": "s",
+"a": 71316,
+"b": 71349,
+"text": "Strategischer Verteidigungsring"
+},
+{
+"k": "s",
+"a": 71459,
+"b": 71475,
+"text": " in Achsenhand"
+},
+{
+"k": "s",
+"a": 71476,
+"b": 71496,
+"text": "noch nicht erobert"
+},
+{
+"k": "s",
+"a": 71545,
+"b": 71571,
+"text": "Niederländisch-Ostindien"
+},
+{
+"k": "s",
+"a": 71709,
+"b": 71721,
+"text": "Heimatland"
+},
+{
+"k": "s",
+"a": 71729,
+"b": 71744,
+"text": "erst im Krieg"
+},
+{
+"k": "s",
+"a": 71850,
+"b": 71864,
+"text": "Außengebiete"
+},
+{
+"k": "s",
+"a": 71872,
+"b": 71887,
+"text": "erst im Krieg"
+},
+{
+"k": "s",
+"a": 71994,
+"b": 72029,
+"text": "Mexiko, Mittelamerika, Westindien"
+},
+{
+"k": "s",
+"a": 72037,
+"b": 72052,
+"text": "erst im Krieg"
+},
+{
+"k": "s",
+"a": 72127,
+"b": 72140,
+"text": "Philippinen"
+},
+{
+"k": "s",
+"a": 72148,
+"b": 72163,
+"text": "erst im Krieg"
+},
+{
+"k": "s",
+"a": 72164,
+"b": 72184,
+"text": "nicht amerikanisch"
+},
+{
+"k": "s",
+"a": 72252,
+"b": 72278,
+"text": "US-Truppen in Frankreich"
+},
+{
+"k": "s",
+"a": 72279,
+"b": 72315,
+"text": "keine US-Landeinheit in Frankreich"
+},
+{
+"k": "s",
+"a": 72361,
+"b": 72380,
+"text": "Burmastraße offen"
+},
+{
+"k": "s",
+"a": 72584,
+"b": 72618,
+"text": "UK Europa: alle Ursprungsgebiete"
+},
+{
+"k": "s",
+"a": 72646,
+"b": 72662,
+"text": "London besetzt"
+},
+{
+"k": "s",
+"a": 72773,
+"b": 72805,
+"text": "UK Pazifik: Kwangtung & Malaya"
+},
+{
+"k": "s",
+"a": 72834,
+"b": 72852,
+"text": "Kalkutta besetzt"
+},
+{
+"k": "s",
+"a": 72869,
+"b": 72894,
+"text": "erst im Krieg mit Japan"
+},
+{
+"k": "s",
+"a": 73106,
+"b": 73120,
+"text": "Mare Nostrum"
+},
+{
+"k": "s",
+"a": 73121,
+"b": 73160,
+"text": "alliierte Kriegsschiffe im Mittelmeer"
+},
+{
+"k": "s",
+"a": 73221,
+"b": 73238,
+"text": "Römisches Reich"
+},
+{
+"k": "s",
+"a": 73243,
+"b": 73307,
+"text": "3 von Gibraltar, Südfrankreich, Griechenland, Ägypten nötig – "
+},
+{
+"k": "s",
+"a": 73402,
+"b": 73414,
+"text": "Nordafrika"
+},
+{
+"k": "s",
+"a": 73524,
+"b": 73530,
+"text": "Öl: "
+},
+{
+"k": "s",
+"a": 73541,
+"b": 73560,
+"text": "nicht italienisch"
+},
+{
+"k": "s",
+"a": 73716,
+"b": 73754,
+"text": "Ursprungsgebiete und Malaya gehalten"
+},
+{
+"k": "s",
+"a": 73775,
+"b": 73800,
+"text": "erst im Krieg mit Japan"
+},
+{
+"k": "s",
+"a": 73940,
+"b": 73967,
+"text": "Äußerer Verteidigungsring"
+},
+{
+"k": "s",
+"a": 73988,
+"b": 74013,
+"text": "erst im Krieg mit Japan"
+},
+{
+"k": "s",
+"a": 75624,
+"b": 75686,
+"text": "Großbritannien: London und Kalkutta besetzt – kein Einkommen"
+},
+{
+"k": "s",
+"a": 75763,
+"b": 75815,
+"text": "London und Kalkutta sind besetzt – kein Einkommen."
+},
+{
+"k": "s",
+"a": 76287,
+"b": 76303,
+"text": "Kriegsanleihen"
+},
+{
+"k": "s",
+"a": 76323,
+"b": 76368,
+"text": "London besetzt – nur Pazifik-Gebiete zählen"
+},
+{
+"k": "s",
+"a": 76373,
+"b": 76419,
+"text": "Kalkutta besetzt – nur Europa-Gebiete zählen"
+},
+{
+"k": "t",
+"a": 76433,
+"b": 76476,
+"text": "Einkommen Großbritannien: {} Gebiete"
+},
+{
+"k": "s",
+"a": 76482,
+"b": 76515,
+"text": " (London besetzt – nur Pazifik)"
+},
+{
+"k": "s",
+"a": 76520,
+"b": 76554,
+"text": " (Kalkutta besetzt – nur Europa)"
+},
+{
+"k": "t",
+"a": 76566,
+"b": 76617,
+"text": " + {} Ziele ({})"
+},
+{
+"k": "t",
+"a": 76626,
+"b": 76651,
+"text": " + {} Kriegsanleihen"
+},
+{
+"k": "t",
+"a": 76665,
+"b": 76710,
+"text": " − {} Konvoi ({})"
+},
+{
+"k": "t",
+"a": 76715,
+"b": 76730,
+"text": " = {} IPC"
+},
+{
+"k": "t",
+"a": 76773,
+"b": 76826,
+"text": "{}: Hauptstadt besetzt – kein Einkommen"
+},
+{
+"k": "s",
+"a": 76905,
+"b": 76951,
+"text": "Die Hauptstadt ist besetzt – kein Einkommen."
+},
+{
+"k": "s",
+"a": 77378,
+"b": 77405,
+"text": "Berlin erobert (einmalig)"
+},
+{
+"k": "s",
+"a": 77427,
+"b": 77443,
+"text": "Kriegsanleihen"
+},
+{
+"k": "t",
+"a": 77472,
+"b": 77515,
+"text": "Einkommen {}: {} Gebiete"
+},
+{
+"k": "t",
+"a": 77523,
+"b": 77574,
+"text": " + {} Ziele ({})"
+},
+{
+"k": "t",
+"a": 77586,
+"b": 77600,
+"text": " + 10 Berlin"
+},
+{
+"k": "t",
+"a": 77609,
+"b": 77634,
+"text": " + {} Kriegsanleihen"
+},
+{
+"k": "t",
+"a": 77648,
+"b": 77693,
+"text": " − {} Konvoi ({})"
+},
+{
+"k": "t",
+"a": 77698,
+"b": 77713,
+"text": " = {} IPC"
+},
+{
+"k": "t",
+"a": 78487,
+"b": 78568,
+"text": "{} erfüllen die Siegbedingung nicht mehr"
+},
+{
+"k": "s",
+"a": 78500,
+"b": 78511,
+"text": "Die Achse"
+},
+{
+"k": "s",
+"a": 78512,
+"b": 78528,
+"text": "Die Alliierten"
+},
+{
+"k": "t",
+"a": 78648,
+"b": 78812,
+"text": "{} erfüllen die Siegbedingung! Halten sie sie bis zum Ende des Zugs von {} in Runde {}, ist der Krieg gewonnen."
+},
+{
+"k": "s",
+"a": 78659,
+"b": 78670,
+"text": "Die Achse"
+},
+{
+"k": "s",
+"a": 78671,
+"b": 78687,
+"text": "Die Alliierten"
+},
+{
+"k": "s",
+"a": 78897,
+"b": 78930,
+"text": "Die Achsenmächte haben gesiegt!"
+},
+{
+"k": "s",
+"a": 78931,
+"b": 78962,
+"text": "Die Alliierten haben gesiegt!"
+},
+{
+"k": "t",
+"a": 79078,
+"b": 79108,
+"text": "===== Runde {} ====="
+}
+]

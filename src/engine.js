@@ -236,12 +236,38 @@ function passable(u,n,phase,opts){ // darf man durch n hindurchziehen?
   return true;
 }
 // Luft: Entfernung zum nächsten Landeplatz
-function landingSpots(p,forType){
+function landingSpots(p,forType,noFuture){
   const s=new Set();
   for(const id in T){const t=T[id];if(t.imp)continue;
     if(!t.sea){if(G.ctrl[id]&&allied(G.ctrl[id],p)&&!G.captured.includes(id)&&enemyAt(id,p).length===0&&!blockedFor(id,p))s.add(id);}
     else if(forType!=='bmb'&&carrierCap(id,p)>0&&enemyAt(id,p).length===0)s.add(id);}
+  if(forType!=='bmb'&&!noFuture)for(const z of futureCarrierSpots(p))s.add(z);
   return s;
+}
+// Seezonen, in die bis zum Zugende noch ein eigener Träger kommen kann: ein unbeschädigter Träger, der in der
+// Nichtkampfbewegung noch fahren darf, oder ein in diesem Zug gekaufter Träger, der dort aufgestellt werden kann.
+// Nur für menschliche Spieler (die KI plant ihre Landungen nur mit vorhandenen Trägern).
+function futureCarrierSpots(p){
+  const s=new Set();if(!G||!G.players||G.players[p]!=='human'||p!==cur())return s;
+  if(G.phase!=='combat'&&G.phase!=='battle'&&G.phase!=='noncombat'&&G.phase!=='mobilize')return s;
+  if(G.phase!=='mobilize')for(const u of G.units){if(u.o!==p||u.t!=='cv'||u.dmg||u.onT)continue;
+    if(enemyAt(u.loc,p).length===0)s.add(u.loc);
+    if(u.cm||u.cmb||!(u.ml>0))continue;
+    const fake={...u,cm:false,cmb:false};
+    for(const [z] of reach(fake,'noncombat'))if(T[z].sea&&!T[z].imp&&enemyAt(z,p).length===0)s.add(z);}
+  if((G.toPlace&&G.toPlace.cv>0)||(G.phase==='combat'&&G.buy&&G.buy.cv>0&&!G.toPlace))for(const z of placeTargets(p,'cv'))s.add(z);
+  return s;
+}
+// Neue Träger, die noch aufgestellt werden: so viele Plätze kommen in dieser Seezone höchstens dazu
+function newCarrierRoom(p,z){if(!G.toPlace||!(G.toPlace.cv>0))return 0;return placeTargets(p,'cv').includes(z)?2*G.toPlace.cv:0;}
+// Flugzeuge, die keinen Landeplatz mehr erreichen können (z. B. weil ihr Träger versenkt oder getroffen wurde)
+function doomedAir(p){
+  const out=[];const cache={};const stuck=new Set(strandedAir(p,true).map(u=>u.id));
+  for(const u of G.units){if(u.o!==p||!isAir(u)||!stuck.has(u.id))continue;
+    const L=cache[u.t]||(cache[u.t]=landingSpots(p,u.t));
+    if(L.has(u.loc))continue;
+    if(airDist(u.loc,L,Math.max(0,u.ml))>Math.max(0,u.ml))out.push(u);}
+  return out;
 }
 function airDist(from,targets,max){
   if(targets.has(from))return 0;const seen=new Set([from]);let fr=[from];
@@ -875,21 +901,28 @@ function retreat(b){
   b.done=true;const m=`Rückzug aus ${T[b.loc].name} nach ${T[f].name}`;b.msg=m;b.ok=false;b.log.push(m);log(m,'battle');return true;
 }
 function endBattles(){if(G.battles.some(b=>!b.done))return false;monPactApply();scrambleReturn();for(const u of G.units)delete u.subm;G.phase='noncombat';G.undo=[];
-  for(const u of G.units)if(u.o===cur()&&u.amph){delete u.amph;}return true;}
+  for(const u of G.units)if(u.o===cur()&&u.amph){delete u.amph;}
+  // Geplanter Landeplatz weggefallen (Träger versenkt oder beschädigt) und kein anderer in Reichweite: Absturz
+  const dz=doomedAir(cur());if(dz.length){const ids=new Set(dz.map(u=>u.id));
+    log(`${dz.length} Flugzeug(e) erreichen keinen Landeplatz mehr und stürzen ab: ${[...new Set(dz.map(u=>UT[u.t].n))].join(', ')}`,'battle');
+    for(const u of G.units)if(ids.has(u.id)&&u.t==='cv')for(const c of cargoOf(u))ids.add(c.id);
+    G.units=G.units.filter(u=>!ids.has(u.id));G.lastDoomed=dz.length;}else G.lastDoomed=0;
+  return true;}
 
 // --- Nichtkampf → Landeprüfung ---
-function strandedAir(p){
+function strandedAir(p,withNew){
   const out=[];const capUse={};
   for(const u of G.units.filter(u=>u.o===p&&isAir(u))){
     if(T[u.loc].sea){if(u.t==='bmb'){out.push(u);continue;}if(u.grounded)continue;capUse[u.loc]=(capUse[u.loc]||0)+1;}
     else if(!(allied(G.ctrl[u.loc],p)&&!G.captured.includes(u.loc)&&!enemyAt(u.loc,p).length))out.push(u);
   }
   for(const z in capUse){let cap=0,used=0;for(const u of G.units)if(u.loc===z&&allied(u.o,p)){if(u.t==='cv'&&!u.dmg)cap+=2;if((u.t==='ftr'||u.t==='tac')&&(u.o!==p||u.grounded))used++;}
+    if(withNew)cap+=newCarrierRoom(p,z);
     const mine=G.units.filter(u=>u.loc===z&&u.o===p&&(u.t==='ftr'||u.t==='tac')&&!u.grounded);const free=Math.max(0,cap-used);out.push(...mine.slice(free));}
   return out;
 }
 function endNoncombat(){
-  const p=cur();const s=strandedAir(p);
+  const p=cur();const s=strandedAir(p,true);
   if(s.length){log(`${s.length} Flugzeug(e) ohne Landeplatz abgestürzt`,'battle');const ids=new Set(s.map(u=>u.id));G.units=G.units.filter(u=>!ids.has(u.id));}
   G.phase='mobilize';G.undo=[];
 }
@@ -933,7 +966,9 @@ function place(type,loc){
   G.units.push({id:G.nextId++,t:type,o:p,loc,ml:0,dmg:0});G.toPlace[type]--;return true;
 }
 function remainingToPlace(){return Object.values(G.toPlace).reduce((a,b)=>a+b,0)+G.facPlace.length;}
-function endMobilize(){const r=remainingToPlace();if(r)log(`${r} gekaufte Einheit(en) konnten nicht aufgestellt werden und verfallen`,'battle');G.toPlace={};G.facPlace=[];G.phase='income';}
+function endMobilize(){const r=remainingToPlace();if(r)log(`${r} gekaufte Einheit(en) konnten nicht aufgestellt werden und verfallen`,'battle');G.toPlace={};G.facPlace=[];
+  const s=strandedAir(cur());if(s.length){log(`${s.length} Flugzeug(e) ohne Landeplatz abgestürzt`,'battle');const ids=new Set(s.map(u=>u.id));G.units=G.units.filter(u=>!ids.has(u.id));}
+  G.phase='income';}
 
 // --- Einkommen ---
 function ctrlBy(p,ts){return ts.every(t=>G.ctrl[t]===p);}
