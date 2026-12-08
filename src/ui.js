@@ -865,7 +865,7 @@ function askHTML(){const a=UI.ask;if(!a)return '';
    <div class="btns">${a.opts.map(([v,l],i)=>`<button data-aact="${v}" class="${i===0?'pri':''}">${esc(l)}</button>`).join('')}</div></div>`;}
 function askUser(title,text,opts){return new Promise(res=>{UI.ask={title,text,opts,resolve:res};renderBattle();});}
 function renderBattle(view){
-  view=view||UI.view||{};
+  view=view||UI.view||(UI.watchOnly?UI.watchView:null)||{};
   const b=UI.battle;if(!b)return;const S=battleSides(b);
   const A=view.A||S.A,D=view.D||S.D;
   let odds='';
@@ -938,7 +938,7 @@ async function animRound(fast){
   const S=battleSides(b);const snap=s=>s.map(u=>({t:u.t,o:u.o,dmg:u.dmg,ref:u}));
   const view={A:snap(S.A),D:snap(S.D),rolls:null};UI.view=view;
   UI.anim=true;UI.revealed=0;UI.revSet=new Set();UI.rollSet=new Set();UI.skipDice=false;
-  const rem=remoteDecider(b);
+  const rem=remoteDecider(b),lv=onlLiveOn();
   const hook={isHuman:side=>sideHuman(b,side)||(side==='D'&&!!rem),
     askSub:async()=>{if(b.noSubAsk)return false;renderBattle(view);
       if(!sideHuman(b,'D')&&rem){const v=await onlAsk(rem,'sub',{bid:b.id},view);if(v==null){aiSubmerge(b,'D');return false;}if(v==='never')b.noSubAsk=true;return v==='yes';}
@@ -949,15 +949,14 @@ async function animRound(fast){
     askIntc:async(bt,n)=>{renderBattle(view);
       if(!sideHuman(b,'D')&&rem){const v=await onlAsk(rem,'intc',{bid:b.id,n},view);return v==null?n:+v;}
       return +(await askIntcLocal(bt,n));},
-    choose:async q=>{view.rolls=b.lastRolls;await showRolls(view,fast);
+    choose:async q=>{view.rolls=b.lastRolls;if(lv)onlLiveSend({k:'rolls',bid:b.id,cap:capClean(b.lastRolls)});await showRolls(view,fast);
     if(!sideHuman(b,q.side)){const own=remoteDecider(b);
       const v=own?await onlAsk(own,'choose',{bid:b.id,side:q.side,hits:q.hits,kind:q.kind,isAtt:q.isAtt,label:q.label,ids:q.units.map(u=>u.id)},view):null;
       applyRemoteChoice(q,v);return;}
     await new Promise(res=>{UI.choice={req:q,sel:{},resolve:res};renderBattle(view);});UI.choice=null;}};
-  const lv=onlLiveOn();
   if(lv){for(let i=0;i<40&&ONL.busy;i++)await sleep(100);if(onlMayPush())await onlPush();onlLiveSend({k:'start',bid:b.id,v:ONL.g.version});}
   try{await battleRoundAsync(b,hook);
-    if(lv)onlLiveSend({k:'round',bid:b.id,round:b.round,done:!!b.done,cap:capClean(b.lastRolls)});
+    if(lv)onlLiveSend({k:'rolls',bid:b.id,cap:capClean(b.lastRolls)});
     view.rolls=b.lastRolls;await showRolls(view,fast);await sleep(fast?250:450);}catch(err){console.error(err);}
   UI.anim=false;UI.view=null;renderBattle();render();
   if(lv&&onlMayPush())onlPush();
@@ -1058,11 +1057,13 @@ async function onlLiveRecv(ev,from){if(!ONL.g||from===meId())return;
     if(![...S.A,...S.D].some(u=>mine.includes(u.o)))return;
     if(UI.battle&&!UI.watchOnly&&!UI.remoteQ)return; // eigenes Schlachtfenster offen
     if(!UI.watchOnly||!UI.battle||UI.battle.id!==b.id){focusLoc(b.loc);toast(L`${POWERS[cur()].n} greift ${T[b.loc].name} an – du siehst live zu`);}
-    UI.watchOnly=true;UI.battle=b;UI.aiBattle=false;UI.watchView={A:snapUnits(S.A),D:snapUnits(S.D),rolls:null};UI.revSet=new Set();UI.rollSet=new Set();
+    UI.watchOnly=true;UI.battle=b;UI.aiBattle=false;UI.watchView={A:snapUnits(S.A),D:snapUnits(S.D),rolls:{att:[],def:[]}};UI.revSet=new Set();UI.rollSet=new Set();
     $('mBattle').classList.add('on');renderBattle(UI.watchView);return;}
-  if(ev.k==='round'&&UI.watchOnly&&UI.battle&&UI.battle.id===ev.bid&&ev.cap){const view=UI.watchView||{};view.rolls=ev.cap;UI.revSet=new Set();UI.skipDice=false;
-    UI.anim=true;try{await showRolls(view,false);}catch(e){console.error(e);}finally{UI.anim=false;}
-    UI.watchView={...view};renderBattle(UI.watchView);}}
+  // Würfel nacheinander aufdecken – immer nur die neuen, in der Reihenfolge, in der sie ankommen
+  if(ev.k==='rolls'&&ev.cap){ONL.animQ=(ONL.animQ||Promise.resolve()).then(async()=>{
+    if(!UI.watchOnly||!UI.battle||UI.battle.id!==ev.bid)return;const view=UI.watchView;view.rolls=ev.cap;UI.skipDice=false;
+    UI.anim=true;try{await showRolls(view,false);}catch(e){console.error(e);}finally{UI.anim=false;}renderBattle(view);});}}
+async function onlAnimIdle(){await (ONL.animQ||Promise.resolve());for(let i=0;i<600&&UI.anim;i++)await sleep(50);}
 function seatName(p){const s=ONL.g&&ONL.g.seats[p];return s&&s!=='ai'&&s!=='open'?(s.display||s.username):POWERS[p].n;}
 function onlOnline(p){if(!ONL.g||!ONL.online)return false;const s=ONL.g.seats[p];return !!(s&&typeof s==='object'&&s.id!==meId()&&ONL.online.has(s.id));}
 // Frage an den Mitspieler stellen, der die Macht p führt; null = keine Antwort (offline, Zeit abgelaufen) → KI entscheidet
@@ -1078,17 +1079,18 @@ async function onlAsk(p,kind,data,view){if(!onlOnline(p))return null;const s=ONL
   return v;}
 // Eine Frage des Angreifers beantworten (dieses Gerät führt die gefragte Macht)
 async function onlRespond(q){ONL.answering=(ONL.answering||0)+1;
-  try{if(ONL.g.version<q.version)await onlReload();
+  try{await onlAnimIdle();if(ONL.g.version<q.version)await onlReload();
     const d=q.data||{};let v=null;const b=d.bid!=null?G.battles.find(x=>x.id===d.bid):null;
-    const open=()=>{if(!b)return;UI.battle=b;UI.remoteQ=true;$('mBattle').classList.add('on');renderBattle();};
+    const wv=()=>UI.watchOnly&&UI.battle&&UI.battle.id===d.bid?UI.watchView:undefined;
+    const open=()=>{if(!b)return;const w=wv();UI.battle=b;UI.remoteQ=true;$('mBattle').classList.add('on');renderBattle(w);};
     toast(L('Du bist gefragt!'));document.title=L('● Du bist gefragt – Global 1940');
     if(q.kind==='scramble'){v=await askScramble(d);}
     else if(q.kind==='sub'&&b){open();v=await askSubLocal();}
     else if(q.kind==='intc'&&b){open();v=await askIntcLocal(b,d.n);}
-    else if(q.kind==='kami'&&b){open();v=await new Promise(res=>{UI.kami={targets:kamiTargets(b),sel:{},resolve:res};renderBattle();});}
+    else if(q.kind==='kami'&&b){open();v=await new Promise(res=>{UI.kami={targets:kamiTargets(b),sel:{},resolve:res};renderBattle(wv());});}
     else if(q.kind==='choose'&&b){open();const units=d.ids.map(id=>G.units.find(u=>u.id===id)).filter(Boolean);
       const c={req:{side:d.side,hits:d.hits,kind:d.kind,isAtt:d.isAtt,label:d.label,units},sel:{}};
-      v=await new Promise(res=>{c.resolve=()=>res({sel:c.sel});UI.choice=c;renderBattle();});UI.choice=null;}
+      v=await new Promise(res=>{c.resolve=()=>res({sel:c.sel});UI.choice=c;renderBattle(wv());});UI.choice=null;}
     await srvApi('/api/games/'+ONL.g.id+'/answer',{method:'POST',body:{qid:q.qid,value:v}}).catch(e=>toast(e.message));
   }finally{ONL.answering--;UI.remoteQ=false;if(!ONL.answering){UI.choice=null;UI.kami=null;UI.ask=null;document.title='Global 1940';
       if(UI.watchOnly&&UI.battle)renderBattle(UI.watchView);else{$('mBattle').classList.remove('on');UI.battle=null;}}render();}}
@@ -1117,7 +1119,7 @@ function onlMayPushLocal(){const p=ORDER[G.turn];return G.players[p]==='human'||
 async function onlReload(){if(!ONL.g)return;try{const j=await srvApi('/api/games/'+ONL.g.id);const str=await ungz64(j.data);const bid=UI.battle&&UI.battle.id;useState(str);ONL.g=j;ONL.online=new Set(j.online||[]);
     if(bid!=null&&UI.battle){UI.battle=G.battles.find(x=>x.id===bid)||null;
       if(!UI.battle){$('mBattle').classList.remove('on');UI.watchOnly=false;}
-      else if(UI.watchOnly&&!UI.anim){const S=battleSides(UI.battle);UI.watchView={A:snapUnits(S.A),D:snapUnits(S.D),rolls:UI.battle.lastRolls||null};renderBattle(UI.watchView);}}ONL.aiRun=false;ONL.final=false;onlLocal();
+      else if(UI.watchOnly){const S=battleSides(UI.battle);const r=UI.watchView&&UI.watchView.rolls;UI.watchView={A:snapUnits(S.A),D:snapUnits(S.D),rolls:r||{att:[],def:[]}};if(!UI.anim)renderBattle(UI.watchView);}}ONL.aiRun=false;ONL.final=false;onlLocal();
     UI.sel=null;UI.pick={};refresh();scheduleDraw();onlBar();
     if(j.myTurn){toast(L('Du bist am Zug!'));document.title=L('● Du bist am Zug – Global 1940');maybeOpenBuy();}else document.title='Global 1940';
     if(G.winner&&!UI.winShown)checkWin();}catch(e){toast(e.message);}}
