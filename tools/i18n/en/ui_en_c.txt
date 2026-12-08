@@ -269,7 +269,7 @@
 417	{} has been eliminated
 418	{} is not at war yet and can neither attack nor take over {}.
 419	{} was attacked and now belongs to {} – but to no power yet. Nobody gets the income.
-420	{} {} attack again – without further consequences.
+420	{} {1=kann:can|can} attack again – without further consequences.
 421	{}: no movement left
 422	Takeover: move a land unit in during the noncombat move (only powers at war, never China). The territory (+{} IPC) and army ({}) then belong to that power; the units move from its next round on.
 423	Surprise strike and submerging if the enemy has no destroyer. Cannot hit aircraft. Disrupts convoys (2 dice).
