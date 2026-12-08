@@ -542,7 +542,7 @@ function paraCheck(){for(const u of G.units){if(!u.para||u.o!==cur())continue;
 function endCombatMove(){paraCheck();if(cur()==='J'&&G.units.some(u=>u.o==='J'&&u.loc==='ich'&&!u.onT)&&G.ctrl.ich!=='J')G.jAttackedIch=true;for(const u of G.units){delete u.org;delete u.orgMl;delete u.blz;}G.battles=computeBattles();for(const b of G.battles){if(G.ctrl[b.loc]==='N')neuAttacked(b.loc,cur());if(!T[b.loc].sea)monPactCheck(b.loc,cur(),G.ctrl[b.loc]);}G.phase='battle';G.undo=[];
   // Alarmstart: KI-Verteidiger entscheiden sofort, menschliche Verteidiger werden gefragt (G.scrPend)
   const opts=scrambleOpts();G.scrPend=[];
-  for(const o of opts){if(G.players[o.o]==='human'){G.scrPend.push(o);continue;}const n=aiScramble(o);if(n)doScramble(o,n);}
+  for(const o of opts){if(decides(o.o)){G.scrPend.push(o);continue;}const n=aiScramble(o);if(n)doScramble(o,n);}
   if(!G.scrPend.length)scrambleDone();
   // Raketen: KI feuert sofort, Menschen werden gefragt
   if(hasTech(cur(),'rocket')&&!G.rocketsDone){if(G.players[cur()]==='human')G.rockPend=rocketOpts(cur()).length>0;else aiRockets(cur());}}
@@ -818,17 +818,20 @@ function battleRound(b){
   const L=fightRound(A,D,b.kind,b.round,{bombard:b.round===1?b.bombard:[],cap});
   postRound(b,A,D,L,cap);
 }
+// Wer trifft die Entscheidungen einer Macht? Menschen an diesem Gerät – und in Online-Partien Mitspieler, die gerade online sind.
+// Sonst entscheidet die KI.
+function decides(p){return G.players[p]==='human'||(G.players[p]==='remote'&&typeof onlOnline==='function'&&onlOnline(p));}
 async function battleRoundAsync(b,hook){
   if(b.round===0&&G.players[cur()]!=='human'&&aiSkip(b))return;
   if(b.round===0&&!b.prepped){let k=0;const kt=kamiTargets(b);
-    if(kt.length){k=(G.players.J==='human'&&hook&&hook.askKami)?await hook.askKami(b,kt):aiKami(b);}
+    if(kt.length){k=(decides('J')&&hook&&hook.askKami)?await hook.askKami(b,kt):aiKami(b);}
     prepBattle(b,k);
     // Abfangjäger: menschlicher Verteidiger wählt, wie viele aufsteigen; KI schickt alle
-    if(b.kind==='sbr'&&b.intc==null){const n=battleSides(b).D.length;b.intc=n&&battleSides(b).D.some(u=>G.players[u.o]==='human')&&hook&&hook.askIntc?await hook.askIntc(b,n):n;
+    if(b.kind==='sbr'&&b.intc==null){const n=battleSides(b).D.length;b.intc=n&&battleSides(b).D.some(u=>decides(u.o))&&hook&&hook.askIntc?await hook.askIntc(b,n):n;
       if(n)b.log.push(`${b.intc} von ${n} Jägern fangen ab`);}}
   // Abtauchen: KI entscheidet, menschlicher Verteidiger wird gefragt (Angreifer nutzt den Knopf)
   if(b.kind==='sea'){const p=cur();if(G.players[p]!=='human')aiSubmerge(b,'A');
-    if(!b.done&&canSubmerge(b,'D')){if(battleSides(b).D.some(u=>G.players[u.o]==='human')&&hook&&hook.askSub){if(await hook.askSub(b))submerge(b,'D');}else aiSubmerge(b,'D');}
+    if(!b.done&&canSubmerge(b,'D')){if(battleSides(b).D.some(u=>decides(u.o))&&hook&&hook.askSub){if(await hook.askSub(b))submerge(b,'D');}else aiSubmerge(b,'D');}
     if(b.done)return;}
   const {A,D}=battleSides(b);
   b.round++;

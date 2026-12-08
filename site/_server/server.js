@@ -244,6 +244,14 @@ async function api(req, res, url) {
 // Hochladen darf, wer die Macht am Zug hält (laut letztem Stand) – oder jeder Mitspieler, wenn gerade eine KI-Macht am Zug ist.
 const POWERS9 = ['G', 'R', 'J', 'U', 'C', 'B', 'I', 'A', 'F'];
 const subs = new Map(); // gameId -> Set(res)
+// Anwesenheit: wer hat die Partie gerade offen (Live-Kanal)? Und offene Rückfragen an Mitspieler
+// (z. B. Verluste wählen), die der Angreifer stellt und der Verteidiger beantwortet.
+const asks = new Map(); let askSeq = 0;
+function onlineOf(id) { const set = subs.get(id); return set ? [...new Set([...set].map(r => r.uid))] : []; }
+function presence(id) {
+  const on = onlineOf(id); notify(id, { presence: on });
+  for (const [qid, q] of asks) if (q.gid === id && !on.includes(q.to)) { asks.delete(qid); notify(id, { answer: { qid, value: null, gone: true } }); }
+}
 function notify(id, ev) { const set = subs.get(id); if (!set) return; const line = `data: ${JSON.stringify(ev)}\n\n`; for (const r of set) { try { r.write(line); } catch {} } }
 const seatsOf = g => { try { return JSON.parse(g.seats); } catch { return {}; } };
 const inGame = (g, u) => Object.values(seatsOf(g)).includes(u.id);
@@ -300,7 +308,7 @@ async function games(req, res, url, u) {
     const g = db.prepare('SELECT * FROM games WHERE id=?').get(r.lastInsertRowid);
     return send(res, 200, gameOut(g, u, false));
   }
-  const gm = p.match(/^\/api\/games\/(\d+)(\/(events|seat|join|start|leave|kick|password))?$/);
+  const gm = p.match(/^\/api\/games\/(\d+)(\/(events|seat|join|start|leave|kick|password|ask|answer))?$/);
   if (!gm) return send(res, 404, { error: 'Unbekannt' });
   const id = +gm[1], g = db.prepare('SELECT * FROM games WHERE id=?').get(id);
   const changed = seats => { // Sitze speichern; sind keine Plätze mehr frei, startet die Partie von selbst
@@ -349,10 +357,30 @@ async function games(req, res, url, u) {
   if (gm[3] === 'events' && m === 'GET') { // Live-Kanal: meldet jede neue Version
     res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no', Connection: 'keep-alive', ...SEC });
     res.write(`data: ${JSON.stringify({ version: g.version, cur: g.cur })}\n\n`);
+    res.uid = u.id;
     if (!subs.has(id)) subs.set(id, new Set()); subs.get(id).add(res);
+    presence(id);
+    for (const [qid, q] of asks) if (q.gid === id && q.to === u.id) res.write(`data: ${JSON.stringify({ ask: { qid, ...q } })}\n\n`);
     const ka = setInterval(() => { try { res.write(': da\n\n'); } catch {} }, 25000);
-    req.on('close', () => { clearInterval(ka); const s = subs.get(id); if (s) { s.delete(res); if (!s.size) subs.delete(id); } });
+    req.on('close', () => { clearInterval(ka); const s = subs.get(id); if (s) { s.delete(res); if (!s.size) subs.delete(id); } presence(id); });
     return;
+  }
+  if (gm[3] === 'ask' && m === 'POST') { // Rückfrage an einen Mitspieler, der gerade online ist
+    const b = await readBody(req); const to = +b.to;
+    if (!Object.values(seatsOf(g)).includes(to) || to === u.id) return send(res, 400, { error: 'Unbekannter Mitspieler' });
+    if (!onlineOf(id).includes(to)) return send(res, 409, { error: 'offline' });
+    const qid = ++askSeq; const q = { gid: id, from: u.id, to, kind: String(b.kind || ''), data: b.data ?? null, version: g.version, t: now() };
+    if (JSON.stringify(q).length > 200000) return send(res, 400, { error: 'Zu groß' });
+    asks.set(qid, q); notify(id, { ask: { qid, ...q } });
+    return send(res, 200, { qid });
+  }
+  if (gm[3] === 'answer' && m === 'POST') {
+    const b = await readBody(req); const qid = +b.qid; const q = asks.get(qid);
+    if (!q || q.gid !== id) return send(res, 404, { error: 'Diese Frage ist nicht mehr offen.' });
+    if (b.cancel) { if (q.from !== u.id) return send(res, 403, { error: 'Nicht deine Frage' }); asks.delete(qid); notify(id, { answer: { qid, value: null, cancel: true } }); return send(res, 200, { ok: true }); }
+    if (q.to !== u.id) return send(res, 403, { error: 'Diese Frage geht an jemand anderen.' });
+    asks.delete(qid); notify(id, { answer: { qid, value: b.value ?? null } });
+    return send(res, 200, { ok: true });
   }
   if (gm[3] === 'seat' && m === 'POST') { // Sitz ändern (nur wer die Partie angelegt hat), z. B. KI übernehmen lassen
     if (g.owner !== u.id) return send(res, 403, { error: 'Nur wer die Partie angelegt hat, kann Sitze ändern.' });
@@ -365,7 +393,7 @@ async function games(req, res, url, u) {
     const g2 = db.prepare('SELECT * FROM games WHERE id=?').get(id); notify(id, { version: g2.version, cur: g2.cur, seats: true });
     return send(res, 200, gameOut(g2, u, false));
   }
-  if (m === 'GET') return send(res, 200, gameOut(g, u, true));
+  if (m === 'GET') return send(res, 200, { ...gameOut(g, u, true), online: onlineOf(id) });
   if (m === 'PUT') {
     const b = await readBody(req);
     if (typeof b.data !== 'string' || b.data.length < 100) return send(res, 400, { error: 'Kein Spielstand' });

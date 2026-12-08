@@ -654,7 +654,10 @@ function afterChange(){refresh();save();checkWin();onlBar();
   if((G.scrPend&&G.scrPend.length)||G.rockPend){handleScramble().then(()=>handleRockets()).then(()=>{refresh();save();runAI();});return;}runAI();}
 // Alarmstart: menschliche Verteidiger entscheiden, wie viele Flugzeuge aufsteigen
 async function handleScramble(){if(UI.scrBusy||!G.scrPend||!G.scrPend.length)return;UI.scrBusy=true;
-  try{for(const o of [...G.scrPend]){const n=await askScramble(o);if(n)doScramble(o,n);}scrambleDone();}finally{UI.scrBusy=false;}}
+  try{for(const o of [...G.scrPend]){let n;
+      if(G.players[o.o]==='human')n=await askScramble(o);
+      else{toast(L`Warte auf ${seatName(o.o)} (Alarmstart) …`);const v=await onlAsk(o.o,'scramble',o);n=v==null?aiScramble(o):Math.max(0,Math.min(o.max,+v||0));}
+      if(n)doScramble(o,n);}scrambleDone();}finally{UI.scrBusy=false;}}
 function askScramble(o){return new Promise(res=>{const m=$('menubox');$('mMenu').classList.add('on','aside');UI.scrHL={z:o.z,base:o.base};UI.sel=o.z;
   const us=o.ids.map(i=>G.units.find(u=>u.id===i)).filter(Boolean);const nf=us.filter(u=>u.t==='ftr').length,nt=us.length-nf;
   m.innerHTML=L`<h2>Alarmstart – ${esc(POWERS[o.o].n)}</h2><p>${esc(POWERS[cur()].n)} greift in <b>${esc(T[o.z].name)}</b> an. Von der Luftwaffenbasis in <b>${esc(T[o.base].name)}</b> können bis zu ${o.max} Flugzeuge aufsteigen und die Seezone mitverteidigen${nf&&nt?L` (zuerst Jäger, dann Takt. Bomber)`:''}.</p>
@@ -676,7 +679,7 @@ async function runAI(){
       if(G.players[p]==='remote'){if(ONL.g&&(ONL.aiRun||onlMayPush()))ONL.final=true;ONL.aiRun=false;onlSchedule(true);onlBar();break;}
       if(ONL.g&&G.players[p]==='ai'&&!ONL.aiRun){onlBar();break;}
       if(G.players[p]!=='ai')break;
-      if(G.phase==='battle'&&G.battles.some(b=>!b.done&&sideHuman(b,'D'))){await aiBattlesHuman();endBattles();}
+      if(G.phase==='battle'&&G.battles.some(b=>!b.done&&sideDecides(b))){await aiBattlesHuman();endBattles();}
       else aiPhase(p);
       if(G.winner&&!UI.winShown)break;
       if(UI.speed>0){UI.hi=new Set();render();await sleep(UI.speed);}
@@ -891,7 +894,8 @@ function renderBattle(view){
    ${chooserHTML()}${askHTML()}${kamiHTML()}
    ${odds}
    <details style="margin-top:8px"><summary class="hint" style="cursor:pointer">Kampfprotokoll</summary><div class="blog">${b.log.map(l=>`<div>${esc(l)}</div>`).join('')||L('<div class="stat">Noch nicht gewürfelt.</div>')}</div></details>
-   <div class="btns">${UI.choice||UI.ask||UI.kami?'':UI.anim?L`<button data-bact="skip">Überspringen ⏭</button>`:btns}<span class="dspd" role="group" aria-label="Würfeltempo">Würfel:${Object.entries(DSPEED_N).map(([k,l])=>`<button data-bact="spd" data-v="${k}" aria-pressed="${diceSpeed()===k}" class="${diceSpeed()===k?'on':''}">${l}</button>`).join('')}</span></div>`;
+   ${UI.waitRemote?`<p class="waitr">⏳ ${esc(UI.waitRemote)}</p>`:''}
+   <div class="btns">${UI.choice||UI.ask||UI.kami||UI.waitRemote?'':UI.anim?L`<button data-bact="skip">Überspringen ⏭</button>`:btns}<span class="dspd" role="group" aria-label="Würfeltempo">Würfel:${Object.entries(DSPEED_N).map(([k,l])=>`<button data-bact="spd" data-v="${k}" aria-pressed="${diceSpeed()===k}" class="${diceSpeed()===k?'on':''}">${l}</button>`).join('')}</span></div>`;
   const ch=$('battlebox').querySelector('.choose');if(ch)ch.scrollIntoView({block:'nearest'});
 }
 // Würfelgruppen: zuerst die Freischüsse (je Art), dann Angreifer und Verteidiger – jeweils alle 1er gleichzeitig, dann alle 2er, 3er, 4er
@@ -917,16 +921,37 @@ async function showRolls(view,fast){
     if(last!==null&&g.sec!==last)await sleep(mode==='einzeln'?500:150);last=g.sec;
     UI.rollSet=new Set(g.rs.map(r=>r.i));renderBattle(view);spinDice($('battlebox'),true,dur);await sleep(dur+gap);done([g]);}
 }
+function askSubLocal(){return askUser(L('Verteidiger: U-Boote abtauchen?'),L('Der Angreifer hat keinen Zerstörer. Abgetauchte U-Boote verlassen die Schlacht und bleiben unversehrt in der Seezone.'),[['no',L('Diese Runde kämpfen')],['yes',L('Abtauchen')],['never',L('Bis zum Ende kämpfen')]]);}
+function askIntcLocal(bt,n){return askUser(L`Verteidiger: Abfangjäger aufsteigen lassen?`,L`${n} Jäger stehen in ${T[bt.loc].name}. Abfangjäger kämpfen eine Runde gegen Bomber und Begleitjäger (Treffer bei 2, die Angreifer bei 1). Wer nicht aufsteigt, bleibt unbeteiligt.`,[[String(n),n>1?L`Alle ${n} aufsteigen lassen`:L('Aufsteigen lassen')],...Array.from({length:n-1},(_,i)=>[String(n-1-i),L`${n-1-i} aufsteigen lassen`]).filter(x=>+x[0]>0),['0',L('Keiner')]]);}
+// Verlustwahl eines Mitspielers übernehmen (leere Auswahl oder keine Antwort: automatisch)
+function applyRemoteChoice(q,v){const sel=v&&v.sel&&typeof v.sel==='object'?v.sel:null;
+  if(sel&&Object.keys(sel).length){const keep=UI.choice;UI.choice={req:q,sel};const ok=chState().ok;if(ok)applyChoice();UI.choice=keep;if(ok)return;}
+  allocate(q.hits,q.units,q.kind,q.isAtt);}
+// Online: entscheidet bei dieser Schlacht ein Mitspieler an einem anderen Gerät? Dann seine Macht (die mit den meisten Einheiten)
+function remoteDecider(b){if(!ONL.g||sideHuman(b,'D'))return null;const c={};
+  for(const u of battleSides(b).D){if(u.dead)continue;if(G.players[u.o]==='remote'&&onlOnline(u.o))c[u.o]=(c[u.o]||0)+1;}
+  const ks=Object.keys(c).sort((x,y)=>c[y]-c[x]);return ks[0]||null;}
+function sideDecides(b){return sideHuman(b,'D')||!!remoteDecider(b);}
 async function animRound(fast){
   const b=UI.battle;if(!b||b.done)return;
   const S=battleSides(b);const snap=s=>s.map(u=>({t:u.t,o:u.o,dmg:u.dmg,ref:u}));
   const view={A:snap(S.A),D:snap(S.D),rolls:null};UI.view=view;
   UI.anim=true;UI.revealed=0;UI.revSet=new Set();UI.rollSet=new Set();UI.skipDice=false;
-  const hook={isHuman:side=>sideHuman(b,side),
-    askSub:async()=>{if(b.noSubAsk)return false;renderBattle(view);const v=await askUser(L('Verteidiger: U-Boote abtauchen?'),L('Der Angreifer hat keinen Zerstörer. Abgetauchte U-Boote verlassen die Schlacht und bleiben unversehrt in der Seezone.'),[['no',L('Diese Runde kämpfen')],['yes',L('Abtauchen')],['never',L('Bis zum Ende kämpfen')]]);if(v==='never')b.noSubAsk=true;return v==='yes';},
-    askKami:async(bt,targets)=>{renderBattle(view);return await new Promise(res=>{UI.kami={targets,sel:{},resolve:res};renderBattle(view);});},
-    askIntc:async(bt,n)=>{renderBattle(view);const v=await askUser(L`Verteidiger: Abfangjäger aufsteigen lassen?`,L`${n} Jäger stehen in ${T[bt.loc].name}. Abfangjäger kämpfen eine Runde gegen Bomber und Begleitjäger (Treffer bei 2, die Angreifer bei 1). Wer nicht aufsteigt, bleibt unbeteiligt.`,[[String(n),n>1?L`Alle ${n} aufsteigen lassen`:L('Aufsteigen lassen')],...Array.from({length:n-1},(_,i)=>[String(n-1-i),L`${n-1-i} aufsteigen lassen`]).filter(x=>+x[0]>0),['0',L('Keiner')]]);return +v;},
+  const rem=remoteDecider(b);
+  const hook={isHuman:side=>sideHuman(b,side)||(side==='D'&&!!rem),
+    askSub:async()=>{if(b.noSubAsk)return false;renderBattle(view);
+      if(!sideHuman(b,'D')&&rem){const v=await onlAsk(rem,'sub',{bid:b.id},view);if(v==null){aiSubmerge(b,'D');return false;}if(v==='never')b.noSubAsk=true;return v==='yes';}
+      const v=await askSubLocal();if(v==='never')b.noSubAsk=true;return v==='yes';},
+    askKami:async(bt,targets)=>{renderBattle(view);
+      if(G.players.J!=='human'&&onlOnline('J')){const v=await onlAsk('J','kami',{bid:b.id},view);return v==null?aiKami(b):v;}
+      return await new Promise(res=>{UI.kami={targets,sel:{},resolve:res};renderBattle(view);});},
+    askIntc:async(bt,n)=>{renderBattle(view);
+      if(!sideHuman(b,'D')&&rem){const v=await onlAsk(rem,'intc',{bid:b.id,n},view);return v==null?n:+v;}
+      return +(await askIntcLocal(bt,n));},
     choose:async q=>{view.rolls=b.lastRolls;await showRolls(view,fast);
+    if(!sideHuman(b,q.side)){const own=remoteDecider(b);
+      const v=own?await onlAsk(own,'choose',{bid:b.id,side:q.side,hits:q.hits,kind:q.kind,isAtt:q.isAtt,label:q.label,ids:q.units.map(u=>u.id)},view):null;
+      applyRemoteChoice(q,v);return;}
     await new Promise(res=>{UI.choice={req:q,sel:{},resolve:res};renderBattle(view);});UI.choice=null;}};
   try{await battleRoundAsync(b,hook);
     view.rolls=b.lastRolls;await showRolls(view,fast);await sleep(fast?250:450);}catch(err){console.error(err);}
@@ -934,7 +959,7 @@ async function animRound(fast){
 }
 async function aiBattlesHuman(){
   for(const b of G.battles){if(b.done)continue;
-    if(!sideHuman(b,'D')){let g=0;while(!b.done&&g++<150){battleRound(b);if(!b.done&&b.kind!=='sbr'){const S=battleSides(b);if(simBattle(S.A,S.D,b.kind,16).p<0.2&&retreatTarget(b))retreat(b);}}if(!b.done)finishBattle(b);continue;}
+    if(!sideDecides(b)){let g=0;while(!b.done&&g++<150){battleRound(b);if(!b.done&&b.kind!=='sbr'){const S=battleSides(b);if(simBattle(S.A,S.D,b.kind,16).p<0.2&&retreatTarget(b))retreat(b);}}if(!b.done)finishBattle(b);continue;}
     // Zum Schlachtfeld springen, damit man sieht, wo der Angriff stattfindet
     focusLoc(b.loc);toast(L`${POWERS[cur()].n} greift ${T[b.loc].name} an!`);await sleep(UI.speed>0?1500:700);
     UI.battle=b;UI.aiBattle=true;$('mBattle').classList.add('on');renderBattle();await sleep(700);
@@ -1016,6 +1041,34 @@ function save(){if(!G)return;try{localStorage.setItem(LKEY(),saveStr());localSto
 const ONL={g:null,es:null,busy:false,again:false,aiRun:false,t:0};
 const meId=()=>SRV.user&&SRV.user.id;
 function seatTxt(s){return s==='ai'?L('KI'):s?(s.id===meId()?L('du'):(s.display||s.username)):'?';}
+function seatName(p){const s=ONL.g&&ONL.g.seats[p];return s&&s!=='ai'&&s!=='open'?(s.display||s.username):POWERS[p].n;}
+function onlOnline(p){if(!ONL.g||!ONL.online)return false;const s=ONL.g.seats[p];return !!(s&&typeof s==='object'&&s.id!==meId()&&ONL.online.has(s.id));}
+// Frage an den Mitspieler stellen, der die Macht p führt; null = keine Antwort (offline, Zeit abgelaufen) → KI entscheidet
+async function onlAsk(p,kind,data,view){if(!onlOnline(p))return null;const s=ONL.g.seats[p];
+  // Erst den aktuellen Stand hochladen, damit der Mitspieler dieselbe Lage sieht
+  for(let i=0;i<40&&ONL.busy;i++)await sleep(100);if(onlMayPush())await onlPush();
+  let qid;try{qid=(await srvApi('/api/games/'+ONL.g.id+'/ask',{method:'POST',body:{to:s.id,kind,data}})).qid;}catch(e){return null;}
+  UI.waitRemote=L`Warte auf die Entscheidung von ${seatName(p)} …`;if(UI.battle)renderBattle(view);
+  const v=await new Promise(res=>{ONL.waits=ONL.waits||{};const t=setTimeout(()=>{delete ONL.waits[qid];srvApi('/api/games/'+ONL.g.id+'/answer',{method:'POST',body:{qid,cancel:true}}).catch(()=>{});toast(L`${seatName(p)} hat nicht geantwortet – die KI entscheidet.`);res(null);},180000);
+    ONL.waits[qid]=x=>{clearTimeout(t);delete ONL.waits[qid];res(x);};});
+  UI.waitRemote=null;if(UI.battle)renderBattle(view);
+  if(v==null&&onlOnline(p)===false)toast(L`${seatName(p)} ist nicht mehr online – die KI entscheidet.`);
+  return v;}
+// Eine Frage des Angreifers beantworten (dieses Gerät führt die gefragte Macht)
+async function onlRespond(q){ONL.answering=(ONL.answering||0)+1;
+  try{if(ONL.g.version<q.version)await onlReload();
+    const d=q.data||{};let v=null;const b=d.bid!=null?G.battles.find(x=>x.id===d.bid):null;
+    const open=()=>{if(!b)return;UI.battle=b;UI.remoteQ=true;$('mBattle').classList.add('on');renderBattle();};
+    toast(L('Du bist gefragt!'));document.title=L('● Du bist gefragt – Global 1940');
+    if(q.kind==='scramble'){v=await askScramble(d);}
+    else if(q.kind==='sub'&&b){open();v=await askSubLocal();}
+    else if(q.kind==='intc'&&b){open();v=await askIntcLocal(b,d.n);}
+    else if(q.kind==='kami'&&b){open();v=await new Promise(res=>{UI.kami={targets:kamiTargets(b),sel:{},resolve:res};renderBattle();});}
+    else if(q.kind==='choose'&&b){open();const units=d.ids.map(id=>G.units.find(u=>u.id===id)).filter(Boolean);
+      const c={req:{side:d.side,hits:d.hits,kind:d.kind,isAtt:d.isAtt,label:d.label,units},sel:{}};
+      v=await new Promise(res=>{c.resolve=()=>res({sel:c.sel});UI.choice=c;renderBattle();});UI.choice=null;}
+    await srvApi('/api/games/'+ONL.g.id+'/answer',{method:'POST',body:{qid:q.qid,value:v}}).catch(e=>toast(e.message));
+  }finally{ONL.answering--;UI.remoteQ=false;if(!ONL.answering){$('mBattle').classList.remove('on');UI.battle=null;UI.choice=null;UI.kami=null;UI.ask=null;document.title='Global 1940';}render();}}
 function onlLocal(){if(!ONL.g)return;for(const p of ORDER){const s=ONL.g.seats[p];G.players[p]=s==='ai'?'ai':(s&&s.id===meId())?'human':'remote';}G.onl={id:ONL.g.id,name:ONL.g.name};}
 function onlMayPush(){if(!ONL.g)return false;const sc=ONL.g.seats[ONL.g.cur];if(sc&&sc!=='ai'&&sc.id!==meId())return false;if(ONL.final)return true;const s=ONL.g.seats[ONL.g.cur];return s==='ai'?ONL.aiRun:!!(s&&s.id===meId());}
 function onlMeta(){return {...slotMeta(ONL.g.name),cur:ORDER[G.turn],round:G.round,phase:G.phase,winner:G.winner||''};}
@@ -1025,16 +1078,19 @@ async function onlPush(){if(!ONL.g||!onlMayPush())return;if(ONL.busy){ONL.again=
   finally{ONL.busy=false;if(ONL.again){ONL.again=false;onlPush();}}}
 function onlSchedule(now){clearTimeout(ONL.t);if(now)onlPush();else ONL.t=setTimeout(onlPush,2500);}
 function onlLeave(){if(ONL.es){try{ONL.es.close();}catch(e){}}ONL.es=null;ONL.g=null;ONL.aiRun=false;if(G)delete G.onl;onlBar();document.title='Global 1940';}
-async function onlOpen(id,quiet){const j=await srvApi('/api/games/'+id);const str=await ungz64(j.data);onlLeave();useState(str);ONL.g=j;onlLocal();
+async function onlOpen(id,quiet){const j=await srvApi('/api/games/'+id);const str=await ungz64(j.data);onlLeave();useState(str);ONL.g=j;ONL.online=new Set(j.online||[]);onlLocal();
   ONL.aiRun=false;UI.sel=null;UI.pick={};UI.winShown=!!G.winner;
   ONL.es=new EventSource('/api/games/'+id+'/events');
   ONL.es.onmessage=ev=>{let d;try{d=JSON.parse(ev.data);}catch(e){return;}if(!ONL.g)return;
     if(d.deleted){toast(L('Die Partie wurde gelöscht.'));onlLeave();return;}
-    if(d.version>ONL.g.version&&!ONL.busy&&!onlMayPushLocal())onlReload();};
+    if(d.presence){ONL.online=new Set(d.presence);onlBar();return;}
+    if(d.ask){if(d.ask.to===meId())onlRespond(d.ask);return;}
+    if(d.answer){const w=ONL.waits&&ONL.waits[d.answer.qid];if(w)w(d.answer.value);return;}
+    if(d.version>ONL.g.version&&!ONL.busy&&!ONL.answering&&!onlMayPushLocal())onlReload();};
   onlBar();if(j.myTurn)document.title=L('● Du bist am Zug – Global 1940');if(!quiet)toast(L`Online-Partie „${j.name}“ geladen`);return true;}
 // Läuft gerade auf diesem Gerät ein Zug, der hochgeladen wird? Dann keine fremden Stände einspielen.
 function onlMayPushLocal(){const p=ORDER[G.turn];return G.players[p]==='human'||(G.players[p]==='ai'&&ONL.aiRun);}
-async function onlReload(){if(!ONL.g)return;try{const j=await srvApi('/api/games/'+ONL.g.id);const str=await ungz64(j.data);useState(str);ONL.g=j;ONL.aiRun=false;ONL.final=false;onlLocal();
+async function onlReload(){if(!ONL.g)return;try{const j=await srvApi('/api/games/'+ONL.g.id);const str=await ungz64(j.data);useState(str);ONL.g=j;ONL.online=new Set(j.online||[]);ONL.aiRun=false;ONL.final=false;onlLocal();
     UI.sel=null;UI.pick={};refresh();scheduleDraw();onlBar();
     if(j.myTurn){toast(L('Du bist am Zug!'));document.title=L('● Du bist am Zug – Global 1940');maybeOpenBuy();}else document.title='Global 1940';
     if(G.winner&&!UI.winShown)checkWin();}catch(e){toast(e.message);}}
@@ -1193,7 +1249,7 @@ function bind(){
     if(a==='undoall'){doUndoAll();UI.pick={};UI.placing=null;refresh();return;}
     if(a==='battle'){openBattle(+t);return;}
     if(a==='openbuy'){openBuy();return;}
-    if(a==='autobattles'){aiBattles();}
+    if(a==='autobattles'){if(ONL.g&&G.battles.some(x=>!x.done&&remoteDecider(x)))aiBattlesHuman().then(()=>{refresh();save();});else aiBattles();}
     if(a==='place'){UI.placing=UI.placing===t?null:t;UI.sel=null;}
     if(a==='autoplace'){aiMobilize(p);UI.placing=null;}
     refresh();save();});
