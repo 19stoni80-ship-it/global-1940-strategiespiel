@@ -1020,7 +1020,9 @@ function reach(u,phase,opts={}){
     else nb=T[n].adj;
     for(const x of nb){
       if(!enterable(u,x,phase))continue;
-      const pen=(k==='land'&&hostileCtrl(x,p))?1:0;
+      // Bei gleich langen Wegen: in der Kampfbewegung den Weg durch leeres Feindgebiet bevorzugen (Blitz erobert es),
+      // sonst den über eigenes Gebiet
+      const pen=k!=='land'?0:phase==='combat'?(hostileCtrl(x,p)&&enemyAt(x,p).length===0&&G.ctrl[x]!=='N'?0:1):(hostileCtrl(x,p)?1:0);
       const nc=dc+1000+pen;
       if(!dist.has(x)||nc<dist.get(x)){dist.set(x,nc);prev.set(x,n);q.push([nc,x]);}
     }
@@ -1201,7 +1203,11 @@ function moveUnits(ids,dst,phase){
     if(isLand(u)&&phase==='combat'){for(const n of c.path.slice(0,-1)){if(hostileCtrl(n,p)&&enemyAt(n,p).length===0){capture(n,p,true);u.blz=1;}}}
     u.from=c.path.length>1?c.path[c.path.length-2]:u.loc;
     u.loc=dst;u.ml-=c.steps;
-    if(phase==='combat'&&isLand(u)&&isHostile(dst,p))u.ml=0;
+    if(phase==='combat'&&isLand(u)&&isHostile(dst,p)){
+      // Blitz in Etappen: Panzer (und Mech. Inf. mit Panzer) erobern ein leeres Feindgebiet sofort und dürfen weiterziehen
+      const goOn=u.ml>0&&hostileCtrl(dst,p)&&enemyAt(dst,p).length===0&&G.ctrl[dst]!=='N'&&!neuInfo(dst)&&
+        (u.t==='arm'||(u.t==='mech'&&(hasTech(p,'mech2')||us.some(x=>x.t==='arm'))));
+      if(goOn){capture(dst,p,true);u.blz=1;}else u.ml=0;}
     if(u.t==='tr'){for(const cg of cargoOf(u))cg.loc=dst;}
   }
   // Einmarsch in ein befreundetes neutrales Land: Übernahme mit Armee (die Einheiten bleiben dort stehen)
@@ -3700,7 +3706,7 @@ function renderSetup(){const pl=UI.setupPl;if(!pl)return;
   const hum=ORDER.filter(p=>pl[p]==='human').map(p=>POWERS[p].n);
   if($('suSum'))$('suSum').textContent=!hum.length?L('Alle Mächte spielt der Computer – du schaust zu.'):hum.length===ORDER.length?L('Du führst alle neun Mächte. Mehrere Menschen ziehen abwechselnd am selben Gerät.'):L('Du führst: ')+hum.join(', ')+L('. Den Rest übernimmt der Computer.');}
 // ---------- Spielserver: Anmeldung, Spielstände (5 Plätze + Autosave), Versionsprüfung ----------
-const SRV={on:false,user:null,last:0,busy:false,turnKey:'',auto:null};const BUILD='fe7e570b108b';const SLOTS=5;
+const SRV={on:false,user:null,last:0,busy:false,turnKey:'',auto:null};const BUILD='f7e35dc16456';const SLOTS=5;
 const LKEY=()=>SAVEKEY+(SRV.user?'_'+SRV.user.username:'');
 async function srvApi(path,opt={}){const r=await fetch(path,{method:opt.method||'GET',credentials:'same-origin',keepalive:!!opt.keepalive,headers:opt.body?{'Content-Type':'application/json'}:{},body:opt.body?JSON.stringify(opt.body):undefined});let j={};try{j=await r.json();}catch(_){}
   if(r.status===401||(r.status===403&&j.mustChange)){location.href=j.mustChange?'/?passwort=1':'/?anmelden=1';throw new Error('abgemeldet');}
