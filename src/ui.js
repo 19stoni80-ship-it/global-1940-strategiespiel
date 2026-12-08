@@ -980,6 +980,11 @@ async function showRolls(view,fast){
 }
 function askSubLocal(){return askUser(L('Verteidiger: U-Boote abtauchen?'),L('Der Angreifer hat keinen Zerstörer. Abgetauchte U-Boote verlassen die Schlacht und bleiben unversehrt in der Seezone.'),[['no',L('Diese Runde kämpfen')],['yes',L('Abtauchen')],['never',L('Bis zum Ende kämpfen')]]);}
 function askIntcLocal(bt,n){return askUser(L`Verteidiger: Abfangjäger aufsteigen lassen?`,L`${n} Jäger stehen in ${T[bt.loc].name}. Abfangjäger kämpfen eine Runde gegen Bomber und Begleitjäger (Treffer bei 2, die Angreifer bei 1). Wer nicht aufsteigt, bleibt unbeteiligt.`,[[String(n),n>1?L`Alle ${n} aufsteigen lassen`:L('Aufsteigen lassen')],...Array.from({length:n-1},(_,i)=>[String(n-1-i),L`${n-1-i} aufsteigen lassen`]).filter(x=>+x[0]>0),['0',L('Keiner')]]);}
+// Gibt es bei den Verlusten überhaupt etwas zu wählen? Nein, wenn alle trefferbaren Einheiten ohnehin fallen
+// (z. B. nur noch eine Einheit übrig) oder wenn sie alle gleich sind (dann ist es egal, welche).
+function choiceForced(q){const el=q.units.filter(u=>!u.dead&&!u.doomed&&q.hits.some(h=>hitOK(h,u)));if(!el.length)return true;
+  const cap=el.reduce((a,u)=>a+(UT[u.t].hp&&!u.dmg?2:1),0);if(cap<=q.hits.length)return true;
+  const k=u=>u.t+'|'+u.o+'|'+(u.dmg||0);return el.every(u=>k(u)===k(el[0]))&&new Set(q.hits).size===1;}
 // Verlustwahl eines Mitspielers übernehmen (leere Auswahl oder keine Antwort: automatisch)
 function applyRemoteChoice(q,v){if(v&&v.pref&&CAS_N[v.pref]&&v.pref!=='self'){allocate(q.hits,q.units,q.kind,q.isAtt,v.pref);return;}const sel=v&&v.sel&&typeof v.sel==='object'?v.sel:null;
   if(sel&&Object.keys(sel).length){const keep=UI.choice;UI.choice={req:q,sel};const ok=chState().ok;if(ok)applyChoice();UI.choice=keep;if(ok)return;}
@@ -1006,6 +1011,7 @@ async function animRound(fast){
       if(!sideHuman(b,'D')&&rem){const v=await onlAsk(rem,'intc',{bid:b.id,n},view);return v==null?n:+v;}
       return +(await askIntcLocal(bt,n));},
     choose:async q=>{view.rolls=b.lastRolls;if(lv)await onlLiveSend({k:'rolls',bid:b.id,cap:capClean(b.lastRolls)});await showRolls(view,fast);
+    if(choiceForced(q)){allocate(q.hits,q.units,q.kind,q.isAtt);return;} // nichts zu wählen
     if(!sideHuman(b,q.side)){const own=remoteDecider(b);
       const v=own?await onlAsk(own,'choose',{bid:b.id,side:q.side,hits:q.hits,kind:q.kind,isAtt:q.isAtt,label:q.label,ids:q.units.map(u=>u.id)},view):null;
       applyRemoteChoice(q,v);return;}
