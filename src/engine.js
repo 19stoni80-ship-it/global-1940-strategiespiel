@@ -379,6 +379,8 @@ function moveUnits(ids,dst,phase){
         (u.t==='arm'||(u.t==='mech'&&(hasTech(p,'mech2')||us.some(x=>x.t==='arm'))));
       if(goOn){capture(dst,p,true);u.blz=1;}else u.ml=0;}
     if(u.t==='tr'){for(const cg of cargoOf(u))cg.loc=dst;}
+    // Im Kampfzug zurück an den Ausgangsort: gilt als nicht bewegt (volle Bewegung, darf in der Nichtkampfbewegung ziehen)
+    if(phase==='combat'&&u.org!==undefined&&dst===u.org&&!u.blz&&!u.amph&&!u.para)backHome(u);
   }
   // Einmarsch in ein befreundetes neutrales Land: Übernahme mit Armee (die Einheiten bleiben dort stehen)
   if(phase==='noncombat'&&canActivateNeu(dst,p)&&us.some(u=>isLand(u)&&u.loc===dst)){for(const u of us)if(u.loc===dst)u.ml=0;activateNeu(dst,p);}

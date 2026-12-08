@@ -1221,6 +1221,8 @@ function moveUnits(ids,dst,phase){
         (u.t==='arm'||(u.t==='mech'&&(hasTech(p,'mech2')||us.some(x=>x.t==='arm'))));
       if(goOn){capture(dst,p,true);u.blz=1;}else u.ml=0;}
     if(u.t==='tr'){for(const cg of cargoOf(u))cg.loc=dst;}
+    // Im Kampfzug zurück an den Ausgangsort: gilt als nicht bewegt (volle Bewegung, darf in der Nichtkampfbewegung ziehen)
+    if(phase==='combat'&&u.org!==undefined&&dst===u.org&&!u.blz&&!u.amph&&!u.para)backHome(u);
   }
   // Einmarsch in ein befreundetes neutrales Land: Übernahme mit Armee (die Einheiten bleiben dort stehen)
   if(phase==='noncombat'&&canActivateNeu(dst,p)&&us.some(u=>isLand(u)&&u.loc===dst)){for(const u of us)if(u.loc===dst)u.ml=0;activateNeu(dst,p);}
@@ -3831,7 +3833,7 @@ function renderSetup(){const pl=UI.setupPl;if(!pl)return;
   const hum=ORDER.filter(p=>pl[p]==='human').map(p=>POWERS[p].n);
   if($('suSum'))$('suSum').textContent=!hum.length?L('Alle Mächte spielt der Computer – du schaust zu.'):hum.length===ORDER.length?L('Du führst alle neun Mächte. Mehrere Menschen ziehen abwechselnd am selben Gerät.'):L('Du führst: ')+hum.join(', ')+L('. Den Rest übernimmt der Computer.');}
 // ---------- Spielserver: Anmeldung, Spielstände (5 Plätze + Autosave), Versionsprüfung ----------
-const SRV={on:false,user:null,last:0,busy:false,turnKey:'',auto:null};const BUILD='521355f48733';const SLOTS=5;
+const SRV={on:false,user:null,last:0,busy:false,turnKey:'',auto:null};const BUILD='76e6440f88f3';const SLOTS=5;
 const LKEY=()=>SAVEKEY+(SRV.user?'_'+SRV.user.username:'');
 async function srvApi(path,opt={}){const r=await fetch(path,{method:opt.method||'GET',credentials:'same-origin',keepalive:!!opt.keepalive,headers:opt.body?{'Content-Type':'application/json'}:{},body:opt.body?JSON.stringify(opt.body):undefined});let j={};try{j=await r.json();}catch(_){}
   if(r.status===401||(r.status===403&&j.mustChange)){location.href=j.mustChange?'/?passwort=1':'/?anmelden=1';throw new Error('abgemeldet');}
