@@ -3696,14 +3696,14 @@ async function animRound(fast){
     askIntc:async(bt,n)=>{renderBattle(view);
       if(!sideHuman(b,'D')&&rem){const v=await onlAsk(rem,'intc',{bid:b.id,n},view);return v==null?n:+v;}
       return +(await askIntcLocal(bt,n));},
-    choose:async q=>{view.rolls=b.lastRolls;if(lv)onlLiveSend({k:'rolls',bid:b.id,cap:capClean(b.lastRolls)});await showRolls(view,fast);
+    choose:async q=>{view.rolls=b.lastRolls;if(lv)await onlLiveSend({k:'rolls',bid:b.id,cap:capClean(b.lastRolls)});await showRolls(view,fast);
     if(!sideHuman(b,q.side)){const own=remoteDecider(b);
       const v=own?await onlAsk(own,'choose',{bid:b.id,side:q.side,hits:q.hits,kind:q.kind,isAtt:q.isAtt,label:q.label,ids:q.units.map(u=>u.id)},view):null;
       applyRemoteChoice(q,v);return;}
     await new Promise(res=>{UI.choice={req:q,sel:{},resolve:res};renderBattle(view);});UI.choice=null;}};
-  if(lv){for(let i=0;i<40&&ONL.busy;i++)await sleep(100);if(onlMayPush())await onlPush();onlLiveSend({k:'start',bid:b.id,v:ONL.g.version});}
+  if(lv){for(let i=0;i<40&&ONL.busy;i++)await sleep(100);if(onlMayPush())await onlPush();await onlLiveSend({k:'start',bid:b.id,v:ONL.g.version});}
   try{await battleRoundAsync(b,hook);
-    if(lv)onlLiveSend({k:'rolls',bid:b.id,cap:capClean(b.lastRolls)});
+    if(lv)await onlLiveSend({k:'rolls',bid:b.id,cap:capClean(b.lastRolls)});
     view.rolls=b.lastRolls;await showRolls(view,fast);await sleep(fast?250:450);}catch(err){console.error(err);}
   UI.anim=false;UI.view=null;renderBattle();render();
   if(lv&&onlMayPush())onlPush();
@@ -3763,7 +3763,7 @@ function renderSetup(){const pl=UI.setupPl;if(!pl)return;
   const hum=ORDER.filter(p=>pl[p]==='human').map(p=>POWERS[p].n);
   if($('suSum'))$('suSum').textContent=!hum.length?L('Alle Mächte spielt der Computer – du schaust zu.'):hum.length===ORDER.length?L('Du führst alle neun Mächte. Mehrere Menschen ziehen abwechselnd am selben Gerät.'):L('Du führst: ')+hum.join(', ')+L('. Den Rest übernimmt der Computer.');}
 // ---------- Spielserver: Anmeldung, Spielstände (5 Plätze + Autosave), Versionsprüfung ----------
-const SRV={on:false,user:null,last:0,busy:false,turnKey:'',auto:null};const BUILD='efe84ea51838';const SLOTS=5;
+const SRV={on:false,user:null,last:0,busy:false,turnKey:'',auto:null};const BUILD='1ae295d5c6bc';const SLOTS=5;
 const LKEY=()=>SAVEKEY+(SRV.user?'_'+SRV.user.username:'');
 async function srvApi(path,opt={}){const r=await fetch(path,{method:opt.method||'GET',credentials:'same-origin',keepalive:!!opt.keepalive,headers:opt.body?{'Content-Type':'application/json'}:{},body:opt.body?JSON.stringify(opt.body):undefined});let j={};try{j=await r.json();}catch(_){}
   if(r.status===401||(r.status===403&&j.mustChange)){location.href=j.mustChange?'/?passwort=1':'/?anmelden=1';throw new Error('abgemeldet');}
@@ -3794,11 +3794,14 @@ const meId=()=>SRV.user&&SRV.user.id;
 function seatTxt(s){return s==='ai'?L('KI'):s?(s.id===meId()?L('du'):(s.display||s.username)):'?';}
 // ---------- Live-Würfel für Mitspieler ----------
 function onlLiveOn(){return !!(ONL.g&&ONL.online&&[...ONL.online].some(id=>id!==meId()));}
-function onlLiveSend(ev){if(!ONL.g)return;srvApi('/api/games/'+ONL.g.id+'/live',{method:'POST',body:{ev}}).catch(()=>{});}
+function onlLiveSend(ev){if(!ONL.g)return Promise.resolve();return srvApi('/api/games/'+ONL.g.id+'/live',{method:'POST',body:{ev}}).catch(()=>{});}
+// Live-Ereignisse und Fragen der Mitspieler streng nacheinander abarbeiten (erst Würfel zeigen, dann fragen)
+function onlSeq(fn){ONL.animQ=(ONL.animQ||Promise.resolve()).then(fn).catch(e=>console.error(e));return ONL.animQ;}
 function capClean(cap){if(!cap)return null;try{return JSON.parse(JSON.stringify(cap,(k,v)=>k==='u'||k==='ref'||(v&&typeof v==='object'&&v.loc&&v.o&&v.id!=null)?undefined:v));}catch(e){return null;}}
 const snapUnits=s=>s.map(u=>({t:u.t,o:u.o,dmg:u.dmg,ref:u}));
 // Ein Mitspieler würfelt eine Schlacht, an der eine meiner Mächte beteiligt ist: mitschauen
-async function onlLiveRecv(ev,from){if(!ONL.g||from===meId())return;
+function onlLiveRecv(ev,from){if(!ONL.g||from===meId())return;onlSeq(()=>onlLiveDo(ev));}
+async function onlLiveDo(ev){if(!ONL.g)return;
   if(ev.k==='start'){if(ONL.g.version<ev.v)await onlReload();const b=G.battles.find(x=>x.id===ev.bid);if(!b)return;
     const S=battleSides(b),mine=ORDER.filter(p=>{const s=ONL.g.seats[p];return s&&typeof s==='object'&&s.id===meId();});
     if(![...S.A,...S.D].some(u=>mine.includes(u.o)))return;
@@ -3807,10 +3810,9 @@ async function onlLiveRecv(ev,from){if(!ONL.g||from===meId())return;
     UI.watchOnly=true;UI.battle=b;UI.aiBattle=false;UI.watchView={A:snapUnits(S.A),D:snapUnits(S.D),rolls:{att:[],def:[]}};UI.revSet=new Set();UI.rollSet=new Set();
     $('mBattle').classList.add('on');renderBattle(UI.watchView);return;}
   // Würfel nacheinander aufdecken – immer nur die neuen, in der Reihenfolge, in der sie ankommen
-  if(ev.k==='rolls'&&ev.cap){ONL.animQ=(ONL.animQ||Promise.resolve()).then(async()=>{
+  if(ev.k==='rolls'&&ev.cap){
     if(!UI.watchOnly||!UI.battle||UI.battle.id!==ev.bid)return;const view=UI.watchView;view.rolls=ev.cap;UI.skipDice=false;
-    UI.anim=true;try{await showRolls(view,false);}catch(e){console.error(e);}finally{UI.anim=false;}renderBattle(view);});}}
-async function onlAnimIdle(){await (ONL.animQ||Promise.resolve());for(let i=0;i<600&&UI.anim;i++)await sleep(50);}
+    UI.anim=true;try{await showRolls(view,false);}catch(e){console.error(e);}finally{UI.anim=false;}renderBattle(view);}}
 function seatName(p){const s=ONL.g&&ONL.g.seats[p];return s&&s!=='ai'&&s!=='open'?(s.display||s.username):POWERS[p].n;}
 function onlOnline(p){if(!ONL.g||!ONL.online)return false;const s=ONL.g.seats[p];return !!(s&&typeof s==='object'&&s.id!==meId()&&ONL.online.has(s.id));}
 // Frage an den Mitspieler stellen, der die Macht p führt; null = keine Antwort (offline, Zeit abgelaufen) → KI entscheidet
@@ -3826,7 +3828,7 @@ async function onlAsk(p,kind,data,view){if(!onlOnline(p))return null;const s=ONL
   return v;}
 // Eine Frage des Angreifers beantworten (dieses Gerät führt die gefragte Macht)
 async function onlRespond(q){ONL.answering=(ONL.answering||0)+1;
-  try{await onlAnimIdle();if(ONL.g.version<q.version)await onlReload();
+  try{if(ONL.g.version<q.version)await onlReload();
     const d=q.data||{};let v=null;const b=d.bid!=null?G.battles.find(x=>x.id===d.bid):null;
     const wv=()=>UI.watchOnly&&UI.battle&&UI.battle.id===d.bid?UI.watchView:undefined;
     const open=()=>{if(!b)return;const w=wv();UI.battle=b;UI.remoteQ=true;$('mBattle').classList.add('on');renderBattle(w);};
@@ -3856,7 +3858,7 @@ async function onlOpen(id,quiet){const j=await srvApi('/api/games/'+id);const st
   ONL.es.onmessage=ev=>{let d;try{d=JSON.parse(ev.data);}catch(e){return;}if(!ONL.g)return;
     if(d.deleted){toast(L('Die Partie wurde gelöscht.'));onlLeave();return;}
     if(d.presence){ONL.online=new Set(d.presence);onlBar();return;}
-    if(d.ask){if(d.ask.to===meId())onlRespond(d.ask);return;}
+    if(d.ask){if(d.ask.to===meId())onlSeq(()=>onlRespond(d.ask));return;}
     if(d.answer){const w=ONL.waits&&ONL.waits[d.answer.qid];if(w)w(d.answer.value);return;}
     if(d.live){onlLiveRecv(d.live,d.from);return;}
     if(d.version>ONL.g.version&&!ONL.busy&&!ONL.answering&&!onlMayPushLocal())onlReload();};
