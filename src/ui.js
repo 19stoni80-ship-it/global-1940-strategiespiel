@@ -379,14 +379,15 @@ function drawLabels(ctx,vx0,vy0,vx1,vy1){
     const icoH=hasLabelIcons(c.id)?fs*0.95:0;const nameH=(t.sea?fs*0.95:fs*1.15)+icoH;let blockH=nameH+rows*rh;
     let y0=c.ly-(nameH+(items.length?rh:0))/2;
     // Einheiten an die echte Form des Gebiets anpassen (Reihen nur so breit wie das Gebiet an dieser Stelle, notfalls kleiner)
-    const lay=items.length?unitLayout(c,items.length,iw,nameH,y0):null;
+    const iw0=iw,lay=items.length?unitLayout(c,items.length,iw,nameH,y0):null;
     if(lay){({iw,ih,nf,cw,rh}=lay);rows=lay.rows.length;cols=Math.max(...lay.rows.map(r=>r.k));blockH=nameH+rows*rh;}
     // Passt nicht ins Gebiet: Einheiten in einen Kasten daneben (mit Linie zum Gebiet)
     let box=null;
     // nur wenn viele Bilder außerhalb lägen (sonst bleibt es beim knappen Überstand wie bisher)
     const outside=()=>{const ci=M.idx[c.id];let out=0;for(let i=0;i<items.length;i++){const r=Math.floor(i/cols),k=i%cols,inRow=Math.min(cols,items.length-r*cols);
         const x=Math.round(c.lx-inRow*cw/2+k*cw+1+iw/2),y=Math.round(y0+nameH+r*rh+ih/2);if(x<0||y<0||x>=M.W||y>=M.H||M.own[y*M.W+x]!==ci)out++;}return out/items.length;};
-    if(items.length>=4&&!lay&&outside()>0.5){iw=Math.max(14,Math.min(T[c.id].sea?20:16,iw));ih=iw*0.6;nf=Math.max(7,iw*0.42);cw=iw+2;rh=ih+nf+1.5;
+    // Kasten, wenn die Bilder deutlich aus dem Gebiet ragen oder nur stark verkleinert hineinpassen
+    if(items.length>=4&&(lay?lay.iw<10:outside()>0.25)){iw=Math.max(14,Math.min(T[c.id].sea?20:16,iw));ih=iw*0.6;nf=Math.max(7,iw*0.42);cw=iw+2;rh=ih+nf+1.5;
       // mehrere Formen probieren (kompakt, breit, ein Streifen) und die freieste nehmen
       const n=items.length,ax=c.lx0!==undefined?c.lx0:c.lx,ay=y0+nameH;let pick=null;
       for(const k of [...new Set([3,4,Math.ceil(n/2),n].map(k=>Math.min(n,k)))]){const r=Math.ceil(n/k),bw=k*cw+8,bh=r*rh+8,p0=calloutPos(c,bw,bh,ax,ay);if(!pick||p0.s<pick.s)pick={...p0,k,bw,bh};}
