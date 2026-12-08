@@ -886,6 +886,7 @@ function rollGroups(cap){
 function revealPrefix(cap){const all=[...cap.att,...cap.def].filter(r=>r.i!=null).map(r=>r.i).sort((a,b)=>a-b);let k=0;for(const i of all){if(UI.revSet.has(i))k=i;else break;}UI.revealed=k;}
 async function showRolls(view,fast){
   const cap=view.rolls;UI.revSet=UI.revSet||new Set();
+  if(!cap){renderBattle(view);return;} // z. B. Schlacht vor der ersten Runde durch Abtauchen beendet
   const groups=rollGroups(cap).map(g=>({...g,rs:g.rs.filter(r=>!UI.revSet.has(r.i))})).filter(g=>g.rs.length);
   if(!groups.length){renderBattle(view);return;}
   let mode=diceSpeed();if(fast&&mode==='einzeln')mode='schnell';
@@ -908,8 +909,8 @@ async function animRound(fast){
     askIntc:async(bt,n)=>{renderBattle(view);const v=await askUser(L`Verteidiger: Abfangjäger aufsteigen lassen?`,L`${n} Jäger stehen in ${T[bt.loc].name}. Abfangjäger kämpfen eine Runde gegen Bomber und Begleitjäger (Treffer bei 2, die Angreifer bei 1). Wer nicht aufsteigt, bleibt unbeteiligt.`,[[String(n),n>1?L`Alle ${n} aufsteigen lassen`:L('Aufsteigen lassen')],...Array.from({length:n-1},(_,i)=>[String(n-1-i),L`${n-1-i} aufsteigen lassen`]).filter(x=>+x[0]>0),['0',L('Keiner')]]);return +v;},
     choose:async q=>{view.rolls=b.lastRolls;await showRolls(view,fast);
     await new Promise(res=>{UI.choice={req:q,sel:{},resolve:res};renderBattle(view);});UI.choice=null;}};
-  try{await battleRoundAsync(b,hook);}catch(err){console.error(err);}
-  view.rolls=b.lastRolls;await showRolls(view,fast);await sleep(fast?250:450);
+  try{await battleRoundAsync(b,hook);
+    view.rolls=b.lastRolls;await showRolls(view,fast);await sleep(fast?250:450);}catch(err){console.error(err);}
   UI.anim=false;UI.view=null;renderBattle();render();
 }
 async function aiBattlesHuman(){
