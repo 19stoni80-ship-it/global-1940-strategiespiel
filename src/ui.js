@@ -272,6 +272,33 @@ function unitLayout(c,n,iw0,nameH,yTop){c._lay=c._lay||{};const key=n+'|'+iw0.to
         if(!ok)break;res={iw,ih,nf,cw,rh,y0,rows};break;}
       if(res)break;}}
   return c._lay[key]=res;}
+// Einheiten-Kasten für Gebiete, in die die Bilder nicht hineinpassen: ein freier Platz im Meer daneben
+// (sonst knapp neben dem Namen); einmal je Gebiet und Kastengröße berechnet
+function calloutPos(c,bw,bh,ax,ay){c._co=c._co||{};const key=Math.round(bw)+'|'+Math.round(bh)+'|'+Math.round(ay);if(key in c._co)return c._co[key];
+  const W=M.W,H=M.H;
+  const water=(x,y)=>{x=Math.round(x);y=Math.round(y);if(x<0||x>=W||y<0||y>=H)return false;const cc=M.cells[M.own[y*W+x]];if(!cc)return false;if(cc===c)return true;const t=T[cc.id];return !!(t&&(t.sea||t.lake));};
+  // Bereiche, die frei bleiben sollen: Namen und Einheiten der anderen Gebiete und Seezonen
+  const ng={};{const seen=new Set();for(const u of G.units){const k=u.loc+'|'+u.o+'|'+u.t;if(seen.has(k))continue;seen.add(k);ng[u.loc]=(ng[u.loc]||0)+1;}}
+  const zones=[];for(const d of M.cells){const t=T[d.id];if(!t||(t.imp&&!t.lake))continue;const dx=d.lx-ax,dy=d.ly-ay;if(dx*dx+dy*dy>420*420)continue;
+    const sq=Math.sqrt(d.area),fs=Math.max(8.5,Math.min(15,sq/10)),hw0=Math.max(34,(t.name.length+3)*fs*0.27);
+    const n=d===c?0:(ng[d.id]||0),iw=Math.max(14,Math.min(32,sq/3.4)),cols=Math.min(6,n),rows=cols?Math.ceil(n/cols):0;
+    const hw=Math.max(hw0,cols*(iw+2)/2+4),uh=rows*(iw*1.02+1.5);
+    zones.push(d===c?[d.lx-hw0,d.ly-fs*1.9,d.lx+hw0,d.ly+fs*0.8,6]:[d.lx-hw0-6,d.ly-fs*1.7,d.lx+hw0+6,d.ly+fs*0.8,10]); // Namen: möglichst nie verdecken
+    if(d!==c&&uh)zones.push([d.lx-hw,d.ly+fs*0.7,d.lx+hw,d.ly+fs*0.7+uh,1]);}
+  // Einheitenbilder des letzten Bildaufbaus freihalten (Flotten, Armeen der Nachbarn)
+  const prev=UI.iconsPrev||[];for(const ic of prev){if(ic.loc===c.id||ic.box)continue;if(Math.abs(ic.x-ax)>420||Math.abs(ic.y-ay)>420)continue;zones.push([ic.x-2,ic.y-2,ic.x+ic.w+2,ic.y+ic.h+2,2]);}
+  M._co=M._co||{};for(const id in M._co){if(id===c.id)continue;const b=M._co[id];zones.push([b.x-4,b.y-4,b.x+b.w+4,b.y+b.h+4,3]);}
+  const ci=M.idx[c.id],mine=(x,y)=>{x=Math.round(x);y=Math.round(y);return x>=0&&x<W&&y>=0&&y<H&&M.own[y*W+x]===ci;};
+  const ov=(x0,y0,x1,y1)=>{let s=0;for(const z of zones){const w=Math.min(x1,z[2])-Math.max(x0,z[0]),h=Math.min(y1,z[3])-Math.max(y0,z[1]);if(w>0&&h>0)s+=w*h*z[4];}return s;};
+  let best=null,bs=1e18;
+  for(let dy=-110;dy<=110;dy+=4)for(let dx=-130;dx<=130;dx+=4){const x=ax+dx-bw/2,y=ay+dy-bh/2;if(x<2||y<2||x+bw>W-2||y+bh>H-2)continue;
+    const dist=Math.hypot(dx,dy*1.15);if(dist>125||dist*14>=bs)continue; // nie weit weg vom eigenen Gebiet
+    let land=0;for(let i=0;i<=4;i++)for(let j=0;j<=3;j++){const px=x+i*bw/4,py=y+j*bh/3;if(mine(px,py))land-=0.5;else if(!water(px,py))land++;}
+    const sc=dist*14+land*25+ov(x-3,y-3,x+bw+3,y+bh+3)*3;
+    if(sc<bs){bs=sc;best={x,y,s:sc};}}
+  if(!best)best={x:ax-bw/2,y:ay+6,s:1e17};
+  if(!prev.length)return best; // erster Bildaufbau: beim nächsten Mal mit bekannten Einheitenbildern neu legen
+  return c._co[key]=best;}
 // Position des Marinebasis-Ankers: im angrenzenden Meer, nahe der Küste beim Gebietsnamen (einmal berechnet)
 function nbAnchorPos(c){if(c._nb!==undefined)return c._nb;const seas=new Set(T[c.id].adj.filter(n=>T[n].sea&&!T[n].imp&&!T[n].lake).map(n=>M.idx[n]));
   const x0=Math.round(c.lx0!==undefined?c.lx0:c.lx),y0=Math.round(c.ly),W=M.W,H=M.H;let best=null,bd=1e18;
@@ -331,11 +358,15 @@ function fixLabelAnchors(ctx){if(M._lblFixed)return;M._lblFixed=true;
   for(const c of cs){const [x,y]=pos.get(c);if(x!==c.lx||y!==c.ly){c.lx=x;c.ly=y;c.lx0=x;c._lay={};c._nb=undefined;}}
 }
 function drawLabels(ctx,vx0,vy0,vx1,vy1){
+  // Einheiten-Kästen neu legen, wenn sich die Lage geändert hat
+  {const sig=G.units.length+'|'+G.round+'|'+G.turn+'|'+G.phase;if(M._coSig!==sig){M._coSig=sig;M._co={};for(const c of M.cells)c._co=null;}}
   if(!M._lblFixed&&(!document.fonts||document.fonts.status==='loaded'))fixLabelAnchors(ctx);
   ctx.lineJoin='round';
   const byLoc={};for(const u of G.units)(byLoc[u.loc]=byLoc[u.loc]||[]).push(u);
-  const labels=[];UI.icons=[];
-  for(const c of M.cells){const t=T[c.id];if(t.imp&&!t.lake)continue;
+  const labels=[];UI.iconsPrev=UI.icons&&UI.icons.length?UI.icons:UI.iconsPrev;UI.icons=[];
+  // Gebiete mit Einheiten-Kasten zuerst zeichnen, damit der Kasten keine fremden Einheitenbilder verdeckt
+  const boxed=UI.boxed||new Set(),cellsOrd=boxed.size?[...M.cells.filter(c=>boxed.has(c.id)),...M.cells.filter(c=>!boxed.has(c.id))]:M.cells;UI.boxed=new Set();
+  for(const c of cellsOrd){const t=T[c.id];if(t.imp&&!t.lake)continue;
     if(c.lx<vx0-120||c.lx>vx1+120||c.ly<vy0-90||c.ly>vy1+90)continue;
     const sq=Math.sqrt(c.area);
     const fs=Math.max(8.5,Math.min(15,sq/10));
@@ -350,16 +381,34 @@ function drawLabels(ctx,vx0,vy0,vx1,vy1){
     // Einheiten an die echte Form des Gebiets anpassen (Reihen nur so breit wie das Gebiet an dieser Stelle, notfalls kleiner)
     const lay=items.length?unitLayout(c,items.length,iw,nameH,y0):null;
     if(lay){({iw,ih,nf,cw,rh}=lay);rows=lay.rows.length;cols=Math.max(...lay.rows.map(r=>r.k));blockH=nameH+rows*rh;}
+    // Passt nicht ins Gebiet: Einheiten in einen Kasten daneben (mit Linie zum Gebiet)
+    let box=null;
+    // nur wenn viele Bilder außerhalb lägen (sonst bleibt es beim knappen Überstand wie bisher)
+    const outside=()=>{const ci=M.idx[c.id];let out=0;for(let i=0;i<items.length;i++){const r=Math.floor(i/cols),k=i%cols,inRow=Math.min(cols,items.length-r*cols);
+        const x=Math.round(c.lx-inRow*cw/2+k*cw+1+iw/2),y=Math.round(y0+nameH+r*rh+ih/2);if(x<0||y<0||x>=M.W||y>=M.H||M.own[y*M.W+x]!==ci)out++;}return out/items.length;};
+    if(items.length>=4&&!lay&&outside()>0.5){iw=Math.max(14,Math.min(T[c.id].sea?20:16,iw));ih=iw*0.6;nf=Math.max(7,iw*0.42);cw=iw+2;rh=ih+nf+1.5;
+      // mehrere Formen probieren (kompakt, breit, ein Streifen) und die freieste nehmen
+      const n=items.length,ax=c.lx0!==undefined?c.lx0:c.lx,ay=y0+nameH;let pick=null;
+      for(const k of [...new Set([3,4,Math.ceil(n/2),n].map(k=>Math.min(n,k)))]){const r=Math.ceil(n/k),bw=k*cw+8,bh=r*rh+8,p0=calloutPos(c,bw,bh,ax,ay);if(!pick||p0.s<pick.s)pick={...p0,k,bw,bh};}
+      cols=pick.k;rows=Math.ceil(n/cols);M._co[c.id]={x:pick.x,y:pick.y,w:pick.bw,h:pick.bh};
+      box={x:pick.x,y:pick.y,w:pick.bw,h:pick.bh,ax,ay};blockH=nameH;UI.boxed.add(c.id);if(!boxed.has(c.id))scheduleDraw();}
     // Gebiete am Kartenrand (Naht durch Nordamerika): Beschriftung und Einheiten ganz auf die Karte schieben
     if(c.lx0===undefined)c.lx0=c.lx;{ctx.font=`600 ${fs}px "Barlow Condensed",sans-serif`;const half=Math.max(cols*cw,ctx.measureText(t.name+' 00').width+fs*2.2)/2+4;c.lx=Math.max(half,Math.min(M.W-half,c.lx0));}
     labels.push({c,t,fs,y:y0+icoH+(nameH-icoH)/2,iy:y0+icoH/2});
     if(UI.blocks){ctx.font=`600 ${fs}px "Barlow Condensed",sans-serif`;UI.blocks[c.id]={x:c.lx,y:y0+blockH/2,w:Math.max(cols*cw,fs*6),h:blockH,nh:nameH,nw:ctx.measureText(t.name+(t.ipc?` ${t.ipc}`:'')).width+(neuInfo(c.id)?fs*2.6:0)};}
     let li=0,lr=0;
+    if(box){const col=POWERS[G.ctrl[c.id]]?POWERS[G.ctrl[c.id]].col:'#6b6352';
+      // Linie vom Gebiet zum nächsten Punkt am Kasten
+      const tx=Math.max(box.x,Math.min(box.x+box.w,box.ax)),ty=Math.max(box.y,Math.min(box.y+box.h,box.ay));
+      ctx.strokeStyle=col;ctx.lineWidth=1.6;ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(box.ax,box.ay);ctx.lineTo(tx,ty);ctx.stroke();ctx.setLineDash([]);
+      ctx.beginPath();ctx.arc(box.ax,box.ay,2.4,0,Math.PI*2);ctx.fillStyle=col;ctx.fill();
+      ctx.fillStyle='#f5efdcf2';ctx.strokeStyle=col;ctx.lineWidth=1.6;ctx.beginPath();ctx.roundRect(box.x,box.y,box.w,box.h,5);ctx.fill();ctx.stroke();}
     for(let i=0;i<items.length;i++){const it=items[i];if(!it)continue;let x,y;
-      if(lay){const row=lay.rows[lr];x=row.cx-row.k*cw/2+li*cw+1;y=row.y;if(++li>=row.k){li=0;lr++;}}
+      if(box){x=box.x+4+(i%cols)*cw+1;y=box.y+4+Math.floor(i/cols)*rh;}
+      else if(lay){const row=lay.rows[lr];x=row.cx-row.k*cw/2+li*cw+1;y=row.y;if(++li>=row.k){li=0;lr++;}}
       else{const r=Math.floor(i/cols),k=i%cols;const rowIt=items.slice(r*cols,r*cols+cols);const inRow=rowIt.filter(Boolean).length;const kk=rowIt.slice(0,k).filter(Boolean).length;
       x=c.lx-inRow*cw/2+kk*cw+1;y=y0+nameH+r*rh;}
-      const im=unitImg(it.t,it.o);UI.icons.push({x,y,w:iw,h:ih+nf,loc:c.id,o:it.o,t:it.t,c:it.c});
+      const im=unitImg(it.t,it.o);UI.icons.push({x,y,w:iw,h:ih+nf,loc:c.id,o:it.o,t:it.t,c:it.c,box:!!box});
       const sel=UI.sel===c.id&&it.o===cur()&&groups().some(g=>g.t===it.t&&g.cargo===it.c&&UI.pick[g.k]);
       if(sel){ctx.fillStyle='#ffe27a';ctx.strokeStyle='#8a6a10';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(x-1.5,y-1.5,iw+3,ih+nf+3,3);ctx.fill();ctx.stroke();}
       ctx.globalAlpha=it.c?0.7:1;
@@ -521,7 +570,7 @@ function techOverview(){const ps=ORDER.filter(p=>G.tech&&G.tech[p]&&G.tech[p].le
 async function handleRockets(){if(UI.rockBusy||!G.rockPend)return;UI.rockBusy=true;
   try{const opts=rocketOpts(cur());for(const o of opts){const v=await askRocket(o);if(v){const [t,k]=v.split('|');fireRocket(o.base,t,k);}}G.rocketsDone=true;G.rockPend=false;}finally{UI.rockBusy=false;}}
 function askRocket(o){return new Promise(res=>{focusLoc(o.base);const m=$('menubox');$('mMenu').classList.add('on');
-  const lbl=x=>`${T[x.t].name}: ${SBR_NAME[x.k]}${x.k==='ic'?L` (${G.fac[x.t].ic==='major'?L('groß'):'klein'}, ${G.fac[x.t].dmg||0} Schaden)`:L` (${G.fac[x.t][x.k+'Dmg']||0} Schaden)`}`;
+  const lbl=x=>`${T[x.t].name}: ${SBR_NAME[x.k]}${x.k==='ic'?L` (${G.fac[x.t].ic==='major'?L('groß'):L('klein')}, ${G.fac[x.t].dmg||0} Schaden)`:L` (${G.fac[x.t][x.k+'Dmg']||0} Schaden)`}`;
   m.innerHTML=L`<h2>Raketenangriff von ${esc(T[o.base].name)}</h2><p>Die Luftwaffenbasis kann einmal in diesem Zug eine Rakete auf eine feindliche Anlage in bis zu 4 Feldern abfeuern (W6 Schaden).</p>
    <p><select id="rockSel" style="width:100%;padding:6px">${o.tg.map(x=>`<option value="${x.t}|${x.k}">${esc(lbl(x))}</option>`).join('')}</select></p>
    <div class="btns"><button data-ract="no">Nicht feuern</button><button class="pri" data-ract="fire">Abfeuern</button></div>`;
@@ -776,6 +825,13 @@ function stacks(us,lostList){
 }
 // Würfelbereich: Freischüsse zuerst, dann Angreifer, dann Verteidiger – Würfel werden einzeln aufgedeckt
 const DSPEED_N={einzeln:L('Einzeln'),schnell:L('Schnell'),sofort:L('Sofort')};
+// Treffer entfernen: selbst auswählen oder automatisch nach Einstellung (gilt auf diesem Gerät, auch in Online-Partien)
+const CAS_N={self:L('Selbst auswählen'),cheap:L('Billigste zuerst'),power:L('Kampfkraft erhalten'),air:L('Flugzeuge schützen')};
+function casPref(){try{const v=localStorage.getItem('g40-cas');if(CAS_N[v])return v;}catch(e){}return 'self';}
+function casSelHTML(cls){return `<select class="casSel ${cls||''}" aria-label="${L('Treffer entfernen')}">${Object.entries(CAS_N).map(([k,l])=>`<option value="${k}" ${casPref()===k?'selected':''}>${l}</option>`).join('')}</select>`;}
+document.addEventListener('change',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('casSel')){try{localStorage.setItem('g40-cas',e.target.value);}catch(err){}
+  for(const x of document.querySelectorAll('select.casSel'))x.value=e.target.value;
+  if(e.target.value!=='self'&&UI.choice&&UI.choice.resolve&&!UI.remoteQ){const c=UI.choice;allocate(c.req.hits,c.req.units,c.req.kind,c.req.isAtt,e.target.value);UI.choice=null;c.resolve();}}});
 function diceSpeed(){try{const v=localStorage.getItem('g40-dice');if(DSPEED_N[v])return v;}catch(e){}return 'einzeln';}
 function diceArea(cap,live){
   const all=cap?[...(cap.att||[]).map(r=>({...r,side:'A'})),...(cap.def||[]).map(r=>({...r,side:'D'}))]:[];
@@ -896,7 +952,7 @@ function renderBattle(view){
    ${odds}
    <details style="margin-top:8px"><summary class="hint" style="cursor:pointer">Kampfprotokoll</summary><div class="blog">${b.log.map(l=>`<div>${esc(l)}</div>`).join('')||L('<div class="stat">Noch nicht gewürfelt.</div>')}</div></details>
    ${UI.waitRemote?`<p class="waitr">⏳ ${esc(UI.waitRemote)}</p>`:''}
-   <div class="btns">${UI.choice||UI.ask||UI.kami||UI.waitRemote?'':UI.anim?L`<button data-bact="skip">Überspringen ⏭</button>`:btns}<span class="dspd" role="group" aria-label="Würfeltempo">Würfel:${Object.entries(DSPEED_N).map(([k,l])=>`<button data-bact="spd" data-v="${k}" aria-pressed="${diceSpeed()===k}" class="${diceSpeed()===k?'on':''}">${l}</button>`).join('')}</span></div>`;
+   <div class="btns">${UI.choice||UI.ask||UI.kami||UI.waitRemote?'':UI.anim?L`<button data-bact="skip">Überspringen ⏭</button>`:btns}<span class="dspd">${L('Treffer:')} ${casSelHTML()}</span><span class="dspd" role="group" aria-label="Würfeltempo">Würfel:${Object.entries(DSPEED_N).map(([k,l])=>`<button data-bact="spd" data-v="${k}" aria-pressed="${diceSpeed()===k}" class="${diceSpeed()===k?'on':''}">${l}</button>`).join('')}</span></div>`;
   const ch=$('battlebox').querySelector('.choose');if(ch)ch.scrollIntoView({block:'nearest'});
 }
 // Würfelgruppen: zuerst die Freischüsse (je Art), dann Angreifer und Verteidiger – jeweils alle 1er gleichzeitig, dann alle 2er, 3er, 4er
@@ -925,7 +981,7 @@ async function showRolls(view,fast){
 function askSubLocal(){return askUser(L('Verteidiger: U-Boote abtauchen?'),L('Der Angreifer hat keinen Zerstörer. Abgetauchte U-Boote verlassen die Schlacht und bleiben unversehrt in der Seezone.'),[['no',L('Diese Runde kämpfen')],['yes',L('Abtauchen')],['never',L('Bis zum Ende kämpfen')]]);}
 function askIntcLocal(bt,n){return askUser(L`Verteidiger: Abfangjäger aufsteigen lassen?`,L`${n} Jäger stehen in ${T[bt.loc].name}. Abfangjäger kämpfen eine Runde gegen Bomber und Begleitjäger (Treffer bei 2, die Angreifer bei 1). Wer nicht aufsteigt, bleibt unbeteiligt.`,[[String(n),n>1?L`Alle ${n} aufsteigen lassen`:L('Aufsteigen lassen')],...Array.from({length:n-1},(_,i)=>[String(n-1-i),L`${n-1-i} aufsteigen lassen`]).filter(x=>+x[0]>0),['0',L('Keiner')]]);}
 // Verlustwahl eines Mitspielers übernehmen (leere Auswahl oder keine Antwort: automatisch)
-function applyRemoteChoice(q,v){const sel=v&&v.sel&&typeof v.sel==='object'?v.sel:null;
+function applyRemoteChoice(q,v){if(v&&v.pref&&CAS_N[v.pref]&&v.pref!=='self'){allocate(q.hits,q.units,q.kind,q.isAtt,v.pref);return;}const sel=v&&v.sel&&typeof v.sel==='object'?v.sel:null;
   if(sel&&Object.keys(sel).length){const keep=UI.choice;UI.choice={req:q,sel};const ok=chState().ok;if(ok)applyChoice();UI.choice=keep;if(ok)return;}
   allocate(q.hits,q.units,q.kind,q.isAtt);}
 // Online: entscheidet bei dieser Schlacht ein Mitspieler an einem anderen Gerät? Dann seine Macht (die mit den meisten Einheiten)
@@ -953,6 +1009,7 @@ async function animRound(fast){
     if(!sideHuman(b,q.side)){const own=remoteDecider(b);
       const v=own?await onlAsk(own,'choose',{bid:b.id,side:q.side,hits:q.hits,kind:q.kind,isAtt:q.isAtt,label:q.label,ids:q.units.map(u=>u.id)},view):null;
       applyRemoteChoice(q,v);return;}
+    const pr=casPref();if(pr!=='self'){allocate(q.hits,q.units,q.kind,q.isAtt,pr);return;}
     await new Promise(res=>{UI.choice={req:q,sel:{},resolve:res};renderBattle(view);});UI.choice=null;}};
   if(lv){for(let i=0;i<40&&ONL.busy;i++)await sleep(100);if(onlMayPush())await onlPush();await onlLiveSend({k:'start',bid:b.id,v:ONL.g.version});}
   try{await battleRoundAsync(b,hook);
@@ -995,7 +1052,8 @@ function showMenu(mode){
   if(mode==='io'){m.innerHTML=L`<h2>Spielstand übertragen</h2><p class="hint">Kopiere den Text, um das Spiel auf einem anderen Gerät fortzusetzen, oder füge einen Spielstand ein.</p><textarea id="ioText">${esc(JSON.stringify({...G,undo:[]}))}</textarea><div class="btns"><button data-mact="copy">Kopieren</button><button data-mact="import">Eingefügten Stand laden</button><button data-mact="close">Schließen</button></div>`;return;}
   m.innerHTML=L`<h2>Menü</h2>
    <div class="btns"><button data-mact="close" class="pri">Weiterspielen</button><button data-mact="setup">Neues Spiel</button><button data-mact="help">Spielregeln</button><button data-mact="slots">Spielstände …</button><button data-mact="online">Online-Partien …</button><button data-mact="io">Spielstand exportieren/importieren</button></div>
-   <p style="margin-top:14px">KI-Tempo: <select id="speed"><option value="700">langsam</option><option value="350">normal</option><option value="80">schnell</option><option value="0">sofort</option></select></p>
+   <p style="margin-top:14px">${L('Treffer entfernen:')} ${casSelHTML()} <small class="hint">${L('„Selbst auswählen“ öffnet bei jedem Treffer die Auswahl, sonst entfernt das Spiel sie automatisch nach deiner Wahl.')}</small></p>
+   <p>KI-Tempo: <select id="speed"><option value="700">langsam</option><option value="350">normal</option><option value="80">schnell</option><option value="0">sofort</option></select></p>
    <p class="hint">${SRV.on?L('Der Spielstand wird automatisch auf dem Server gespeichert (bei jedem Machtwechsel und alle paar Minuten) – du kannst auf jedem Gerät weiterspielen.'):L('Der Spielstand wird nach jeder Phase automatisch in diesem Browser gespeichert.')}</p>
    <h3 style="margin:10px 0 4px">Spieler</h3><table class="setup">${ORDER.map(p=>L`<tr><td>${chip(p)}</td><td><select data-pl="${p}"><option value="human" ${G.players[p]==='human'?'selected':''}>Mensch</option><option value="ai" ${G.players[p]==='ai'?'selected':''}>KI</option></select></td></tr>`).join('')}</table>${accountHTML()}`;
   $('speed').value=String(UI.speed);$('speed').parentNode.insertAdjacentHTML('afterend',langSelHTML());
@@ -1040,6 +1098,41 @@ function srvAutosave(force,keepalive){if(!SRV.on||SRV.busy||!G)return;if(!force&
   srvPut(0,saveStr(),slotMeta(L('Automatisch')),keepalive).then(()=>{SRV.auto={updated:Date.now()};}).catch(()=>{}).finally(()=>{SRV.busy=false;});}
 function save(){if(!G)return;try{localStorage.setItem(LKEY(),saveStr());localStorage.setItem(LKEY()+'_at',String(Date.now()));}catch(e){}
   const tk=G.round+'-'+G.turn;const turnChanged=tk!==SRV.turnKey;SRV.turnKey=tk;if(ONL.g){onlSchedule(turnChanged);return;}srvAutosave(turnChanged);}
+// ---------- Benachrichtigungen: Push aufs Gerät (auch bei geschlossenem Spiel) und Hinweis im offenen Spiel ----------
+const PUSH={reg:null,sub:null,key:null};
+const pushSupported=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const isIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isStandalone=()=>(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+async function pushInit(){if(!SRV.on||!('serviceWorker' in navigator)||!/^https:$|^http:$/.test(location.protocol))return;
+  try{PUSH.reg=await navigator.serviceWorker.register('/sw.js');
+    navigator.serviceWorker.addEventListener('message',e=>{const id=e.data&&e.data.g40open;if(id)onlOpenGo(id);});
+    if(PUSH.reg.pushManager){PUSH.sub=await PUSH.reg.pushManager.getSubscription();
+      if(PUSH.sub&&window.Notification&&Notification.permission==='granted')srvApi('/api/push',{method:'POST',body:{sub:PUSH.sub.toJSON(),lang:LANG}}).catch(()=>{});}}catch(e){}}
+function pushState(){if(!pushSupported())return isIOS()&&!isStandalone()?'ios':'no';if(Notification.permission==='denied')return 'denied';return PUSH.sub&&Notification.permission==='granted'?'on':'off';}
+async function pushOn(){try{if(!PUSH.reg)await pushInit();if(!PUSH.reg)throw new Error(L('kein Service Worker'));
+    const perm=await Notification.requestPermission();if(perm!=='granted'){toast(L('Benachrichtigungen wurden im Browser nicht erlaubt.'));return false;}
+    const k=PUSH.key||(PUSH.key=(await srvApi('/api/push')).key);const raw=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-k.length%4)%4)),c=>c.charCodeAt(0));
+    PUSH.sub=await PUSH.reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:raw});
+    await srvApi('/api/push',{method:'POST',body:{sub:PUSH.sub.toJSON(),lang:LANG,test:true}});toast(L('Benachrichtigungen sind an.'));return true;}
+  catch(e){toast(L('Benachrichtigungen konnten nicht eingeschaltet werden: ')+e.message);return false;}}
+async function pushOff(){try{if(PUSH.sub){const ep=PUSH.sub.endpoint;await PUSH.sub.unsubscribe().catch(()=>{});PUSH.sub=null;await srvApi('/api/push',{method:'POST',body:{off:true,endpoint:ep}});}toast(L('Benachrichtigungen auf diesem Gerät sind aus.'));}catch(e){toast(e.message);}}
+function pushHTML(){const st=pushState();
+  if(st==='on')return L`<p class="hint">🔔 Benachrichtigung, wenn du am Zug bist: <b>an</b> auf diesem Gerät. <button data-push="off">Ausschalten</button></p>`;
+  if(st==='off')return L`<p class="hint">🔔 Lass dich benachrichtigen, wenn du am Zug bist – auch wenn das Spiel geschlossen ist. <button class="pri" data-push="on">Benachrichtigungen einschalten</button></p>`;
+  if(st==='denied')return L('<p class="hint">🔕 Benachrichtigungen sind im Browser für diese Seite gesperrt. Du kannst sie in den Website-Einstellungen des Browsers wieder erlauben.</p>');
+  if(st==='ios')return L('<p class="hint">🔔 Auf iPhone und iPad: Tippe in Safari auf „Teilen“ → „Zum Home-Bildschirm“ und öffne Global 1940 dann von dort. Dort kannst du die Benachrichtigungen einschalten.</p>');
+  return L('<p class="hint">🔕 Dieser Browser kann keine Benachrichtigungen empfangen.</p>');}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-push]');if(!b)return;b.disabled=true;
+  if(b.dataset.push==='on')await pushOn();else await pushOff();b.disabled=false;onlBar();if(document.querySelector('#menubox [data-push]')&&$('mMenu').classList.contains('on'))showOnline();});
+// Im offenen Spiel: Ton, blinkender Tab-Titel und – wenn das Fenster im Hintergrund ist – eine Meldung
+let blinkT=0;
+function turnAlert(msg){const t='● '+msg+' – Global 1940';document.title=t;
+  try{const A=window.AudioContext||window.webkitAudioContext;if(A){const ac=turnAlert.ac||(turnAlert.ac=new A());if(ac.state==='suspended')ac.resume();
+    [[660,0],[880,0.18]].forEach(([f,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(0.0001,ac.currentTime+d);g.gain.exponentialRampToValueAtTime(0.18,ac.currentTime+d+0.02);g.gain.exponentialRampToValueAtTime(0.0001,ac.currentTime+d+0.3);o.connect(g).connect(ac.destination);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+0.32);});}}catch(e){}
+  if(document.hidden){
+    if(window.Notification&&Notification.permission==='granted'){try{const o={body:ONL.g?ONL.g.name:'',tag:'g40-'+(ONL.g?ONL.g.id:'x'),renotify:true,icon:'/img/icon-192.png',data:{url:'/spiel'+(ONL.g?'?partie='+ONL.g.id:'')}};
+      if(PUSH.reg)PUSH.reg.showNotification(msg,o);else new Notification(msg,o);}catch(e){}}
+    clearInterval(blinkT);let on=true;blinkT=setInterval(()=>{if(!document.hidden){clearInterval(blinkT);document.title=t;return;}on=!on;document.title=on?t:'Global 1940';},1000);}}
 // ---------- Online-Partien (Fernpartie und Live) ----------
 // Der Server hält den Spielstand. Wer am Zug ist (oder die KI-Züge danach ausführt), lädt laufend hoch; alle anderen sehen live zu.
 const ONL={g:null,es:null,busy:false,again:false,aiRun:false,t:0};
@@ -1085,11 +1178,12 @@ async function onlRespond(q){ONL.answering=(ONL.answering||0)+1;
     const d=q.data||{};let v=null;const b=d.bid!=null?G.battles.find(x=>x.id===d.bid):null;
     const wv=()=>UI.watchOnly&&UI.battle&&UI.battle.id===d.bid?UI.watchView:undefined;
     const open=()=>{if(!b)return;const w=wv();UI.battle=b;UI.remoteQ=true;$('mBattle').classList.add('on');renderBattle(w);};
-    toast(L('Du bist gefragt!'));document.title=L('● Du bist gefragt – Global 1940');
+    if(!(q.kind==='choose'&&casPref()!=='self')){toast(L('Du bist gefragt!'));turnAlert(L('Du bist gefragt'));}
     if(q.kind==='scramble'){v=await askScramble(d);}
     else if(q.kind==='sub'&&b){open();v=await askSubLocal();}
     else if(q.kind==='intc'&&b){open();v=await askIntcLocal(b,d.n);}
     else if(q.kind==='kami'&&b){open();v=await new Promise(res=>{UI.kami={targets:kamiTargets(b),sel:{},resolve:res};renderBattle(wv());});}
+    else if(q.kind==='choose'&&b&&casPref()!=='self'){v={pref:casPref()};}
     else if(q.kind==='choose'&&b){open();const units=d.ids.map(id=>G.units.find(u=>u.id===id)).filter(Boolean);
       const c={req:{side:d.side,hits:d.hits,kind:d.kind,isAtt:d.isAtt,label:d.label,units},sel:{}};
       v=await new Promise(res=>{c.resolve=()=>res({sel:c.sel});UI.choice=c;renderBattle(wv());});UI.choice=null;}
@@ -1105,7 +1199,7 @@ async function onlPush(){if(!ONL.g||!onlMayPush())return;if(ONL.busy){ONL.again=
   finally{ONL.busy=false;if(ONL.again){ONL.again=false;onlPush();}}}
 function onlSchedule(now){clearTimeout(ONL.t);if(now)onlPush();else ONL.t=setTimeout(onlPush,2500);}
 function onlLeave(){if(ONL.es){try{ONL.es.close();}catch(e){}}ONL.es=null;ONL.g=null;ONL.aiRun=false;if(G)delete G.onl;onlBar();document.title='Global 1940';}
-async function onlOpen(id,quiet){const j=await srvApi('/api/games/'+id);const str=await ungz64(j.data);onlLeave();useState(str);ONL.g=j;ONL.online=new Set(j.online||[]);onlLocal();
+async function onlOpen(id,quiet){const j=await srvApi('/api/games/'+id+'?back=1');const str=await ungz64(j.data);onlLeave();useState(str);ONL.g=j;ONL.online=new Set(j.online||[]);onlLocal();
   ONL.aiRun=false;UI.sel=null;UI.pick={};UI.winShown=!!G.winner;
   ONL.es=new EventSource('/api/games/'+id+'/events');
   ONL.es.onmessage=ev=>{let d;try{d=JSON.parse(ev.data);}catch(e){return;}if(!ONL.g)return;
@@ -1114,8 +1208,17 @@ async function onlOpen(id,quiet){const j=await srvApi('/api/games/'+id);const st
     if(d.ask){if(d.ask.to===meId())onlSeq(()=>onlRespond(d.ask));return;}
     if(d.answer){const w=ONL.waits&&ONL.waits[d.answer.qid];if(w)w(d.answer.value);return;}
     if(d.live){onlLiveRecv(d.live,d.from);return;}
+    if(d.seats&&!(d.version>ONL.g.version)){onlSeatsSync(d.away!=null);return;}
     if(d.version>ONL.g.version&&!ONL.busy&&!ONL.answering&&!onlMayPushLocal())onlReload();};
+  // KI ist am Zug, aber schon lange zieht sie niemand (z. B. nach der 24-Stunden-Regel): dann auf diesem Gerät ziehen
+  if(j.aiTurn&&Date.now()-(j.updated||0)>600000)ONL.aiRun=true;
   onlBar();if(j.myTurn)document.title=L('● Du bist am Zug – Global 1940');if(!quiet)toast(L`Online-Partie „${j.name}“ geladen`);return true;}
+async function onlOpenGo(id){try{await onlOpen(id);$('mMenu').classList.remove('on');refresh();scheduleDraw();maybeOpenBuy();runAI();}catch(e){toast(e.message);}}
+// Nur die Plätze haben sich geändert (KI vertritt einen Abwesenden bzw. er ist zurück): Sitze übernehmen, Spielstand bleibt
+async function onlSeatsSync(away){if(!ONL.g)return;try{const j=await srvApi('/api/games/'+ONL.g.id);if(!ONL.g||j.id!==ONL.g.id)return;
+    ONL.g.seats=j.seats;ONL.g.away=j.away;ONL.g.turnAt=j.turnAt;ONL.online=new Set(j.online||[]);onlLocal();refresh();onlBar();
+    const on=[...ONL.online].sort((a,b)=>a-b);
+    if(away&&j.aiTurn&&!ONL.aiRun&&!ONL.busy&&on[0]===meId()&&j.version===ONL.g.version){ONL.aiRun=true;onlBar();runAI();}}catch(e){}}
 // Läuft gerade auf diesem Gerät ein Zug, der hochgeladen wird? Dann keine fremden Stände einspielen.
 function onlMayPushLocal(){const p=ORDER[G.turn];return G.players[p]==='human'||(G.players[p]==='ai'&&ONL.aiRun);}
 async function onlReload(){if(!ONL.g)return;try{const j=await srvApi('/api/games/'+ONL.g.id);const str=await ungz64(j.data);const bid=UI.battle&&UI.battle.id;useState(str);ONL.g=j;ONL.online=new Set(j.online||[]);
@@ -1123,16 +1226,20 @@ async function onlReload(){if(!ONL.g)return;try{const j=await srvApi('/api/games
       if(!UI.battle){$('mBattle').classList.remove('on');UI.watchOnly=false;}
       else if(UI.watchOnly){const S=battleSides(UI.battle);const r=UI.watchView&&UI.watchView.rolls;UI.watchView={A:snapUnits(S.A),D:snapUnits(S.D),rolls:r||{att:[],def:[]}};if(!UI.anim)renderBattle(UI.watchView);}}ONL.aiRun=false;ONL.final=false;onlLocal();
     UI.sel=null;UI.pick={};refresh();scheduleDraw();onlBar();
-    if(j.myTurn){toast(L('Du bist am Zug!'));document.title=L('● Du bist am Zug – Global 1940');maybeOpenBuy();}else document.title='Global 1940';
+    if(j.myTurn){toast(L('Du bist am Zug!'));turnAlert(L('Du bist am Zug'));maybeOpenBuy();}else document.title='Global 1940';
     if(G.winner&&!UI.winShown)checkWin();}catch(e){toast(e.message);}}
 function onlBar(){let b=$('onlbar');if(!ONL.g){if(b)b.remove();document.body.classList.remove('onl');return;}
   if(!b){b=document.createElement('div');b.id='onlbar';document.body.appendChild(b);b.addEventListener('click',e=>{const x=e.target.closest('[data-ob]');if(!x)return;
-    if(x.dataset.ob==='list')showOnline();if(x.dataset.ob==='ai'){ONL.aiRun=true;onlBar();runAI();}});}
+    if(x.dataset.ob==='list')showOnline();if(x.dataset.ob==='ai'){ONL.aiRun=true;onlBar();runAI();}
+    if(x.dataset.ob==='back'){srvApi('/api/games/'+ONL.g.id+'/back',{method:'POST',body:{}}).then(()=>onlSeatsSync(false)).catch(err=>toast(err.message));}});}
   document.body.classList.add('onl');
   const p=ORDER[G.turn],s=ONL.g.seats[p],mine=s&&s!=='ai'&&s.id===meId();
   const stale=s==='ai'&&!ONL.aiRun&&Date.now()-(ONL.g.updated||0)>90000;
   b.className=mine?'mine':'';
-  b.innerHTML=L`<span class="onl-dot"></span><span><b>${esc(ONL.g.name)}</b> · Runde ${G.round} · am Zug: <b>${esc(POWERS[p].n)}</b> (${esc(seatTxt(s))})${mine?L(' – <b>du bist dran</b>'):s==='ai'?(ONL.aiRun?L(' – die KI zieht auf diesem Gerät'):L(' – die KI zieht beim Mitspieler')):L(' – du siehst live zu')}</span>${stale?L('<button data-ob="ai">KI-Züge hier ausführen</button>'):''}<button data-ob="list">Partien</button>`;}
+  const aw=ONL.g.away||{},awMe=Object.keys(aw).filter(k=>aw[k].id===meId()),awOth=[...new Set(Object.values(aw).filter(a=>a.id!==meId()).map(a=>a.display||a.username))];
+  const left=mine&&ONL.g.turnAt?Math.ceil((24*3600e3-(Date.now()-ONL.g.turnAt))/3600e3):0;
+  const awTxt=awMe.length?(awMe.some(k=>aw[k].back)?L(' · <b>Du bist zurück</b> – nach diesem KI-Zug spielst du wieder selbst.'):L(' · <b>Die KI vertritt dich</b> (24 Stunden kein Zug).')):'';
+  b.innerHTML=L`<span class="onl-dot"></span><span><b>${esc(ONL.g.name)}</b> · Runde ${G.round} · am Zug: <b>${esc(POWERS[p].n)}</b> (${esc(seatTxt(s))})${mine?L(' – <b>du bist dran</b>'):s==='ai'?(ONL.aiRun?L(' – die KI zieht auf diesem Gerät'):L(' – die KI zieht beim Mitspieler')):L(' – du siehst live zu')}${mine&&left>0&&left<=12?L` · noch ${left} Std., dann übernimmt die KI`:''}${awTxt}${awOth.length?L` · KI vertritt ${esc(awOth.join(', '))}`:''}</span>${stale?L('<button data-ob="ai">KI-Züge hier ausführen</button>'):''}${awMe.length&&!awMe.some(k=>aw[k].back)?L('<button class="pri" data-ob="back">Zurückkehren</button>'):''}${pushState()==='off'?L('<button data-push="on" title="Benachrichtigen, wenn ich am Zug bin">🔔</button>'):''}<button data-ob="list">Partien</button>`;}
 // Liste der Online-Partien und neue Partie anlegen
 async function showOnline(){const m=$('menubox');$('mMenu').classList.add('on');$('menubox').classList.remove('wide');
   if(!SRV.on){m.innerHTML=L`<h2>Online-Partien</h2><p>Online-Partien gibt es nur, wenn du angemeldet auf global-1940.tonisteiner.com spielst.</p><div class="btns"><button class="pri" data-mact="menu">Zurück</button></div>`;return;}
@@ -1141,13 +1248,14 @@ async function showOnline(){const m=$('menubox');$('mMenu').classList.add('on');
   let lob=[];try{lob=(await srvApi('/api/lobby')).games;}catch(e){}
   const rows=j.games.map(g=>{const pl=[...new Set(Object.values(g.seats).filter(s=>s!=='ai'&&s!=='open').map(s=>s.id===meId()?L('du'):(s.display||s.username)))].join(', ');
     if(!g.started)return L`<tr><td><b>${esc(g.name)}</b> ${visIcon(g.vis)}<br><small>${esc(pl)}</small></td><td><small>wartet auf Mitspieler<br>${g.open.length} frei</small></td><td><small>${fmtAt(g.updated)}</small></td><td><button class="pri" data-on="wait" data-id="${g.id}">Warteraum</button>${g.mine?L`<button data-on="del" data-id="${g.id}">Löschen</button>`:''}</td></tr>`;
-    const st=g.done?L('beendet'):g.myTurn?L('<b class="ok">du bist am Zug</b>'):L`am Zug: ${esc(POWERS[g.cur].n)} (${esc(seatTxt(g.seats[g.cur]))})`;
+    const awMe=Object.values(g.away||{}).some(a=>a.id===meId()&&!a.back);
+    const st=g.done?L('beendet'):awMe?L('<b class="ok">die KI vertritt dich</b> – öffnen, um zurückzukehren'):g.myTurn?L('<b class="ok">du bist am Zug</b>'):L`am Zug: ${esc(POWERS[g.cur].n)} (${esc(seatTxt(g.seats[g.cur]))})`;
     return L`<tr><td><b>${esc(g.name)}</b><br><small>${esc(pl)}</small></td><td>Runde ${g.meta.round||1}<br><small>${st}</small></td><td><small>${fmtAt(g.updated)}</small></td><td><button class="${g.myTurn?'pri':''}" data-on="open" data-id="${g.id}">Öffnen</button>${g.mine?L`<button data-on="del" data-id="${g.id}">Löschen</button>`:''}</td></tr>`;}).join('');
   const lrows=lob.map(g=>L`<tr><td><b>${esc(g.name)}</b> ${visIcon(g.vis)}<br><small>von ${esc(g.ownerName.display||g.ownerName.username)}</small></td>
     <td>${g.vis==='private'?L`<input type="password" data-onpw="${g.id}" placeholder="Passwort" maxlength="64" style="width:110px">`:''}</td>
     <td>${joinBtns(g)}${g.joined?L`<br><small>Du spielst schon mit – <button data-on="wait" data-id="${g.id}">Warteraum</button></small>`:''}</td></tr>`).join('');
   m.innerHTML=L`<h2>Online-Partien</h2><p class="hint">Fernpartie: Jeder zieht, wann er Zeit hat – der Server merkt sich den Stand und zeigt, wer dran ist. Sind mehrere gleichzeitig online, sehen sie die Züge live.</p>
-   ${rows?`<table class="setup slots">${rows}</table>`:L('<p>Du hast noch keine Online-Partie.</p>')}
+   ${pushHTML()}${rows?`<table class="setup slots">${rows}</table>`:L('<p>Du hast noch keine Online-Partie.</p>')}
    <h3 style="margin:12px 0 4px">Offene Partien zum Beitreten</h3>${lrows?L`<p class="hint" style="margin:0 0 4px">Auf eine freie Macht klicken, um mitzuspielen. 🔒 = privat, nur mit Passwort.</p><table class="setup slots">${lrows}</table>`:L('<p class="hint">Gerade gibt es keine offene Partie.</p>')}
    <div class="btns"><button class="pri" data-on="new">Neue Online-Partie</button>${ONL.g?L('<button data-on="leave">Online-Partie verlassen</button>'):''}<button data-mact="menu">Zurück</button></div>`;}
 // Beitritts-Knöpfe: je freie Macht einer, dazu „alle freien Achsenmächte/Alliierten“ auf einmal
@@ -1379,7 +1487,7 @@ function bind(){
     if(b.dataset.on==='setpw'){const v=$('onPwNew').value;srvApi('/api/games/'+b.dataset.id+'/password',{method:'POST',body:{password:v}}).then(()=>toast(L('Passwort geändert'))).catch(err=>toast(err.message));}
     if(b.dataset.on==='create')onlCreate();
     if(b.dataset.on==='leave'){onlLeave();showMenu('setup');}
-    if(b.dataset.on==='open'){onlOpen(+b.dataset.id).then(()=>{$('mMenu').classList.remove('on');refresh();scheduleDraw();maybeOpenBuy();runAI();}).catch(err=>toast(err.message));}
+    if(b.dataset.on==='open'){onlOpenGo(+b.dataset.id);}
     if(b.dataset.on==='del'){if(confirmDel(b))srvApi('/api/games/'+b.dataset.id,{method:'DELETE'}).then(()=>{if(ONL.g&&ONL.g.id===+b.dataset.id)onlLeave();onlWaitClose();showOnline();}).catch(err=>toast(err.message));}
     if(a==='menu')showMenu('menu');
     if(a==='logout')logout();
@@ -1467,9 +1575,12 @@ async function boot(){
   const tst=document.createElement('div');tst.id='toast';tst.style.cssText='position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#121614f2;border:1px solid var(--acc);padding:8px 14px;border-radius:8px;z-index:60;display:none;max-width:90vw';document.body.appendChild(tst);
   bind();
   await srvInit();
-  if(SRV.on)await slotsRead();
+  if(SRV.on){await slotsRead();pushInit();}
   let ok=await loadSaved();
-  if(ok&&G.onl&&SRV.on){try{await onlOpen(G.onl.id,true);}catch(e){onlLeave();ok=false;}}else if(ok&&G.onl){delete G.onl;}
+  const pid=+(new URLSearchParams(location.search).get('partie')||0); // aus einer Benachrichtigung geöffnet
+  if(pid)try{history.replaceState(null,'',location.pathname);}catch(e){}
+  if(pid&&SRV.on){try{await onlOpen(pid,true);ok=true;}catch(e){toast(e.message);if(ok&&G.onl)delete G.onl;}}
+  else if(ok&&G.onl&&SRV.on){try{await onlOpen(G.onl.id,true);}catch(e){onlLeave();ok=false;}}else if(ok&&G.onl){delete G.onl;}
   if(!ok){newGame(DATA,Object.fromEntries(ORDER.map(p=>[p,POWERS[p].side==='X'?'human':'ai'])));startTurn();}
   const wr=$('mapwrap');setZoom(1);
   wr.scrollLeft=Math.max(0,T.ger.lx*UI.zoom-wr.clientWidth*0.45);

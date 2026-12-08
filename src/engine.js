@@ -613,7 +613,12 @@ const PR_LD={aaa:0,inf:1,mech:2,art:3,bmb:4,arm:5,tac:6,ftr:7};
 const PR_LA={aaa:0,inf:1,mech:2,art:3,arm:4,tac:6,ftr:7,bmb:8};
 const PR_S={sub:1,dd:2,bmb:3,ftr:4,tac:4,ca:5,cv:6,bb:7,tr:99};
 const hitOK=(h,u)=>h==='any'||(h==='noAir'&&!isAir(u))||(h==='noSub'&&u.t!=='sub')||(h==='air'&&(isAir(u)||u.para));
-function allocate(hits,side,kind,isAtt){
+// pref (Einstellung des Spielers): 'power' = Kampfkraft erhalten (wie die KI), 'cheap' = billigste zuerst, 'air' = Flugzeuge zuletzt, sonst billigste
+function casScore(u,kind,isAtt,pref){if(u.t==='tr')return 999;
+  if(pref==='cheap')return UT[u.t].c*10+(isAir(u)?1:0);
+  if(pref==='air')return (isAir(u)?500:0)+UT[u.t].c*10;
+  const pr=kind==='sea'?PR_S:(isAtt?PR_LA:PR_LD);return pr[u.t]??50;}
+function allocate(hits,side,kind,isAtt,pref){
   const order={air:0,noAir:1,noSub:2,any:3};hits=[...hits].sort((a,b)=>order[a]-order[b]);
   let n=0;
   for(const h of hits){
@@ -621,11 +626,10 @@ function allocate(hits,side,kind,isAtt){
     if(!cand.length)continue;
     const abs=cand.find(u=>UT[u.t].hp&&!u.dmg);
     if(abs){abs.dmg=1;n++;continue;}
-    const pr=kind==='sea'?PR_S:(isAtt?PR_LA:PR_LD);
     let best=null;
     const aliveLand=side.filter(u=>!u.dead&&!u.doomed&&isLand(u)).length;
-    for(const u of cand){let s=(pr[u.t]??50)+(UT[u.t].hp?0:0);
-      if(isAtt&&kind==='land'&&isLand(u)&&aliveLand===1&&cand.some(c=>isAir(c)))s+=100;
+    for(const u of cand){let s=casScore(u,kind,isAtt,pref);
+      if(isAtt&&kind==='land'&&isLand(u)&&aliveLand===1&&cand.some(c=>isAir(c)))s+=2000;
       if(!best||s<best.s)best={u,s};}
     if(UT[best.u.t].hp&&best.u.dmg)best.u.dead=true;else best.u.dead=true;
     n++;

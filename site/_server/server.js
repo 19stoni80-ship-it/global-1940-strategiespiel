@@ -43,6 +43,10 @@ try { db.exec('ALTER TABLE users ADD COLUMN mp_off INTEGER NOT NULL DEFAULT 0');
 try { db.exec("ALTER TABLE games ADD COLUMN vis TEXT NOT NULL DEFAULT 'direct'"); } catch {}
 try { db.exec("ALTER TABLE games ADD COLUMN pw TEXT NOT NULL DEFAULT ''"); } catch {}
 try { db.exec('ALTER TABLE games ADD COLUMN started INTEGER NOT NULL DEFAULT 1'); } catch {}
+// Wer ist seit wann am Zug (für Benachrichtigung und 24-Stunden-Regel), und welche Plätze spielt gerade die KI für abwesende Spieler
+try { db.exec("ALTER TABLE games ADD COLUMN turn_key TEXT NOT NULL DEFAULT ''"); } catch {}
+try { db.exec('ALTER TABLE games ADD COLUMN turn_at INTEGER NOT NULL DEFAULT 0'); } catch {}
+try { db.exec("ALTER TABLE games ADD COLUMN away TEXT NOT NULL DEFAULT '{}'"); } catch {}
 
 const now = () => Date.now();
 const genPassword = () => {
@@ -117,6 +121,10 @@ const sso = require('./sso.js')(db, { game: 'global', cookies, sessionCookie, is
 const konto = require('./konto.js')(db, { loescheSpielstaende: uid => db.prepare('DELETE FROM slots WHERE user_id=?').run(uid),
   game: 'global', currentUser, send, readBody,
   slotInfo: uid => { const r = db.prepare('SELECT SUM(n>0) belegt, MAX(n=0) auto, MAX(updated) zuletzt FROM slots WHERE user_id=?').get(uid); return { belegt: r.belegt || 0, max: SLOTS, autosave: !!r.auto, zuletzt: r.zuletzt || null }; } });
+
+// ---------- Benachrichtigungen (Web-Push) ----------
+const push = require('./push.js')(db, { dataDir: DATA_DIR, subject: process.env.PUSH_SUBJECT || 'https://global-1940.tonisteiner.com' });
+const AWAY_MS = (+process.env.AWAY_HOURS || 24) * 3600e3;
 
 // ---------- API ----------
 async function api(req, res, url) {
@@ -198,6 +206,14 @@ async function api(req, res, url) {
   }
 
   // ---------- Online-Partien (Fernpartie und Live) ----------
+  if (p === '/api/push' && m === 'GET') return send(res, 200, { key: push.publicKey(), devices: push.count(u.id) });
+  if (p === '/api/push' && m === 'POST') {
+    const b = await readBody(req);
+    if (b.off) { push.unsubscribe(u.id, b.endpoint); return send(res, 200, { ok: true }); }
+    if (!push.subscribe(u.id, b.sub, b.lang)) return send(res, 400, { error: 'Ungültiges Push-Abo' });
+    if (b.test) push.toUser(u.id, b.lang === 'en' ? { title: 'Global 1940', body: 'Notifications are on – you will be told when it is your turn.', tag: 'g40-test', url: '/spiel' } : { title: 'Global 1940', body: 'Benachrichtigungen sind an – du erfährst, wenn du am Zug bist.', tag: 'g40-test', url: '/spiel' });
+    return send(res, 200, { ok: true });
+  }
   if (p.startsWith('/api/games') || p === '/api/lobby') return games(req, res, url, u);
 
   // ---------- Verwaltung (nur Admin) ----------
@@ -254,7 +270,62 @@ function presence(id) {
 }
 function notify(id, ev) { const set = subs.get(id); if (!set) return; const line = `data: ${JSON.stringify(ev)}\n\n`; for (const r of set) { try { r.write(line); } catch {} } }
 const seatsOf = g => { try { return JSON.parse(g.seats); } catch { return {}; } };
-const inGame = (g, u) => Object.values(seatsOf(g)).includes(u.id);
+const awayOf = g => { try { return JSON.parse(g.away || '{}'); } catch { return {}; } };
+const inGame = (g, u) => Object.values(seatsOf(g)).includes(u.id) || Object.values(awayOf(g)).some(a => a.u === u.id);
+const PNAME = { de: { G: 'Deutschland', R: 'Sowjetunion', J: 'Japan', U: 'USA', C: 'China', B: 'Großbritannien', I: 'Italien', A: 'ANZAC', F: 'Frankreich' },
+  en: { G: 'Germany', R: 'Soviet Union', J: 'Japan', U: 'USA', C: 'China', B: 'United Kingdom', I: 'Italy', A: 'ANZAC', F: 'France' } };
+// Neuer Zug? Dann Zeit merken und den Spieler benachrichtigen, der jetzt dran ist (wenn er die Partie nicht gerade offen hat)
+function turnCheck(id, actor) {
+  const g = db.prepare('SELECT * FROM games WHERE id=?').get(id);
+  if (!g || !g.started || g.done) return;
+  const seats = seatsOf(g), s = seats[g.cur], round = metaOut(g.meta).round || 1, key = `${round}:${g.cur}:${s}`;
+  if (key === g.turn_key) return;
+  db.prepare('UPDATE games SET turn_key=?, turn_at=? WHERE id=?').run(key, now(), id);
+  if (typeof s !== 'number' || s === actor || onlineOf(id).includes(s)) return;
+  const prev = String(g.turn_key || '').split(':'); if (prev[2] === String(s) && prev[0] === String(round)) return; // dieselbe Person zieht schon (mehrere Mächte hintereinander)
+  push.toUser(s, lang => lang === 'en'
+    ? { title: 'Global 1940 – your turn', body: `${PNAME.en[g.cur]} is up in “${g.name}” (round ${round}).`, tag: 'g40-' + id, url: '/spiel?partie=' + id }
+    : { title: 'Global 1940 – du bist am Zug', body: `${PNAME.de[g.cur]} ist in „${g.name}“ dran (Runde ${round}).`, tag: 'g40-' + id, url: '/spiel?partie=' + id });
+}
+// Plätze eines zurückgekehrten Spielers wieder übernehmen (nicht mitten im Zug, den gerade die KI für ihn macht)
+function restoreAway(id, uid) {
+  const g = db.prepare('SELECT * FROM games WHERE id=?').get(id); if (!g) return false;
+  const away = awayOf(g), seats = seatsOf(g); let ch = false;
+  for (const k of Object.keys(away)) {
+    if (uid != null && away[k].u === uid) { away[k].back = 1; ch = true; }
+    if (away[k].back && k !== g.cur && seats[k] === 'ai') { seats[k] = away[k].u; delete away[k]; ch = true; }
+    else if (away[k].back && seats[k] !== 'ai') { delete away[k]; ch = true; }
+  }
+  if (!ch) return false;
+  db.prepare('UPDATE games SET seats=?, away=? WHERE id=?').run(JSON.stringify(seats), JSON.stringify(away), id);
+  notify(id, { seats: true, cur: g.cur }); turnCheck(id, uid);
+  return true;
+}
+// 24-Stunden-Regel: Wer so lange nicht zieht, wird von der KI vertreten, bis er die Partie wieder öffnet
+function awaySweep() {
+  const t = now();
+  for (const g of db.prepare('SELECT * FROM games WHERE started=1 AND done=0 AND turn_at>0 AND turn_at<?').all(t - AWAY_MS)) {
+    const seats = seatsOf(g), s = seats[g.cur];
+    if (typeof s !== 'number') continue;
+    const away = awayOf(g);
+    for (const k of POWERS9) if (seats[k] === s) { seats[k] = 'ai'; away[k] = { u: s, at: t }; }
+    if (!Object.values(seats).some(v => typeof v === 'number') && !Object.values(away).length) continue;
+    db.prepare('UPDATE games SET seats=?, away=? WHERE id=?').run(JSON.stringify(seats), JSON.stringify(away), g.id);
+    notify(g.id, { seats: true, cur: g.cur, away: s }); turnCheck(g.id, null);
+    const who = nameOf(s).display, round = metaOut(g.meta).round || 1;
+    console.log(`Partie ${g.id}: ${who} seit 24 h nicht gezogen – die KI übernimmt`);
+    push.toUser(s, lang => lang === 'en'
+      ? { title: 'Global 1940 – the AI took over', body: `You did not move for 24 hours in “${g.name}”. The AI now plays for you – open the game to take your place back.`, tag: 'g40-' + g.id, url: '/spiel?partie=' + g.id }
+      : { title: 'Global 1940 – die KI hat übernommen', body: `Du hast in „${g.name}“ 24 Stunden nicht gezogen. Die KI spielt jetzt für dich – öffne die Partie, um deinen Platz zurückzubekommen.`, tag: 'g40-' + g.id, url: '/spiel?partie=' + g.id });
+    const on = onlineOf(g.id);
+    for (const o of new Set(Object.values(seats).filter(v => typeof v === 'number' && v !== s && !on.includes(v))))
+      push.toUser(o, lang => lang === 'en'
+        ? { title: 'Global 1940', body: `${who} did not move for 24 hours in “${g.name}” – the AI plays for them now. Open the game so the AI can move (round ${round}).`, tag: 'g40-' + g.id, url: '/spiel?partie=' + g.id }
+        : { title: 'Global 1940', body: `${who} hat in „${g.name}“ 24 Stunden nicht gezogen – jetzt spielt die KI für ${who}. Öffne die Partie, damit die KI ziehen kann (Runde ${round}).`, tag: 'g40-' + g.id, url: '/spiel?partie=' + g.id });
+  }
+}
+setInterval(() => { try { awaySweep(); } catch (e) { console.error(e); } }, +process.env.AWAY_SWEEP_MS || 5 * 60e3).unref();
+setTimeout(() => { try { awaySweep(); } catch (e) { console.error(e); } }, 20e3).unref();
 const nameOf = id => { const r = db.prepare('SELECT username,display FROM users WHERE id=?').get(id); return r ? { id, username: r.username, display: r.display } : { id, username: '?', display: 'Unbekannt' }; };
 function gameOut(g, u, withData) {
   const seats = seatsOf(g), sn = {};
@@ -262,7 +333,8 @@ function gameOut(g, u, withData) {
   const started = !!g.started;
   const o = { id: g.id, name: g.name, owner: g.owner, ownerName: nameOf(g.owner), mine: g.owner === u.id, seats: sn, cur: g.cur, version: g.version, meta: metaOut(g.meta), updated: g.updated, done: !!g.done,
     vis: g.vis || 'direct', started, open: Object.keys(seats).filter(k => seats[k] === 'open'),
-    myTurn: started && !g.done && seats[g.cur] === u.id, aiTurn: started && !g.done && seats[g.cur] === 'ai' };
+    myTurn: started && !g.done && seats[g.cur] === u.id, aiTurn: started && !g.done && seats[g.cur] === 'ai',
+    away: Object.fromEntries(Object.entries(awayOf(g)).map(([k, a]) => [k, { ...nameOf(a.u), back: !!a.back }])), turnAt: g.turn_at || 0 };
   if (withData) o.data = g.data;
   return o;
 }
@@ -305,16 +377,18 @@ async function games(req, res, url, u) {
     const started = Object.values(seats).includes('open') ? 0 : 1;
     const r = db.prepare('INSERT INTO games(name,owner,seats,cur,version,data,meta,created,updated,vis,pw,started) VALUES(?,?,?,?,1,?,?,?,?,?,?,?)')
       .run(name, u.id, JSON.stringify(seats), cur, b.data, JSON.stringify(b.meta || {}).slice(0, 4000), t, t, vis, pwHash, started);
+    turnCheck(r.lastInsertRowid, u.id);
     const g = db.prepare('SELECT * FROM games WHERE id=?').get(r.lastInsertRowid);
     return send(res, 200, gameOut(g, u, false));
   }
-  const gm = p.match(/^\/api\/games\/(\d+)(\/(events|seat|join|start|leave|kick|password|ask|answer|live))?$/);
+  const gm = p.match(/^\/api\/games\/(\d+)(\/(events|seat|join|start|leave|kick|password|ask|answer|live|back))?$/);
   if (!gm) return send(res, 404, { error: 'Unbekannt' });
   const id = +gm[1], g = db.prepare('SELECT * FROM games WHERE id=?').get(id);
   const changed = seats => { // Sitze speichern; sind keine Plätze mehr frei, startet die Partie von selbst
     const st = g.started || !Object.values(seats).includes('open') ? 1 : 0, t = now();
     db.prepare('UPDATE games SET seats=?, started=?, version=version+1, updated=? WHERE id=?').run(JSON.stringify(seats), st, t, id);
     const g2 = db.prepare('SELECT * FROM games WHERE id=?').get(id); notify(id, { version: g2.version, cur: g2.cur, seats: true, started: !!g2.started });
+    turnCheck(id, u.id);
     return send(res, 200, gameOut(g2, u, false));
   };
   if (gm[3] === 'join' && m === 'POST') { // freien Platz übernehmen (nur vor dem Start)
@@ -346,6 +420,10 @@ async function games(req, res, url, u) {
     seats[k] = g.started || g.vis === 'direct' ? 'ai' : 'open';
     if (!Object.values(seats).some(v => typeof v === 'number')) return send(res, 400, { error: 'Mindestens ein Mensch muss mitspielen.' });
     return changed(seats);
+  }
+  if (gm[3] === 'back' && m === 'POST') { // zurückkehren, nachdem die KI vertreten hat
+    restoreAway(id, u.id); const g2 = db.prepare('SELECT * FROM games WHERE id=?').get(id);
+    return send(res, 200, gameOut(g2, u, false));
   }
   if (gm[3] === 'password' && m === 'POST') {
     if (g.owner !== u.id) return send(res, 403, { error: 'Nur wer die Partie angelegt hat, kann das Passwort ändern.' });
@@ -396,9 +474,13 @@ async function games(req, res, url, u) {
     if (!Object.values(seats).some(v => v !== 'ai')) return send(res, 400, { error: 'Mindestens ein Mensch muss mitspielen.' });
     const t = now(); db.prepare('UPDATE games SET seats=?, version=version+1, updated=? WHERE id=?').run(JSON.stringify(seats), t, id);
     const g2 = db.prepare('SELECT * FROM games WHERE id=?').get(id); notify(id, { version: g2.version, cur: g2.cur, seats: true });
+    turnCheck(id, u.id);
     return send(res, 200, gameOut(g2, u, false));
   }
-  if (m === 'GET') return send(res, 200, { ...gameOut(g, u, true), online: onlineOf(id) });
+  if (m === 'GET') { // ?back=1: Spieler öffnet die Partie selbst – war er abwesend, bekommt er seine Plätze zurück
+    let g2 = g; if (url.searchParams.get('back') === '1' && restoreAway(id, u.id)) g2 = db.prepare('SELECT * FROM games WHERE id=?').get(id);
+    return send(res, 200, { ...gameOut(g2, u, true), online: onlineOf(id) });
+  }
   if (m === 'PUT') {
     const b = await readBody(req);
     if (typeof b.data !== 'string' || b.data.length < 100) return send(res, 400, { error: 'Kein Spielstand' });
@@ -412,6 +494,7 @@ async function games(req, res, url, u) {
     db.prepare('UPDATE games SET data=?, meta=?, cur=?, version=version+1, updated=?, done=? WHERE id=?')
       .run(b.data, JSON.stringify(meta).slice(0, 4000), cur, t, meta.winner ? 1 : 0, id);
     notify(id, { version: g.version + 1, cur });
+    turnCheck(id, u.id); if (Object.keys(awayOf(g)).length) restoreAway(id, null);
     return send(res, 200, { version: g.version + 1, cur });
   }
   if (m === 'DELETE') {
@@ -423,7 +506,7 @@ async function games(req, res, url, u) {
 }
 
 // ---------- Seiten und Dateien ----------
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.webp': 'image/webp', '.pdf': 'application/pdf' };
+const TYPES = { '.webmanifest': 'application/manifest+json', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.webp': 'image/webp', '.pdf': 'application/pdf' };
 const PROTECTED = { '/spiel.html': 'user', '/verwaltung.html': 'admin' };
 const cache = new Map(); // fertig gepackte Dateien
 function serveStatic(req, res, url) {
