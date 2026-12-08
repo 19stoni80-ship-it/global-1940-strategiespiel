@@ -308,7 +308,7 @@ async function games(req, res, url, u) {
     const g = db.prepare('SELECT * FROM games WHERE id=?').get(r.lastInsertRowid);
     return send(res, 200, gameOut(g, u, false));
   }
-  const gm = p.match(/^\/api\/games\/(\d+)(\/(events|seat|join|start|leave|kick|password|ask|answer))?$/);
+  const gm = p.match(/^\/api\/games\/(\d+)(\/(events|seat|join|start|leave|kick|password|ask|answer|live))?$/);
   if (!gm) return send(res, 404, { error: 'Unbekannt' });
   const id = +gm[1], g = db.prepare('SELECT * FROM games WHERE id=?').get(id);
   const changed = seats => { // Sitze speichern; sind keine Plätze mehr frei, startet die Partie von selbst
@@ -373,6 +373,11 @@ async function games(req, res, url, u) {
     if (JSON.stringify(q).length > 200000) return send(res, 400, { error: 'Zu groß' });
     asks.set(qid, q); notify(id, { ask: { qid, ...q } });
     return send(res, 200, { qid });
+  }
+  if (gm[3] === 'live' && m === 'POST') { // Live-Ereignisse (Würfel einer Schlacht) an alle, die die Partie offen haben
+    const b = await readBody(req); const ev = b.ev;
+    if (!ev || JSON.stringify(ev).length > 200000) return send(res, 400, { error: 'Zu groß' });
+    notify(id, { live: ev, from: u.id }); return send(res, 200, { ok: true });
   }
   if (gm[3] === 'answer' && m === 'POST') {
     const b = await readBody(req); const qid = +b.qid; const q = asks.get(qid);
