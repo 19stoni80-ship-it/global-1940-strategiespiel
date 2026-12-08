@@ -61,7 +61,7 @@ function drawMap(){
   updFights();UI.blocks={};UI.neuIcons=[];
   drawLabels(ctx,vx0,vy0,vx1,vy1);
   if(G.phase==='combat')drawAttackPlan(ctx);
-  drawFlash(ctx);
+  drawFlash(ctx);drawScrHL(ctx);
 }
 
 // ---------- Kampfkarten (Phase „Kämpfe austragen“) ----------
@@ -203,6 +203,24 @@ function drawFlash(ctx){const f=UI.flash;if(!f)return;const el=performance.now()
   const z=UI.zoom,k=el/1800,r=Math.max(22,Math.min(110,Math.sqrt(c.area)*0.6))*(1.25-0.25*Math.min(1,k*2));
   ctx.strokeStyle=`rgba(255,211,106,${1-k*0.7})`;ctx.lineWidth=5/z;ctx.beginPath();ctx.arc(c.lx,c.ly,r,0,Math.PI*2);ctx.stroke();
   ctx.strokeStyle=`rgba(255,211,106,${0.35*(1-k)})`;ctx.lineWidth=14/z;ctx.stroke();requestAnimationFrame(()=>scheduleDraw());}
+// Alarmstart-Frage offen: Seezone und Luftwaffenbasis pulsierend markieren, Pfeil von der Basis zur Seezone
+function drawScrHL(ctx){const h=UI.scrHL;if(!h)return;const a=cellOf(h.base),b=cellOf(h.z);if(!a||!b)return;
+  const z=UI.zoom,ph=(Math.sin(performance.now()/260)+1)/2;
+  const ring=(c,col)=>{const r=Math.max(22,Math.min(90,Math.sqrt(c.area)*0.5))*(1+0.08*ph);ctx.strokeStyle=col.replace('A',String(0.55+0.45*ph));ctx.lineWidth=5/z;ctx.beginPath();ctx.arc(c.lx,c.ly,r,0,Math.PI*2);ctx.stroke();};
+  ring(b,'rgba(255,211,106,A)');ring(a,'rgba(255,120,90,A)');
+  let bx=b.lx;const W=M.W||0;if(W&&Math.abs(bx-a.lx)>W/2)bx+=bx<a.lx?W:-W;
+  const dx=bx-a.lx,dy=b.ly-a.ly,L0=Math.hypot(dx,dy)||1,ux=dx/L0,uy=dy/L0,x2=bx-ux*14/z,y2=b.ly-uy*14/z;
+  ctx.strokeStyle='rgba(255,211,106,.95)';ctx.lineWidth=4/z;ctx.setLineDash([10/z,7/z]);ctx.beginPath();ctx.moveTo(a.lx,a.ly);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='rgba(255,211,106,.95)';ctx.beginPath();ctx.moveTo(x2+ux*12/z,y2+uy*12/z);ctx.lineTo(x2-uy*8/z,y2+ux*8/z);ctx.lineTo(x2+uy*8/z,y2-ux*8/z);ctx.closePath();ctx.fill();
+  requestAnimationFrame(()=>scheduleDraw());}
+// Karte so verschieben, dass Seezone und Basis links neben dem seitlichen Fenster zu sehen sind
+function focusScramble(o){const wr=$('mapwrap'),a=cellOf(o.base),b=cellOf(o.z);if(!a||!b)return;if(UI.zoom<1.3)setZoom(1.6);
+  const box=$('menubox').getBoundingClientRect(),wrr=wr.getBoundingClientRect();
+  const below=box.left-wrr.left<60; // schmaler Bildschirm: Fenster unten, Karte darüber
+  const freeW=below?wr.clientWidth:Math.max(200,Math.min(wr.clientWidth,box.left-wrr.left));
+  const freeH=below?Math.max(160,Math.min(wr.clientHeight,box.top-wrr.top)):wr.clientHeight;
+  const cx=(a.lx+b.lx)/2,cy=(a.ly+b.ly)/2;
+  wr.scrollLeft=Math.max(0,cx*UI.zoom-freeW/2);wr.scrollTop=Math.max(0,cy*UI.zoom-freeH/2);scheduleDraw();}
 // ---------- Nächste Einheit ----------
 function pendingLocs(){const p=cur(),ph=G.phase;if(!['combat','noncombat'].includes(ph))return [];const key=G.round+'-'+G.turn+'-'+ph;if(UI.stayKey!==key){UI.stayKey=key;UI.stay={};}
   const by={};for(const u of G.units){if(u.o!==p||u.onT||u.ml<=0)continue;if(ph==='combat'&&(u.t==='aaa'||u.org!==undefined))continue;if(ph==='noncombat'&&(u.mvn||(!isAir(u)&&(u.cmb||u.cm))))continue;
@@ -637,12 +655,13 @@ function afterChange(){refresh();save();checkWin();onlBar();
 // Alarmstart: menschliche Verteidiger entscheiden, wie viele Flugzeuge aufsteigen
 async function handleScramble(){if(UI.scrBusy||!G.scrPend||!G.scrPend.length)return;UI.scrBusy=true;
   try{for(const o of [...G.scrPend]){const n=await askScramble(o);if(n)doScramble(o,n);}scrambleDone();}finally{UI.scrBusy=false;}}
-function askScramble(o){return new Promise(res=>{focusLoc(o.z);const m=$('menubox');$('mMenu').classList.add('on');
+function askScramble(o){return new Promise(res=>{const m=$('menubox');$('mMenu').classList.add('on','aside');UI.scrHL={z:o.z,base:o.base};UI.sel=o.z;
   const us=o.ids.map(i=>G.units.find(u=>u.id===i)).filter(Boolean);const nf=us.filter(u=>u.t==='ftr').length,nt=us.length-nf;
   m.innerHTML=L`<h2>Alarmstart – ${esc(POWERS[o.o].n)}</h2><p>${esc(POWERS[cur()].n)} greift in <b>${esc(T[o.z].name)}</b> an. Von der Luftwaffenbasis in <b>${esc(T[o.base].name)}</b> können bis zu ${o.max} Flugzeuge aufsteigen und die Seezone mitverteidigen${nf&&nt?L` (zuerst Jäger, dann Takt. Bomber)`:''}.</p>
    <p class="stat">Bereit: ${nf?nf+L(' Jäger'):''}${nf&&nt?', ':''}${nt?nt+L(' Takt. Bomber'):''}. Aufgestiegene Flugzeuge fehlen bei der Verteidigung von ${esc(T[o.base].name)} und kehren nach dem Kampf dorthin zurück.</p>
    <div class="btns">${Array.from({length:o.max+1},(_,n)=>`<button data-sact="${n}" class="${n===o.max?'pri':''}">${n?n+L(' aufsteigen lassen'):L('Nicht aufsteigen')}</button>`).join('')}</div>`;
-  UI.scrRes=v=>{$('mMenu').classList.remove('on');res(v);};});}
+  requestAnimationFrame(()=>{focusScramble(o);render();});
+  UI.scrRes=v=>{$('mMenu').classList.remove('on','aside');UI.scrHL=null;scheduleDraw();res(v);};});}
 async function runAI(){
   if(UI.busy||G.winnerPause)return;
   UI.busy=true;
@@ -1032,18 +1051,22 @@ async function showOnline(){const m=$('menubox');$('mMenu').classList.add('on');
   if(!SRV.on){m.innerHTML=L`<h2>Online-Partien</h2><p>Online-Partien gibt es nur, wenn du angemeldet auf global-1940.tonisteiner.com spielst.</p><div class="btns"><button class="pri" data-mact="menu">Zurück</button></div>`;return;}
   m.innerHTML=L`<h2>Online-Partien</h2><p class="hint">Wird geladen …</p>`;
   let j;try{j=await srvApi('/api/games');}catch(e){m.innerHTML=L`<h2>Online-Partien</h2><p>${esc(e.message)}</p><div class="btns"><button class="pri" data-mact="menu">Zurück</button></div>`;return;}
-  let lob=[];try{lob=(await srvApi('/api/lobby')).games.filter(g=>!g.joined);}catch(e){}
+  let lob=[];try{lob=(await srvApi('/api/lobby')).games;}catch(e){}
   const rows=j.games.map(g=>{const pl=[...new Set(Object.values(g.seats).filter(s=>s!=='ai'&&s!=='open').map(s=>s.id===meId()?L('du'):(s.display||s.username)))].join(', ');
     if(!g.started)return L`<tr><td><b>${esc(g.name)}</b> ${visIcon(g.vis)}<br><small>${esc(pl)}</small></td><td><small>wartet auf Mitspieler<br>${g.open.length} frei</small></td><td><small>${fmtAt(g.updated)}</small></td><td><button class="pri" data-on="wait" data-id="${g.id}">Warteraum</button>${g.mine?L`<button data-on="del" data-id="${g.id}">Löschen</button>`:''}</td></tr>`;
     const st=g.done?L('beendet'):g.myTurn?L('<b class="ok">du bist am Zug</b>'):L`am Zug: ${esc(POWERS[g.cur].n)} (${esc(seatTxt(g.seats[g.cur]))})`;
     return L`<tr><td><b>${esc(g.name)}</b><br><small>${esc(pl)}</small></td><td>Runde ${g.meta.round||1}<br><small>${st}</small></td><td><small>${fmtAt(g.updated)}</small></td><td><button class="${g.myTurn?'pri':''}" data-on="open" data-id="${g.id}">Öffnen</button>${g.mine?L`<button data-on="del" data-id="${g.id}">Löschen</button>`:''}</td></tr>`;}).join('');
   const lrows=lob.map(g=>L`<tr><td><b>${esc(g.name)}</b> ${visIcon(g.vis)}<br><small>von ${esc(g.ownerName.display||g.ownerName.username)}</small></td>
     <td>${g.vis==='private'?L`<input type="password" data-onpw="${g.id}" placeholder="Passwort" maxlength="64" style="width:110px">`:''}</td>
-    <td>${g.open.map(q=>`<button data-on="join" data-id="${g.id}" data-p="${q}" title="${esc(POWERS[q].n)}">${markSVG(q,18)} ${esc(POWERS[q].n)}</button>`).join(' ')}</td></tr>`).join('');
+    <td>${joinBtns(g)}${g.joined?L`<br><small>Du spielst schon mit – <button data-on="wait" data-id="${g.id}">Warteraum</button></small>`:''}</td></tr>`).join('');
   m.innerHTML=L`<h2>Online-Partien</h2><p class="hint">Fernpartie: Jeder zieht, wann er Zeit hat – der Server merkt sich den Stand und zeigt, wer dran ist. Sind mehrere gleichzeitig online, sehen sie die Züge live.</p>
    ${rows?`<table class="setup slots">${rows}</table>`:L('<p>Du hast noch keine Online-Partie.</p>')}
    <h3 style="margin:12px 0 4px">Offene Partien zum Beitreten</h3>${lrows?L`<p class="hint" style="margin:0 0 4px">Auf eine freie Macht klicken, um mitzuspielen. 🔒 = privat, nur mit Passwort.</p><table class="setup slots">${lrows}</table>`:L('<p class="hint">Gerade gibt es keine offene Partie.</p>')}
    <div class="btns"><button class="pri" data-on="new">Neue Online-Partie</button>${ONL.g?L('<button data-on="leave">Online-Partie verlassen</button>'):''}<button data-mact="menu">Zurück</button></div>`;}
+// Beitritts-Knöpfe: je freie Macht einer, dazu „alle freien Achsenmächte/Alliierten“ auf einmal
+function joinBtns(g,sidesOnly){const one=sidesOnly?'':g.open.map(q=>`<button data-on="join" data-id="${g.id}" data-p="${q}" title="${esc(POWERS[q].n)}">${markSVG(q,18)} ${esc(POWERS[q].n)}</button>`).join(' ');
+  const side=x=>{const qs=g.open.filter(q=>POWERS[q].side===x);return qs.length>1?`<button class="pri" data-on="join" data-id="${g.id}" data-p="${qs.join(',')}">${x==='X'?L('Alle freien Achsenmächte'):L('Alle freien Alliierten')} (${qs.length})</button>`:'';};
+  const sides=side('X')+side('A');return (sides?`<div style="margin-bottom:4px">${sides}</div>`:'')+one;}
 function visIcon(v){return v==='private'?`<span title="${L('privat')}">🔒</span>`:v==='public'?`<span title="${L('öffentlich')}">🌍</span>`:'';}
 // Warteraum: wer sitzt wo, Ersteller startet die Partie; aktualisiert sich live
 async function showOnlineWait(id){const m=$('menubox');$('mMenu').classList.add('on');$('menubox').classList.add('wide');
@@ -1056,11 +1079,12 @@ async function showOnlineWait(id){const m=$('menubox');$('mMenu').classList.add(
       if(d.deleted){onlWaitClose();toast(L('Die Partie wurde gelöscht.'));showOnline();return;}if(d.seats||d.started)showOnlineWait(id);};}
   const me=meId(),mine=g.mine;
   const row=q=>{const s=g.seats[q];const who=s==='open'?L('<i>frei</i>'):s==='ai'?L('Computer (KI)'):esc(s.id===me?L('du'):(s.display||s.username));
-    const act=s&&s!=='ai'&&s!=='open'?(s.id===me&&!(mine&&Object.values(g.seats).filter(x=>x&&x.id===me).length===1)?L`<button data-on="leaveseat" data-id="${id}" data-p="${q}">Platz verlassen</button>`:(mine&&s.id!==me?L`<button data-on="kick" data-id="${id}" data-p="${q}">Entfernen</button>`:'')):'';
+    const act=s==='open'?L`<button data-on="join" data-id="${id}" data-p="${q}">Übernehmen</button>`:s&&s!=='ai'?(s.id===me&&!(mine&&Object.values(g.seats).filter(x=>x&&x.id===me).length===1)?L`<button data-on="leaveseat" data-id="${id}" data-p="${q}">Platz verlassen</button>`:(mine&&s.id!==me?L`<button data-on="kick" data-id="${id}" data-p="${q}">Entfernen</button>`:'')):'';
     return `<tr><td>${markSVG(q,24)} <b>${esc(POWERS[q].n)}</b></td><td>${who}</td><td>${act}</td></tr>`;};
   m.innerHTML=L`<h2 data-waitroom="${id}">Warteraum – ${esc(g.name)} ${visIcon(g.vis)}</h2>
    <p class="hint">${g.vis==='private'?L('Private Partie: Mitspieler finden sie unter „Online-Partien → Offene Partien“ und brauchen das Passwort, das du ihnen gibst.'):L('Öffentliche Partie: Alle angemeldeten Spieler sehen sie unter „Online-Partien → Offene Partien“ und können einen freien Platz nehmen.')} ${mine?L('Sobald du startest, spielt der Computer die freien Mächte bis zum Ende; später beitreten geht nicht.'):L('Die Partie beginnt, wenn der Ersteller sie startet.')}</p>
    <table class="setup">${ORDER.map(row).join('')}</table>
+   ${g.open.length>1?`<div class="btns" style="justify-content:flex-start">${joinBtns(g,true)}</div>`:''}
    ${mine&&g.vis==='private'?L`<p style="margin:8px 0 0">Neues Passwort: <input type="password" id="onPwNew" maxlength="64" style="width:160px"> <button data-on="setpw" data-id="${id}">Ändern</button></p>`:''}
    <div class="btns"><button data-on="back">Zurück</button>${mine?L`<button data-on="del" data-id="${id}">Löschen</button><button class="pri" data-on="start" data-id="${id}">Partie starten</button>`:''}</div>`;}
 function onlWaitClose(){if(ONL.wes){try{ONL.wes.close();}catch(e){}}ONL.wes=null;ONL.wesId=null;UI.waitId=null;}
@@ -1075,8 +1099,15 @@ function showOnlineNew(err){const m=$('menubox');$('mMenu').classList.add('on');
    ${v.vis==='private'?L`<label style="margin-left:10px">Passwort <input type="password" id="onPw" maxlength="64" value="${esc(v.pw)}" style="width:150px"></label>`:''}</p>
    ${v.vis!=='direct'?L('<p class="hint">Mächte mit „Freier Platz“ können andere Spieler unter „Offene Partien“ übernehmen, bis du die Partie startest. Danach spielt sie der Computer.</p>'):''}
    <p class="hint">Mitspieler gibst du mit ihrem Benutzernamen an (so wie sie sich hier anmelden). Freie Mächte spielt der Computer – seine Züge laufen auf dem Gerät dessen, der vorher dran war.</p>
+   <p class="hint" style="margin:6px 0 2px">Ganze Seite auf einmal:</p>
+   <table class="setup">${['X','A'].map(sideSel).join('')}</table>
+   <p class="hint" style="margin:8px 0 2px">Oder jede Macht einzeln:</p>
    <table class="setup">${ORDER.map(sel).join('')}</table>
    <div class="btns"><button data-on="back">Zurück</button><button class="pri" data-on="create">Partie anlegen</button></div>`;}
+function sideSel(x){const v=UI.onNew;const ps=ORDER.filter(p=>POWERS[p].side===x);const vals=[...new Set(ps.map(p=>v.seats[p]))];const cur=vals.length===1?vals[0]:'';
+  const who=cur==='mate'?[...new Set(ps.map(p=>v.who[p]||''))]:[];
+  return L`<tr><td><b>${x==='X'?L('Achse'):L('Alliierte')}</b> <small>(${ps.length})</small></td><td><select data-onside="${x}"><option value="" ${cur?'':'selected'}>gemischt</option><option value="me" ${cur==='me'?'selected':''}>Ich</option><option value="ai" ${cur==='ai'?'selected':''}>Computer (KI)</option><option value="mate" ${cur==='mate'?'selected':''}>Mitspieler …</option>${v.vis!=='direct'?L`<option value="open" ${cur==='open'?'selected':''}>Freier Platz</option>`:''}</select>
+    ${cur==='mate'?`<input data-onsu="${x}" placeholder="${L('Benutzername')}" value="${esc(who.length===1?who[0]:'')}" style="width:150px">`:''}</td></tr>`;}
 async function onlCreate(){const v=UI.onNew;v.name=$('onName').value.trim();if($('onPw'))v.pw=$('onPw').value;const seats={};
   if(v.vis==='private'&&(v.pw||'').length<4)return showOnlineNew(L('Das Passwort der Partie braucht mindestens 4 Zeichen.'));
   if(v.vis!=='direct'&&!ORDER.some(p=>v.seats[p]==='open'))return showOnlineNew(L('Stell mindestens eine Macht auf „Freier Platz“, damit andere beitreten können.'));
@@ -1253,7 +1284,8 @@ function bind(){
     if(b.dataset.on==='back'){onlWaitClose();showOnline();}
     if(b.dataset.on==='wait')showOnlineWait(+b.dataset.id);
     if(b.dataset.on==='join'){const pw=document.querySelector(`[data-onpw="${b.dataset.id}"]`);
-      srvApi('/api/games/'+b.dataset.id+'/join',{method:'POST',body:{power:b.dataset.p,password:pw?pw.value:''}}).then(g=>{toast(L`Du spielst ${POWERS[b.dataset.p].n} in „${g.name}“`);showOnlineWait(g.id);}).catch(err=>toast(err.message));}
+      const ps=b.dataset.p.split(',');
+      srvApi('/api/games/'+b.dataset.id+'/join',{method:'POST',body:{powers:ps,password:pw?pw.value:''}}).then(g=>{toast(L`Du spielst ${ps.map(q=>POWERS[q].n).join(', ')} in „${g.name}“`);if(g.started)onlStartGo(g.id,false);else showOnlineWait(g.id);}).catch(err=>toast(err.message));}
     if(b.dataset.on==='leaveseat'||b.dataset.on==='kick'){const id=+b.dataset.id;srvApi('/api/games/'+id+'/'+(b.dataset.on==='kick'?'kick':'leave'),{method:'POST',body:{power:b.dataset.p}})
       .then(()=>{if(b.dataset.on==='leaveseat'){onlWaitClose();showOnline();}else showOnlineWait(id);}).catch(err=>toast(err.message));}
     if(b.dataset.on==='start'){const id=+b.dataset.id;srvApi('/api/games/'+id+'/start',{method:'POST',body:{}}).then(()=>{onlWaitClose();onlStartGo(id,true);}).catch(err=>toast(err.message));}
@@ -1268,8 +1300,10 @@ function bind(){
     if(a==='copy'){const t=$('ioText');t.select();navigator.clipboard?.writeText(t.value).then(()=>toast(L('Kopiert')),()=>toast(L('Bitte manuell kopieren (Strg+C)')));}
     if(a==='import'){try{const g=JSON.parse($('ioText').value);if(!g.units||!g.ctrl)throw 0;onlLeave();G=g;offlineize();G.undo=[];SRV.turnKey='';UI.winShown=!!G.winner;$('mMenu').classList.remove('on');afterChange();toast(L('Spielstand geladen'));}catch(err){toast(L('Ungültiger Spielstand'));}}
   });
-  $('menubox').addEventListener('input',e=>{if(e.target.dataset.onu&&UI.onNew)UI.onNew.who[e.target.dataset.onu]=e.target.value;if(e.target.id==='onPw'&&UI.onNew)UI.onNew.pw=e.target.value;if(e.target.id==='onName'&&UI.onNew)UI.onNew.name=e.target.value;});
+  $('menubox').addEventListener('input',e=>{if(e.target.dataset.onu&&UI.onNew)UI.onNew.who[e.target.dataset.onu]=e.target.value;if(e.target.id==='onPw'&&UI.onNew)UI.onNew.pw=e.target.value;
+    if(e.target.dataset.onsu&&UI.onNew){const x=e.target.dataset.onsu;for(const p of ORDER)if(POWERS[p].side===x){UI.onNew.who[p]=e.target.value;const i=document.querySelector(`[data-onu="${p}"]`);if(i)i.value=e.target.value;}}if(e.target.id==='onName'&&UI.onNew)UI.onNew.name=e.target.value;});
   $('menubox').addEventListener('change',e=>{if(e.target.dataset.onp&&UI.onNew){UI.onNew.seats[e.target.dataset.onp]=e.target.value;showOnlineNew();return;}
+    if(e.target.dataset.onside&&UI.onNew&&e.target.value){const x=e.target.dataset.onside;UI.onNew.name=$('onName').value;for(const p of ORDER)if(POWERS[p].side===x)UI.onNew.seats[p]=e.target.value;showOnlineNew();return;}
     if(e.target.id==='onVis'&&UI.onNew){UI.onNew.name=$('onName').value;if($('onPw'))UI.onNew.pw=$('onPw').value;UI.onNew.vis=e.target.value;showOnlineNew();return;}if(e.target.id==='speed')UI.speed=+e.target.value;if(e.target.dataset.pl&&ONL.g){toast(L('In einer Online-Partie werden die Mächte über die Partie verteilt.'));return;}if(e.target.dataset.pl){G.players[e.target.dataset.pl]=e.target.value;save();renderPanels();}});
   $('bNext').onclick=nextPhase;
   $('bUndo').onclick=()=>{if(isHuman()&&doUndo()){UI.pick={};refresh();}};

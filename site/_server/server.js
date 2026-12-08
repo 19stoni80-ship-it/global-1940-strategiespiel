@@ -312,14 +312,15 @@ async function games(req, res, url, u) {
   if (gm[3] === 'join' && m === 'POST') { // freien Platz übernehmen (nur vor dem Start)
     if (!g || g.done || g.vis === 'direct' || (g.vis !== 'public' && g.vis !== 'private')) return send(res, 404, { error: 'Diese Partie gibt es nicht (mehr).' });
     if (g.started) return send(res, 409, { error: 'Die Partie hat schon begonnen – beitreten geht nur vorher.' });
-    const b = await readBody(req); const k = String(b.power || ''); const seats = seatsOf(g);
-    if (!POWERS9.includes(k) || seats[k] !== 'open') return send(res, 409, { error: 'Dieser Platz ist nicht mehr frei.' });
-    if (g.vis === 'private') {
+    const b = await readBody(req); const seats = seatsOf(g);
+    const ks = [...new Set((Array.isArray(b.powers) ? b.powers : [b.power]).map(String))];
+    if (!ks.length || ks.some(k => !POWERS9.includes(k) || seats[k] !== 'open')) return send(res, 409, { error: 'Dieser Platz ist nicht mehr frei.' });
+    if (g.vis === 'private' && !inGame(g, u)) { // wer schon mitspielt, braucht das Passwort nicht noch einmal
       const key = 'game:' + u.id;
       if (tooMany(key)) return send(res, 429, { error: 'Zu viele Versuche – bitte 10 Minuten warten.' });
       if (!checkPw(String(b.password || ''), g.pw)) { noteFail(key); return send(res, 403, { error: 'Das Passwort der Partie stimmt nicht.' }); }
     }
-    seats[k] = u.id; return changed(seats);
+    for (const k of ks) seats[k] = u.id; return changed(seats);
   }
   if (!g || !inGame(g, u)) return send(res, 404, { error: 'Diese Partie gibt es nicht (mehr).' });
   if (gm[3] === 'start' && m === 'POST') { // Ersteller startet: freie Plätze übernimmt der Computer
