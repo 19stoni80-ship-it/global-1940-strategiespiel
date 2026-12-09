@@ -341,7 +341,11 @@ function pushUndo(){if(!G.players||G.players[cur()]!=='human')return;G.undo.push
 function doUndo(){if(!G.undo.length)return false;const s=G.undo.pop();const u=G.undo;G=JSON.parse(s);G.undo=u;return true;}
 function doUndoAll(){if(!G.undo.length)return false;const s=G.undo[0];G=JSON.parse(s);G.undo=[];return true;}
 
-function moveUnits(ids,dst,phase){
+// Ein Zug wird ganz oder gar nicht ausgeführt: tritt mittendrin ein Fehler auf, gilt wieder der Stand davor
+function moveUnits(ids,dst,phase){const snap=JSON.stringify({...G,undo:[]}),ul=G.undo.length;
+  try{return moveUnitsRaw(ids,dst,phase);}
+  catch(e){const u=G.undo.slice(0,ul);G=JSON.parse(snap);G.undo=u;if(typeof console!=='undefined')console.error('Zug abgebrochen',e);return {ok:false,why:'Zug nicht möglich: '+e.message};}}
+function moveUnitsRaw(ids,dst,phase){
   const us=ids.map(i=>G.units.find(u=>u.id===i)).filter(Boolean);
   const tanks=us.filter(u=>u.t==='arm').length;let mechBlitz=0;
   // Mech. Infanterie blitzt nur paarweise: je Panzer eine Mech. Infanterie
@@ -353,18 +357,20 @@ function moveUnits(ids,dst,phase){
   // Ladekapazität prüfen
   const loads=checks.filter(c=>c[1].load);
   const trOrder=(a,b)=>(a.o===cur()?0:1)-(b.o===cur()?0:1);
+  // Die Verteilung auf die Transporter wird hier festgelegt (erst Panzer & Co., dann Infanterie) und genau so ausgeführt –
+  // sonst konnte eine andere Reihenfolge beim Einsteigen keinen Platz mehr finden und die Einheit blieb ohne Transporter im Meer stehen.
+  const assign=new Map();
   if(loads.length){const trs=G.units.filter(t=>t.loc===dst&&t.t==='tr'&&allied(t.o,cur())&&!t.unloadedTo).sort(trOrder);
     const sim=trs.map(t=>cargoOf(t).map(c=>c.t));
     const order=loads.map(c=>c[0]).sort((a,b)=>(a.t==='inf')-(b.t==='inf'));
-    for(const u of order){let ok=false;for(const c of sim){if(c.length<2&&!(c.length===1&&c[0]!=='inf'&&u.t!=='inf')){c.push(u.t);ok=true;break;}}
+    for(const u of order){let ok=false;for(let i=0;i<sim.length;i++){const c=sim[i];if(c.length<2&&!(c.length===1&&c[0]!=='inf'&&u.t!=='inf')){c.push(u.t);assign.set(u,trs[i]);ok=true;break;}}
       if(!ok)return {ok:false,why:'Zu wenig Transportkapazität'};}}
   pushUndo();
   const p=cur(),start=new Map(us.map(u=>[u.id,u.loc]));
   for(const [u,c] of checks){
     if(phase==='combat'){u.cm=1;if(u.org===undefined){u.org=u.loc;u.orgMl=u.ml;}}
     if(phase==='noncombat')u.mvn=1;
-    if(c.load){const tr=G.units.filter(t=>t.loc===dst&&t.t==='tr'&&allied(t.o,p)&&!t.unloadedTo).sort(trOrder).find(t=>trCanTake(t,u.t));
-      u.from=u.loc;u.loc=dst;u.onT=tr.id;continue;}
+    if(c.load){const tr=assign.get(u);u.from=u.loc;u.loc=dst;u.onT=tr.id;continue;}
     if(c.unload){const tr=G.units.find(x=>x.id===u.onT);u.from=u.loc;
       if(phase==='combat'){u.amph=u.loc;u.viaT=u.onT;}
       u.preUnlMl=u.ml;u.onT=null;u.loc=dst;u.ml=0;if(tr){if(tr.o===p){if(tr.preUnlMl==null)tr.preUnlMl=tr.ml;tr.unloadedTo=dst;tr.ml=0;}else tr.unlBy={p,dst};}continue;}
@@ -430,8 +436,19 @@ function capture(t,p,blitz){
 }
 
 // --- Phasen ---
+// Reparatur alter Spielstände: Landeinheiten, die ohne Transporter in einer Seezone stehen (früherer Fehler beim Einsteigen),
+// steigen auf einen freien Transporter dort oder gehen an Land in ein angrenzendes eigenes bzw. verbündetes Gebiet.
+function fixStranded(){let n=0;
+  for(const u of G.units){if(!isLand(u)||!T[u.loc]||!T[u.loc].sea)continue;
+    const tr=u.onT&&G.units.find(t=>t.id===u.onT);if(tr&&tr.loc===u.loc)continue;
+    u.onT=null;const free=G.units.find(t=>t.loc===u.loc&&t.t==='tr'&&allied(t.o,u.o)&&trCanTake(t,u.t));
+    if(free){u.onT=free.id;n++;continue;}
+    const nb=T[u.loc].adj.filter(x=>!T[x].sea&&!T[x].imp&&allied(G.ctrl[x],u.o)&&!enemyAt(x,u.o).length).sort((a,b)=>(G.ctrl[b]===u.o)-(G.ctrl[a]===u.o));
+    if(nb.length){u.loc=nb[0];u.ml=0;delete u.amph;delete u.viaT;n++;log(`${UT[u.t].n} stand ohne Transporter im Meer und geht in ${T[nb[0]].name} an Land`);}
+    else{u.dead=true;n++;log(`${UT[u.t].n} stand ohne Transporter im Meer und geht verloren`);}}
+  if(n)G.units=G.units.filter(u=>!u.dead);return n;}
 function startTurn(){
-  const p=cur();
+  const p=cur();fixStranded();
   G.phase='purchase';G.buy={};G.facBuy=[];G.toPlace={};G.facPlace=[];G.battles=[];G.captured=[];G.placed={};G.undo=[];G.chinaPlaced={};G.newFac={};G.researched=false;G.resPend=null;G.rocketsDone=false;
   for(const u of G.units)if(u.unlBy)delete u.unlBy;
   if(G.baseLock)for(const t in G.baseLock)if(G.baseLock[t]===p||!allied(G.ctrl[t],G.baseLock[t]))delete G.baseLock[t];

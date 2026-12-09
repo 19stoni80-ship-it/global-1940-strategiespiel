@@ -1337,7 +1337,7 @@ function hotseatCheck(){if(ONL.g||!G||G.winnerPause)return false;const hum=ORDER
   m.innerHTML=L`<div class="handover" style="--c:${POWERS[p].col}">${markSVG(p,72)}<h2>${esc(POWERS[p].n)} ist am Zug</h2><p>Gib das Gerät an den Spieler weiter, der ${esc(POWERS[p].n)} führt.</p><p class="hint">Runde ${G.round} · ${G.ipc[p]} IPC in der Kasse</p><div class="btns" style="justify-content:center"><button class="pri" data-mact="hsok">Bereit – los geht's</button></div></div>`;
   return true;}
 
-function useState(str){const g=JSON.parse(str);if(!g||!g.units||!g.ctrl)throw new Error('ungültig');G=g;G.undo=[];SRV.turnKey=G.round+'-'+G.turn;return true;}
+function useState(str){const g=JSON.parse(str);if(!g||!g.units||!g.ctrl)throw new Error('ungültig');G=g;G.undo=[];try{fixStranded();}catch(e){}SRV.turnKey=G.round+'-'+G.turn;return true;}
 function localAt(){try{return +(localStorage.getItem(LKEY()+'_at')||0);}catch(e){return 0;}}
 function hasLocal(){try{return !!localStorage.getItem(LKEY());}catch(e){return false;}}
 // Lädt den neuesten automatisch gespeicherten Stand (Server oder dieses Gerät)
@@ -1531,23 +1531,25 @@ function bind(){
   window.addEventListener('pointermove',e=>{
     if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>5){drag.moved=true;wrap.classList.add('drag');}if(drag.moved){wrap.scrollLeft=drag.sl-dx;wrap.scrollTop=drag.st-dy;}}
     if(ud){
-      if(!ud.started&&Math.abs(e.clientX-ud.x)+Math.abs(e.clientY-ud.y)>6){ud.started=true;
+      if(!ud.started&&Math.abs(e.clientX-ud.x)+Math.abs(e.clientY-ud.y)>6)try{ud.started=true;
         UI.sel=ud.h.loc;UI.pick={};UI.placing=null;selectIcon(ud.h,false);
         computeHi();render();const n=pickedIds().length;
-        ghost.innerHTML=unitSVG(ud.h.t,ud.h.o,64)+`<span style="position:absolute;right:-6px;top:-6px;background:#d8b25a;color:#1d1a10;border-radius:999px;padding:0 7px;font:700 14px 'Barlow Condensed',sans-serif">${n}</span>`;ghost.style.display='block';wrap.style.cursor='grabbing';}
+        ghost.innerHTML=unitSVG(ud.h.t,ud.h.o,64)+`<span style="position:absolute;right:-6px;top:-6px;background:#d8b25a;color:#1d1a10;border-radius:999px;padding:0 7px;font:700 14px 'Barlow Condensed',sans-serif">${n}</span>`;ghost.style.display='block';wrap.style.cursor='grabbing';}catch(err){console.error(err);ud=null;ghost.style.display='none';wrap.style.cursor='';return;}
       if(ud.started){ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';const id=cellAt(e);ghost.style.opacity=id&&UI.hi.has(id)?1:0.55;}
     }
     const tip=$('tip');const id=cellAt(e);if(!id||drag?.moved||ud?.started){tip.style.display='none';return;}
     tip.innerHTML=tipHTML(id);tip.style.display='block';tip.style.left=Math.min(window.innerWidth-290,e.clientX+14)+'px';tip.style.top=Math.min(window.innerHeight-160,e.clientY+14)+'px';});
   window.addEventListener('pointerup',e=>{
-    if(ud&&ud.started){suppress=true;ghost.style.display='none';wrap.style.cursor='';
+    // try/finally: auch bei einem Fehler endet das Ziehen sauber (sonst blieb die Karte für Klicks gesperrt)
+    try{if(ud&&ud.started){suppress=true;ghost.style.display='none';wrap.style.cursor='';
       const id=cellAt(e);
       if(id&&id!==ud.h.loc){if(UI.hi.has(id)){let ids=pickedIds();if(T[id].sea&&!T[ud.h.loc].sea&&UT[ud.h.t].k==='land')ids=ids.slice(0,1);const r=moveUnits(ids,id,G.phase);if(!r.ok)toast(r.why);UI.pick={};}
         else{const u=G.units.find(x=>x.id===pickedIds()[0]);if(u){const c=moveCheck(u,id,G.phase,{withTank:true});toast(`${T[id].name}: ${c.ok?L('Gemeinsam nicht möglich'):c.why}`);}}}
-      refresh();}
-    ud=null;
-    if(drag&&drag.moved)suppress=true;
-    setTimeout(()=>{drag=null;suppress=false;wrap.classList.remove('drag');},0);});
+      refresh();}}
+    catch(err){console.error(err);toast(err.message);}
+    finally{ud=null;ghost.style.display='none';wrap.style.cursor='';
+      if(drag&&drag.moved)suppress=true;
+      setTimeout(()=>{drag=null;suppress=false;wrap.classList.remove('drag');},0);}});
   wrap.addEventListener('click',e=>{if(suppress||e.button!==0)return;
     const ni=neuIconAt(e);if(ni){showNeuPop(ni);return;}
     const bl=!pickedIds().length&&badgeAt(e);if(bl){UI.sel=bl;UI.pick={};UI.placing=null;refresh();return;}
