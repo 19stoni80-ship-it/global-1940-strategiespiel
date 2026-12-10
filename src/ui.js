@@ -61,7 +61,7 @@ function drawMap(){
   updFights();UI.blocks={};UI.neuIcons=[];
   drawLabels(ctx,vx0,vy0,vx1,vy1);
   if(G.phase==='combat')drawAttackPlan(ctx);
-  drawFlash(ctx);drawScrHL(ctx);
+  drawFlash(ctx);drawScrHL(ctx);if(typeof drawTutHL==='function')drawTutHL(ctx);
 }
 
 // ---------- Kampfkarten (Phase „Kämpfe austragen“) ----------
@@ -731,7 +731,7 @@ function askScramble(o){return new Promise(res=>{const m=$('menubox');$('mMenu')
   requestAnimationFrame(()=>{focusScramble(o);render();});
   UI.scrRes=v=>{$('mMenu').classList.remove('on','aside');UI.scrHL=null;scheduleDraw();res(v);};});}
 async function runAI(){
-  if(UI.busy||G.winnerPause)return;
+  if(UI.busy||G.winnerPause||(typeof TUT!=='undefined'&&TUT.on))return; // im Tutorial zieht die KI nicht
   UI.busy=true;
   try{
     while(!G.winnerPause){
@@ -1120,7 +1120,7 @@ function slotMeta(label){const hum=ORDER.filter(p=>G.players[p]==='human');retur
   side:hum.length===ORDER.length?L('Alle Mächte'):!hum.length?L('KI gegen KI'):hum.every(p=>POWERS[p].side==='X')?L('Achse'):hum.every(p=>POWERS[p].side==='A')?L('Alliierte'):hum.map(p=>POWERS[p].n).join(', '),winner:G.winner||'',at:Date.now()};}
 function srvAutosave(force,keepalive){if(!SRV.on||SRV.busy||!G)return;if(!force&&Date.now()-SRV.last<180000)return;SRV.busy=true;SRV.last=Date.now();
   srvPut(0,saveStr(),slotMeta(L('Automatisch')),keepalive).then(()=>{SRV.auto={updated:Date.now()};}).catch(()=>{}).finally(()=>{SRV.busy=false;});}
-function save(){if(!G)return;try{localStorage.setItem(LKEY(),saveStr());localStorage.setItem(LKEY()+'_at',String(Date.now()));}catch(e){}
+function save(){if(!G||(typeof TUT!=='undefined'&&TUT.on))return;try{localStorage.setItem(LKEY(),saveStr());localStorage.setItem(LKEY()+'_at',String(Date.now()));}catch(e){}
   const tk=G.round+'-'+G.turn;const turnChanged=tk!==SRV.turnKey;SRV.turnKey=tk;if(ONL.g){onlSchedule(turnChanged);return;}srvAutosave(turnChanged);}
 // ---------- Benachrichtigungen: Push aufs Gerät (auch bei geschlossenem Spiel) und Hinweis im offenen Spiel ----------
 const PUSH={reg:null,sub:null,key:null};
