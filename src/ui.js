@@ -66,7 +66,7 @@ function drawMap(){
 
 // ---------- Kampfkarten (Phase „Kämpfe austragen“) ----------
 function unitStrip(list,o){const g={};for(const u of list)g[u.o+'|'+u.t]=(g[u.o+'|'+u.t]||0)+1;
-  return Object.entries(g).sort((a,b)=>UNIT_ORDER.indexOf(a[0].split('|')[1])-UNIT_ORDER.indexOf(b[0].split('|')[1])).map(([k,n])=>{const [ow,t]=k.split('|');return `<span class="kun" title="${n}× ${esc(UT[t].n)} (${esc(POWERS[ow].n)})">${unitSVG(t,ow,34)}<b>${n}</b></span>`;}).join('');}
+  return Object.entries(g).sort((a,b)=>UNIT_ORDER.indexOf(a[0].split('|')[1])-UNIT_ORDER.indexOf(b[0].split('|')[1])).map(([k,n])=>{const [ow,t]=k.split('|');return `<span class="kun" title="${n}× ${esc(UT[t].n)} (${esc(POWERS[ow].n)})">${uSVG(t,ow,34)}<b>${n}</b></span>`;}).join('');}
 function battleCard(b,lock){const p=cur();const kn={land:L('Landschlacht'),sea:L('Seeschlacht'),sbr:L('Bombenangriff')}[b.kind];
   if(b.done){const col=b.ok?'#3f9a4f':'#c8432f';
     return L`<div class="kcard done" style="--c:${col}"><div class="kh"><b>${esc(T[b.loc].name)}</b><small>${kn}</small></div><div class="kres" style="color:${b.ok?'#7fd08a':'#ff9c86'}">${esc(b.msg||L('Erledigt'))}</div><button data-act="battle" data-t="${b.id}" class="kbtn2">Bericht</button></div>`;}
@@ -243,6 +243,18 @@ let ovPending=false;
 const IMG={};
 // Kartenbild einer Einheit. Eigene Bilder (PNG in der SVG) werden direkt als PNG geladen –
 // manche Browser laden ein PNG innerhalb eines SVG-Bildes nicht, dann erschien nur ein grauer Balken.
+// Vorschlag: farbiger Sockel unter jeder Figur (Farben für Farbsehschwäche geprüft); Achse schwarz umrandet, Alliierte weiß
+const PLATE={G:'#636563',R:'#bf2517',J:'#efb242',U:'#3c9b53',C:'#7f3f9c',B:'#dfd4a6',I:'#4a2c1c',A:'#1bc4c7',F:'#2b5be2',N:'#9a917a'};
+const SIDE_DARK=o=>POWERS[o]&&POWERS[o].side==='X';
+// Hilfe bei Farbsehschwäche: Einstellung gilt nur auf diesem Gerät/Browser (Mitspieler sehen die normale Darstellung)
+function cbOn(){try{return localStorage.getItem('g40-cb')==='1';}catch(e){return false;}}
+function cbApply(){UI.emblem=UI.plate=cbOn();document.body.classList.toggle('cb',UI.plate);if(typeof scheduleDraw==='function')scheduleDraw();}
+// Figur als HTML (Kampffenster usw.): bei eingeschalteter Hilfe mit Sockel und Abzeichen
+function uSVG(t,o,w){const svg=unitSVG(t,o,w);if(!UI.plate)return svg;
+  return `<span class="cbw" style="--pc:${PLATE[o]||'#9a917a'};--pr:${SIDE_DARK(o)?'#111':'#fff'}"><i class="cbp"></i>${svg}<span class="cbm">${markSVG(o,Math.round(w*0.3))}</span></span>`;}
+// Länder-Abzeichen an den Figuren (Hilfe bei Farbsehschwäche)
+const MKIMG={};function markImg(p){let im=MKIMG[p];if(im)return im.complete&&im.naturalWidth?im:null;im=new Image();MKIMG[p]=im;im.onload=()=>scheduleDraw();
+  let svg=markSVG(p,64).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace(/style="[^"]*"/,'');im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);return null;}
 function unitImg(t,o){const k=t+'|'+o;let im=IMG[k];if(im)return im.complete&&im.naturalWidth?im:null;
   im=new Image();IMG[k]=im;im.onload=()=>scheduleDraw();
   let svg=unitSVG(t,o,200);
@@ -413,11 +425,14 @@ function drawLabels(ctx,vx0,vy0,vx1,vy1){
       const sel=UI.sel===c.id&&it.o===cur()&&groups().some(g=>g.t===it.t&&g.cargo===it.c&&UI.pick[g.k]);
       if(sel){ctx.fillStyle='#ffe27a';ctx.strokeStyle='#8a6a10';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(x-1.5,y-1.5,iw+3,ih+nf+3,3);ctx.fill();ctx.stroke();}
       ctx.globalAlpha=it.c?0.7:1;
+      if(UI.plate){const pc=PLATE[it.o]||POWERS[it.o].col;ctx.save();ctx.globalAlpha=1;ctx.fillStyle=pc;ctx.strokeStyle=SIDE_DARK(it.o)?'#111':'#fff';ctx.lineWidth=Math.max(0.8,iw*0.06);
+        ctx.beginPath();ctx.ellipse(x+iw/2,y+ih*0.93,iw*0.5,ih*0.16,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();}
       if(im)drawUnitImg(ctx,im,x,y,iw,ih);else{ctx.fillStyle=POWERS[it.o].col;ctx.fillRect(x+iw*0.2,y+ih*0.3,iw*0.6,ih*0.5);}
       ctx.globalAlpha=1;
+      if(UI.emblem){const mk=markImg(it.o);if(mk){const ms=Math.max(6,iw*0.36);ctx.drawImage(mk,x-ms*0.15,y-ms*0.2,ms,ms);}}
       const txt=String(it.n)+(it.c?'*':'');
       ctx.font=`700 ${nf}px "Barlow Condensed",sans-serif`;ctx.textAlign='center';ctx.textBaseline='top';
-      ctx.lineWidth=2.6;ctx.strokeStyle='#f7f1dfe6';ctx.strokeText(txt,x+iw/2,y+ih+0.2);ctx.fillStyle=POWERS[it.o].col;ctx.fillText(txt,x+iw/2,y+ih+0.2);
+      ctx.lineWidth=2.6;ctx.strokeStyle='#f7f1dfe6';ctx.strokeText(txt,x+iw/2,y+ih+0.2);ctx.fillStyle=UI.plate?(PLATE[it.o]==='#dfd4a6'?'#8a7440':PLATE[it.o]):POWERS[it.o].col;ctx.fillText(txt,x+iw/2,y+ih+0.2);
     }
   }
   for(const {c,t,fs,y,iy} of labels){
@@ -618,10 +633,10 @@ function fightHTML(loc,kind){const p=cur();const o=battleOdds(loc,kind);const co
     s+=`<div class="fgrp"><div class="fgh"><span>${k==='_'?L('schon vor Ort'):isL?L('Landung von <b>')+esc(T[kn].name)+'</b>':L('aus <b>')+esc(T[kn].name)+'</b>'} · ${us.length}</span>${k!=='_'&&back?`<button class="fx" data-act="retgrp" data-t="${k}">${isL?L('↩ Landung abbrechen'):L('↩ alle zurück')}</button>`:''}</div>`;
     const bt={};for(const u of us)(bt[u.t]=bt[u.t]||[]).push(u);
     for(const t of UNIT_ORDER.filter(t=>bt[t])){const n=bt[t].length,r=bt[t].filter(canReturn).length;
-      s+=`<div class="frow"><span class="fimg">${unitSVG(t,p,44)}</span><span class="fn">${esc(UT[t].n)}</span><b>× ${n}</b>${k==='_'?'':r?L`<button class="fx" data-act="ret1" data-t="${k}|${t}" aria-label="eine ${esc(UT[t].n)} zurück">−1</button><button class="fx" data-act="retall" data-t="${k}|${t}">alle</button>`:L('<span class="stat" title="Geladene oder gelandete Einheiten nur über „Rückgängig“">Rückgängig</span>')}</div>`;}
+      s+=`<div class="frow"><span class="fimg">${uSVG(t,p,44)}</span><span class="fn">${esc(UT[t].n)}</span><b>× ${n}</b>${k==='_'?'':r?L`<button class="fx" data-act="ret1" data-t="${k}|${t}" aria-label="eine ${esc(UT[t].n)} zurück">−1</button><button class="fx" data-act="retall" data-t="${k}|${t}">alle</button>`:L('<span class="stat" title="Geladene oder gelandete Einheiten nur über „Rückgängig“">Rückgängig</span>')}</div>`;}
     s+=`</div>`;}
   const dg={};for(const u of def){const k=u.o+'|'+u.t;dg[k]=(dg[k]||0)+1;}
-  s+=L`<div class="flbl fd">Verteidiger</div><div class="fgrp def">${Object.entries(dg).sort((a,b)=>UNIT_ORDER.indexOf(a[0].split('|')[1])-UNIT_ORDER.indexOf(b[0].split('|')[1])).map(([k,n])=>{const [o,t]=k.split('|');return `<div class="frow"><span class="fimg">${unitSVG(t,o,44)}</span><span class="fn">${esc(UT[t].n)} <span class="stat">${esc(POWERS[o].n)}</span></span><b>× ${n}</b></div>`;}).join('')}</div>`;
+  s+=L`<div class="flbl fd">Verteidiger</div><div class="fgrp def">${Object.entries(dg).sort((a,b)=>UNIT_ORDER.indexOf(a[0].split('|')[1])-UNIT_ORDER.indexOf(b[0].split('|')[1])).map(([k,n])=>{const [o,t]=k.split('|');return `<div class="frow"><span class="fimg">${uSVG(t,o,44)}</span><span class="fn">${esc(UT[t].n)} <span class="stat">${esc(POWERS[o].n)}</span></span><b>× ${n}</b></div>`;}).join('')}</div>`;
   if(mine.some(canReturn))s+=L`<div class="btns"><button class="warn" data-act="retbattle" data-t="${loc}">Angriff abbrechen</button></div>`;
   return s+`</div>`;}
 function legendHTML(){return L`<p class="hint">✪ Hauptstadt · ★ Siegesstadt · ■ Industriekomplex (▌■ groß) · ✈ Luftwaffenbasis · ⚓ Marinebasis (im Wasser vor der Küste; rot = beschädigt, durchgestrichen = außer Betrieb, blass = gerade erobert) · Einheitenbilder mit Anzahl darunter (* = an Bord eines Transporters) · gestrichelte Grenze: neutrales Land</p>`;}
@@ -819,9 +834,9 @@ function openBattle(id){UI.battle=G.battles.find(b=>b.id===id);if(UI.battle)focu
 function stacks(us,lostList){
   const g={};for(const u of us){const k=`${u.o}|${u.t}|${u.dmg?1:0}`;(g[k]=g[k]||{o:u.o,t:u.t,dmg:u.dmg,n:0}).n++;}
   const arr=Object.values(g).sort((a,b)=>UNIT_ORDER.indexOf(a.t)-UNIT_ORDER.indexOf(b.t));
-  let h=arr.map(x=>`<div class="bunit ${x.dmg?'dmg':''}" title="${esc(POWERS[x.o].n)}: ${esc(UT[x.t].n)}${modelName(x.t,x.o)?' – '+esc(modelName(x.t,x.o)):''}">${x.n>1?`<span class="badge">${x.n}</span>`:''}${unitSVG(x.t,x.o,64)}<button class="qbtn sm" data-info="${x.t}" data-o="${x.o}" aria-label="Info">?</button><div>${UT[x.t].s}</div></div>`).join('');
+  let h=arr.map(x=>`<div class="bunit ${x.dmg?'dmg':''}" title="${esc(POWERS[x.o].n)}: ${esc(UT[x.t].n)}${modelName(x.t,x.o)?' – '+esc(modelName(x.t,x.o)):''}">${x.n>1?`<span class="badge">${x.n}</span>`:''}${uSVG(x.t,x.o,64)}<button class="qbtn sm" data-info="${x.t}" data-o="${x.o}" aria-label="Info">?</button><div>${UT[x.t].s}</div></div>`).join('');
   if(lostList&&lostList.length){const l={};for(const u of lostList){const k=u.o+'|'+u.t;l[k]=(l[k]||0)+1;}
-    h+=Object.entries(l).map(([k,n])=>{const [o,t]=k.split('|');return `<div class="bunit lost" title="Verlust: ${esc(UT[t].n)}">${n>1?`<span class="badge">${n}</span>`:''}${unitSVG(t,o,64)}<div>${UT[t].s}</div></div>`;}).join('');}
+    h+=Object.entries(l).map(([k,n])=>{const [o,t]=k.split('|');return `<div class="bunit lost" title="Verlust: ${esc(UT[t].n)}">${n>1?`<span class="badge">${n}</span>`:''}${uSVG(t,o,64)}<div>${UT[t].s}</div></div>`;}).join('');}
   return h||L('<span style="color:#3a3428">— keine Einheiten —</span>');
 }
 // Würfelbereich: Freischüsse zuerst, dann Angreifer, dann Verteidiger – Würfel werden einzeln aufgedeckt
@@ -830,6 +845,7 @@ const DSPEED_N={einzeln:L('Einzeln'),schnell:L('Schnell'),sofort:L('Sofort')};
 const CAS_N={self:L('Selbst auswählen'),cheap:L('Billigste zuerst'),power:L('Kampfkraft erhalten'),air:L('Flugzeuge schützen')};
 function casPref(){try{const v=localStorage.getItem('g40-cas');if(CAS_N[v])return v;}catch(e){}return 'self';}
 function casSelHTML(cls){return `<select class="casSel ${cls||''}" aria-label="${L('Treffer entfernen')}">${Object.entries(CAS_N).map(([k,l])=>`<option value="${k}" ${casPref()===k?'selected':''}>${l}</option>`).join('')}</select>`;}
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='cbSel'){try{localStorage.setItem('g40-cb',e.target.checked?'1':'0');}catch(err){}cbApply();if(UI.battle&&typeof renderBattle==='function'&&$('mBattle').classList.contains('on'))renderBattle();return;}});
 document.addEventListener('change',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('casSel')){try{localStorage.setItem('g40-cas',e.target.value);}catch(err){}
   for(const x of document.querySelectorAll('select.casSel'))x.value=e.target.value;
   if(e.target.value!=='self'&&UI.choice&&UI.choice.resolve&&!UI.remoteQ){const c=UI.choice;allocate(c.req.hits,c.req.units,c.req.kind,c.req.isAtt,e.target.value);UI.choice=null;c.resolve();}}});
@@ -869,7 +885,7 @@ function stacksLive(snap){
   const g={};for(const x of snap){const u=x.ref,hit=u.hitAt!=null&&rv>=u.hitAt;
     const state=(u.doomed||u.wasDoomed)?(u.wasDoomed&&rv>=fin&&!UI.choice?'lost':hit?'doomed':''):(u.dead&&hit?'lost':'');const k=`${x.o}|${x.t}|${x.dmg?1:0}|${state}`;(g[k]=g[k]||{o:x.o,t:x.t,dmg:x.dmg,state,n:0}).n++;}
   const arr=Object.values(g).sort((a,b)=>UNIT_ORDER.indexOf(a.t)-UNIT_ORDER.indexOf(b.t)||(a.state>b.state?1:-1));
-  return arr.map(x=>`<div class="bunit ${x.dmg?'dmg':''} ${x.state}" title="${esc(POWERS[x.o].n)}: ${esc(UT[x.t].n)}${x.state==='doomed'?L(' – vom Küstenbeschuss getroffen, schießt noch zurück'):''}">${x.n>1?`<span class="badge">${x.n}</span>`:''}${unitSVG(x.t,x.o,64)}<div>${x.state==='doomed'?'getroffen':UT[x.t].s}</div></div>`).join('')||L('<span style="color:#3a3428">— keine Einheiten —</span>');
+  return arr.map(x=>`<div class="bunit ${x.dmg?'dmg':''} ${x.state}" title="${esc(POWERS[x.o].n)}: ${esc(UT[x.t].n)}${x.state==='doomed'?L(' – vom Küstenbeschuss getroffen, schießt noch zurück'):''}">${x.n>1?`<span class="badge">${x.n}</span>`:''}${uSVG(x.t,x.o,64)}<div>${x.state==='doomed'?'getroffen':UT[x.t].s}</div></div>`).join('')||L('<span style="color:#3a3428">— keine Einheiten —</span>');
 }
 function guessOwner(t){const b=UI.battle;const d=b?battleSides(b).D.find(u=>u.t===t):null;return d?d.o:(b?(G.units.find(u=>u.loc===b.loc&&atWar(cur(),u.o))||{}).o||'N':'N');}
 function sideHuman(b,side){if(side==='A')return G.players[cur()]==='human';return battleSides(b).D.some(u=>G.players[u.o]==='human');}
@@ -898,7 +914,7 @@ function chooserHTML(){const c=UI.choice;if(!c)return '';const st=chState();cons
   return L`<div class="choose"><h4>${esc(who)}: ${st.need} Verlust${st.need===1?'':'e'} wählen <small>(${esc(req.label)})</small></h4>
    ${filt.length?L`<p class="hint" style="margin:0 0 6px">Einschränkung: ${filt.map(esc).join(' · ')}</p>`:''}
    <div class="bunits">${st.gs.map(g=>{const n=c.sel[g.k]||0;const capn=g.us.reduce((a,u)=>a+hpLeft(u),0);const can=req.hits.some(h=>hitOK(h,g.us[0]));
-     return `<div class="bunit ${n?'picked':''} ${can?'':'nohit'}" style="padding-bottom:4px">${g.us.length>1?`<span class="badge">${g.us.length}</span>`:''}${unitSVG(g.t,g.o,64)}<div>${UT[g.t].s}${g.dmg?L(' (beschädigt)'):''}</div>
+     return `<div class="bunit ${n?'picked':''} ${can?'':'nohit'}" style="padding-bottom:4px">${g.us.length>1?`<span class="badge">${g.us.length}</span>`:''}${uSVG(g.t,g.o,64)}<div>${UT[g.t].s}${g.dmg?L(' (beschädigt)'):''}</div>
        <div class="ctl"><button data-cact="-" data-k="${esc(g.k)}" ${n?'':'disabled'} aria-label="weniger">−</button><b>${n}</b><button data-cact="+" data-k="${esc(g.k)}" ${can&&n<capn&&st.tot<st.need?'':'disabled'} aria-label="mehr">+</button></div></div>`;}).join('')}</div>
    ${st.err?`<p class="hint" style="color:#ffb08f">${esc(st.err)}</p>`:''}
    <p class="hint" style="margin:6px 0 0">Gewählt ${st.tot} von ${st.need}. Schlachtschiffe und Träger nehmen beim ersten Treffer nur Schaden, beim zweiten sinken sie.</p>
@@ -913,7 +929,7 @@ function sbrTgtHTML(b){const row=(t,n)=>{const opts=sbrTargets(b.loc,t);if(!opts
 function kamiHTML(){const k=UI.kami;if(!k)return '';const used=Object.values(k.sel).reduce((a,b)=>a+b,0);const max=G.kami;
   return L`<div class="choose"><h4>Japan: Kamikaze einsetzen <small>(noch ${max} Marke${max===1?'':'n'})</small></h4>
    <p class="hint" style="margin:0 0 6px">Feindliche Kriegsschiffe in den japanischen Heimatgewässern. Jede Marke greift das gewählte Schiff an und trifft bei 1–2. Schlachtschiffe und Träger brauchen zwei Treffer. Verbrauchte Marken sind weg.</p>
-   <div class="bunits">${k.targets.map(u=>{const n=k.sel[u.id]||0;return `<div class="bunit ${n?'picked':''} ${u.dmg?'dmg':''}" style="padding-bottom:4px">${unitSVG(u.t,u.o,64)}<div>${UT[u.t].s}${u.dmg?L(' (beschädigt)'):''}<br><small>${esc(T[u.loc].name)}</small></div>
+   <div class="bunits">${k.targets.map(u=>{const n=k.sel[u.id]||0;return `<div class="bunit ${n?'picked':''} ${u.dmg?'dmg':''}" style="padding-bottom:4px">${uSVG(u.t,u.o,64)}<div>${UT[u.t].s}${u.dmg?L(' (beschädigt)'):''}<br><small>${esc(T[u.loc].name)}</small></div>
      <div class="ctl"><button data-kact="-" data-id="${u.id}" ${n?'':'disabled'} aria-label="weniger">−</button><b>${n}</b><button data-kact="+" data-id="${u.id}" ${used<max?'':'disabled'} aria-label="mehr">+</button></div></div>`;}).join('')}</div>
    <div class="btns"><button data-kact="none">Keine einsetzen</button><button class="pri" data-kact="ok" ${used?'':'disabled'}>${used} Marke${used===1?'':'n'} einsetzen</button></div></div>`;}
 // Rückfrage an einen menschlichen Spieler während der Schlacht (Abtauchen, Kamikaze)
@@ -1060,6 +1076,7 @@ function showMenu(mode){
   m.innerHTML=L`<h2>Menü</h2>
    <div class="btns"><button data-mact="close" class="pri">Weiterspielen</button><button data-mact="setup">Neues Spiel</button><button data-mact="help">Spielregeln</button><button data-mact="slots">Spielstände …</button><button data-mact="online">Online-Partien …</button><button data-mact="io">Spielstand exportieren/importieren</button></div>
    <p style="margin-top:14px">${L('Treffer entfernen:')} ${casSelHTML()} <small class="hint">${L('„Selbst auswählen“ öffnet bei jedem Treffer die Auswahl, sonst entfernt das Spiel sie automatisch nach deiner Wahl.')}</small></p>
+   <p><label style="cursor:pointer"><input type="checkbox" id="cbSel" ${cbOn()?'checked':''}> ${L('<b>Hilfe bei Farbsehschwäche</b>: Länder-Abzeichen und farbiger Sockel an jeder Figur')}</label> <small class="hint">${L('Gilt nur auf diesem Gerät – Mitspieler sehen weiter die normale Darstellung.')}</small></p>
    <p>KI-Tempo: <select id="speed"><option value="700">langsam</option><option value="350">normal</option><option value="80">schnell</option><option value="0">sofort</option></select></p>
    <p class="hint">${SRV.on?L('Der Spielstand wird automatisch auf dem Server gespeichert (bei jedem Machtwechsel und alle paar Minuten) – du kannst auf jedem Gerät weiterspielen.'):L('Der Spielstand wird nach jeder Phase automatisch in diesem Browser gespeichert.')}</p>
    <h3 style="margin:10px 0 4px">Spieler</h3><table class="setup">${ORDER.map(p=>L`<tr><td>${chip(p)}</td><td><select data-pl="${p}"><option value="human" ${G.players[p]==='human'?'selected':''}>Mensch</option><option value="ai" ${G.players[p]==='ai'?'selected':''}>KI</option></select></td></tr>`).join('')}</table>${accountHTML()}`;
@@ -1579,7 +1596,7 @@ function tipHTML(id){const t=T[id];let s=`<b>${esc(t.name)}</b>`;
   const e=Object.entries(c);if(e.length)s+='<br>'+e.map(([k,n])=>`${n} ${esc(k)}`).join(', ');
   if(UI.hi.has(id))s+=L('<br><span style="color:#f5e98a">gültiges Ziel</span>');return s;}
 async function boot(){
-  M=buildMap(DATA,8);initStatic(M,DATA);applyLangNames();i18nDOM();if(LANG!=='de')document.title='Global 1940 Strategy Game';V=vectorize(M);V.adjS=M.cells.map(c=>new Set(c.adj.map(id=>M.idx[id])));
+  M=buildMap(DATA,8);initStatic(M,DATA);applyLangNames();i18nDOM();cbApply();if(LANG!=='de')document.title='Global 1940 Strategy Game';V=vectorize(M);V.adjS=M.cells.map(c=>new Set(c.adj.map(id=>M.idx[id])));
   const b=$('base');baseCtx=b.getContext('2d');$('ov').style.display='none';$('mapwrap').addEventListener('scroll',scheduleDraw);window.addEventListener('resize',scheduleDraw);
   const tst=document.createElement('div');tst.id='toast';tst.style.cssText='position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#121614f2;border:1px solid var(--acc);padding:8px 14px;border-radius:8px;z-index:60;display:none;max-width:90vw';document.body.appendChild(tst);
   bind();

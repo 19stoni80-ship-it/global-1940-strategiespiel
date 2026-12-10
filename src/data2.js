@@ -338,7 +338,7 @@ const SEAS=[
  ['z_pan','Pazifik vor Panama',-86,3,'',''],
  ['z_sep','Südostpazifik',-95,-25,'',''],
 ];
-const EXTRA_LINKS=[['sic','sit'],['den','swe']];
+const EXTRA_LINKS=[['sic','sit'],['den','swe'],['gib','z_wme']]; // Gibraltar liegt an der Meerenge: grenzt an beide Seezonen
 const NO_LINKS=[];
 const CANALS=[
  {a:'z_gat',b:'z_wme',need:['gib'],n:'Straße von Gibraltar'},
