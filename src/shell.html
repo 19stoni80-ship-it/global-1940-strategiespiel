@@ -70,6 +70,16 @@ table.slots td{vertical-align:middle;padding:6px 6px}table.slots button{min-heig
 .modal.aside .stat{white-space:normal}
 .waitr{margin:8px 0;padding:8px 12px;border:1px solid #d8b25a66;border-radius:8px;background:#d8b25a1a;color:#f2d68a;font-weight:600}
 @media (max-width:760px){.modal.aside{align-items:flex-end;justify-content:center}.modal.aside .box{margin:0 0 6px;max-width:none}}
+/* Alarmstart: volles Fenster oder eingeklappte Leiste */
+.scrmini{display:none}.modal.aside.mini{align-items:flex-end;justify-content:center}
+.modal.aside.mini .box{max-width:760px;margin:0 8px 8px;padding:8px 12px}
+.modal.aside.mini .scrfull{display:none}.modal.aside.mini .scrmini{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.scrmt{flex:1 1 220px}.scrmn{display:flex;gap:6px}.scrmn button{min-width:40px}
+.scrtools{display:flex;gap:6px;justify-content:flex-end;margin:-6px -6px 2px 0}.scrtools button{min-height:30px;padding:2px 10px;font-size:14px}
+a.maplink{color:var(--acc);text-decoration:underline dotted;cursor:pointer}
+.waitt{color:#f2d68a;font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}.waitt button{min-height:28px;padding:1px 10px;font-size:14px}
+.bptools{position:sticky;top:-18px;z-index:2;background:var(--panel);padding-top:6px}
+.modal.aside.mini #battlebox>*:not(.bmini){display:none}.modal.aside.mini #battlebox{overflow:visible}
 .box{background:var(--panel);border:1px solid var(--line);border-radius:10px;max-width:760px;width:100%;max-height:92vh;overflow:auto;padding:18px 20px;box-shadow:0 20px 60px #000a}
 .box.wide{max-width:1080px;padding:22px 26px}
 .suhead{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}.suhead h2{margin:0 0 4px;font-size:30px;text-transform:uppercase}.suhead .hint{margin:0}
@@ -323,6 +333,7 @@ main{position:relative}
 .mygames{width:100%;border-collapse:collapse;font-size:14px}.mygames td{padding:6px 8px 6px 0;border-top:1px solid #ffffff14;vertical-align:middle}.mygames tr.hd td{border-top:0;font-size:12px;opacity:.65;padding-bottom:2px}
 .mygames tr.mine td{background:#d8b25a14}.mygames .warn{color:#f0c060}.mygames .bad{color:#ff8a70;font-weight:600}.mygames .mute{opacity:.5}.mygames small{opacity:.7}.mygames button{padding:4px 12px}
 @media (max-width:700px){.mygames tr.hd{display:none}.mygames td:nth-child(3){display:none}}
+.surow{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;margin-top:10px}.surow>*{margin:0!important}.surow .sudiff small{flex-basis:auto;max-width:420px;font-size:12px}
 </style>
 </head>
 <body>

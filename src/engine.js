@@ -273,7 +273,8 @@ function doomedAir(p){
 }
 function airDist(from,targets,max){
   if(targets.has(from))return 0;const seen=new Set([from]);let fr=[from];
-  for(let d=1;d<=max;d++){const nf=[];for(const n of fr)for(const x of T[n].adj){if(seen.has(x))continue;seen.add(x);if(targets.has(x))return d;nf.push(x);}fr=nf;}
+  // wie enterable() für Flugzeuge: nicht über (noch nicht angegriffene) neutrale Länder
+  for(let d=1;d<=max;d++){const nf=[];for(const n of fr)for(const x of T[n].adj){if(seen.has(x))continue;seen.add(x);const nu=neuInfo(x);if(nu&&!nu.hit)continue;if(targets.has(x))return d;nf.push(x);}fr=nf;}
   return Infinity;
 }
 
@@ -918,13 +919,18 @@ function retreatTarget(b){
   const froms=[...new Set(R.map(u=>u.from).filter(Boolean))];
   for(const f of froms){if(!T[b.loc].adj.includes(f)&&!seaNbrs(b.loc,p).includes(f))continue;
     if(T[f].sea===T[b.loc].sea&&!T[f].imp&&!isHostile(f,p)&&!blockedFor(f,p))return f;}
-  // Nur Flugzeuge: in ein angrenzendes eigenes Gebiet ausweichen
-  if(b.kind==='land'&&R.every(isAir)){const alt=T[b.loc].adj.find(n=>!T[n].sea&&!T[n].imp&&allied(G.ctrl[n],p)&&!isHostile(n,p)&&!blockedFor(n,p));if(alt)return alt;}
+  // Nur noch Flugzeuge (Land- und Seeschlacht): Regelwerk – Flugzeuge dürfen sich nach jeder Runde zurückziehen und fliegen in der
+  // Nichtkampfbewegung zum Landen. Im Spiel weichen sie in ein angrenzendes eigenes Gebiet bzw. eine feindfreie Seezone aus,
+  // und zwar dorthin, von wo der nächste Landeplatz am nächsten liegt (ohne Bewegungsabzug, siehe retreat()).
+  if(R.every(isAir)){const cand=T[b.loc].adj.filter(n=>!T[n].imp&&(T[n].sea?!enemyAt(n,p).length:(allied(G.ctrl[n],p)&&!isHostile(n,p)&&!blockedFor(n,p))));
+    if(cand.length){const sc=n=>R.reduce((s,u)=>{const d=airDist(n,landingSpots(p,u.t),Math.max(1,u.ml));return s+(d==null||d>u.ml?50:d);},0)+(T[n].sea?0.5:0);
+      return cand.sort((x,y)=>sc(x)-sc(y))[0];}}
   return null;
 }
 function retreat(b){
   const f=retreatTarget(b);if(!f)return false;const R=retreatUnits(b);const partial=retreatPartial(b);
-  for(const u of R){u.loc=f;if(isAir(u))u.ml=Math.max(0,u.ml-1);u.cmb=true;if(u.t==='tr')for(const c of cargoOf(u))c.loc=f;}
+  const viaFrom=R.some(u=>u.from===f); // Ausweichen ohne Herkunftsgebiet (nur Flugzeuge): kein Bewegungspunkt
+  for(const u of R){u.loc=f;if(isAir(u)&&viaFrom)u.ml=Math.max(0,u.ml-1);u.cmb=true;if(u.t==='tr')for(const c of cargoOf(u))c.loc=f;}
   // Gastflugzeuge verbündeter Mächte fahren auf den zurückweichenden Trägern mit
   if(b.kind==='sea'){let room=2*R.filter(u=>u.t==='cv').length-R.filter(u=>u.t==='ftr'||u.t==='tac').length;
     for(const u of G.units.filter(x=>x.loc===b.loc&&x.o!==cur()&&allied(x.o,cur())&&(x.t==='ftr'||x.t==='tac')))if(room-->0)u.loc=f;}

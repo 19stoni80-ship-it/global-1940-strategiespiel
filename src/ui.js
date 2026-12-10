@@ -203,24 +203,37 @@ function drawFlash(ctx){const f=UI.flash;if(!f)return;const el=performance.now()
   const z=UI.zoom,k=el/1800,r=Math.max(22,Math.min(110,Math.sqrt(c.area)*0.6))*(1.25-0.25*Math.min(1,k*2));
   ctx.strokeStyle=`rgba(255,211,106,${1-k*0.7})`;ctx.lineWidth=5/z;ctx.beginPath();ctx.arc(c.lx,c.ly,r,0,Math.PI*2);ctx.stroke();
   ctx.strokeStyle=`rgba(255,211,106,${0.35*(1-k)})`;ctx.lineWidth=14/z;ctx.stroke();requestAnimationFrame(()=>scheduleDraw());}
-// Alarmstart-Frage offen: Seezone und Luftwaffenbasis pulsierend markieren, Pfeil von der Basis zur Seezone
-function drawScrHL(ctx){const h=UI.scrHL;if(!h)return;const a=cellOf(h.base),b=cellOf(h.z);if(!a||!b)return;
-  const z=UI.zoom,ph=(Math.sin(performance.now()/260)+1)/2;
-  const ring=(c,col)=>{const r=Math.max(22,Math.min(90,Math.sqrt(c.area)*0.5))*(1+0.08*ph);ctx.strokeStyle=col.replace('A',String(0.55+0.45*ph));ctx.lineWidth=5/z;ctx.beginPath();ctx.arc(c.lx,c.ly,r,0,Math.PI*2);ctx.stroke();};
-  ring(b,'rgba(255,211,106,A)');ring(a,'rgba(255,120,90,A)');
-  let bx=b.lx;const W=M.W||0;if(W&&Math.abs(bx-a.lx)>W/2)bx+=bx<a.lx?W:-W;
-  const dx=bx-a.lx,dy=b.ly-a.ly,L0=Math.hypot(dx,dy)||1,ux=dx/L0,uy=dy/L0,x2=bx-ux*14/z,y2=b.ly-uy*14/z;
-  ctx.strokeStyle='rgba(255,211,106,.95)';ctx.lineWidth=4/z;ctx.setLineDash([10/z,7/z]);ctx.beginPath();ctx.moveTo(a.lx,a.ly);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([]);
-  ctx.fillStyle='rgba(255,211,106,.95)';ctx.beginPath();ctx.moveTo(x2+ux*12/z,y2+uy*12/z);ctx.lineTo(x2-uy*8/z,y2+ux*8/z);ctx.lineTo(x2+uy*8/z,y2-ux*8/z);ctx.closePath();ctx.fill();
+// Rückfrage offen (Alarmstart, Verluste, Abtauchen, Kamikaze …): betroffene Gebiete hervorheben, Rest der Karte abdunkeln,
+// Schilder mit Kurzinfo, beim Alarmstart Pfeil von der Basis zur Seezone. UI.scrHL / UI.spot = {locs:[{id,col,t1,t2}],arrow:[von,nach]}
+function drawScrHL(ctx){const h=UI.scrHL||(UI.spot&&$('mBattle').classList.contains('mini')&&$('mBattle').classList.contains('on')?UI.spot:null);if(!h)return;
+  const cs=h.locs.map(l=>({...l,c:cellOf(l.id)})).filter(l=>l.c);if(!cs.length)return;
+  const z=UI.zoom,ph=(Math.sin(performance.now()/260)+1)/2,W=M.W||0,ref=cs[0].c.lx;
+  const wr=$('mapwrap'),pth=new Path2D();pth.rect(wr.scrollLeft/z,wr.scrollTop/z,wr.clientWidth/z,wr.clientHeight/z);for(const l of cs)pth.addPath(V.cellPath[M.cells.indexOf(l.c)]);
+  ctx.fillStyle='rgba(10,13,12,0.5)';ctx.fill(pth,'evenodd');ctx.lineJoin='round';
+  const rgb=col=>col==='red'?'255,110,80':'255,211,106';
+  for(const l of cs){const P=V.cellPath[M.cells.indexOf(l.c)];if(l.col!=='red'){ctx.fillStyle=`rgba(255,211,106,${0.16+0.14*ph})`;ctx.fill(P,'evenodd');}
+    ctx.strokeStyle=`rgba(${rgb(l.col)},${0.65+0.35*ph})`;ctx.lineWidth=4/z;ctx.stroke(P);}
+  const X=c=>{let x=c.lx;if(W&&Math.abs(x-ref)>W/2)x+=x<ref?W:-W;return x;};
+  if(h.arrow){const a=cellOf(h.arrow[0]),b=cellOf(h.arrow[1]);if(a&&b){const ax=X(a),bx=X(b);
+    const dx=bx-ax,dy=b.ly-a.ly,L0=Math.hypot(dx,dy)||1,ux=dx/L0,uy=dy/L0,x2=bx-ux*14/z,y2=b.ly-uy*14/z;
+    ctx.strokeStyle='rgba(255,211,106,.95)';ctx.lineWidth=4/z;ctx.setLineDash([10/z,7/z]);ctx.beginPath();ctx.moveTo(ax,a.ly);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='rgba(255,211,106,.95)';ctx.beginPath();ctx.moveTo(x2+ux*12/z,y2+uy*12/z);ctx.lineTo(x2-uy*8/z,y2+ux*8/z);ctx.lineTo(x2+uy*8/z,y2-ux*8/z);ctx.closePath();ctx.fill();}}
+  const tag=(x,y,t1,t2,col)=>{ctx.save();const f1=`800 ${14/z}px "Barlow Condensed",sans-serif`,f2=`600 ${12.5/z}px "Barlow Condensed",sans-serif`;
+    ctx.font=f1;let w=ctx.measureText(t1).width;ctx.font=f2;w=Math.max(w,ctx.measureText(t2).width)+20/z;const hh=40/z;x-=w/2;y-=hh+16/z;
+    ctx.fillStyle='#0008';rrect(ctx,x+2/z,y+3/z,w,hh,7/z);ctx.fill();ctx.fillStyle='#141a16f2';ctx.strokeStyle=col;ctx.lineWidth=2/z;rrect(ctx,x,y,w,hh,7/z);ctx.fill();ctx.stroke();
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=f1;ctx.fillStyle=col;ctx.fillText(t1,x+w/2,y+12/z);ctx.font=f2;ctx.fillStyle='#ece6d6';ctx.fillText(t2,x+w/2,y+28/z);ctx.restore();};
+  for(const l of cs)if(l.t1)tag(X(l.c),l.c.ly,l.t1,l.t2||'',l.col==='red'?'#ff8a6e':'#ffd36a');
   requestAnimationFrame(()=>scheduleDraw());}
-// Karte so verschieben, dass Seezone und Basis links neben dem seitlichen Fenster zu sehen sind
-function focusScramble(o){const wr=$('mapwrap'),a=cellOf(o.base),b=cellOf(o.z);if(!a||!b)return;if(UI.zoom<1.3)setZoom(1.6);
-  const box=$('menubox').getBoundingClientRect(),wrr=wr.getBoundingClientRect();
-  const below=box.left-wrr.left<60; // schmaler Bildschirm: Fenster unten, Karte darüber
+// Karte so verschieben, dass die Gebiete neben dem Fenster (rechts) bzw. über der eingeklappten Leiste zu sehen sind
+function focusCells(ids,again,boxEl,modal){const wr=$('mapwrap'),cs=ids.map(cellOf).filter(Boolean);if(!cs.length)return;if(UI.zoom<1.3||(again&&UI.zoom>3))setZoom(1.6);
+  const box=boxEl.getBoundingClientRect(),wrr=wr.getBoundingClientRect();
+  const below=box.left-wrr.left<60||modal.classList.contains('mini'); // schmaler Bildschirm oder eingeklappt: Fenster unten, Karte darüber
   const freeW=below?wr.clientWidth:Math.max(200,Math.min(wr.clientWidth,box.left-wrr.left));
   const freeH=below?Math.max(160,Math.min(wr.clientHeight,box.top-wrr.top)):wr.clientHeight;
-  const cx=(a.lx+b.lx)/2,cy=(a.ly+b.ly)/2;
-  wr.scrollLeft=Math.max(0,cx*UI.zoom-freeW/2);wr.scrollTop=Math.max(0,cy*UI.zoom-freeH/2);scheduleDraw();}
+  const W=M.W||0,ref=cs[0].lx;const xs=cs.map(c=>{let x=c.lx;if(W&&Math.abs(x-ref)>W/2)x+=x<ref?W:-W;return x;});
+  const cx=xs.reduce((a,b)=>a+b,0)/xs.length,cy=cs.reduce((a,c)=>a+c.ly,0)/cs.length;
+  wr.scrollLeft=Math.max(0,cx*UI.zoom-freeW/2);wr.scrollTop=Math.max(0,cy*UI.zoom-freeH/2+(below?20:0));scheduleDraw();}
+function focusScramble(o,again){focusCells([o.base,o.z],again,$('menubox'),$('mMenu'));}
 // ---------- Nächste Einheit ----------
 function pendingLocs(){const p=cur(),ph=G.phase;if(!['combat','noncombat'].includes(ph))return [];const key=G.round+'-'+G.turn+'-'+ph;if(UI.stayKey!==key){UI.stayKey=key;UI.stay={};}
   const by={};for(const u of G.units){if(u.o!==p||u.onT||u.ml<=0)continue;if(ph==='combat'&&(u.t==='aaa'||u.org!==undefined))continue;if(ph==='noncombat'&&(u.mvn||(!isAir(u)&&(u.cmb||u.cm))))continue;
@@ -477,7 +490,8 @@ function chip(p){return `<span class="chip" style="background:${POWERS[p].col};p
 function renderPanels(){
   const p=cur();
   const PS={purchase:L('Kauf'),combat:L('Kampfzug'),battle:L('Kämpfe'),noncombat:L('Bewegung'),mobilize:L('Aufstellen'),income:L('Einkommen')};
-  $('turninfo').innerHTML=L`${chip(p)} <span><span class="tlong">Runde </span><span class="tshort">R</span><b>${G.round}</b></span> <span>· <span class="tlong">${esc(PHASE_N[G.phase])}</span><span class="tshort">${PS[G.phase]||''}</span></span> <span class="stat" style="font-size:16px">· ${G.ipc[p]} IPC<span class="tshort"> +${incomeOf(p)}</span></span>`+(UI.busy?L` <span class="stat" style="font-size:16px">· KI zieht …</span>`:'');
+  $('turninfo').innerHTML=L`${chip(p)} <span><span class="tlong">Runde </span><span class="tshort">R</span><b>${G.round}</b></span> <span>· <span class="tlong">${esc(PHASE_N[G.phase])}</span><span class="tshort">${PS[G.phase]||''}</span></span> <span class="stat" style="font-size:16px">· ${G.ipc[p]} IPC<span class="tshort"> +${incomeOf(p)}</span></span>`+(UI.busy&&!UI.waitRemote?L` <span class="stat" style="font-size:16px">· KI zieht …</span>`:'');
+  if(UI.waitRemote)$('turninfo').insertAdjacentHTML ('beforeend',waitHTML());
   $('order').innerHTML=ORDER.map((q,i)=>L`<div class="ord ${i===G.turn?'cur':''}" data-pw="${q}" title="${esc(POWERS[q].n)}" style="opacity:${alivePower(q)?1:.4}"><span class="sw" style="background:${POWERS[q].col}"></span><span style="display:flex;align-items:center;gap:5px">${markSVG(q,24)}<b>${esc(POWERS[q].n)}</b></span><span>${G.ipc[q]} IPC · +${incomeOf(q)}</span><span class="stat">${(ONL.g&&ONL.g.seats[q]&&typeof ONL.g.seats[q]==='object'&&ONL.g.seats[q].id!==meId()?presDot(ONL.g.seats[q].id,ONL.online,ONL.seen):'')+(ONL.g&&ONL.g.seats[q]!=='ai'?esc(seatTxt(ONL.g.seats[q])):G.players[q]==='human'?L('Mensch'):L('KI'))}</span></div>`).join('');
   const h=isHuman();
   $('bNext').disabled=!h||(G.phase==='battle'&&G.battles.some(b=>!b.done));
@@ -491,7 +505,7 @@ function renderPanels(){
 }
 function phaseHTML(h){
   const p=cur();
-  if(!h)return L`<div class="sec"><h3>${chip(p)} <small>${G.winnerPause?L('Spiel beendet'):G.players[p]==='remote'?esc(seatTxt(ONL.g&&ONL.g.seats[p]))+L(' ist am Zug'):L('KI ist am Zug')}</small></h3><p class="hint">${esc(PHASE_N[G.phase])} … Du kannst Gebiete anklicken, um sie anzusehen.</p></div>`;
+  if(!h)return L`<div class="sec"><h3>${chip(p)} <small>${G.winnerPause?L('Spiel beendet'):UI.waitRemote?esc(UI.waitRemote):G.players[p]==='remote'?esc(seatTxt(ONL.g&&ONL.g.seats[p]))+L(' ist am Zug'):L('KI ist am Zug')}</small></h3><p class="hint">${esc(PHASE_N[G.phase])} … Du kannst Gebiete anklicken, um sie anzusehen.</p></div>`;
   let s='';
   if(G.phase==='purchase'){
     if(!canBuy(p))return L`<div class="sec"><h3>Kauf</h3><p class="hint">Die Hauptstadt ist besetzt – ${esc(POWERS[p].n)} kann nichts kaufen.</p></div>`;
@@ -723,13 +737,42 @@ async function handleScramble(){if(UI.scrBusy||!G.scrPend||!G.scrPend.length)ret
       if(G.players[o.o]==='human')n=await askScramble(o);
       else{toast(L`Warte auf ${seatName(o.o)} (Alarmstart) …`);const v=await onlAsk(o.o,'scramble',o);n=v==null?aiScramble(o):Math.max(0,Math.min(o.max,+v||0));}
       if(n)doScramble(o,n);}scrambleDone();}finally{UI.scrBusy=false;}}
-function askScramble(o){return new Promise(res=>{const m=$('menubox');$('mMenu').classList.add('on','aside');UI.scrHL={z:o.z,base:o.base};UI.sel=o.z;
+function askScramble(o){return new Promise(res=>{const m=$('menubox');$('mMenu').classList.add('on','aside');
   const us=o.ids.map(i=>G.units.find(u=>u.id===i)).filter(Boolean);const nf=us.filter(u=>u.t==='ftr').length,nt=us.length-nf;
-  m.innerHTML=L`<h2>Alarmstart – ${esc(POWERS[o.o].n)}</h2><p>${esc(POWERS[cur()].n)} greift in <b>${esc(T[o.z].name)}</b> an. Von der Luftwaffenbasis in <b>${esc(T[o.base].name)}</b> können bis zu ${o.max} Flugzeuge aufsteigen und die Seezone mitverteidigen${nf&&nt?L` (zuerst Jäger, dann Takt. Bomber)`:''}.</p>
+  const ag={};for(const u of G.units)if(u.loc===o.z&&u.o===cur()&&!u.onT)ag[u.t]=(ag[u.t]||0)+1;
+  UI.scrHL={locs:[{id:o.z,t1:L('Angriff'),t2:unitList(ag)},{id:o.base,col:'red',t1:L('Luftwaffenbasis'),t2:L`${us.length} Flugzeuge bereit`}],arrow:[o.base,o.z]};UI.sel=o.z;UI.scrO=o;
+  const ml=t=>`<a class="maplink" data-scr="show">${esc(T[t].name)}</a>`;
+  const nums=Array.from({length:o.max+1},(_,n)=>`<button data-sact="${n}" class="${n===o.max?'pri':''}">${n}</button>`).join('');
+  m.innerHTML=`<div class="scrfull"><div class="scrtools"><button data-scr="show">📍 ${L('Auf Karte zeigen')}</button><button data-scr="min" title="${L('Einklappen')}">▾ ${L('Einklappen')}</button></div>`+L`<h2>Alarmstart – ${esc(POWERS[o.o].n)}</h2><p>${esc(POWERS[cur()].n)} greift in <b>${ml(o.z)}</b> an. Von der Luftwaffenbasis in <b>${ml(o.base)}</b> können bis zu ${o.max} Flugzeuge aufsteigen und die Seezone mitverteidigen${nf&&nt?L` (zuerst Jäger, dann Takt. Bomber)`:''}.</p>
    <p class="stat">Bereit: ${nf?nf+L(' Jäger'):''}${nf&&nt?', ':''}${nt?nt+L(' Takt. Bomber'):''}. Aufgestiegene Flugzeuge fehlen bei der Verteidigung von ${esc(T[o.base].name)} und kehren nach dem Kampf dorthin zurück.</p>
-   <div class="btns">${Array.from({length:o.max+1},(_,n)=>`<button data-sact="${n}" class="${n===o.max?'pri':''}">${n?n+L(' aufsteigen lassen'):L('Nicht aufsteigen')}</button>`).join('')}</div>`;
-  requestAnimationFrame(()=>{focusScramble(o);render();});
-  UI.scrRes=v=>{$('mMenu').classList.remove('on','aside');UI.scrHL=null;scheduleDraw();res(v);};});}
+   <div class="btns">${Array.from({length:o.max+1},(_,n)=>`<button data-sact="${n}" class="${n===o.max?'pri':''}">${n?n+L(' aufsteigen lassen'):L('Nicht aufsteigen')}</button>`).join('')}</div>`+`</div>`
+   +`<div class="scrmini"><span class="scrmt"><b>${L('Alarmstart')}</b> · ${ml(o.z)} · ${L`aufsteigen (max. ${o.max}):`}</span><span class="scrmn">${nums}</span><button data-scr="show" title="${L('Auf Karte zeigen')}">📍</button><button data-scr="max" title="${L('Aufklappen')}">▴</button></div>`;
+  scrMini(scrMiniPref());
+  UI.scrRes=v=>{$('mMenu').classList.remove('on','aside','mini');UI.scrHL=null;UI.scrO=null;scheduleDraw();res(v);};});}
+function unitList(ag){return Object.entries(ag).sort((x,y)=>UNIT_ORDER.indexOf(x[0])-UNIT_ORDER.indexOf(y[0])).map(([t,n])=>n+' '+UT[t].n).join(', ')||'–';}
+// Rückfragen im Schlachtfenster (Verluste, Abtauchen, Abfangjäger, Kamikaze): einklappbar, Karte zeigen, Spotlight
+function bPrompt(){return UI.choice?'choice':UI.kami?'kami':UI.ask?'ask':null;}
+function batMiniPref(){try{return localStorage.getItem('g40-batmini')==='1';}catch(e){return false;}}
+function setBatMini(on,save){const mb=$('mBattle');mb.classList.toggle('aside',!!on);mb.classList.toggle('mini',!!on);
+  if(save){try{localStorage.setItem('g40-batmini',on?'1':'0');}catch(e){}}
+  if(on&&UI.spot)requestAnimationFrame(()=>{if(UI.spot)focusCells(UI.spot.locs.map(l=>l.id),save==null,$('battlebox'),mb);});scheduleDraw();}
+function battlePromptUI(view){const k=bPrompt(),mb=$('mBattle'),b=UI.battle,bx=$('battlebox');
+  if(!k||!b){if(mb.classList.contains('aside'))mb.classList.remove('aside','mini');if(UI.spot){UI.spot=null;scheduleDraw();}UI.bpKey=null;return;}
+  const alive=L=>L.filter(u=>!u.dead);const S=battleSides(b);const cnt=L=>{const g={};for(const u of alive(L))g[u.t]=(g[u.t]||0)+1;return g;};
+  let locs;
+  if(k==='kami'){const zs={};for(const u of UI.kami.targets)(zs[u.loc]=zs[u.loc]||{})[u.t]=(zs[u.loc][u.t]||0)+1;locs=Object.entries(zs).map(([id,g])=>({id,t1:L('Kamikaze-Ziel'),t2:unitList(g)}));}
+  else locs=[{id:b.loc,t1:T[b.loc].name,t2:L`Angreifer ${alive(view&&view.A?view.A:S.A).length} : ${alive(view&&view.D?view.D:S.D).length} Verteidiger`}];
+  UI.spot={kind:'battle',locs};
+  let mini;
+  if(k==='choice'){const q=UI.choice.req;mini=`<b>${L('Verluste wählen')}</b> · ${esc(T[b.loc].name)} · ${L`${q.hits.length} Treffer`}</span><span class="scrmn"><button data-cact="auto">${L('Automatisch wählen')}</button><button class="pri" data-bmini="max">▴ ${L('Auswählen')}</button>`;}
+  else if(k==='kami')mini=`<b>${L('Kamikaze')}</b> · ${L`noch ${G.kami} Marken`}</span><span class="scrmn"><button data-kact="none">${L('Keine einsetzen')}</button><button class="pri" data-bmini="max">▴ ${L('Auswählen')}</button>`;
+  else mini=`<b>${esc(UI.ask.title)}</b> · ${esc(T[b.loc].name)}</span><span class="scrmn">${UI.ask.opts.map(([v,l],i)=>`<button data-aact="${v}" class="${i===0?'pri':''}">${esc(l)}</button>`).join('')}<button data-bmini="max" title="${L('Aufklappen')}">▴</button>`;
+  bx.insertAdjacentHTML ('afterbegin',`<div class="scrtools bptools"><button data-bmini="show">📍 ${L('Auf Karte zeigen')}</button><button data-bmini="min">▾ ${L('Einklappen')}</button></div>`);
+  bx.insertAdjacentHTML ('beforeend',`<div class="scrmini bmini"><span class="scrmt">${mini}</span><button data-bmini="show" title="${L('Auf Karte zeigen')}">📍</button></div>`);
+  const key=k+b.id+b.round;if(UI.bpKey!==key){UI.bpKey=key;setBatMini(batMiniPref());}else scheduleDraw();}
+function scrMiniPref(){try{return localStorage.getItem('g40-scrmini')==='1';}catch(e){return false;}}
+function scrMini(on){$('mMenu').classList.toggle('mini',!!on);try{localStorage.setItem('g40-scrmini',on?'1':'0');}catch(e){}
+  requestAnimationFrame(()=>{if(UI.scrO)focusScramble(UI.scrO);render();});}
 async function runAI(){
   if(UI.busy||G.winnerPause||(typeof TUT!=='undefined'&&TUT.on))return; // im Tutorial zieht die KI nicht
   UI.busy=true;
@@ -740,7 +783,8 @@ async function runAI(){
         showMenu('out');break;}
       const p=cur();
       if(!alivePower(p)){log(L`${POWERS[p].n} ist ausgeschieden`);nextTurn();continue;}
-      if(G.scrPend&&G.scrPend.length){await handleScramble();continue;}
+      if(G.scrPend&&G.scrPend.length){if(UI.scrBusy)break; // läuft schon (z. B. Rückfrage beim Mitspieler): dort geht es danach weiter
+        await handleScramble();continue;}
       if(G.players[p]==='remote'){if(ONL.g&&(ONL.aiRun||onlMayPush()))ONL.final=true;ONL.aiRun=false;onlSchedule(true);onlBar();break;}
       if(ONL.g&&G.players[p]==='ai'&&!ONL.aiRun){onlBar();break;}
       if(G.players[p]!=='ai')break;
@@ -970,7 +1014,8 @@ function renderBattle(view){
    <details style="margin-top:8px"><summary class="hint" style="cursor:pointer">Kampfprotokoll</summary><div class="blog">${b.log.map(l=>`<div>${esc(l)}</div>`).join('')||L('<div class="stat">Noch nicht gewürfelt.</div>')}</div></details>
    ${UI.waitRemote?`<p class="waitr">⏳ ${esc(UI.waitRemote)}</p>`:''}
    <div class="btns">${UI.choice||UI.ask||UI.kami||UI.waitRemote?'':UI.anim?L`<button data-bact="skip">Überspringen ⏭</button>`:btns}<span class="dspd">${L('Treffer:')} ${casSelHTML()}</span><span class="dspd" role="group" aria-label="Würfeltempo">Würfel:${Object.entries(DSPEED_N).map(([k,l])=>`<button data-bact="spd" data-v="${k}" aria-pressed="${diceSpeed()===k}" class="${diceSpeed()===k?'on':''}">${l}</button>`).join('')}</span></div>`;
-  const ch=$('battlebox').querySelector('.choose');if(ch)ch.scrollIntoView({block:'nearest'});
+  battlePromptUI(view);
+  const ch=$('battlebox').querySelector('.choose');if(ch&&!$('mBattle').classList.contains('mini'))ch.scrollIntoView({block:'nearest'});
 }
 // Würfelgruppen: zuerst die Freischüsse (je Art), dann Angreifer und Verteidiger – jeweils alle 1er gleichzeitig, dann alle 2er, 3er, 4er
 function rollGroups(cap){
@@ -1069,9 +1114,9 @@ function showMenu(mode){
     <div class="sides"><section class="sidebox"><h3>Achse <small id="suX"></small></h3><div class="pwlist">${ORDER.filter(p=>POWERS[p].side==='X').map(card).join('')}</div></section>
     <section class="sidebox"><h3>Alliierte <small id="suA"></small></h3><div class="pwlist two">${ORDER.filter(p=>POWERS[p].side==='A').map(card).join('')}</div></section></div>
     <div class="sufoot"><p id="suSum"></p><div class="btns">${SRV.on?L('<button data-mact="online">Online-Partien …</button>'):''}<button data-mact="slots">Spielstand laden …</button>${has?L('<button data-mact="resume">Gespeichertes Spiel fortsetzen</button>'):''}<button data-mact="help">Spielregeln</button><button class="pri" data-mact="start">Spiel starten</button></div></div>${accountHTML()}`;
-    renderSetup();{const sf=m.querySelector('.sufoot');if(sf)sf.insertAdjacentHTML('beforeend',langSelHTML()+diffSelHTML ('diffSel')+`<label class="sucb"><input type="checkbox" id="cbSel" ${cbOn()?'checked':''}><span>${L('<b>Hilfe bei Farbsehschwäche</b>: Länder-Abzeichen und farbiger Sockel an jeder Figur')}</span></label>`);}
+    renderSetup();{const sf=m.querySelector('.sufoot');if(sf)sf.insertAdjacentHTML('beforeend','<div class="surow">'+langSelHTML()+diffSelHTML ('diffSel')+`<label class="sucb"><input type="checkbox" id="cbSel" ${cbOn()?'checked':''}><span>${L('<b>Hilfe bei Farbsehschwäche</b>: Länder-Abzeichen und farbiger Sockel an jeder Figur')}</span></label></div>`);}
     if(SRV.on){const hd=m.querySelector('.suhead > div');if(hd)hd.insertAdjacentHTML('beforeend','<p id="suOnline" class="suonl"></p>');onlineCount();
-      const sd=m.querySelector('.sides');if(sd){sd.insertAdjacentHTML('afterend','<section id="suGames" class="sugames" style="display:none"></section>');myGames();}}
+      const sd=m.querySelector('.sufoot')||m.querySelector('.sides');if(sd){sd.insertAdjacentHTML('afterend','<section id="suGames" class="sugames" style="display:none"></section>');myGames();}} // unter Knöpfen, Sprache und Schwierigkeit
     return;}
   $('menubox').classList.remove('wide');
   if(mode==='help'){m.innerHTML=HELP_F()+L`<div class="btns"><button class="pri" data-mact="close">Schließen</button></div>`;return;}
@@ -1228,10 +1273,11 @@ async function onlAsk(p,kind,data,view){if(!onlOnline(p))return null;const s=ONL
   // Erst den aktuellen Stand hochladen, damit der Mitspieler dieselbe Lage sieht
   for(let i=0;i<40&&ONL.busy;i++)await sleep(100);if(onlMayPush())await onlPush();
   let qid;try{qid=(await srvApi('/api/games/'+ONL.g.id+'/ask',{method:'POST',body:{to:s.id,kind,data}})).qid;}catch(e){return null;}
-  UI.waitRemote=L`Warte auf die Entscheidung von ${seatName(p)} …`;if(UI.battle)renderBattle(view);
+  UI.waitRemote=L`Warte auf die Entscheidung von ${seatName(p)} …`;if(UI.battle)renderBattle(view);refresh();onlBar();
   const v=await new Promise(res=>{ONL.waits=ONL.waits||{};const t=setTimeout(()=>{delete ONL.waits[qid];srvApi('/api/games/'+ONL.g.id+'/answer',{method:'POST',body:{qid,cancel:true}}).catch(()=>{});toast(L`${seatName(p)} hat nicht geantwortet – die KI entscheidet.`);res(null);},180000);
-    ONL.waits[qid]=x=>{clearTimeout(t);delete ONL.waits[qid];res(x);};});
-  UI.waitRemote=null;if(UI.battle)renderBattle(view);
+    ONL.waits[qid]=x=>{clearTimeout(t);delete ONL.waits[qid];res(x);};
+    UI.waitCancel=()=>{clearTimeout(t);delete ONL.waits[qid];srvApi('/api/games/'+ONL.g.id+'/answer',{method:'POST',body:{qid,cancel:true}}).catch(()=>{});res(null);};});
+  UI.waitRemote=null;UI.waitCancel=null;if(UI.battle)renderBattle(view);refresh();onlBar();
   if(v==null&&onlOnline(p)===false)toast(L`${seatName(p)} ist nicht mehr online – die KI entscheidet.`);
   return v;}
 // Eine Frage des Angreifers beantworten (dieses Gerät führt die gefragte Macht)
@@ -1290,6 +1336,7 @@ async function onlReload(){if(!ONL.g)return;try{const j=await srvApi('/api/games
     UI.sel=null;UI.pick={};refresh();scheduleDraw();onlBar();
     if(j.myTurn){toast(L('Du bist am Zug!'));turnAlert(L('Du bist am Zug'));maybeOpenBuy();}else document.title='Global 1940';
     if(G.winner&&!UI.winShown)checkWin();}catch(e){toast(e.message);}}
+function waitHTML(){return ` <span class="waitt">⏳ ${esc(UI.waitRemote)} <button data-nowait="1">${L('Nicht warten – KI entscheidet')}</button></span>`;}
 function onlBar(){let b=$('onlbar');if(!ONL.g){if(b)b.remove();document.body.classList.remove('onl');return;}
   if(!b){b=document.createElement('div');b.id='onlbar';document.body.appendChild(b);b.addEventListener('click',e=>{const x=e.target.closest('[data-ob]');if(!x)return;
     if(x.dataset.ob==='list')showOnline();if(x.dataset.ob==='ai'){ONL.aiRun=true;onlBar();runAI();}
@@ -1304,7 +1351,8 @@ function onlBar(){let b=$('onlbar');if(!ONL.g){if(b)b.remove();document.body.cla
   b.innerHTML=L`<span class="onl-dot"></span><span><b>${esc(ONL.g.name)}</b> · Runde ${G.round} · am Zug: <b>${esc(POWERS[p].n)}</b> (${esc(seatTxt(s))})${mine?L(' – <b>du bist dran</b>'):s==='ai'?(ONL.aiRun?L(' – die KI zieht auf diesem Gerät'):L(' – die KI zieht beim Mitspieler')):L(' – du siehst live zu')}${mine&&left>0&&left<=12?L` · noch ${left} Std., dann übernimmt die KI`:''}${awTxt}${awOth.length?L` · KI vertritt ${esc(awOth.join(', '))}`:''}</span>${stale?L('<button data-ob="ai">KI-Züge hier ausführen</button>'):''}${awMe.length&&!awMe.some(k=>aw[k].back)?L('<button class="pri" data-ob="back">Zurückkehren</button>'):''}${pushState()==='off'?L('<button data-push="on" title="Benachrichtigen, wenn ich am Zug bin">🔔</button>'):''}<button data-ob="list">Partien</button>`;
   // Mitspieler mit Anwesenheit (grün = gerade in der Partie, grau = offline)
   {const seenU=new Set(),ps=ORDER.map(q=>ONL.g.seats[q]).filter(x=>x&&typeof x==='object'&&x.id!==meId()&&!seenU.has(x.id)&&seenU.add(x.id));
-   if(ps.length){const t=b.children[1];if(t)t.insertAdjacentHTML('beforeend',`<span class="onlpl"> · ${ps.map(x=>presDot(x.id,ONL.online,ONL.seen)+esc(x.display||x.username)).join(' ')}</span>`);}}}
+   if(ps.length){const t=b.children[1];if(t)t.insertAdjacentHTML('beforeend',`<span class="onlpl"> · ${ps.map(x=>presDot(x.id,ONL.online,ONL.seen)+esc(x.display||x.username)).join(' ')}</span>`);}}
+  if(UI.waitRemote&&!b.querySelector('.waitt'))b.children[1]&&b.children[1].insertAdjacentHTML ('beforeend',waitHTML());}
 // Liste der Online-Partien und neue Partie anlegen
 async function showOnline(){const m=$('menubox');$('mMenu').classList.add('on');$('menubox').classList.remove('wide');
   if(!SRV.on){m.innerHTML=L`<h2>Online-Partien</h2><p>Online-Partien gibt es nur, wenn du angemeldet auf global-1940.tonisteiner.com spielst.</p><div class="btns"><button class="pri" data-mact="menu">Zurück</button></div>`;return;}
@@ -1490,9 +1538,11 @@ function bind(){
     refresh();});
   $('menubox').addEventListener('click',e=>{const r=e.target.closest('[data-ract]');if(r&&UI.rockRes){const f=UI.rockRes;UI.rockRes=null;f(r.dataset.ract==='fire'?$('rockSel').value:null);return;}});
   $('menubox').addEventListener('click',e=>{const b=e.target.closest('[data-iact]');if(!b)return;$('mMenu').classList.remove('on');if(b.dataset.iact==='go'){UI.warnOk=true;nextPhase();}else{refresh();}});
-  $('menubox').addEventListener('click',e=>{const b=e.target.closest('[data-sact]');if(b&&UI.scrRes){const r=UI.scrRes;UI.scrRes=null;r(+b.dataset.sact);}});
+  $('menubox').addEventListener('click',e=>{const sc=e.target.closest('[data-scr]');if(sc&&UI.scrO){const k=sc.dataset.scr;if(k==='show')focusScramble(UI.scrO,true);else scrMini(k==='min');return;}const b=e.target.closest('[data-sact]');if(b&&UI.scrRes){const r=UI.scrRes;UI.scrRes=null;r(+b.dataset.sact);}});
   $('incbox').addEventListener('click',e=>{const b=e.target.closest('[data-inact]');if(!b)return;if($('incHide').checked){try{localStorage.setItem('g40-inc-hide','1');}catch(err){}}$('mInc').classList.remove('on');afterChange();});
+  document.addEventListener('click',e=>{const w=e.target.closest('[data-nowait]');if(w&&UI.waitCancel){const f=UI.waitCancel;UI.waitCancel=null;f();}});
   $('battlebox').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.bmini){const k=b.dataset.bmini;if(k==='show'){if(!$('mBattle').classList.contains('mini'))setBatMini(true);else if(UI.spot)focusCells(UI.spot.locs.map(l=>l.id),true,$('battlebox'),$('mBattle'));}else setBatMini(k==='min',true);return;}
     if(b.dataset.cact&&UI.choice){const c=UI.choice,k=b.dataset.k,a=b.dataset.cact;
       if(a==='+')c.sel[k]=(c.sel[k]||0)+1;if(a==='-')c.sel[k]=Math.max(0,(c.sel[k]||0)-1);
       if(a==='auto'){allocate(c.req.hits,c.req.units,c.req.kind,c.req.isAtt);const r=c.resolve;UI.choice=null;r();return;}

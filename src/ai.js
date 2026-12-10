@@ -1,4 +1,11 @@
 // ===== KI =====
+// Stellschrauben der KI. AIP_DEF = die KI auf „Normal“ (genau das bisherige Verhalten).
+// AIP_HARD wird durch Self-Play-Training ermittelt (tools/ki-training), AIP_EASY ist die absichtlich schwächere Stufe.
+const AIP_DEF={seaThr:0.7,seaThr2:0.72,landThrCap:0.6,landThr:0.72,retreat:0.2,garCap:0.25,garOther:0.4,navMul:1,trAdd:0,airProb:0.55,airMin:26,pat:0,valCap:12,valVc:4,valIc:4,resProb:0.3,ctrMax:1,capW:2,skip:0};
+const AIP_EASY={...AIP_DEF,seaThr:0.55,seaThr2:0.57,landThrCap:0.45,landThr:0.57,retreat:0.1,skip:0.25};
+let AIP_HARD={...AIP_DEF,seaThr:0.88,seaThr2:0.9,landThrCap:0.78,landThr:0.9,retreat:0.35};
+const AI_PATS=[null,['inf','art','inf','arm'],['inf','inf','arm','art','arm'],['inf','art','mech','arm'],['inf','inf','inf','art','arm'],['inf','arm','art','mech','arm']];
+function aip(){const g=G&&G.diff,p=G&&cur();if(g==='hard'&&G.players[p]==='ai')return AIP_HARD;if(g==='easy'&&G.players[p]==='ai')return AIP_EASY;return AIP_DEF;}
 function landBFS(starts,max,canStep){
   const d=new Map();let fr=[];for(const s of starts){d.set(s,0);fr.push(s);}
   for(let k=1;k<=max&&fr.length;k++){const nf=[];for(const n of fr)for(const x of T[n].adj){if(d.has(x)||T[x].sea||T[x].imp)continue;if(canStep&&!canStep(x))continue;d.set(x,k);nf.push(x);}fr=nf;}
@@ -29,7 +36,7 @@ function garrison(p){
   for(const s of spots){if(G.ctrl[s]!==p)continue;const th=threatTo(s,p);if(!th.length)continue;
     const here=G.units.filter(u=>u.loc===s&&u.o===p&&(isLand(u)||isAir(u))&&!u.onT).sort((a,b)=>UT[b.t].d/UT[b.t].c-UT[a.t].d/UT[a.t].c);
     const allies=G.units.filter(u=>u.loc===s&&u.o!==p&&allied(u.o,p)&&!T[s].sea).map(u=>u.t);
-    const kept=[];const lim=s===CAPITAL[p]?0.25:0.4;
+    const kept=[];const lim=s===CAPITAL[p]?aip().garCap:aip().garOther;
     for(const u of here){if(simBattle(th,kept.map(k=>k.t).concat(allies),'land',16).p<=lim)break;kept.push(u);}
     for(const u of kept)keep.add(u.id);
   }
@@ -44,7 +51,7 @@ function aiDeclare(p){
   if(p==='R'&&r>=4){tryD('G');}
 }
 function aiLoad(u,tr){u.from=u.loc;u.loc=tr.loc;u.onT=tr.id;}
-function valueOf(t){return T[t].ipc+(T[t].cap?12:0)+(T[t].vc?4:0)+(G.fac[t]&&G.fac[t].ic?4:0)+1;}
+function valueOf(t){const a=aip();return T[t].ipc+(T[t].cap?a.valCap:0)+(T[t].vc?a.valVc:0)+(G.fac[t]&&G.fac[t].ic?a.valIc:0)+1;}
 function aiCombatMove(p){
   aiDeclare(p);
   const used=garrison(p);
@@ -57,8 +64,8 @@ function aiCombatMove(p){
     if(!pool.length)continue;
     const here=G.units.filter(u=>u.loc===z&&u.o===p&&!u.onT&&!used.has(u.id));
     const pick=[];let ok=false;
-    if(here.length&&simBattle(here,def,'sea',24).p>=0.7+diffOf().thr)ok=true;
-    for(const u of pool){if(ok)break;pick.push(u);if(simBattle(pick.concat(here),def,'sea',24).p>=0.72+diffOf().thr)ok=true;}
+    if(here.length&&simBattle(here,def,'sea',24).p>=aip().seaThr)ok=true;
+    for(const u of pool){if(ok)break;pick.push(u);if(simBattle(pick.concat(here),def,'sea',24).p>=aip().seaThr2)ok=true;}
     if(!ok){if(here.length&&here.every(u=>u.t==='tr'||u.t==='sub')){}continue;}
     for(const u of pick){moveUnits([u.id],z,'combat');used.add(u.id);}
     for(const u of here)used.add(u.id);
@@ -68,7 +75,7 @@ function aiCombatMove(p){
     .sort((a,b)=>valueOf(b)-valueOf(a)+(RNG()-0.5));
   for(const t of targets){
     if(!isHostile(t,p))continue;
-    if(diffOf().skip&&RNG()<diffOf().skip)continue; // Leicht: übersieht manche Gelegenheit
+    if(aip().skip&&RNG()<aip().skip)continue; // Leicht: übersieht manche Gelegenheit
     const def=enemyAt(t,p);
     const landPool=mine().filter(u=>isLand(u)&&!u.onT&&u.t!=='aaa'&&moveCheck(u,t,'combat').ok).sort((a,b)=>({inf:0,art:1,mech:2,arm:3}[a.t]-{inf:0,art:1,mech:2,arm:3}[b.t]));
     const airPool=mine().filter(u=>isAir(u)&&moveCheck(u,t,'combat').ok).sort((a,b)=>UT[a.t].c-UT[b.t].c);
@@ -93,12 +100,14 @@ function aiCombatMove(p){
     const steps=[...landPool.map(u=>({land:[u]})),...amph.map(a=>({amph:a,land:[...a.cargo,...a.loads]})),...airPool.map(u=>({air:u}))];
     if(!steps.length)continue;
     const chosen=[];let ok=false;
-    const thr=(T[t].cap?0.6:0.72)+diffOf().thr;
+    const thr=T[t].cap?aip().landThrCap:aip().landThr;
     const types=()=>chosen.flatMap(s=>s.air?[s.air]:s.land);
     const bomb=()=>chosen.filter(s=>s.amph).flatMap(s=>G.units.filter(u=>u.loc===s.amph.z2&&u.o===p&&(u.t==='bb'||u.t==='ca')).map(u=>u.t)).slice(0,4);
     if(!def.length){const s=steps.find(s=>s.land);if(s){chosen.push(s);ok=true;}}
     else for(const s of steps){chosen.push(s);const at=types();if(!at.some(isLand))continue;if(simBattle(at,def,'land',30,bomb()).p>=thr){ok=true;break;}}
     if(!ok)continue;
+    // Gegenschlag einrechnen (nur wenn trainiert eingeschaltet): kann der Feind das Gebiet danach leicht zurückerobern?
+    if(aip().ctrMax<1&&def.length){const th=threatTo(t,p);if(th.length&&simBattle(th,types().filter(isLand),'land',12).p>aip().ctrMax)continue;}
     // ausführen
     for(const s of chosen){
       if(s.air){if(moveUnits([s.air.id],t,'combat').ok)used.add(s.air.id);}
@@ -114,7 +123,7 @@ function aiBattles(){
   const p=cur();
   for(const b of G.battles){let guard=0;
     while(!b.done&&guard++<150){battleRound(b);
-      if(!b.done&&b.kind!=='sbr'){const S=battleSides(b);const pr=simBattle(S.A,S.D,b.kind,16).p;if(pr<(diffOf().thr>0?0.35:diffOf().thr<0?0.1:0.2)&&retreatTarget(b))retreat(b);}}
+      if(!b.done&&b.kind!=='sbr'){const S=battleSides(b);const pr=simBattle(S.A,S.D,b.kind,16).p;if(pr<aip().retreat&&retreatTarget(b))retreat(b);}}
     if(!b.done)finishBattle(b);}
 }
 function aiNoncombat(p){
@@ -176,7 +185,7 @@ function aiPurchase(p){
   if(!canBuy(p))return;
   for(const id in G.fac){const f=G.fac[id];if(f.ic&&G.ctrl[id]===p&&f.dmg&&G.ipc[p]>=10)repair(id);}
   // Forschung: ab Runde 2 gelegentlich 1–2 Würfel, Landmächte wählen Tabelle 1, Seemächte Tabelle 2
-  if(canResearch(p)&&G.round>=2&&G.ipc[p]>=35&&RNG()<0.3){const r=researchRoll(G.ipc[p]>=60?2:1);if(r&&r.ok)researchChart(['G','R','I','F'].includes(p)?1:2);}
+  if(canResearch(p)&&G.round>=2&&G.ipc[p]>=35&&RNG()<aip().resProb){const r=researchRoll(G.ipc[p]>=60?2:1);if(r&&r.ok)researchChart(['G','R','I','F'].includes(p)?1:2);}
   let m=G.ipc[p];G.buy={};G.facBuy=[];
   const add=(t,n=1)=>{G.buy[t]=(G.buy[t]||0)+n;m-=unitCost(p,t)*n;};
   if(p==='C'){const terr=Object.keys(T).filter(t=>G.ctrl[t]==='C'&&T[t].orig==='C').length*3;let n=0;
@@ -190,15 +199,15 @@ function aiPurchase(p){
     if(cand.length&&!hasMain){G.facBuy.push('icm');m-=12;}
   }
   let n=0;
-  const NAV={U:0.45,B:0.35,J:0.35,A:0.4,G:0.12,I:0.2,R:0,F:0.3}[p]||0;
-  const wantTr={U:5,B:3,J:4,A:2,G:1,I:1,F:0,R:0}[p]||0;
+  const NAV=Math.min(0.9,({U:0.45,B:0.35,J:0.35,A:0.4,G:0.12,I:0.2,R:0,F:0.3}[p]||0)*aip().navMul);
+  const wantTr=Math.max(0,({U:5,B:3,J:4,A:2,G:1,I:1,F:0,R:0}[p]||0)+(NAV>0?aip().trAdd:0));
   const haveTr=G.units.filter(u=>u.o===p&&u.t==='tr').length;
   if(coastal&&NAV>0){let nb=m*NAV;let tr=haveTr;
     while(n<cap){if(tr<wantTr&&nb>=7){add('tr');nb-=7;tr++;n++;}
       else if(nb>=8){if(p==='G'&&RNG()<0.6){add('sub');nb-=6;}else if((p==='J'||p==='U')&&nb>=16&&RNG()<0.25){add('cv');nb-=16;}else{add('dd');nb-=8;}n++;}
       else break;}}
-  if(m>=26&&n<cap&&RNG()<0.55){add(p==='G'||p==='J'?(RNG()<0.5?'tac':'ftr'):'ftr');n++;}
-  const pat=p==='R'||p==='G'?['inf','inf','art','arm','inf','mech']:['inf','inf','art','arm'];
+  if(m>=aip().airMin&&n<cap&&RNG()<aip().airProb){add(p==='G'||p==='J'?(RNG()<0.5?'tac':'ftr'):'ftr');n++;}
+  const pat=AI_PATS[aip().pat]||(p==='R'||p==='G'?['inf','inf','art','arm','inf','mech']:['inf','inf','art','arm']);
   let i=0;while(n<cap&&m>=3){let t=pat[i%pat.length];if(unitCost(p,t)>m)t='inf';if(unitCost(p,t)>m)break;add(t);n++;i++;}
 }
 function aiMobilize(p){
@@ -209,7 +218,7 @@ function aiMobilize(p){
   for(const t of types){while(G.toPlace[t]>0){
     const tg=placeTargets(p,t);if(!tg.length)break;
     const sc=x=>{if(T[x].sea){let s=G.units.filter(u=>u.loc===x&&u.o===p).length;s+=T[x].adj.filter(n=>!T[n].sea&&front.has(n)).length*2;return s;}
-      let s=-fd(x)*2;if(x===cap&&capTh)s+=capTh*2;if(p!=='C')s+=prodCap(x,p)*0.1;return s;};
+      let s=-fd(x)*2;if(x===cap&&capTh)s+=capTh*aip().capW;if(p!=='C')s+=prodCap(x,p)*0.1;return s;};
     tg.sort((a,b)=>sc(b)-sc(a));if(!place(t,tg[0]))break;}}
 }
 function aiPhase(p){
