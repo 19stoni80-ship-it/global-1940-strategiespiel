@@ -62,5 +62,10 @@
 "du": "you",
 "{} stand ohne Transporter im Meer und geht in {} an Land": "{0} was at sea without a transport and goes ashore in {1}",
 "{} stand ohne Transporter im Meer und geht verloren": "{0} was at sea without a transport and is lost",
-"Zug nicht möglich: {}": "Move not possible: {0}"
+"Zug nicht möglich: {}": "Move not possible: {0}",
+"Schwierigkeit {}: {} IPC für {} (KI)": "Difficulty {0}: {1} IPC for {2} (AI)",
+"Schwierigkeit: {}": "Difficulty: {0}",
+"Schwierigkeit {}": "Difficulty {0}",
+"Leicht": "Easy",
+"Schwer": "Hard"
 }

@@ -1069,7 +1069,7 @@ function showMenu(mode){
     <div class="sides"><section class="sidebox"><h3>Achse <small id="suX"></small></h3><div class="pwlist">${ORDER.filter(p=>POWERS[p].side==='X').map(card).join('')}</div></section>
     <section class="sidebox"><h3>Alliierte <small id="suA"></small></h3><div class="pwlist two">${ORDER.filter(p=>POWERS[p].side==='A').map(card).join('')}</div></section></div>
     <div class="sufoot"><p id="suSum"></p><div class="btns">${SRV.on?L('<button data-mact="online">Online-Partien …</button>'):''}<button data-mact="slots">Spielstand laden …</button>${has?L('<button data-mact="resume">Gespeichertes Spiel fortsetzen</button>'):''}<button data-mact="help">Spielregeln</button><button class="pri" data-mact="start">Spiel starten</button></div></div>${accountHTML()}`;
-    renderSetup();{const sf=m.querySelector('.sufoot');if(sf)sf.insertAdjacentHTML('beforeend',langSelHTML()+`<label class="sucb"><input type="checkbox" id="cbSel" ${cbOn()?'checked':''}><span>${L('<b>Hilfe bei Farbsehschwäche</b>: Länder-Abzeichen und farbiger Sockel an jeder Figur')}</span></label>`);}
+    renderSetup();{const sf=m.querySelector('.sufoot');if(sf)sf.insertAdjacentHTML('beforeend',langSelHTML()+diffSelHTML ('diffSel')+`<label class="sucb"><input type="checkbox" id="cbSel" ${cbOn()?'checked':''}><span>${L('<b>Hilfe bei Farbsehschwäche</b>: Länder-Abzeichen und farbiger Sockel an jeder Figur')}</span></label>`);}
     if(SRV.on){const hd=m.querySelector('.suhead > div');if(hd)hd.insertAdjacentHTML('beforeend','<p id="suOnline" class="suonl"></p>');onlineCount();}
     return;}
   $('menubox').classList.remove('wide');
@@ -1163,6 +1163,12 @@ function turnAlert(msg){const t='● '+msg+' – Global 1940';document.title=t;
 // Der Server hält den Spielstand. Wer am Zug ist (oder die KI-Züge danach ausführt), lädt laufend hoch; alle anderen sehen live zu.
 const ONL={g:null,es:null,busy:false,again:false,aiRun:false,t:0};
 const meId=()=>SRV.user&&SRV.user.id;
+// Schwierigkeitsgrad (gilt für die Mächte der KI); Auswahl wird auf diesem Gerät gemerkt
+const DIFF_SHOWN=['easy','normal']; // „Schwer“ kommt, sobald die klügere KI fertig ist
+function curDiff(){try{const v=localStorage.getItem('g40-diff');if(DIFF_SHOWN.includes(v))return v;}catch(e){}return 'normal';}
+function diffSelHTML(id){const c=curDiff();return `<label class="sudiff">${L('Schwierigkeit')} <select id="${id}">${DIFF_SHOWN.map(k=>`<option value="${k}" ${c===k?'selected':''}>${L(DIFF[k].n)}</option>`).join('')}</select> <small class="hint">${L('Leicht: die KI übersieht Gelegenheiten und greift auch bei schlechten Chancen an · Einkommen und Würfel immer nach Regelwerk')}</small></label>`;}
+document.addEventListener('change',e=>{if(e.target&&(e.target.id==='diffSel'||e.target.id==='onDiff')){try{localStorage.setItem('g40-diff',e.target.value);}catch(err){}}});
+function applyDiff(){G.diff=curDiff();if(G.diff!=='normal')log(`Schwierigkeit: ${DIFF[G.diff].n}`);}
 // Wie viele Spieler sind gerade online? (zugleich das Lebenszeichen dieses Browsers, jede Minute)
 async function onlineCount(){if(!SRV.on)return;try{const j=await srvApi('/api/online');const el=$('suOnline');if(!el)return;
   const others=j.users.filter(u=>u.id!==meId());
@@ -1337,7 +1343,8 @@ function showOnlineNew(err){const m=$('menubox');$('mMenu').classList.add('on');
    <table class="setup">${['X','A'].map(sideSel).join('')}</table>
    <p class="hint" style="margin:8px 0 2px">Oder jede Macht einzeln:</p>
    <table class="setup">${ORDER.map(sel).join('')}</table>
-   <div class="btns"><button data-on="back">Zurück</button><button class="pri" data-on="create">Partie anlegen</button></div>`;}
+   <div class="btns"><button data-on="back">Zurück</button><button class="pri" data-on="create">Partie anlegen</button></div>`;
+  {const bt=m.querySelector('.btns:last-of-type');if(bt)bt.insertAdjacentHTML ('beforebegin','<p>'+diffSelHTML ('onDiff')+'</p>');}}
 function sideSel(x){const v=UI.onNew;const ps=ORDER.filter(p=>POWERS[p].side===x);const vals=[...new Set(ps.map(p=>v.seats[p]))];const cur=vals.length===1?vals[0]:'';
   const who=cur==='mate'?[...new Set(ps.map(p=>v.who[p]||''))]:[];
   return L`<tr><td><b>${x==='X'?L('Achse'):L('Alliierte')}</b> <small>(${ps.length})</small></td><td><select data-onside="${x}"><option value="" ${cur?'':'selected'}>gemischt</option><option value="me" ${cur==='me'?'selected':''}>Ich</option><option value="ai" ${cur==='ai'?'selected':''}>Computer (KI)</option><option value="mate" ${cur==='mate'?'selected':''}>Mitspieler …</option>${v.vis!=='direct'?L`<option value="open" ${cur==='open'?'selected':''}>Freier Platz</option>`:''}</select>
@@ -1349,7 +1356,7 @@ async function onlCreate(){const v=UI.onNew;v.name=$('onName').value.trim();if($
   if(!Object.values(seats).includes('me'))return showOnlineNew(L('Du musst selbst mindestens eine Macht spielen.'));
   const keep=G?saveStr():null;
   const pl=Object.fromEntries(ORDER.map(p=>[p,seats[p]==='me'?'human':(seats[p]==='ai'||seats[p]==='open')?'ai':'remote']));
-  newGame(DATA,pl);startTurn();log('===== Runde 1 =====','round');
+  newGame(DATA,pl);applyDiff();startTurn();log('===== Runde 1 =====','round');
   try{const j=await srvApi('/api/games',{method:'POST',body:{name:v.name||L('Partie'),vis:v.vis,password:v.vis==='private'?v.pw:undefined,seats,data:await gz64(saveStr()),meta:{...slotMeta(v.name),cur:ORDER[G.turn]},cur:ORDER[G.turn]}});
     UI.onNew=null;
     if(!j.started){if(keep)useState(keep);toast(L`Online-Partie „${j.name}“ angelegt`);return showOnlineWait(j.id);}
@@ -1405,7 +1412,7 @@ async function slotAction(act,n){const cf=UI.svc||'';
   if(act==='del'){if(cf!=='d'+n){UI.svc='d'+n;return renderSlots();}UI.svc='';await slotDelete(n);toast(L('Speicherplatz ')+n+L(' gelöscht.'));return showSlots();}}
 async function logout(){try{save();if(SRV.on)await srvPut(0,saveStr(),slotMeta(L('Automatisch')));}catch(e){}try{await fetch('/api/logout',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:'{}'});}catch(e){}location.href='/';}
 function accountHTML(){return SRV.on?L`<div class="acct"><span>Angemeldet als <b>${esc(SRV.user.display||SRV.user.username)}</b></span><span class="btns" style="margin:0"><a class="btn" href="/?passwort=1">Passwort ändern</a>${SRV.user.admin?L('<a class="btn" href="/verwaltung">Verwaltung</a>'):''}<button data-mact="logout">Abmelden</button></span></div>`:'';}
-function startNew(players){onlLeave();newGame(DATA,players);UI.hsLast=undefined;startTurn();log('===== Runde 1 =====','round');UI.sel=null;UI.pick={};UI.winShown=false;$('mMenu').classList.remove('on');afterChange();}
+function startNew(players){onlLeave();newGame(DATA,players);applyDiff();UI.hsLast=undefined;startTurn();log('===== Runde 1 =====','round');UI.sel=null;UI.pick={};UI.winShown=false;$('mMenu').classList.remove('on');afterChange();}
 const HELP_F=()=>L`<div class="help"><h2>Spielregeln (Kurzfassung)</h2>
 <p>Umsetzung der Regeln von <i>Axis &amp; Allies Global 1940, 2. Edition</i> auf einer verbundenen, stilisierten Weltkarte (Europa und Pazifik). Zugreihenfolge: Deutschland, Sowjetunion, Japan, USA, China, Großbritannien, Italien, ANZAC, Frankreich.</p>
 <h4>Zugablauf</h4><ol><li><b>Kauf &amp; Reparatur</b> – Einheiten und Einrichtungen kaufen, forschen, beschädigte Anlagen reparieren (1 IPC je Schaden).</li><li><b>Kampfbewegung</b> – in feindliche Gebiete und Seezonen ziehen, Kriegserklärungen.</li><li><b>Kämpfe</b> – erst Bombenangriffe, dann Seeschlachten, dann Landschlachten.</li><li><b>Nichtkampfbewegung</b> – Verlegen, Flugzeuge landen.</li><li><b>Aufstellen</b> – Neue Einheiten an eigenen Industriekomplexen (groß: 10, klein: 3, minus Schaden).</li><li><b>Einkommen</b> – Gebiete + Nationalziele − Konvoi-Verluste.</li></ol>

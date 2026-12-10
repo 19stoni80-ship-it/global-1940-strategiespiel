@@ -57,8 +57,8 @@ function aiCombatMove(p){
     if(!pool.length)continue;
     const here=G.units.filter(u=>u.loc===z&&u.o===p&&!u.onT&&!used.has(u.id));
     const pick=[];let ok=false;
-    if(here.length&&simBattle(here,def,'sea',24).p>=0.7)ok=true;
-    for(const u of pool){if(ok)break;pick.push(u);if(simBattle(pick.concat(here),def,'sea',24).p>=0.72)ok=true;}
+    if(here.length&&simBattle(here,def,'sea',24).p>=0.7+diffOf().thr)ok=true;
+    for(const u of pool){if(ok)break;pick.push(u);if(simBattle(pick.concat(here),def,'sea',24).p>=0.72+diffOf().thr)ok=true;}
     if(!ok){if(here.length&&here.every(u=>u.t==='tr'||u.t==='sub')){}continue;}
     for(const u of pick){moveUnits([u.id],z,'combat');used.add(u.id);}
     for(const u of here)used.add(u.id);
@@ -68,6 +68,7 @@ function aiCombatMove(p){
     .sort((a,b)=>valueOf(b)-valueOf(a)+(RNG()-0.5));
   for(const t of targets){
     if(!isHostile(t,p))continue;
+    if(diffOf().skip&&RNG()<diffOf().skip)continue; // Leicht: übersieht manche Gelegenheit
     const def=enemyAt(t,p);
     const landPool=mine().filter(u=>isLand(u)&&!u.onT&&u.t!=='aaa'&&moveCheck(u,t,'combat').ok).sort((a,b)=>({inf:0,art:1,mech:2,arm:3}[a.t]-{inf:0,art:1,mech:2,arm:3}[b.t]));
     const airPool=mine().filter(u=>isAir(u)&&moveCheck(u,t,'combat').ok).sort((a,b)=>UT[a.t].c-UT[b.t].c);
@@ -92,7 +93,7 @@ function aiCombatMove(p){
     const steps=[...landPool.map(u=>({land:[u]})),...amph.map(a=>({amph:a,land:[...a.cargo,...a.loads]})),...airPool.map(u=>({air:u}))];
     if(!steps.length)continue;
     const chosen=[];let ok=false;
-    const thr=T[t].cap?0.6:0.72;
+    const thr=(T[t].cap?0.6:0.72)+diffOf().thr;
     const types=()=>chosen.flatMap(s=>s.air?[s.air]:s.land);
     const bomb=()=>chosen.filter(s=>s.amph).flatMap(s=>G.units.filter(u=>u.loc===s.amph.z2&&u.o===p&&(u.t==='bb'||u.t==='ca')).map(u=>u.t)).slice(0,4);
     if(!def.length){const s=steps.find(s=>s.land);if(s){chosen.push(s);ok=true;}}
@@ -113,7 +114,7 @@ function aiBattles(){
   const p=cur();
   for(const b of G.battles){let guard=0;
     while(!b.done&&guard++<150){battleRound(b);
-      if(!b.done&&b.kind!=='sbr'){const S=battleSides(b);const pr=simBattle(S.A,S.D,b.kind,16).p;if(pr<0.2&&retreatTarget(b))retreat(b);}}
+      if(!b.done&&b.kind!=='sbr'){const S=battleSides(b);const pr=simBattle(S.A,S.D,b.kind,16).p;if(pr<(diffOf().thr>0?0.35:diffOf().thr<0?0.1:0.2)&&retreatTarget(b))retreat(b);}}
     if(!b.done)finishBattle(b);}
 }
 function aiNoncombat(p){

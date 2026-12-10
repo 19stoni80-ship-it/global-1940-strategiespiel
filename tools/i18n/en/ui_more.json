@@ -108,5 +108,12 @@
 "offline": "offline",
 "<b>{}</b> Spieler gerade online: ": "<b>{0}</b> players online right now: ",
 " und du": " and you",
-"Gerade bist nur du online.": "Right now only you are online."
+"Gerade bist nur du online.": "Right now only you are online.",
+"Schwierigkeit": "Difficulty",
+"Leicht: die KI macht Fehler und hat 20 % weniger Einkommen · Schwer: die KI greift nur bei guten Chancen an und hat 20 % mehr Einkommen": "Easy: the AI makes mistakes and has 20 % less income · Hard: the AI only attacks with good odds and has 20 % more income",
+"Leicht": "Easy",
+"Normal": "Normal",
+"Schwer": "Hard",
+"Leicht: die KI übersieht Gelegenheiten und greift auch bei schlechten Chancen an · Schwer: die KI greift nur bei guten Chancen an · Einkommen und Würfel immer nach Regelwerk": "Easy: the AI misses opportunities and also attacks with poor odds · Hard: the AI only attacks with good odds · income and dice always as in the rules",
+"Leicht: die KI übersieht Gelegenheiten und greift auch bei schlechten Chancen an · Einkommen und Würfel immer nach Regelwerk": "Easy: the AI misses opportunities and also attacks with poor odds · income and dice always as in the rules"
 }

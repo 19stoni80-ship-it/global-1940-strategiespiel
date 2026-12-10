@@ -1076,7 +1076,14 @@ function incomeOf(p,part){let s=0;for(const t in G.ctrl)if(G.ctrl[t]===p&&(!part
 // Einkommensabrechnung für das Fenster am Zugende
 function incDetail(p,base,n,extra,cv,total,note){G.incDet=G.incDet||{};
   G.incDet[p]={r:G.round,base,n,obj:objectivesAll(p),extra,conv:cv.det,convLoss:cv.loss,total,note,ipc:G.ipc[p]};}
-function collectIncome(){
+// Schwierigkeitsgrad: wirkt nur darauf, wie die KI spielt. Einkommen und Würfel bleiben immer nach Regelwerk.
+const DIFF={easy:{inc:0,thr:-0.15,skip:0.25,n:'Leicht'},normal:{inc:0,thr:0,skip:0,n:'Normal'},hard:{inc:0,thr:0.18,skip:0,n:'Schwer'}}; // Einkommen immer nach Regelwerk
+function diffOf(){return DIFF[G&&G.diff]||DIFF.normal;}
+function diffIncome(p){const d=diffOf();if(!d.inc||G.players[p]!=='ai')return;const adj=Math.round((G.lastIncome[p]||0)*d.inc);if(!adj)return;
+  G.ipc[p]=Math.max(0,G.ipc[p]+adj);G.lastIncome[p]+=adj;const di=G.incDet&&G.incDet[p];if(di){di.extra=di.extra||[];di.extra.push([`Schwierigkeit ${d.n}`,adj]);di.total+=adj;di.ipc=G.ipc[p];}
+  log(`Schwierigkeit ${d.n}: ${adj>0?'+':''}${adj} IPC für ${POWERS[p].n} (KI)`);}
+function collectIncome(){const p0=cur();collectIncomeRaw();diffIncome(p0);}
+function collectIncomeRaw(){
   const p=cur();
   if(p==='B'){ // UK Europa (London) und UK Pazifik (Kalkutta) getrennt prüfen, Summe auszahlen
     const eu=allied(G.ctrl.uk,'B'),pa=allied(G.ctrl.ind,'B');
