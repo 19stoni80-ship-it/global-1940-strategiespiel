@@ -1070,7 +1070,8 @@ function showMenu(mode){
     <section class="sidebox"><h3>Alliierte <small id="suA"></small></h3><div class="pwlist two">${ORDER.filter(p=>POWERS[p].side==='A').map(card).join('')}</div></section></div>
     <div class="sufoot"><p id="suSum"></p><div class="btns">${SRV.on?L('<button data-mact="online">Online-Partien …</button>'):''}<button data-mact="slots">Spielstand laden …</button>${has?L('<button data-mact="resume">Gespeichertes Spiel fortsetzen</button>'):''}<button data-mact="help">Spielregeln</button><button class="pri" data-mact="start">Spiel starten</button></div></div>${accountHTML()}`;
     renderSetup();{const sf=m.querySelector('.sufoot');if(sf)sf.insertAdjacentHTML('beforeend',langSelHTML()+diffSelHTML ('diffSel')+`<label class="sucb"><input type="checkbox" id="cbSel" ${cbOn()?'checked':''}><span>${L('<b>Hilfe bei Farbsehschwäche</b>: Länder-Abzeichen und farbiger Sockel an jeder Figur')}</span></label>`);}
-    if(SRV.on){const hd=m.querySelector('.suhead > div');if(hd)hd.insertAdjacentHTML('beforeend','<p id="suOnline" class="suonl"></p>');onlineCount();}
+    if(SRV.on){const hd=m.querySelector('.suhead > div');if(hd)hd.insertAdjacentHTML('beforeend','<p id="suOnline" class="suonl"></p>');onlineCount();
+      const sd=m.querySelector('.sides');if(sd){sd.insertAdjacentHTML('afterend','<section id="suGames" class="sugames" style="display:none"></section>');myGames();}}
     return;}
   $('menubox').classList.remove('wide');
   if(mode==='help'){m.innerHTML=HELP_F()+L`<div class="btns"><button class="pri" data-mact="close">Schließen</button></div>`;return;}
@@ -1164,6 +1165,24 @@ function turnAlert(msg){const t='● '+msg+' – Global 1940';document.title=t;
 // Der Server hält den Spielstand. Wer am Zug ist (oder die KI-Züge danach ausführt), lädt laufend hoch; alle anderen sehen live zu.
 const ONL={g:null,es:null,busy:false,again:false,aiRun:false,t:0};
 const meId=()=>SRV.user&&SRV.user.id;
+// Startfenster: „Deine Online-Games“ – laufende Partien, wer dran ist, Zeit bis die KI übernimmt
+const AWAY_H=24;
+function leftTxt(ms){if(ms<=0)return L('jetzt');const m=Math.floor(ms/60000),h=Math.floor(m/60);return h?L`${h} Std. ${m%60} Min.`:L`${m} Min.`;}
+async function myGames(){const el=$('suGames');if(!el||!SRV.on)return;let j;try{j=await srvApi('/api/games');}catch(e){return;}
+  const gs=(j.games||[]).filter(g=>g.started&&!g.done);if(!gs.length){el.style.display='none';return;}
+  gs.sort((a,b)=>(b.myTurn-a.myTurn)||((b.updated||0)-(a.updated||0)));
+  const row=g=>{const s=g.seats[g.cur],who=s==='ai'?L('KI'):s&&s.id===meId()?L('du'):esc(s&&(s.display||s.username)||'?');
+    const seen=new Set(),mates=Object.values(g.seats).filter(x=>x&&typeof x==='object'&&x.id!==meId()&&!seen.has(x.id)&&seen.add(x.id));
+    const awMe=Object.values(g.away||{}).some(a=>a.id===meId()&&!a.back);
+    let left='';if(awMe)left=`<span class="bad">${L('KI vertritt dich')}</span>`;
+    else if(typeof s==='object'&&s&&g.turnAt){const ms=AWAY_H*3600e3-(Date.now()-g.turnAt),cls=ms<2*3600e3?'bad':g.myTurn?'warn':'';left=`<span class="${cls}">${s.id===meId()?'':esc(s.display||s.username)+': '}${leftTxt(ms)}</span>`;}
+    else left='<span class="mute">–</span>';
+    return `<tr class="${g.myTurn?'mine':''}"><td><b>${esc(g.name)}</b> <small>· ${L('Runde')} ${g.meta.round||1}</small></td><td>${g.myTurn?`<b class="warn">${L('du')}</b>`:who} <small>(${esc(POWERS[g.cur].n)})</small></td>
+      <td>${mates.map(x=>presDot(x.id,g.online,g.seen)+esc(x.display||x.username)).join(', ')||'<span class="mute">–</span>'}</td><td>${left}</td>
+      <td style="text-align:right"><button class="${g.myTurn?'pri':''}" data-mygame="${g.id}">${g.myTurn||awMe?L('Weiterspielen'):L('Ansehen')}</button></td></tr>`;};
+  el.innerHTML=`<h3>${L('Deine Online-Games')} <small>${gs.length}</small></h3><table class="mygames"><tr class="hd"><td>${L('Partie')}</td><td>${L('Am Zug')}</td><td>${L('Mitspieler')}</td><td>${L('Zeit bis KI')}</td><td></td></tr>${gs.map(row).join('')}</table>`;
+  el.style.display='';}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mygame]');if(b)onlOpenGo(+b.dataset.mygame);});
 // Schwierigkeitsgrad (gilt für die Mächte der KI); Auswahl wird auf diesem Gerät gemerkt
 const DIFF_SHOWN=['easy','normal']; // „Schwer“ kommt, sobald die klügere KI fertig ist
 function curDiff(){try{const v=localStorage.getItem('g40-diff');if(DIFF_SHOWN.includes(v))return v;}catch(e){}return 'normal';}
@@ -1174,7 +1193,7 @@ function applyDiff(){G.diff=curDiff();if(G.diff!=='normal')log(`Schwierigkeit: $
 async function onlineCount(){if(!SRV.on)return;try{const j=await srvApi('/api/online');const el=$('suOnline');if(!el)return;
   const others=j.users.filter(u=>u.id!==meId());
   el.innerHTML=`<i class="pdot on"></i>`+(others.length?L`<b>${j.n}</b> Spieler gerade online: `+others.map(u=>esc(u.name)).join(', ')+L(' und du'):L('Gerade bist nur du online.'));}catch(e){}}
-setInterval(()=>{if(typeof SRV!=='undefined'&&SRV.on)onlineCount();},60000);
+setInterval(()=>{if(typeof SRV!=='undefined'&&SRV.on){onlineCount();if($('suGames'))myGames();}},60000);
 // Anwesenheit: grüner Punkt = hat die Partie gerade offen, grauer = offline (mit „zuletzt vor …“, soweit bekannt)
 function agoTxt(ts){const m=Math.round((Date.now()-ts)/60000);if(m<1)return L('gerade eben');if(m<60)return L`vor ${m} Min.`;const h=Math.round(m/60);if(h<48)return L`vor ${h} Std.`;return L`vor ${Math.round(h/24)} Tagen`;}
 function presOf(uid,online,seen){const on=online&&online.has?online.has(uid):(online||[]).includes(uid);const t=seen&&seen[uid];
@@ -1365,7 +1384,10 @@ async function onlCreate(){const v=UI.onNew;v.name=$('onName').value.trim();if($
   catch(e){if(keep)useState(keep);showOnlineNew(e.message);}}
 // Hot-Seat: mehrere Menschen an einem Gerät – Übergabe-Bildschirm beim Wechsel zwischen menschlichen Mächten
 // Spielstand einer Online-Partie als normales Spiel weiterführen: Mitspieler-Mächte werden menschlich
-function offlineize(){if(!G)return;delete G.onl;for(const q of ORDER)if(G.players[q]==='remote')G.players[q]='human';}
+function onlOf(g){return g&&(g.onl||g.wasOnl)||null;}
+// Stand gehört zu einer Online-Partie, in der ich mitspiele? Dann die Online-Partie öffnen statt einer lokalen Kopie
+async function openOnlineInstead(g){const o=onlOf(g);if(!o||!SRV.on)return false;try{await onlOpen(o.id,true);$('mMenu').classList.remove('on');refresh();scheduleDraw();maybeOpenBuy();runAI();toast(L`Online-Partie „${ONL.g.name}“ geöffnet`);return true;}catch(e){return false;}}
+function offlineize(){if(!G)return;if(G.onl)G.wasOnl={id:G.onl.id,name:G.onl.name};delete G.onl;for(const q of ORDER)if(G.players[q]==='remote')G.players[q]='human';}
 function confirmDel(b){if(b.dataset.sure)return true;b.dataset.sure='1';b.textContent=L('Wirklich löschen?');b.classList.add('warn');return false;}
 function hotseatCheck(){if(ONL.g||!G||G.winnerPause)return false;const hum=ORDER.filter(q=>G.players[q]==='human');const p=ORDER[G.turn];
   if(hum.length<2||G.players[p]!=='human'||G.phase!=='purchase'){return false;}
@@ -1409,7 +1431,7 @@ function renderSlots(){const m=$('menubox');$('mMenu').classList.add('on');const
 async function slotAction(act,n){const cf=UI.svc||'';
   if(act==='save'){const x=UI.svm[n-1];if(x&&cf!=='s'+n){UI.svc='s'+n;return renderSlots();}UI.svc='';const lbl=($('svLabel')||{}).value||'';save();const ok=await slotWrite(n,lbl);toast(ok?L('In Speicherplatz ')+n+L(' gespeichert.'):L('Speichern nicht möglich.'));return showSlots();}
   if(act==='load'){if(cf!=='l'+n){UI.svc='l'+n;return renderSlots();}UI.svc='';
-    try{const str=await slotReadData(n);if(!str)throw 0;onlLeave();useState(str);leaveFront();offlineize();UI.sel=null;UI.pick={};UI.winShown=!!G.winner;$('mMenu').classList.remove('on');afterChange();toast(n?L('Spielstand ')+n+L(' geladen.'):L('Automatisch gespeicherten Stand geladen.'));}catch(e){toast(L('Spielstand konnte nicht geladen werden.'));}return;}
+    try{const str=await slotReadData(n);if(!str)throw 0;onlLeave();useState(str);leaveFront();if(await openOnlineInstead(G))return;offlineize();UI.sel=null;UI.pick={};UI.winShown=!!G.winner;$('mMenu').classList.remove('on');afterChange();toast(n?L('Spielstand ')+n+L(' geladen.'):L('Automatisch gespeicherten Stand geladen.'));}catch(e){toast(L('Spielstand konnte nicht geladen werden.'));}return;}
   if(act==='del'){if(cf!=='d'+n){UI.svc='d'+n;return renderSlots();}UI.svc='';await slotDelete(n);toast(L('Speicherplatz ')+n+L(' gelöscht.'));return showSlots();}}
 async function logout(){try{save();if(SRV.on)await srvPut(0,saveStr(),slotMeta(L('Automatisch')));}catch(e){}try{await fetch('/api/logout',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:'{}'});}catch(e){}location.href='/';}
 function accountHTML(){return SRV.on?L`<div class="acct"><span>Angemeldet als <b>${esc(SRV.user.display||SRV.user.username)}</b></span><span class="btns" style="margin:0"><a class="btn" href="/?passwort=1">Passwort ändern</a>${SRV.user.admin?L('<a class="btn" href="/verwaltung">Verwaltung</a>'):''}<button data-mact="logout">Abmelden</button></span></div>`:'';}
@@ -1519,7 +1541,7 @@ function bind(){
     if(a==='help')showMenu('help');
     if(a==='io')showMenu('io');
     if(a==='start'){const pl={...UI.setupPl};startNew(pl);}
-    if(a==='resume'){onlLeave();loadSaved().then(ok=>{if(ok)leaveFront();if(ok&&G.onl&&SRV.on){const id=G.onl.id;onlOpenGo(id);return;}if(ok){offlineize();UI.winShown=!!G.winner;$('mMenu').classList.remove('on');afterChange();}else toast(L('Kein gespeicherter Stand gefunden.'));});}
+    if(a==='resume'){onlLeave();loadSaved().then(async ok=>{if(ok)leaveFront();if(ok&&await openOnlineInstead(G))return;if(ok){offlineize();UI.winShown=!!G.winner;$('mMenu').classList.remove('on');afterChange();}else toast(L('Kein gespeicherter Stand gefunden.'));});}
     if(a==='slots')showSlots();
     if(a==='online')showOnline();
     if(a==='hsok'){$('mMenu').classList.remove('on');refresh();maybeOpenBuy();runAI();}
@@ -1541,7 +1563,7 @@ function bind(){
     if(a==='logout')logout();
     if(b.dataset.sv)slotAction(b.dataset.sv,+b.dataset.n);
     if(a==='copy'){const t=$('ioText');t.select();navigator.clipboard?.writeText(t.value).then(()=>toast(L('Kopiert')),()=>toast(L('Bitte manuell kopieren (Strg+C)')));}
-    if(a==='import'){try{const g=JSON.parse($('ioText').value);if(!g.units||!g.ctrl)throw 0;onlLeave();leaveFront();G=g;delete G.front;offlineize();G.undo=[];SRV.turnKey='';UI.winShown=!!G.winner;$('mMenu').classList.remove('on');afterChange();toast(L('Spielstand geladen'));}catch(err){toast(L('Ungültiger Spielstand'));}}
+    if(a==='import'){try{const g=JSON.parse($('ioText').value);if(!g.units||!g.ctrl)throw 0;onlLeave();leaveFront();if(SRV.on&&onlOf(g)){G=g;openOnlineInstead(g).then(r=>{if(!r){offlineize();afterChange();}});return;}G=g;delete G.front;offlineize();G.undo=[];SRV.turnKey='';UI.winShown=!!G.winner;$('mMenu').classList.remove('on');afterChange();toast(L('Spielstand geladen'));}catch(err){toast(L('Ungültiger Spielstand'));}}
   });
   $('menubox').addEventListener('input',e=>{if(e.target.dataset.onu&&UI.onNew)UI.onNew.who[e.target.dataset.onu]=e.target.value;if(e.target.id==='onPw'&&UI.onNew)UI.onNew.pw=e.target.value;
     if(e.target.dataset.onsu&&UI.onNew){const x=e.target.dataset.onsu;for(const p of ORDER)if(POWERS[p].side===x){UI.onNew.who[p]=e.target.value;const i=document.querySelector(`[data-onu="${p}"]`);if(i)i.value=e.target.value;}}if(e.target.id==='onName'&&UI.onNew)UI.onNew.name=e.target.value;});

@@ -508,6 +508,8 @@ async function games(req, res, url, u) {
       .run(b.data, JSON.stringify(meta).slice(0, 4000), cur, t, meta.winner ? 1 : 0, id);
     notify(id, { version: g.version + 1, cur });
     turnCheck(id, u.id); if (Object.keys(awayOf(g)).length) restoreAway(id, null);
+    // 24-Stunden-Regel zählt ab der letzten Aktion des Spielers, der am Zug ist (nicht ab Zugbeginn)
+    { const g3 = db.prepare('SELECT seats, cur FROM games WHERE id=?').get(id); if (g3 && seatsOf(g3)[g3.cur] === u.id) db.prepare('UPDATE games SET turn_at=? WHERE id=?').run(now(), id); }
     return send(res, 200, { version: g.version + 1, cur });
   }
   if (m === 'DELETE') {
