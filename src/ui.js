@@ -1058,7 +1058,7 @@ function showMenu(mode){
   if(mode==='win'){m.innerHTML=L`<h2>${G.winner==='X'?L('Sieg der Achsenmächte'):L('Sieg der Alliierten')}</h2><p>${G.winner==='X'?L('Die Achse hat eine ganze Runde lang genug Siegesstädte und eine eigene Hauptstadt gehalten.'):L('Berlin, Rom und Tokio waren eine ganze Runde lang in alliierter Hand.')} Nach ${G.round} Runden.</p><div class="btns"><button class="pri" data-mact="cont">Weiterspielen</button><button data-mact="setup">Neues Spiel</button></div>`;return;}
   if(mode==='out'){const hs=ORDER.filter(q=>G.players[q]==='human').map(q=>POWERS[q].n).join(', ');
     m.innerHTML=L`<h2>Ausgeschieden</h2><p>${esc(hs)} ${hs.includes(',')?'sind':'ist'} vernichtet – du hast keine Einheiten und keine Gebiete mehr. Die anderen Mächte würden ohne dich weiterkämpfen.</p><p class="stat">Runde ${G.round}. Das Spiel endet erst, wenn eine Seite gewinnt – das kann lange dauern.</p><div class="btns"><button class="pri" data-mact="setup">Neues Spiel</button><button data-mact="watch" data-n="1">Eine Runde zuschauen</button><button data-mact="watch" data-n="5">Fünf Runden zuschauen</button></div>`;return;}
-  if(mode==='setup'){
+  if(mode==='setup'){try{sessionStorage.setItem('g40-front','1');}catch(e){}
     const has=hasLocal()||!!SRV.auto;
     if(!UI.setupPl)setPreset(mode2preset);
     $('menubox').classList.add('wide');
@@ -1120,9 +1120,10 @@ async function srvPut(n,str,meta,keepalive){return srvApi('/api/slots/'+n,{metho
 const saveStr=()=>JSON.stringify({...G,undo:[]});
 function slotMeta(label){const hum=ORDER.filter(p=>G.players[p]==='human');return{label:String(label||'').trim().slice(0,40),round:G.round,power:POWERS[ORDER[G.turn]].n,phase:G.phase,
   side:hum.length===ORDER.length?L('Alle Mächte'):!hum.length?L('KI gegen KI'):hum.every(p=>POWERS[p].side==='X')?L('Achse'):hum.every(p=>POWERS[p].side==='A')?L('Alliierte'):hum.map(p=>POWERS[p].n).join(', '),winner:G.winner||'',at:Date.now()};}
-function srvAutosave(force,keepalive){if(!SRV.on||SRV.busy||!G)return;if(!force&&Date.now()-SRV.last<180000)return;SRV.busy=true;SRV.last=Date.now();
+function srvAutosave(force,keepalive){if(!SRV.on||SRV.busy||!G||G.front||(typeof TUT!=='undefined'&&TUT.on))return;if(!force&&Date.now()-SRV.last<180000)return;SRV.busy=true;SRV.last=Date.now();
   srvPut(0,saveStr(),slotMeta(L('Automatisch')),keepalive).then(()=>{SRV.auto={updated:Date.now()};}).catch(()=>{}).finally(()=>{SRV.busy=false;});}
-function save(){if(!G||(typeof TUT!=='undefined'&&TUT.on))return;try{localStorage.setItem(LKEY(),saveStr());localStorage.setItem(LKEY()+'_at',String(Date.now()));}catch(e){}
+// G.front: Start-Brett hinter „Neues Spiel“ – wird nie gespeichert (auch das Tutorial nicht)
+function save(){if(!G||G.front||(typeof TUT!=='undefined'&&TUT.on))return;try{localStorage.setItem(LKEY(),saveStr());localStorage.setItem(LKEY()+'_at',String(Date.now()));}catch(e){}
   const tk=G.round+'-'+G.turn;const turnChanged=tk!==SRV.turnKey;SRV.turnKey=tk;if(ONL.g){onlSchedule(turnChanged);return;}srvAutosave(turnChanged);}
 // ---------- Benachrichtigungen: Push aufs Gerät (auch bei geschlossenem Spiel) und Hinweis im offenen Spiel ----------
 const PUSH={reg:null,sub:null,key:null};
@@ -1241,7 +1242,7 @@ async function onlPush(){if(!ONL.g||!onlMayPush())return;if(ONL.busy){ONL.again=
   finally{ONL.busy=false;if(ONL.again){ONL.again=false;onlPush();}}}
 function onlSchedule(now){clearTimeout(ONL.t);if(now)onlPush();else ONL.t=setTimeout(onlPush,2500);}
 function onlLeave(){if(ONL.es){try{ONL.es.close();}catch(e){}}ONL.es=null;ONL.g=null;ONL.aiRun=false;if(G)delete G.onl;onlBar();document.title='Global 1940';}
-async function onlOpen(id,quiet){const j=await srvApi('/api/games/'+id+'?back=1');const str=await ungz64(j.data);onlLeave();useState(str);ONL.g=j;ONL.online=new Set(j.online||[]);ONL.seen=j.seen||{};onlLocal();
+async function onlOpen(id,quiet){leaveFront();const j=await srvApi('/api/games/'+id+'?back=1');const str=await ungz64(j.data);onlLeave();useState(str);ONL.g=j;ONL.online=new Set(j.online||[]);ONL.seen=j.seen||{};onlLocal();
   ONL.aiRun=false;UI.sel=null;UI.pick={};UI.winShown=!!G.winner;
   ONL.es=new EventSource('/api/games/'+id+'/events');
   ONL.es.onmessage=ev=>{let d;try{d=JSON.parse(ev.data);}catch(e){return;}if(!ONL.g)return;
@@ -1258,7 +1259,7 @@ async function onlOpen(id,quiet){const j=await srvApi('/api/games/'+id+'?back=1'
 async function onlOpenGo(id){try{await onlOpen(id);$('mMenu').classList.remove('on');refresh();scheduleDraw();maybeOpenBuy();runAI();}catch(e){toast(e.message);}}
 // Nur die Plätze haben sich geändert (KI vertritt einen Abwesenden bzw. er ist zurück): Sitze übernehmen, Spielstand bleibt
 async function onlSeatsSync(away){if(!ONL.g)return;try{const j=await srvApi('/api/games/'+ONL.g.id);if(!ONL.g||j.id!==ONL.g.id)return;
-    ONL.g.seats=j.seats;ONL.g.away=j.away;ONL.g.turnAt=j.turnAt;ONL.online=new Set(j.online||[]);ONL.seen=j.seen||{};onlLocal();refresh();onlBar();
+    ONL.g.seats=j.seats;ONL.g.away=j.away;ONL.g.turnAt=j.turnAt;ONL.online=new Set(j.online||[]);ONL.seen=j.seen||{};onlLocal();if(!isHuman())$('mBuy').classList.remove('on');refresh();onlBar();
     const on=[...ONL.online].sort((a,b)=>a-b);
     if(away&&j.aiTurn&&!ONL.aiRun&&!ONL.busy&&on[0]===meId()&&j.version===ONL.g.version){ONL.aiRun=true;onlBar();runAI();}}catch(e){}}
 // Läuft gerade auf diesem Gerät ein Zug, der hochgeladen wird? Dann keine fremden Stände einspielen.
@@ -1408,11 +1409,12 @@ function renderSlots(){const m=$('menubox');$('mMenu').classList.add('on');const
 async function slotAction(act,n){const cf=UI.svc||'';
   if(act==='save'){const x=UI.svm[n-1];if(x&&cf!=='s'+n){UI.svc='s'+n;return renderSlots();}UI.svc='';const lbl=($('svLabel')||{}).value||'';save();const ok=await slotWrite(n,lbl);toast(ok?L('In Speicherplatz ')+n+L(' gespeichert.'):L('Speichern nicht möglich.'));return showSlots();}
   if(act==='load'){if(cf!=='l'+n){UI.svc='l'+n;return renderSlots();}UI.svc='';
-    try{const str=await slotReadData(n);if(!str)throw 0;onlLeave();useState(str);offlineize();UI.sel=null;UI.pick={};UI.winShown=!!G.winner;$('mMenu').classList.remove('on');afterChange();toast(n?L('Spielstand ')+n+L(' geladen.'):L('Automatisch gespeicherten Stand geladen.'));}catch(e){toast(L('Spielstand konnte nicht geladen werden.'));}return;}
+    try{const str=await slotReadData(n);if(!str)throw 0;onlLeave();useState(str);leaveFront();offlineize();UI.sel=null;UI.pick={};UI.winShown=!!G.winner;$('mMenu').classList.remove('on');afterChange();toast(n?L('Spielstand ')+n+L(' geladen.'):L('Automatisch gespeicherten Stand geladen.'));}catch(e){toast(L('Spielstand konnte nicht geladen werden.'));}return;}
   if(act==='del'){if(cf!=='d'+n){UI.svc='d'+n;return renderSlots();}UI.svc='';await slotDelete(n);toast(L('Speicherplatz ')+n+L(' gelöscht.'));return showSlots();}}
 async function logout(){try{save();if(SRV.on)await srvPut(0,saveStr(),slotMeta(L('Automatisch')));}catch(e){}try{await fetch('/api/logout',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:'{}'});}catch(e){}location.href='/';}
 function accountHTML(){return SRV.on?L`<div class="acct"><span>Angemeldet als <b>${esc(SRV.user.display||SRV.user.username)}</b></span><span class="btns" style="margin:0"><a class="btn" href="/?passwort=1">Passwort ändern</a>${SRV.user.admin?L('<a class="btn" href="/verwaltung">Verwaltung</a>'):''}<button data-mact="logout">Abmelden</button></span></div>`:'';}
-function startNew(players){onlLeave();newGame(DATA,players);applyDiff();UI.hsLast=undefined;startTurn();log('===== Runde 1 =====','round');UI.sel=null;UI.pick={};UI.winShown=false;$('mMenu').classList.remove('on');afterChange();}
+function leaveFront(){try{sessionStorage.removeItem('g40-front');}catch(e){}}
+function startNew(players){leaveFront();onlLeave();newGame(DATA,players);applyDiff();UI.hsLast=undefined;startTurn();log('===== Runde 1 =====','round');UI.sel=null;UI.pick={};UI.winShown=false;$('mMenu').classList.remove('on');afterChange();}
 const HELP_F=()=>L`<div class="help"><h2>Spielregeln (Kurzfassung)</h2>
 <p>Umsetzung der Regeln von <i>Axis &amp; Allies Global 1940, 2. Edition</i> auf einer verbundenen, stilisierten Weltkarte (Europa und Pazifik). Zugreihenfolge: Deutschland, Sowjetunion, Japan, USA, China, Großbritannien, Italien, ANZAC, Frankreich.</p>
 <h4>Zugablauf</h4><ol><li><b>Kauf &amp; Reparatur</b> – Einheiten und Einrichtungen kaufen, forschen, beschädigte Anlagen reparieren (1 IPC je Schaden).</li><li><b>Kampfbewegung</b> – in feindliche Gebiete und Seezonen ziehen, Kriegserklärungen.</li><li><b>Kämpfe</b> – erst Bombenangriffe, dann Seeschlachten, dann Landschlachten.</li><li><b>Nichtkampfbewegung</b> – Verlegen, Flugzeuge landen.</li><li><b>Aufstellen</b> – Neue Einheiten an eigenen Industriekomplexen (groß: 10, klein: 3, minus Schaden).</li><li><b>Einkommen</b> – Gebiete + Nationalziele − Konvoi-Verluste.</li></ol>
@@ -1517,7 +1519,7 @@ function bind(){
     if(a==='help')showMenu('help');
     if(a==='io')showMenu('io');
     if(a==='start'){const pl={...UI.setupPl};startNew(pl);}
-    if(a==='resume'){onlLeave();loadSaved().then(ok=>{if(ok&&G.onl&&SRV.on){const id=G.onl.id;onlOpenGo(id);return;}if(ok){offlineize();UI.winShown=!!G.winner;$('mMenu').classList.remove('on');afterChange();}else toast(L('Kein gespeicherter Stand gefunden.'));});}
+    if(a==='resume'){onlLeave();loadSaved().then(ok=>{if(ok)leaveFront();if(ok&&G.onl&&SRV.on){const id=G.onl.id;onlOpenGo(id);return;}if(ok){offlineize();UI.winShown=!!G.winner;$('mMenu').classList.remove('on');afterChange();}else toast(L('Kein gespeicherter Stand gefunden.'));});}
     if(a==='slots')showSlots();
     if(a==='online')showOnline();
     if(a==='hsok'){$('mMenu').classList.remove('on');refresh();maybeOpenBuy();runAI();}
@@ -1539,7 +1541,7 @@ function bind(){
     if(a==='logout')logout();
     if(b.dataset.sv)slotAction(b.dataset.sv,+b.dataset.n);
     if(a==='copy'){const t=$('ioText');t.select();navigator.clipboard?.writeText(t.value).then(()=>toast(L('Kopiert')),()=>toast(L('Bitte manuell kopieren (Strg+C)')));}
-    if(a==='import'){try{const g=JSON.parse($('ioText').value);if(!g.units||!g.ctrl)throw 0;onlLeave();G=g;offlineize();G.undo=[];SRV.turnKey='';UI.winShown=!!G.winner;$('mMenu').classList.remove('on');afterChange();toast(L('Spielstand geladen'));}catch(err){toast(L('Ungültiger Spielstand'));}}
+    if(a==='import'){try{const g=JSON.parse($('ioText').value);if(!g.units||!g.ctrl)throw 0;onlLeave();leaveFront();G=g;delete G.front;offlineize();G.undo=[];SRV.turnKey='';UI.winShown=!!G.winner;$('mMenu').classList.remove('on');afterChange();toast(L('Spielstand geladen'));}catch(err){toast(L('Ungültiger Spielstand'));}}
   });
   $('menubox').addEventListener('input',e=>{if(e.target.dataset.onu&&UI.onNew)UI.onNew.who[e.target.dataset.onu]=e.target.value;if(e.target.id==='onPw'&&UI.onNew)UI.onNew.pw=e.target.value;
     if(e.target.dataset.onsu&&UI.onNew){const x=e.target.dataset.onsu;for(const p of ORDER)if(POWERS[p].side===x){UI.onNew.who[p]=e.target.value;const i=document.querySelector(`[data-onu="${p}"]`);if(i)i.value=e.target.value;}}if(e.target.id==='onName'&&UI.onNew)UI.onNew.name=e.target.value;});
@@ -1624,19 +1626,21 @@ async function boot(){
   bind();
   await srvInit();
   if(SRV.on){await slotsRead();pushInit();}
-  let ok=await loadSaved();
   const pid=+(new URLSearchParams(location.search).get('partie')||0); // aus einer Benachrichtigung geöffnet
+  let reload=false;try{const nv=performance.getEntriesByType('navigation')[0];reload=!!nv&&nv.type==='reload';}catch(e){}
+  let frontFlag=false;try{frontFlag=sessionStorage.getItem('g40-front')==='1';}catch(e){}
+  // „Spielen“ auf der Startseite (oder F5 im Startfenster): erst „Neues Spiel“ zeigen, dahinter das Brett im Startzustand
+  const front=!pid&&(!reload||frontFlag);
+  let ok=front?false:await loadSaved();
   if(pid)try{history.replaceState(null,'',location.pathname);}catch(e){}
   if(pid&&SRV.on){try{await onlOpen(pid,true);ok=true;}catch(e){toast(e.message);if(ok&&G.onl)delete G.onl;}}
-  let reload=false;try{const nv=performance.getEntriesByType('navigation')[0];reload=!!nv&&nv.type==='reload';}catch(e){}
-  const front=!pid&&!reload; // „Spielen“ auf der Startseite: erst das Fenster „Neues Spiel“ zeigen
   if(!pid&&!front&&ok&&G.onl&&SRV.on){try{await onlOpen(G.onl.id,true);}catch(e){onlLeave();ok=false;}}else if(!pid&&!SRV.on&&ok&&G.onl){delete G.onl;}
-  if(!ok){newGame(DATA,Object.fromEntries(ORDER.map(p=>[p,POWERS[p].side==='X'?'human':'ai'])));startTurn();}
+  if(!ok){newGame(DATA,Object.fromEntries(ORDER.map(p=>[p,POWERS[p].side==='X'?'human':'ai'])));startTurn();if(front)G.front=true;}
   const wr=$('mapwrap');setZoom(1);
   wr.scrollLeft=Math.max(0,T.ger.lx*UI.zoom-wr.clientWidth*0.45);
   $('loading').style.display='none';
   refresh();
   UI.winShown=!!G.winner;
-  if(!ok||front)showMenu('setup');else runAI();
+  if(front||!ok)showMenu('setup');else runAI();
 }
 document.fonts&&document.fonts.ready?document.fonts.ready.then(()=>setTimeout(boot,30)):setTimeout(boot,30);
