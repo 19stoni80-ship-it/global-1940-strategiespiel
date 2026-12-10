@@ -210,6 +210,7 @@ function tutEnd(){clearInterval(TUT.timer);TUT.on=false;UI.tutHL=null;document.q
   if(b){try{useState(b);}catch(e){b=null;}}
   if(!b)newGame(DATA,Object.fromEntries(ORDER.map(p=>[p,POWERS[p].side==='X'?'human':'ai']))),startTurn();
   UI.sel=null;UI.pick={};UI.placing=null;refresh();render();
+  if(TUT.fromSetup){TUT.fromSetup=false;showMenu('setup');return;} // aus dem Startfenster gekommen: dorthin zurück
   if(oid&&SRV.on)onlOpenGo(oid);else afterChange();}
 function tutRender(){let box=$('tutbox');if(!box){box=document.createElement('div');box.id='tutbox';box.setAttribute('role','dialog');box.setAttribute('aria-live','polite');document.body.appendChild(box);}
   const ch=TUT_CH[TUT.ch],s=ch.steps[TUT.i],n=ch.steps.length;box.classList.toggle('min',TUT.min);
@@ -226,14 +227,16 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   else if(a==='end'){tutEnd();}
   else if(a==='min'){TUT.min=!TUT.min;tutRender();}
   else if(a==='next'){tutStart(TUT.ch+1);}
-  else if(a==='list'){showTutMenu();}
+  else if(a==='list'){if(b.dataset.from==='setup')TUT.fromSetup=true;else if(!TUT.on)TUT.fromSetup=false;showTutMenu();}
   else if(a==='start'){tutStart(+b.dataset.ch);}},true);
 function showTutMenu(){const m=$('menubox'),pr=tutProgress();$('mMenu').classList.add('on');$('mMenu').classList.remove('aside');
   m.innerHTML=`<h2>${LANG==='en'?'Tutorial':'Tutorial'}</h2><p class="hint">${LANG==='en'?'Guided practice games on the real map. Your own game is not changed – you return to it afterwards.':'Geführte Übungspartien auf der echten Karte. Dein eigenes Spiel bleibt unverändert – danach geht es dort weiter.'}</p>
    <div class="tutlist">${TUT_CH.map((c,i)=>`<div class="tutch"><span class="ic">${c.icon}</span><div><b>${tx(c.name)}</b>${pr[c.id]?` <span class="ok">✓</span>`:''}<small>${tx(c.desc)}</small></div><button class="${i===0&&!pr[c.id]?'pri':''}" data-tut="start" data-ch="${i}">${LANG==='en'?'Start':'Starten'}</button></div>`).join('')}</div>
-   <div class="btns"><button data-mact="close">${L('Schließen')}</button></div>`;}
+   <div class="btns">${TUT.fromSetup&&!TUT.on?`<button data-mact="setup">${LANG==='en'?'Back':'Zurück'}</button>`:`<button data-mact="close">${L('Schließen')}</button>`}</div>`;}
 // Menü: Knopf „Tutorial“
-{const sm=showMenu;showMenu=function(mode){sm(mode);if(!mode){const b=$('menubox').querySelector('.btns');if(b&&!b.querySelector('[data-tut="list"]'))b.insertAdjacentHTML('beforeend',`<button data-tut="list">🎓 ${LANG==='en'?'Tutorial':'Tutorial'}</button>`);}};}
+{const sm=showMenu;showMenu=function(mode){sm(mode);
+  if(mode==='setup'){const st=$('menubox').querySelector('.sufoot [data-mact="start"]');if(st&&!$('menubox').querySelector('.sufoot [data-tut="list"]'))st.insertAdjacentHTML('beforebegin',`<button data-tut="list" data-from="setup">🎓 ${LANG==='en'?'Tutorial':'Tutorial'}</button>`);}
+  if(!mode){const b=$('menubox').querySelector('.btns');if(b&&!b.querySelector('[data-tut="list"]'))b.insertAdjacentHTML('beforeend',`<button data-tut="list">🎓 ${LANG==='en'?'Tutorial':'Tutorial'}</button>`);}};}
 // Hervorhebung von Gebieten auf der Karte
 function drawTutHL(ctx){if(!TUT.on||!UI.tutHL)return;const z=UI.zoom,ph=(Math.sin(performance.now()/260)+1)/2;
   for(const id of UI.tutHL){const c=cellOf(id);if(!c)continue;const r=Math.max(22,Math.min(90,Math.sqrt(c.area)*0.5))*(1+0.1*ph);

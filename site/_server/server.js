@@ -167,8 +167,16 @@ async function api(req, res, url) {
   }
   const u = currentUser(req);
   if (!u) return send(res, 401, { error: 'Bitte anmelden.' });
+  active.set(u.id, { t: now(), name: u.display || u.username }); // wer ist gerade im Spiel unterwegs
 
   if (p === '/api/me' && m === 'GET') return send(res, 200, { user: pub(u) });
+  // Wie viele Spieler sind gerade online? (aktiv in den letzten 3 Minuten; das Spiel meldet sich jede Minute)
+  if (p === '/api/online' && m === 'GET') {
+    const cut = now() - 3 * 60e3, list = [];
+    for (const [id, a] of active) { if (a.t < cut) active.delete(id); else list.push({ id, name: a.name }); }
+    list.sort((a, b) => a.name.localeCompare(b.name));
+    return send(res, 200, { n: list.length, users: list });
+  }
   if (p === '/api/password' && m === 'POST') {
     const b = await readBody(req);
     if (!checkPw(String(b.old || ''), u.pass)) return send(res, 400, { error: 'Das bisherige Passwort stimmt nicht.' });
@@ -264,8 +272,12 @@ const subs = new Map(); // gameId -> Set(res)
 // (z. B. Verluste wählen), die der Angreifer stellt und der Verteidiger beantwortet.
 const asks = new Map(); let askSeq = 0;
 function onlineOf(id) { const set = subs.get(id); return set ? [...new Set([...set].map(r => r.uid))] : []; }
+// Zuletzt online (je Partie und Zugang, nur im Speicher): für „offline seit …“
+const lastSeen = new Map();
+const active = new Map(); // Zugang -> zuletzt aktiv (nur im Speicher)
+function seenOf(id) { const o = {}; for (const [k, t] of lastSeen) { const [g, uid] = k.split(':'); if (+g === +id) o[uid] = t; } return o; }
 function presence(id) {
-  const on = onlineOf(id); notify(id, { presence: on });
+  const on = onlineOf(id); notify(id, { presence: on, seen: seenOf(id) });
   for (const [qid, q] of asks) if (q.gid === id && !on.includes(q.to)) { asks.delete(qid); notify(id, { answer: { qid, value: null, gone: true } }); }
 }
 function notify(id, ev) { const set = subs.get(id); if (!set) return; const line = `data: ${JSON.stringify(ev)}\n\n`; for (const r of set) { try { r.write(line); } catch {} } }
@@ -334,6 +346,7 @@ function gameOut(g, u, withData) {
   const o = { id: g.id, name: g.name, owner: g.owner, ownerName: nameOf(g.owner), mine: g.owner === u.id, seats: sn, cur: g.cur, version: g.version, meta: metaOut(g.meta), updated: g.updated, done: !!g.done,
     vis: g.vis || 'direct', started, open: Object.keys(seats).filter(k => seats[k] === 'open'),
     myTurn: started && !g.done && seats[g.cur] === u.id, aiTurn: started && !g.done && seats[g.cur] === 'ai',
+    online: onlineOf(g.id), seen: seenOf(g.id),
     away: Object.fromEntries(Object.entries(awayOf(g)).map(([k, a]) => [k, { ...nameOf(a.u), back: !!a.back }])), turnAt: g.turn_at || 0 };
   if (withData) o.data = g.data;
   return o;
@@ -440,7 +453,7 @@ async function games(req, res, url, u) {
     presence(id);
     for (const [qid, q] of asks) if (q.gid === id && q.to === u.id) res.write(`data: ${JSON.stringify({ ask: { qid, ...q } })}\n\n`);
     const ka = setInterval(() => { try { res.write(': da\n\n'); } catch {} }, 25000);
-    req.on('close', () => { clearInterval(ka); const s = subs.get(id); if (s) { s.delete(res); if (!s.size) subs.delete(id); } presence(id); });
+    req.on('close', () => { clearInterval(ka); const s = subs.get(id); if (s) { s.delete(res); if (!s.size) subs.delete(id); } if (!onlineOf(id).includes(u.id)) lastSeen.set(`${id}:${u.id}`, now()); presence(id); });
     return;
   }
   if (gm[3] === 'ask' && m === 'POST') { // Rückfrage an einen Mitspieler, der gerade online ist
