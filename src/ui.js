@@ -30,7 +30,8 @@ function cellColors(){
     else if(t.imp)col=[163,152,128];
     else{const o=G.ctrl[c.id];col=rgb((POWERS[o]||POWERS.N).lt);}
     if(G.battles&&G.battles.some(b=>!b.done&&b.loc===c.id))col=mix(col,[214,70,50],0.45);
-    if(UI.hi.has(c.id))col=mix(col,[250,244,170],0.55);
+    if(UI.hiAtk&&UI.hiAtk.has(c.id))col=mix(col,[236,104,84],0.5);
+    else if(UI.hi.has(c.id)||(UI.hiInfo&&UI.hiInfo.has(c.id)))col=UI.placing?mix(col,[250,244,170],0.55):mix(col,[156,224,118],0.52);
     if(UI.sel===c.id)col=mix(col,[255,255,255],0.4);
     return `rgb(${col[0]},${col[1]},${col[2]})`;});
 }
@@ -61,7 +62,7 @@ function drawMap(){
   updFights();UI.blocks={};UI.neuIcons=[];
   drawLabels(ctx,vx0,vy0,vx1,vy1);
   if(G.phase==='combat')drawAttackPlan(ctx);
-  drawFlash(ctx);drawScrHL(ctx);if(typeof drawTutHL==='function')drawTutHL(ctx);
+  drawFlash(ctx);drawScrHL(ctx);if(typeof drawReplay==='function')drawReplay(ctx);if(typeof drawReachX==='function')drawReachX(ctx);if(typeof drawTutHL==='function')drawTutHL(ctx);
 }
 
 // ---------- Kampfkarten (Phase „Kämpfe austragen“) ----------
@@ -514,7 +515,7 @@ function phaseHTML(h){
     return s;
   }
   if(G.phase==='combat'){
-    s+=L`<div class="sec"><h3>Kampfbewegung</h3><p class="hint">Einheitenbild anklicken (oder Gebiet anklicken und Anzahl wählen), dann ein <b>gelb markiertes</b> Ziel anklicken – oder das Bild direkt per Drag & Drop aufs Ziel ziehen. Landeinheiten ziehen nur in feindliche Gebiete; zum Verladen eine Seezone mit eigenem Transporter wählen, zum Anlanden die Fracht im Meer wählen und ein feindliches Küstengebiet anklicken.</p>`;
+    s+=L`<div class="sec"><h3>Kampfbewegung</h3><p class="hint">Einheitenbild anklicken (oder Gebiet anklicken und Anzahl wählen), dann ein <b>markiertes</b> Ziel anklicken (rot = Angriff) – oder das Bild direkt per Drag & Drop aufs Ziel ziehen. Landeinheiten ziehen nur in feindliche Gebiete; zum Verladen eine Seezone mit eigenem Transporter wählen, zum Anlanden die Fracht im Meer wählen und ein feindliches Küstengebiet anklicken.</p>`;
     const dec=ORDER.filter(q=>canDeclare(p,q));
     if(dec.length)s+=`<div class="btns">${dec.map(q=>L`<button class="warn" data-act="war" data-t="${q}">Krieg erklären: ${esc(POWERS[q].n)}</button>`).join('')}</div>`;
     const atw=ORDER.filter(q=>atWar(p,q));s+=L`<p class="hint">Im Krieg mit: ${atw.length?atw.map(q=>esc(POWERS[q].n)).join(', '):'niemandem'}</p></div>`;
@@ -631,8 +632,9 @@ function selHTML(h){
       s+=L`<div class="row"><span class="nm">${UT[g.t].n}${g.cargo?L(' <span class="stat">an Bord</span>'):''}${g.dmg?L(' <span class="stat">beschädigt</span>'):''}</span><span class="stat">${g.us.length}× · Bew. ${g.ml}</span><button data-act="pk-" data-t="${g.k}">−</button><span class="num">${n}</span><button data-act="pk+" data-t="${g.k}">+</button><button data-act="pkall" data-t="${g.k}">alle</button></div>`;}
     s+=L`<div class="btns"><button data-act="pickall">Alle wählen</button><button data-act="picknone">Keine</button></div>`;
     const ids=pickedIds();
-    if(ids.length)s+=L`<p class="hint">${ids.length} Einheit(en) gewählt – ${UI.hi.size?L('gelb markiertes Ziel anklicken.'):L('kein gültiges Ziel.')}</p>`;
+    if(ids.length)s+=L`<p class="hint">${ids.length} Einheit(en) gewählt – ${UI.hi.size?L('markiertes Ziel anklicken.'):L('kein gültiges Ziel.')}</p>`+(UI.hi.size||UI.hiLand.size?reachLegend():'');
   }
+  if(UI.info&&UI.info.loc===UI.sel&&UI.hiInfo)s+=`<div class="rinfo"><b>${L('Reichweite')}: ${esc(UT[UI.info.t].n)}</b> <span class="chip" style="background:${POWERS[UI.info.o].col};font-size:12px">${esc(POWERS[UI.info.o].n)}</span><br><small>${L`mit voller Bewegung (${UT[UI.info.t].m}) – zum Ausblenden die Einheit noch einmal antippen`}</small>${reachLegend()}</div>`;
   return s+`</div>`;
 }
 function retKey(u){return u.amph?'L:'+u.amph:(u.org!==undefined&&u.org!==u.loc)?u.org:'_';}
@@ -655,9 +657,9 @@ function fightHTML(loc,kind){const p=cur();const o=battleOdds(loc,kind);const co
   return s+`</div>`;}
 function legendHTML(){return L`<p class="hint">✪ Hauptstadt · ★ Siegesstadt · ■ Industriekomplex (▌■ groß) · ✈ Luftwaffenbasis · ⚓ Marinebasis (im Wasser vor der Küste; rot = beschädigt, durchgestrichen = außer Betrieb, blass = gerade erobert) · Einheitenbilder mit Anzahl darunter (* = an Bord eines Transporters) · gestrichelte Grenze: neutrales Land</p>`;}
 function computeHi(){
-  UI.hi=new Set();
+  UI.hi=new Set();UI.hiAtk=new Set();UI.hiNcm=new Set();UI.hiLand=new Set();UI.hiInfo=null;
   if(UI.placing){for(const t of placeTargets(cur(),UI.placing))UI.hi.add(t);return;}
-  const ids=pickedIds();if(!ids.length)return;
+  const ids=pickedIds();if(!ids.length){if(UI.info)infoReach();return;}
   const ph=G.phase;const us=ids.map(i=>G.units.find(u=>u.id===i));const withTank=us.some(u=>u.t==='arm');
   const R=new Map(),LL_={};const cand=new Set();
   for(const u of us){
@@ -668,7 +670,29 @@ function computeHi(){
     if(isAir(u)&&!LL_[u.t])LL_[u.t]=landingSpots(u.o,u.t);
   }
   for(const c of cand){if(us.every(u=>moveCheck(u,c,ph,{withTank,R:R.get(u.id),L:LL_[u.t]}).ok))UI.hi.add(c);}
+  // Reichweite sichtbar machen: Angriffsziele rot, erst in der Nichtkampfbewegung erreichbar gestrichelt, Landeplätze ✈
+  try{const p=cur();
+    if(ph==='combat'){for(const c of UI.hi)if(isHostile(c,p))UI.hiAtk.add(c);
+      for(const u of us){if(u.onT||u.cm||isAir(u)||u.ml<UT[u.t].m)continue;for(const k of reach(u,'noncombat').keys())if(k!==u.loc&&!UI.hi.has(k)&&!isHostile(k,p))UI.hiNcm.add(k);}}
+    for(const u of us)if(isAir(u)&&!u.onT)for(const k of airLandReach(u,u.ml))UI.hiLand.add(k);}catch(e){console.error(e);}
 }
+// Landeplätze, die ein Flugzeug mit ml Bewegungspunkten erreicht (nicht über neutrale Länder, wie beim Rückflug)
+function airLandReach(u,ml){const L0=landingSpots(u.o,u.t),out=new Set();let fr=[u.loc];const seen=new Set(fr);if(L0.has(u.loc))out.add(u.loc);
+  for(let d=1;d<=ml;d++){const nf=[];for(const n of fr)for(const x of T[n].adj){if(seen.has(x))continue;seen.add(x);const nu=neuInfo(x);if(nu&&!nu.hit)continue;if(L0.has(x))out.add(x);nf.push(x);}fr=nf;}
+  return out;}
+// Fremde oder gerade nicht bewegbare Einheit angetippt: ihre volle Reichweite zur Ansicht (Angriff rot, Bewegung grün)
+function infoReach(){const I=UI.info;if(!I||!T[I.loc])return;const u={id:-9,t:I.t,o:I.o,loc:I.loc,ml:UT[I.t].m,dmg:0};UI.hiInfo=new Set();
+  try{for(const k of reach(u,'combat').keys()){if(k===I.loc)continue;if(isHostile(k,I.o))UI.hiAtk.add(k);else UI.hiInfo.add(k);}
+    if(isAir(u))for(const k of airLandReach(u,u.ml))UI.hiLand.add(k);}catch(e){console.error(e);}}
+function reachLegend(){const a=UI.hiAtk.size,n=UI.hiNcm.size,l=UI.hiLand.size;
+  return `<p class="hint rleg"><span class="rl rlm"></span>${L('Bewegung')}${a?` <span class="rl rla"></span>${L('Angriff')}`:''}${n?` <span class="rl rln"></span>${L('erst in der Nichtkampfbewegung')}`:''}${l?` <span class="rlp">✈</span> ${L('Landeplatz in Reichweite')}`:''}</p>`;}
+function drawReachX(ctx){if(!UI.hiNcm||(!UI.hiNcm.size&&!UI.hiLand.size&&!UI.hiAtk.size))return;const z=UI.zoom;ctx.save();ctx.lineJoin='round';
+  for(const id of UI.hiAtk){const c=cellOf(id);if(!c)continue;ctx.strokeStyle='rgba(200,50,35,.9)';ctx.lineWidth=2.5/z;ctx.stroke(V.cellPath[M.cells.indexOf(c)]);}
+  ctx.setLineDash([7/z,5/z]);for(const id of UI.hiNcm){const c=cellOf(id);if(!c)continue;ctx.strokeStyle='rgba(60,140,60,.95)';ctx.lineWidth=2.5/z;ctx.stroke(V.cellPath[M.cells.indexOf(c)]);}
+  ctx.setLineDash([]);
+  for(const id of UI.hiLand){const c=cellOf(id);if(!c)continue;const x=c.lx+16/z,y=c.ly-20/z,r=10/z;ctx.fillStyle='#1d5fa8';ctx.strokeStyle='#fff';ctx.lineWidth=2/z;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#fff';ctx.font=`${13/z}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('✈',x,y+0.5/z);}
+  ctx.restore();}
 function toast(msg){const t=$('toast');t.textContent=trMsg(String(msg));t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',3200);}
 function refresh(){computeHi();render();}
 // ---------- Interaktion ----------
@@ -685,7 +709,7 @@ function onCell(id,e){
       const u=G.units.find(x=>x.id===pickedIds()[0]);const c=moveCheck(u,id,G.phase,{withTank:true});if(!c.ok)toast(`${T[id].name}: ${c.why}`);
     }
   }
-  UI.sel=id;UI.pick={};refresh();
+  UI.sel=id;UI.pick={};UI.info=null;refresh();
 }
 function nextPhase(){
   if(!isHuman())return;const p=cur();if(ONL.g)ONL.aiRun=true;
@@ -887,6 +911,30 @@ function stacks(us,lostList){
 const DSPEED_N={einzeln:L('Einzeln'),schnell:L('Schnell'),sofort:L('Sofort')};
 // Treffer entfernen: selbst auswählen oder automatisch nach Einstellung (gilt auf diesem Gerät, auch in Online-Partien)
 const CAS_N={self:L('Selbst auswählen'),cheap:L('Billigste zuerst'),power:L('Kampfkraft erhalten'),air:L('Flugzeuge schützen')};
+// Vorgaben „Wenn ich nicht online bin“ (am Konto gespeichert): gelten nur, wenn der Spieler gerade offline ist
+const AWAY_N={scr:[L('Alarmstart'),{ai:L('KI entscheidet'),all:L('Immer alle möglichen'),save:L('Nur wenn die Seezone sonst verloren ist'),never:L('Nie')}],
+  cas:[L('Verluste'),{ai:L('KI entscheidet'),cheap:L('Billigste zuerst'),power:L('Kampfkraft erhalten'),air:L('Flugzeuge schützen')}],
+  sub:[L('U-Boote abtauchen'),{ai:L('KI entscheidet'),yes:L('Immer abtauchen'),no:L('Nie – immer kämpfen')}],
+  intc:[L('Abfangjäger'),{all:L('Alle aufsteigen'),none:L('Keine')}],
+  kami:[L('Kamikaze (Japan)'),{ai:L('KI entscheidet'),never:L('Nie'),max:L('So viele wie möglich')}]};
+function awayPref(p,k){if(!ONL.g||!p||onlOnline(p))return null;const s=ONL.g.seats[p];if(!s||typeof s!=='object'||!s.id)return null;
+  const a=ONL.g.aprefs&&ONL.g.aprefs[s.id];return a&&a[k]||null;}
+function apNote(p,k,val){const a=awayPref(p,k);if(!a||a==='ai')return;const msg=`${AWAY_N[k][0]} nach Vorgabe von ${seatName(p)} (offline): ${val}`;log(msg,'info');toast(msg);}
+// Von der Engine gefragt, wenn eine Macht keinen anwesenden Entscheider hat. undefined = KI wie bisher
+function awayDecide(k,p,x){const a=awayPref(p,k);if(!a||a==='ai')return undefined;let v;
+  if(k==='scr'){const o=x;if(a==='all')v=o.max;else if(a==='never')v=0;
+    else{const q=cur(),A=G.units.filter(u=>u.loc===o.z&&u.o===q&&!u.onT&&(isSeaU(u)||isAir(u))),D=G.units.filter(u=>u.loc===o.z&&atWar(q,u.o));v=(D.length?simBattle(A,D,'sea',40).p:1)>=0.5?o.max:0;}
+    apNote(p,k,L`${v} Flugzeuge`);return v;}
+  if(k==='cas'){if(x.b&&!(x.b.apNoted||(x.b.apNoted={}))[p]){x.b.apNoted[p]=1;apNote(p,k,AWAY_N.cas[1][a]);}return a;}
+  if(k==='sub'){apNote(p,k,a==='yes'?L('abgetaucht'):L('gekämpft'));return a==='yes';}
+  if(k==='intc'){if(a==='all')return undefined;apNote(p,k,'0');return 0;}
+  if(k==='kami'){v=a==='never'?0:Math.min(G.kami,x.kt.length);apNote(p,k,String(v));return v;}
+  return undefined;}
+function awayHTML(){const ap=(SRV.user&&SRV.user.awayPrefs)||{};
+  return `<div class="awayset"><h3>${L('Wenn ich nicht online bin')}</h3><p class="hint">${L('Braucht eine Partie deine Entscheidung, während du offline bist, entscheidet das Gerät deines Gegners nach diesen Vorgaben. Bist du online, wirst du wie gewohnt gefragt.')}</p><table>`
+   +Object.entries(AWAY_N).map(([k,[n,o]])=>`<tr><td>${n}</td><td><select data-ap="${k}">${Object.entries(o).map(([v,t])=>`<option value="${v}" ${(ap[k]||Object.keys(o)[0])===v?'selected':''}>${t}</option>`).join('')}</select></td></tr>`).join('')+`</table></div>`;}
+document.addEventListener('change',async e=>{const s=e.target.closest&&e.target.closest('[data-ap]');if(!s)return;
+  try{const j=await srvApi('/api/me/away',{method:'PUT',body:{prefs:{[s.dataset.ap]:s.value}}});if(SRV.user)SRV.user.awayPrefs=j.awayPrefs;toast(L('Gespeichert'));}catch(err){toast(err.message);}});
 function casPref(){try{const v=localStorage.getItem('g40-cas');if(CAS_N[v])return v;}catch(e){}return 'self';}
 function casSelHTML(cls){return `<select class="casSel ${cls||''}" aria-label="${L('Treffer entfernen')}">${Object.entries(CAS_N).map(([k,l])=>`<option value="${k}" ${casPref()===k?'selected':''}>${l}</option>`).join('')}</select>`;}
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='cbSel'){try{localStorage.setItem('g40-cb',e.target.checked?'1':'0');}catch(err){}cbApply();if(UI.battle&&typeof renderBattle==='function'&&$('mBattle').classList.contains('on'))renderBattle();return;}});
@@ -1129,6 +1177,7 @@ function showMenu(mode){
    <p class="hint">${SRV.on?L('Der Spielstand wird automatisch auf dem Server gespeichert (bei jedem Machtwechsel und alle paar Minuten) – du kannst auf jedem Gerät weiterspielen.'):L('Der Spielstand wird nach jeder Phase automatisch in diesem Browser gespeichert.')}</p>
    <h3 style="margin:10px 0 4px">Spieler</h3><table class="setup">${ORDER.map(p=>L`<tr><td>${chip(p)}</td><td><select data-pl="${p}"><option value="human" ${G.players[p]==='human'?'selected':''}>Mensch</option><option value="ai" ${G.players[p]==='ai'?'selected':''}>KI</option></select></td></tr>`).join('')}</table>${accountHTML()}`;
   $('speed').value=String(UI.speed);$('speed').parentNode.insertAdjacentHTML('afterend',langSelHTML());
+  if(SRV.on&&SRV.user){const cs=m.querySelector('.casSel');if(cs)cs.closest('p').insertAdjacentHTML ('afterend',awayHTML());}
 }
 function langSelHTML(){return `<p>🌐 <select id="langSel" aria-label="Sprache / Language">${Object.entries(LANGS).map(([k,v])=>`<option value="${k}" ${k===LANG?'selected':''}>${v}</option>`).join('')}</select></p>`;}
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='langSel'){if(!document.querySelector('#menubox .suhead'))save();setLang(e.target.value);}});
@@ -1302,16 +1351,17 @@ function onlLocal(){if(!ONL.g)return;for(const p of ORDER){const s=ONL.g.seats[p
 function onlMayPush(){if(!ONL.g)return false;const sc=ONL.g.seats[ONL.g.cur];if(sc&&sc!=='ai'&&sc.id!==meId())return false;if(ONL.final)return true;const s=ONL.g.seats[ONL.g.cur];return s==='ai'?ONL.aiRun:!!(s&&s.id===meId());}
 function onlMeta(){return {...slotMeta(ONL.g.name),cur:ORDER[G.turn],round:G.round,phase:G.phase,winner:G.winner||''};}
 async function onlPush(){if(!ONL.g||!onlMayPush())return;if(ONL.busy){ONL.again=true;return;}ONL.busy=true;
-  try{const j=await srvApi('/api/games/'+ONL.g.id,{method:'PUT',body:{data:await gz64(saveStr()),meta:onlMeta(),base:ONL.g.version}});ONL.g.version=j.version;ONL.g.cur=j.cur;ONL.g.updated=Date.now();if(ONL.final&&!ONL.again&&G.players[ORDER[G.turn]]==='remote')ONL.final=false;onlBar();}
+  try{const j=await srvApi('/api/games/'+ONL.g.id,{method:'PUT',body:{data:await gz64(saveStr()),meta:onlMeta(),base:ONL.g.version}});ONL.g.version=j.version;if(document.visibilityState==='visible'&&!$('mMenu').classList.contains('news')&&!UI.rp)hMark();ONL.g.cur=j.cur;ONL.g.updated=Date.now();if(ONL.final&&!ONL.again&&G.players[ORDER[G.turn]]==='remote')ONL.final=false;onlBar();}
   catch(e){if(/weitergespielt|nicht am Zug|beendet/.test(e.message)){toast(L('Die Partie wurde inzwischen woanders weitergespielt – der aktuelle Stand wird geladen.'));ONL.aiRun=false;await onlReload();}else toast(e.message);}
   finally{ONL.busy=false;if(ONL.again){ONL.again=false;onlPush();}}}
 function onlSchedule(now){clearTimeout(ONL.t);if(now)onlPush();else ONL.t=setTimeout(onlPush,2500);}
-function onlLeave(){if(ONL.es){try{ONL.es.close();}catch(e){}}ONL.es=null;ONL.g=null;ONL.aiRun=false;if(G)delete G.onl;onlBar();document.title='Global 1940';}
+function onlLeave(){if(typeof msgClose==='function'){msgClose();rpStop(true);}if(ONL.es){try{ONL.es.close();}catch(e){}}ONL.es=null;ONL.g=null;ONL.aiRun=false;if(G)delete G.onl;onlBar();document.title='Global 1940';}
 async function onlOpen(id,quiet){leaveFront();const j=await srvApi('/api/games/'+id+'?back=1');const str=await ungz64(j.data);onlLeave();useState(str);ONL.g=j;ONL.online=new Set(j.online||[]);ONL.seen=j.seen||{};onlLocal();
-  ONL.aiRun=false;UI.sel=null;UI.pick={};UI.winShown=!!G.winner;
+  ONL.aiRun=false;UI.sel=null;UI.pick={};UI.winShown=!!G.winner;ONL.msgs=[];msgLoad();
   ONL.es=new EventSource('/api/games/'+id+'/events');
   ONL.es.onmessage=ev=>{let d;try{d=JSON.parse(ev.data);}catch(e){return;}if(!ONL.g)return;
     if(d.deleted){toast(L('Die Partie wurde gelöscht.'));onlLeave();return;}
+    if(d.msg){msgRecv(d.msg);return;}
     if(d.presence){ONL.online=new Set(d.presence);if(d.seen)ONL.seen=d.seen;onlBar();refresh();return;}
     if(d.ask){if(d.ask.to===meId())onlSeq(()=>onlRespond(d.ask));return;}
     if(d.answer){const w=ONL.waits&&ONL.waits[d.answer.qid];if(w)w(d.answer.value);return;}
@@ -1321,7 +1371,7 @@ async function onlOpen(id,quiet){leaveFront();const j=await srvApi('/api/games/'
   // KI ist am Zug, aber schon lange zieht sie niemand (z. B. nach der 24-Stunden-Regel): dann auf diesem Gerät ziehen
   if(j.aiTurn&&Date.now()-(j.updated||0)>600000)ONL.aiRun=true;
   onlBar();if(j.myTurn)document.title=L('● Du bist am Zug – Global 1940');if(!quiet)toast(L`Online-Partie „${j.name}“ geladen`);return true;}
-async function onlOpenGo(id){try{await onlOpen(id);$('mMenu').classList.remove('on');refresh();scheduleDraw();maybeOpenBuy();runAI();}catch(e){toast(e.message);}}
+async function onlOpenGo(id){try{await onlOpen(id);$('mMenu').classList.remove('on');refresh();scheduleDraw();await newsMaybe();maybeOpenBuy();runAI();}catch(e){toast(e.message);}}
 // Nur die Plätze haben sich geändert (KI vertritt einen Abwesenden bzw. er ist zurück): Sitze übernehmen, Spielstand bleibt
 async function onlSeatsSync(away){if(!ONL.g)return;try{const j=await srvApi('/api/games/'+ONL.g.id);if(!ONL.g||j.id!==ONL.g.id)return;
     ONL.g.seats=j.seats;ONL.g.away=j.away;ONL.g.turnAt=j.turnAt;ONL.online=new Set(j.online||[]);ONL.seen=j.seen||{};onlLocal();if(!isHuman())$('mBuy').classList.remove('on');refresh();onlBar();
@@ -1333,7 +1383,7 @@ async function onlReload(){if(!ONL.g)return;try{const j=await srvApi('/api/games
     if(bid!=null&&UI.battle){UI.battle=G.battles.find(x=>x.id===bid)||null;
       if(!UI.battle){$('mBattle').classList.remove('on');UI.watchOnly=false;}
       else if(UI.watchOnly){const S=battleSides(UI.battle);const r=UI.watchView&&UI.watchView.rolls;UI.watchView={A:snapUnits(S.A),D:snapUnits(S.D),rolls:r||{att:[],def:[]}};if(!UI.anim)renderBattle(UI.watchView);}}ONL.aiRun=false;ONL.final=false;onlLocal();
-    UI.sel=null;UI.pick={};refresh();scheduleDraw();onlBar();
+    UI.sel=null;UI.pick={};refresh();scheduleDraw();onlBar();if(document.visibilityState==='visible'&&!UI.rp&&!$('mMenu').classList.contains('news'))hMark();
     if(j.myTurn){toast(L('Du bist am Zug!'));turnAlert(L('Du bist am Zug'));maybeOpenBuy();}else document.title='Global 1940';
     if(G.winner&&!UI.winShown)checkWin();}catch(e){toast(e.message);}}
 function waitHTML(){return ` <span class="waitt">⏳ ${esc(UI.waitRemote)} <button data-nowait="1">${L('Nicht warten – KI entscheidet')}</button></span>`;}
@@ -1352,7 +1402,8 @@ function onlBar(){let b=$('onlbar');if(!ONL.g){if(b)b.remove();document.body.cla
   // Mitspieler mit Anwesenheit (grün = gerade in der Partie, grau = offline)
   {const seenU=new Set(),ps=ORDER.map(q=>ONL.g.seats[q]).filter(x=>x&&typeof x==='object'&&x.id!==meId()&&!seenU.has(x.id)&&seenU.add(x.id));
    if(ps.length){const t=b.children[1];if(t)t.insertAdjacentHTML('beforeend',`<span class="onlpl"> · ${ps.map(x=>presDot(x.id,ONL.online,ONL.seen)+esc(x.display||x.username)).join(' ')}</span>`);}}
-  if(UI.waitRemote&&!b.querySelector('.waitt'))b.children[1]&&b.children[1].insertAdjacentHTML ('beforeend',waitHTML());}
+  if(UI.waitRemote&&!b.querySelector('.waitt'))b.children[1]&&b.children[1].insertAdjacentHTML ('beforeend',waitHTML());
+  if(typeof newsBarButtons==='function')newsBarButtons(b);}
 // Liste der Online-Partien und neue Partie anlegen
 async function showOnline(){const m=$('menubox');$('mMenu').classList.add('on');$('menubox').classList.remove('wide');
   if(!SRV.on){m.innerHTML=L`<h2>Online-Partien</h2><p>Online-Partien gibt es nur, wenn du angemeldet auf global-1940.tonisteiner.com spielst.</p><div class="btns"><button class="pri" data-mact="menu">Zurück</button></div>`;return;}
@@ -1434,7 +1485,7 @@ async function onlCreate(){const v=UI.onNew;v.name=$('onName').value.trim();if($
 // Spielstand einer Online-Partie als normales Spiel weiterführen: Mitspieler-Mächte werden menschlich
 function onlOf(g){return g&&(g.onl||g.wasOnl)||null;}
 // Stand gehört zu einer Online-Partie, in der ich mitspiele? Dann die Online-Partie öffnen statt einer lokalen Kopie
-async function openOnlineInstead(g){const o=onlOf(g);if(!o||!SRV.on)return false;try{await onlOpen(o.id,true);$('mMenu').classList.remove('on');refresh();scheduleDraw();maybeOpenBuy();runAI();toast(L`Online-Partie „${ONL.g.name}“ geöffnet`);return true;}catch(e){return false;}}
+async function openOnlineInstead(g){const o=onlOf(g);if(!o||!SRV.on)return false;try{await onlOpen(o.id,true);$('mMenu').classList.remove('on');refresh();scheduleDraw();await newsMaybe();maybeOpenBuy();runAI();toast(L`Online-Partie „${ONL.g.name}“ geöffnet`);return true;}catch(e){return false;}}
 function offlineize(){if(!G)return;if(G.onl)G.wasOnl={id:G.onl.id,name:G.onl.name};delete G.onl;for(const q of ORDER)if(G.players[q]==='remote')G.players[q]='human';}
 function confirmDel(b){if(b.dataset.sure)return true;b.dataset.sure='1';b.textContent=L('Wirklich löschen?');b.classList.add('warn');return false;}
 function hotseatCheck(){if(ONL.g||!G||G.winnerPause)return false;const hum=ORDER.filter(q=>G.players[q]==='human');const p=ORDER[G.turn];
@@ -1665,9 +1716,12 @@ function bind(){
       setTimeout(()=>{drag=null;suppress=false;wrap.classList.remove('drag');},0);}});
   wrap.addEventListener('click',e=>{if(suppress||e.button!==0)return;
     const ni=neuIconAt(e);if(ni){showNeuPop(ni);return;}
-    const bl=!pickedIds().length&&badgeAt(e);if(bl){UI.sel=bl;UI.pick={};UI.placing=null;refresh();return;}
+    const bl=!pickedIds().length&&badgeAt(e);if(bl){UI.sel=bl;UI.pick={};UI.placing=null;UI.info=null;refresh();return;}
     const h=iconAt(e);
-    if(h&&isMovePhase()&&h.o===cur()&&!(UI.sel!==h.loc&&pickedIds().length&&UI.hi.has(h.loc))){selectIcon(h,true);refresh();return;}
+    if(h&&isMovePhase()&&h.o===cur()&&!(UI.sel!==h.loc&&pickedIds().length&&UI.hi.has(h.loc))){UI.info=null;selectIcon(h,true);refresh();return;}
+    // andere Einheit angetippt (fremd oder gerade nicht bewegbar): Reichweite zur Ansicht, erneutes Antippen blendet sie aus
+    if(h&&!UI.placing&&!(pickedIds().length&&UI.hi.has(h.loc))&&!(isMovePhase()&&h.o===cur())&&UT[h.t]&&UT[h.t].m>0){
+      UI.info=(UI.info&&UI.info.loc===h.loc&&UI.info.t===h.t&&UI.info.o===h.o)?null:{loc:h.loc,t:h.t,o:h.o};UI.sel=h.loc;UI.pick={};refresh();return;}
     const id=cellAt(e);if(id)onCell(id,e);});
   wrap.addEventListener('pointerleave',()=>$('tip').style.display='none');
   wrap.addEventListener('wheel',e=>{e.preventDefault();const f=Math.exp(-Math.max(-120,Math.min(120,e.deltaY))*0.0015);setZoom(UI.zoom*f,e.clientX,e.clientY);},{passive:false});
@@ -1694,7 +1748,7 @@ function tipHTML(id){const t=T[id];let s=`<b>${esc(t.name)}</b>`;
 async function boot(){
   M=buildMap(DATA,8);initStatic(M,DATA);applyLangNames();i18nDOM();cbApply();if(LANG!=='de')document.title='Global 1940 Strategy Game';V=vectorize(M);V.adjS=M.cells.map(c=>new Set(c.adj.map(id=>M.idx[id])));
   const b=$('base');baseCtx=b.getContext('2d');$('ov').style.display='none';$('mapwrap').addEventListener('scroll',scheduleDraw);window.addEventListener('resize',scheduleDraw);
-  const tst=document.createElement('div');tst.id='toast';tst.style.cssText='position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#121614f2;border:1px solid var(--acc);padding:8px 14px;border-radius:8px;z-index:60;display:none;max-width:90vw';document.body.appendChild(tst);
+  const tst=document.createElement('div');tst.id='toast';tst.style.cssText='pointer-events:none;position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#121614f2;border:1px solid var(--acc);padding:8px 14px;border-radius:8px;z-index:60;display:none;max-width:90vw';document.body.appendChild(tst);
   bind();
   await srvInit();
   if(SRV.on){await slotsRead();pushInit();}
@@ -1713,6 +1767,6 @@ async function boot(){
   $('loading').style.display='none';
   refresh();
   UI.winShown=!!G.winner;
-  if(front||!ok)showMenu('setup');else runAI();
+  if(front||!ok)showMenu('setup');else{if(ONL.g)await newsMaybe();runAI();}
 }
 document.fonts&&document.fonts.ready?document.fonts.ready.then(()=>setTimeout(boot,30)):setTimeout(boot,30);

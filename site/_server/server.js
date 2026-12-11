@@ -38,6 +38,12 @@ CREATE TABLE IF NOT EXISTS games(
   created INTEGER NOT NULL, updated INTEGER NOT NULL, done INTEGER NOT NULL DEFAULT 0);
 `);
 try { db.exec('ALTER TABLE users ADD COLUMN mp_off INTEGER NOT NULL DEFAULT 0'); } catch {}
+// Vorgaben „Wenn ich nicht online bin“: so entscheidet das Gerät des Gegners für mich (Alarmstart, Verluste, U-Boote, Abfangjäger, Kamikaze)
+try { db.exec("ALTER TABLE users ADD COLUMN away_prefs TEXT NOT NULL DEFAULT '{}'"); } catch {}
+const AWAY_OPTS = { scr: ['ai', 'all', 'save', 'never'], cas: ['ai', 'cheap', 'power', 'air'], sub: ['ai', 'yes', 'no'], intc: ['all', 'none'], kami: ['ai', 'never', 'max'] };
+const AWAY_DEF = { scr: 'ai', cas: 'ai', sub: 'ai', intc: 'all', kami: 'ai' };
+function awayPrefsOf(id) { let o = {}; try { o = JSON.parse((db.prepare('SELECT away_prefs FROM users WHERE id=?').get(id) || {}).away_prefs || '{}'); } catch {}
+  const r = {}; for (const k in AWAY_DEF) r[k] = AWAY_OPTS[k].includes(o[k]) ? o[k] : AWAY_DEF[k]; return r; }
 // Online-Partien: Art (direct = nur eingetragene Mitspieler, public = jeder kann beitreten, private = mit Passwort),
 // Passwort-Hash und ob die Partie schon gestartet ist (vorher kann man freien Plätzen beitreten)
 try { db.exec("ALTER TABLE games ADD COLUMN vis TEXT NOT NULL DEFAULT 'direct'"); } catch {}
@@ -47,6 +53,9 @@ try { db.exec('ALTER TABLE games ADD COLUMN started INTEGER NOT NULL DEFAULT 1')
 try { db.exec("ALTER TABLE games ADD COLUMN turn_key TEXT NOT NULL DEFAULT ''"); } catch {}
 try { db.exec('ALTER TABLE games ADD COLUMN turn_at INTEGER NOT NULL DEFAULT 0'); } catch {}
 try { db.exec("ALTER TABLE games ADD COLUMN away TEXT NOT NULL DEFAULT '{}'"); } catch {}
+// Nachrichten je Partie (kurze Sätze an die Mitspieler)
+db.exec('CREATE TABLE IF NOT EXISTS msgs(id INTEGER PRIMARY KEY AUTOINCREMENT, gid INTEGER NOT NULL, uid INTEGER NOT NULL, text TEXT NOT NULL, at INTEGER NOT NULL)');
+try { db.exec('CREATE INDEX IF NOT EXISTS msgs_gid ON msgs(gid, id)'); } catch {}
 
 const now = () => Date.now();
 const genPassword = () => {
@@ -169,7 +178,13 @@ async function api(req, res, url) {
   if (!u) return send(res, 401, { error: 'Bitte anmelden.' });
   active.set(u.id, { t: now(), name: u.display || u.username }); // wer ist gerade im Spiel unterwegs
 
-  if (p === '/api/me' && m === 'GET') return send(res, 200, { user: pub(u) });
+  if (p === '/api/me' && m === 'GET') return send(res, 200, { user: { ...pub(u), awayPrefs: awayPrefsOf(u.id) } });
+  if (p === '/api/me/away' && m === 'PUT') {
+    const b = await readBody(req), cur = awayPrefsOf(u.id), v = b && b.prefs || {};
+    for (const k in AWAY_OPTS) if (AWAY_OPTS[k].includes(v[k])) cur[k] = v[k];
+    db.prepare('UPDATE users SET away_prefs=? WHERE id=?').run(JSON.stringify(cur), u.id);
+    return send(res, 200, { awayPrefs: cur });
+  }
   // Wie viele Spieler sind gerade online? (aktiv in den letzten 3 Minuten; das Spiel meldet sich jede Minute)
   if (p === '/api/online' && m === 'GET') {
     const cut = now() - 3 * 60e3, list = [];
@@ -347,7 +362,8 @@ function gameOut(g, u, withData) {
     vis: g.vis || 'direct', started, open: Object.keys(seats).filter(k => seats[k] === 'open'),
     myTurn: started && !g.done && seats[g.cur] === u.id, aiTurn: started && !g.done && seats[g.cur] === 'ai',
     online: onlineOf(g.id), seen: seenOf(g.id),
-    away: Object.fromEntries(Object.entries(awayOf(g)).map(([k, a]) => [k, { ...nameOf(a.u), back: !!a.back }])), turnAt: g.turn_at || 0 };
+    away: Object.fromEntries(Object.entries(awayOf(g)).map(([k, a]) => [k, { ...nameOf(a.u), back: !!a.back }])), turnAt: g.turn_at || 0,
+    aprefs: Object.fromEntries([...new Set(Object.values(seats).filter(v => typeof v === 'number'))].map(id => [id, awayPrefsOf(id)])) };
   if (withData) o.data = g.data;
   return o;
 }
@@ -394,7 +410,7 @@ async function games(req, res, url, u) {
     const g = db.prepare('SELECT * FROM games WHERE id=?').get(r.lastInsertRowid);
     return send(res, 200, gameOut(g, u, false));
   }
-  const gm = p.match(/^\/api\/games\/(\d+)(\/(events|seat|join|start|leave|kick|password|ask|answer|live|back))?$/);
+  const gm = p.match(/^\/api\/games\/(\d+)(\/(events|seat|join|start|leave|kick|password|ask|answer|live|back|msgs))?$/);
   if (!gm) return send(res, 404, { error: 'Unbekannt' });
   const id = +gm[1], g = db.prepare('SELECT * FROM games WHERE id=?').get(id);
   const changed = seats => { // Sitze speichern; sind keine Plätze mehr frei, startet die Partie von selbst
@@ -469,6 +485,23 @@ async function games(req, res, url, u) {
     const b = await readBody(req); const ev = b.ev;
     if (!ev || JSON.stringify(ev).length > 200000) return send(res, 400, { error: 'Zu groß' });
     notify(id, { live: ev, from: u.id }); return send(res, 200, { ok: true });
+  }
+  if (gm[3] === 'msgs' && m === 'GET') { // Nachrichten der Partie (die letzten 100)
+    const rows = db.prepare('SELECT id,uid,text,at FROM msgs WHERE gid=? ORDER BY id DESC LIMIT 100').all(id).reverse();
+    return send(res, 200, { msgs: rows.map(r => ({ ...r, name: nameOf(r.uid).display })) });
+  }
+  if (gm[3] === 'msgs' && m === 'POST') { // neue Nachricht: live an alle, als Push an Mitspieler, die die Partie nicht offen haben
+    const b = await readBody(req); const text = String(b.text || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 300);
+    if (!text) return send(res, 400, { error: 'Leere Nachricht' });
+    const recent = db.prepare('SELECT COUNT(*) n FROM msgs WHERE uid=? AND at>?').get(u.id, now() - 60e3).n;
+    if (recent >= 10) return send(res, 429, { error: 'Zu viele Nachrichten – bitte kurz warten.' });
+    const r = db.prepare('INSERT INTO msgs(gid,uid,text,at) VALUES(?,?,?,?)').run(id, u.id, text, now());
+    const msg = { id: Number(r.lastInsertRowid), uid: u.id, name: nameOf(u.id).display, text, at: now() };
+    notify(id, { msg });
+    const on = onlineOf(id), seats = seatsOf(g);
+    for (const o of new Set([...Object.values(seats), ...Object.values(awayOf(g)).map(a => a.u)].filter(v => typeof v === 'number' && v !== u.id && !on.includes(v))))
+      push.toUser(o, lang => ({ title: (lang === 'en' ? 'Global 1940 – message from ' : 'Global 1940 – Nachricht von ') + msg.name, body: `„${g.name}“: ${text}`, tag: 'g40-msg-' + id, url: '/spiel?partie=' + id }));
+    return send(res, 200, msg);
   }
   if (gm[3] === 'answer' && m === 'POST') {
     const b = await readBody(req); const qid = +b.qid; const q = asks.get(qid);
