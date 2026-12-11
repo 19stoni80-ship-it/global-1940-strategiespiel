@@ -911,6 +911,30 @@ function stacks(us,lostList){
 const DSPEED_N={einzeln:L('Einzeln'),schnell:L('Schnell'),sofort:L('Sofort')};
 // Treffer entfernen: selbst auswählen oder automatisch nach Einstellung (gilt auf diesem Gerät, auch in Online-Partien)
 const CAS_N={self:L('Selbst auswählen'),cheap:L('Billigste zuerst'),power:L('Kampfkraft erhalten'),air:L('Flugzeuge schützen')};
+// Vorgaben „Wenn ich nicht online bin“ (am Konto gespeichert): gelten nur, wenn der Spieler gerade offline ist
+const AWAY_N={scr:[L('Alarmstart'),{ai:L('KI entscheidet'),all:L('Immer alle möglichen'),save:L('Nur wenn die Seezone sonst verloren ist'),never:L('Nie')}],
+  cas:[L('Verluste'),{ai:L('KI entscheidet'),cheap:L('Billigste zuerst'),power:L('Kampfkraft erhalten'),air:L('Flugzeuge schützen')}],
+  sub:[L('U-Boote abtauchen'),{ai:L('KI entscheidet'),yes:L('Immer abtauchen'),no:L('Nie – immer kämpfen')}],
+  intc:[L('Abfangjäger'),{all:L('Alle aufsteigen'),none:L('Keine')}],
+  kami:[L('Kamikaze (Japan)'),{ai:L('KI entscheidet'),never:L('Nie'),max:L('So viele wie möglich')}]};
+function awayPref(p,k){if(!ONL.g||!p||onlOnline(p))return null;const s=ONL.g.seats[p];if(!s||typeof s!=='object'||!s.id)return null;
+  const a=ONL.g.aprefs&&ONL.g.aprefs[s.id];return a&&a[k]||null;}
+function apNote(p,k,val){const a=awayPref(p,k);if(!a||a==='ai')return;const msg=`${AWAY_N[k][0]} nach Vorgabe von ${seatName(p)} (offline): ${val}`;log(msg,'info');toast(msg);}
+// Von der Engine gefragt, wenn eine Macht keinen anwesenden Entscheider hat. undefined = KI wie bisher
+function awayDecide(k,p,x){const a=awayPref(p,k);if(!a||a==='ai')return undefined;let v;
+  if(k==='scr'){const o=x;if(a==='all')v=o.max;else if(a==='never')v=0;
+    else{const q=cur(),A=G.units.filter(u=>u.loc===o.z&&u.o===q&&!u.onT&&(isSeaU(u)||isAir(u))),D=G.units.filter(u=>u.loc===o.z&&atWar(q,u.o));v=(D.length?simBattle(A,D,'sea',40).p:1)>=0.5?o.max:0;}
+    apNote(p,k,L`${v} Flugzeuge`);return v;}
+  if(k==='cas'){if(x.b&&!(x.b.apNoted||(x.b.apNoted={}))[p]){x.b.apNoted[p]=1;apNote(p,k,AWAY_N.cas[1][a]);}return a;}
+  if(k==='sub'){apNote(p,k,a==='yes'?L('abgetaucht'):L('gekämpft'));return a==='yes';}
+  if(k==='intc'){if(a==='all')return undefined;apNote(p,k,'0');return 0;}
+  if(k==='kami'){v=a==='never'?0:Math.min(G.kami,x.kt.length);apNote(p,k,String(v));return v;}
+  return undefined;}
+function awayHTML(){const ap=(SRV.user&&SRV.user.awayPrefs)||{};
+  return `<div class="awayset"><h3>${L('Wenn ich nicht online bin')}</h3><p class="hint">${L('Braucht eine Partie deine Entscheidung, während du offline bist, entscheidet das Gerät deines Gegners nach diesen Vorgaben. Bist du online, wirst du wie gewohnt gefragt.')}</p><table>`
+   +Object.entries(AWAY_N).map(([k,[n,o]])=>`<tr><td>${n}</td><td><select data-ap="${k}">${Object.entries(o).map(([v,t])=>`<option value="${v}" ${(ap[k]||Object.keys(o)[0])===v?'selected':''}>${t}</option>`).join('')}</select></td></tr>`).join('')+`</table></div>`;}
+document.addEventListener('change',async e=>{const s=e.target.closest&&e.target.closest('[data-ap]');if(!s)return;
+  try{const j=await srvApi('/api/me/away',{method:'PUT',body:{prefs:{[s.dataset.ap]:s.value}}});if(SRV.user)SRV.user.awayPrefs=j.awayPrefs;toast(L('Gespeichert'));}catch(err){toast(err.message);}});
 function casPref(){try{const v=localStorage.getItem('g40-cas');if(CAS_N[v])return v;}catch(e){}return 'self';}
 function casSelHTML(cls){return `<select class="casSel ${cls||''}" aria-label="${L('Treffer entfernen')}">${Object.entries(CAS_N).map(([k,l])=>`<option value="${k}" ${casPref()===k?'selected':''}>${l}</option>`).join('')}</select>`;}
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='cbSel'){try{localStorage.setItem('g40-cb',e.target.checked?'1':'0');}catch(err){}cbApply();if(UI.battle&&typeof renderBattle==='function'&&$('mBattle').classList.contains('on'))renderBattle();return;}});
@@ -1153,6 +1177,7 @@ function showMenu(mode){
    <p class="hint">${SRV.on?L('Der Spielstand wird automatisch auf dem Server gespeichert (bei jedem Machtwechsel und alle paar Minuten) – du kannst auf jedem Gerät weiterspielen.'):L('Der Spielstand wird nach jeder Phase automatisch in diesem Browser gespeichert.')}</p>
    <h3 style="margin:10px 0 4px">Spieler</h3><table class="setup">${ORDER.map(p=>L`<tr><td>${chip(p)}</td><td><select data-pl="${p}"><option value="human" ${G.players[p]==='human'?'selected':''}>Mensch</option><option value="ai" ${G.players[p]==='ai'?'selected':''}>KI</option></select></td></tr>`).join('')}</table>${accountHTML()}`;
   $('speed').value=String(UI.speed);$('speed').parentNode.insertAdjacentHTML('afterend',langSelHTML());
+  if(SRV.on&&SRV.user){const cs=m.querySelector('.casSel');if(cs)cs.closest('p').insertAdjacentHTML ('afterend',awayHTML());}
 }
 function langSelHTML(){return `<p>🌐 <select id="langSel" aria-label="Sprache / Language">${Object.entries(LANGS).map(([k,v])=>`<option value="${k}" ${k===LANG?'selected':''}>${v}</option>`).join('')}</select></p>`;}
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='langSel'){if(!document.querySelector('#menubox .suhead'))save();setLang(e.target.value);}});

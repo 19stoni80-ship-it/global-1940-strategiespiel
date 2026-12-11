@@ -38,6 +38,12 @@ CREATE TABLE IF NOT EXISTS games(
   created INTEGER NOT NULL, updated INTEGER NOT NULL, done INTEGER NOT NULL DEFAULT 0);
 `);
 try { db.exec('ALTER TABLE users ADD COLUMN mp_off INTEGER NOT NULL DEFAULT 0'); } catch {}
+// Vorgaben „Wenn ich nicht online bin“: so entscheidet das Gerät des Gegners für mich (Alarmstart, Verluste, U-Boote, Abfangjäger, Kamikaze)
+try { db.exec("ALTER TABLE users ADD COLUMN away_prefs TEXT NOT NULL DEFAULT '{}'"); } catch {}
+const AWAY_OPTS = { scr: ['ai', 'all', 'save', 'never'], cas: ['ai', 'cheap', 'power', 'air'], sub: ['ai', 'yes', 'no'], intc: ['all', 'none'], kami: ['ai', 'never', 'max'] };
+const AWAY_DEF = { scr: 'ai', cas: 'ai', sub: 'ai', intc: 'all', kami: 'ai' };
+function awayPrefsOf(id) { let o = {}; try { o = JSON.parse((db.prepare('SELECT away_prefs FROM users WHERE id=?').get(id) || {}).away_prefs || '{}'); } catch {}
+  const r = {}; for (const k in AWAY_DEF) r[k] = AWAY_OPTS[k].includes(o[k]) ? o[k] : AWAY_DEF[k]; return r; }
 // Online-Partien: Art (direct = nur eingetragene Mitspieler, public = jeder kann beitreten, private = mit Passwort),
 // Passwort-Hash und ob die Partie schon gestartet ist (vorher kann man freien Plätzen beitreten)
 try { db.exec("ALTER TABLE games ADD COLUMN vis TEXT NOT NULL DEFAULT 'direct'"); } catch {}
@@ -172,7 +178,13 @@ async function api(req, res, url) {
   if (!u) return send(res, 401, { error: 'Bitte anmelden.' });
   active.set(u.id, { t: now(), name: u.display || u.username }); // wer ist gerade im Spiel unterwegs
 
-  if (p === '/api/me' && m === 'GET') return send(res, 200, { user: pub(u) });
+  if (p === '/api/me' && m === 'GET') return send(res, 200, { user: { ...pub(u), awayPrefs: awayPrefsOf(u.id) } });
+  if (p === '/api/me/away' && m === 'PUT') {
+    const b = await readBody(req), cur = awayPrefsOf(u.id), v = b && b.prefs || {};
+    for (const k in AWAY_OPTS) if (AWAY_OPTS[k].includes(v[k])) cur[k] = v[k];
+    db.prepare('UPDATE users SET away_prefs=? WHERE id=?').run(JSON.stringify(cur), u.id);
+    return send(res, 200, { awayPrefs: cur });
+  }
   // Wie viele Spieler sind gerade online? (aktiv in den letzten 3 Minuten; das Spiel meldet sich jede Minute)
   if (p === '/api/online' && m === 'GET') {
     const cut = now() - 3 * 60e3, list = [];
@@ -350,7 +362,8 @@ function gameOut(g, u, withData) {
     vis: g.vis || 'direct', started, open: Object.keys(seats).filter(k => seats[k] === 'open'),
     myTurn: started && !g.done && seats[g.cur] === u.id, aiTurn: started && !g.done && seats[g.cur] === 'ai',
     online: onlineOf(g.id), seen: seenOf(g.id),
-    away: Object.fromEntries(Object.entries(awayOf(g)).map(([k, a]) => [k, { ...nameOf(a.u), back: !!a.back }])), turnAt: g.turn_at || 0 };
+    away: Object.fromEntries(Object.entries(awayOf(g)).map(([k, a]) => [k, { ...nameOf(a.u), back: !!a.back }])), turnAt: g.turn_at || 0,
+    aprefs: Object.fromEntries([...new Set(Object.values(seats).filter(v => typeof v === 'number'))].map(id => [id, awayPrefsOf(id)])) };
   if (withData) o.data = g.data;
   return o;
 }

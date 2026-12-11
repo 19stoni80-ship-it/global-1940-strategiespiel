@@ -567,7 +567,7 @@ function paraCheck(){for(const u of G.units){if(!u.para||u.o!==cur())continue;
 function endCombatMove(){paraCheck();if(cur()==='J'&&G.units.some(u=>u.o==='J'&&u.loc==='ich'&&!u.onT)&&G.ctrl.ich!=='J')G.jAttackedIch=true;for(const u of G.units){delete u.org;delete u.orgMl;delete u.blz;}G.battles=computeBattles();for(const b of G.battles){if(G.ctrl[b.loc]==='N')neuAttacked(b.loc,cur());if(!T[b.loc].sea)monPactCheck(b.loc,cur(),G.ctrl[b.loc]);}G.phase='battle';G.undo=[];
   // Alarmstart: KI-Verteidiger entscheiden sofort, menschliche Verteidiger werden gefragt (G.scrPend)
   const opts=scrambleOpts();G.scrPend=[];
-  for(const o of opts){if(decides(o.o)){G.scrPend.push(o);continue;}const n=aiScramble(o);if(n)doScramble(o,n);}
+  for(const o of opts){if(decides(o.o)){G.scrPend.push(o);continue;}const n=awayD('scr',o.o,o)??aiScramble(o);if(n)doScramble(o,n);}
   if(!G.scrPend.length)scrambleDone();
   // Raketen: KI feuert sofort, Menschen werden gefragt
   if(hasTech(cur(),'rocket')&&!G.rocketsDone){if(G.players[cur()]==='human')G.rockPend=rocketOpts(cur()).length>0;else aiRockets(cur());}}
@@ -807,7 +807,7 @@ function prepBattle(b,kami){
 // Vor jeder Runde: KI-Seiten entscheiden über Abtauchen
 function preRoundAI(b){if(b.kind!=='sea')return;const p=cur();
   if(G.players[p]!=='human')aiSubmerge(b,'A');
-  if(!b.done&&!battleSides(b).D.some(u=>G.players[u.o]==='human'))aiSubmerge(b,'D');}
+  if(!b.done&&!battleSides(b).D.some(u=>G.players[u.o]==='human')&&canSubmerge(b,'D')){const v=awayD('sub',defOwner(b),{b});if(v===undefined)aiSubmerge(b,'D');else if(v)submerge(b,'D');}}
 function kamiCap(b,cap){if(!b.kamiRec||!b.kamiRec.length)return;for(const r of b.kamiRec){const {u,...rec}=r;rec.i=cap.seq=(cap.seq||0)+1;cap.def.push(rec);if(u&&(u.dead||u.dmg))u.hitAt=rec.i;}b.kamiRec=null;}
 // Bombenangriff: Luftkampf (Begleitjäger und Bomber 1, Abfangjäger 2), dann Flak der Anlage auf jeden Bomber, dann Schaden
 function* sbrG(b,cap){
@@ -836,31 +836,36 @@ function sbrFinish(b,A,D,L,cap){b.lastRolls=cap;b.lastLost={A:A.filter(u=>u.dead
   b.msg=`Bombenangriff auf ${T[b.loc].name} beendet`;b.ok=true;}
 function battleRound(b){
   if(b.round===0&&G.players[cur()]!=='human'&&aiSkip(b))return;
-  if(b.round===0&&!b.prepped)prepBattle(b,aiKami(b));
-  if(b.kind==='sbr'&&b.intc==null)b.intc=battleSides(b).D.length;
+  if(b.round===0&&!b.prepped){const kt=kamiTargets(b);prepBattle(b,kt.length?(awayD('kami','J',{b,kt})??aiKami(b)):aiKami(b));}
+  if(b.kind==='sbr'&&b.intc==null){const n=battleSides(b).D.length;b.intc=n?(awayD('intc',defOwner(b),{b,n})??n):n;}
   preRoundAI(b);if(b.done)return;
   const {A,D}=battleSides(b);
   b.round++;
   const cap={att:[],def:[]};
-  if(b.kind==='sbr'){const g=sbrG(b,cap);let r=g.next();while(!r.done){const q=r.value;allocate(q.hits,q.units,q.kind,q.isAtt);r=g.next();}sbrFinish(b,A,D,r.value,cap);return;}
+  if(b.kind==='sbr'){const g=sbrG(b,cap);let r=g.next();while(!r.done){const q=r.value;allocate(q.hits,q.units,q.kind,q.isAtt,casAway(b,q));r=g.next();}sbrFinish(b,A,D,r.value,cap);return;}
   if(b.round===1)kamiCap(b,cap);
-  const L=fightRound(A,D,b.kind,b.round,{bombard:b.round===1?b.bombard:[],cap});
+  let L;{const g=fightRoundG(A,D,b.kind,b.round,{bombard:b.round===1?b.bombard:[],cap});let r=g.next();while(!r.done){const q=r.value;allocate(q.hits,q.units,q.kind,q.isAtt,casAway(b,q));r=g.next();}L=r.value;}
   postRound(b,A,D,L,cap);
 }
+// Vorgaben eines abwesenden Online-Spielers (am Konto eingestellt): undefined = wie bisher die KI entscheiden lassen
+function awayD(k,p,x){return typeof awayDecide==='function'&&p?awayDecide(k,p,x):undefined;}
+function defOwner(b){const c={};for(const u of battleSides(b).D){if(u.dead)continue;c[u.o]=(c[u.o]||0)+1;}return Object.keys(c).sort((x,y)=>c[y]-c[x])[0]||null;}
+function unitsOwner(us){const c={};for(const u of us){if(u.dead)continue;c[u.o]=(c[u.o]||0)+1;}return Object.keys(c).sort((x,y)=>c[y]-c[x])[0]||null;}
+function casAway(b,q){return q.isAtt?undefined:awayD('cas',unitsOwner(q.units),{b});}
 // Wer trifft die Entscheidungen einer Macht? Menschen an diesem Gerät – und in Online-Partien Mitspieler, die gerade online sind.
 // Sonst entscheidet die KI.
 function decides(p){return G.players[p]==='human'||(G.players[p]==='remote'&&typeof onlOnline==='function'&&onlOnline(p));}
 async function battleRoundAsync(b,hook){
   if(b.round===0&&G.players[cur()]!=='human'&&aiSkip(b))return;
   if(b.round===0&&!b.prepped){let k=0;const kt=kamiTargets(b);
-    if(kt.length){k=(decides('J')&&hook&&hook.askKami)?await hook.askKami(b,kt):aiKami(b);}
+    if(kt.length){k=(decides('J')&&hook&&hook.askKami)?await hook.askKami(b,kt):(awayD('kami','J',{b,kt})??aiKami(b));}
     prepBattle(b,k);
     // Abfangjäger: menschlicher Verteidiger wählt, wie viele aufsteigen; KI schickt alle
-    if(b.kind==='sbr'&&b.intc==null){const n=battleSides(b).D.length;b.intc=n&&battleSides(b).D.some(u=>decides(u.o))&&hook&&hook.askIntc?await hook.askIntc(b,n):n;
+    if(b.kind==='sbr'&&b.intc==null){const n=battleSides(b).D.length;b.intc=n&&battleSides(b).D.some(u=>decides(u.o))&&hook&&hook.askIntc?await hook.askIntc(b,n):n?(awayD('intc',defOwner(b),{b,n})??n):n;
       if(n)b.log.push(`${b.intc} von ${n} Jägern fangen ab`);}}
   // Abtauchen: KI entscheidet, menschlicher Verteidiger wird gefragt (Angreifer nutzt den Knopf)
   if(b.kind==='sea'){const p=cur();if(G.players[p]!=='human')aiSubmerge(b,'A');
-    if(!b.done&&canSubmerge(b,'D')){if(battleSides(b).D.some(u=>decides(u.o))&&hook&&hook.askSub){if(await hook.askSub(b))submerge(b,'D');}else aiSubmerge(b,'D');}
+    if(!b.done&&canSubmerge(b,'D')){if(battleSides(b).D.some(u=>decides(u.o))&&hook&&hook.askSub){if(await hook.askSub(b))submerge(b,'D');}else{const v=awayD('sub',defOwner(b),{b});if(v===undefined)aiSubmerge(b,'D');else if(v)submerge(b,'D');}}
     if(b.done)return;}
   const {A,D}=battleSides(b);
   b.round++;
@@ -869,7 +874,7 @@ async function battleRoundAsync(b,hook){
   const g=b.kind==='sbr'?sbrG(b,cap):fightRoundG(A,D,b.kind,b.round,{bombard:b.round===1?b.bombard:[],cap});
   let r=g.next();
   while(!r.done){const q=r.value;const before=new Set(q.units.filter(u=>u.dead));
-    if(hook&&hook.isHuman(q.side))await hook.choose(q);else allocate(q.hits,q.units,q.kind,q.isAtt);
+    if(hook&&hook.isHuman(q.side))await hook.choose(q);else allocate(q.hits,q.units,q.kind,q.isAtt,casAway(b,q));
     for(const u of q.units)if(u.dead&&!before.has(u))u.hitAt=cap.seq||0; // ab welchem Würfel der Verlust angezeigt wird
     r=g.next();}
   if(b.kind==='sbr'){sbrFinish(b,A,D,r.value,cap);return;}
