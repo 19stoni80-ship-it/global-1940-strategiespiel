@@ -235,7 +235,7 @@ function showTutMenu(){const m=$('menubox'),pr=tutProgress();$('mMenu').classLis
    <div class="btns">${TUT.fromSetup&&!TUT.on?`<button data-mact="setup">${LANG==='en'?'Back':'Zurück'}</button>`:`<button data-mact="close">${L('Schließen')}</button>`}</div>`;}
 // Menü: Knopf „Tutorial“
 {const sm=showMenu;showMenu=function(mode){sm(mode);
-  if(mode==='setup'){const st=$('menubox').querySelector('.sufoot [data-mact="start"]');if(st&&!$('menubox').querySelector('.sufoot [data-tut="list"]'))st.insertAdjacentHTML('beforebegin',`<button data-tut="list" data-from="setup">🎓 ${LANG==='en'?'Tutorial':'Tutorial'}</button>`);}
+  if(mode==='setup'){const st=$('menubox').querySelector('.sufoot [data-mact="start"]');if(st&&!$('menubox').querySelector('.sufoot [data-tut="list"]'))st.insertAdjacentHTML ('beforebegin',`<button data-tut="list" data-from="setup">🎓 ${LANG==='en'?'Tutorial':'Tutorial'}</button>`);}
   if(!mode){const b=$('menubox').querySelector('.btns');if(b&&!b.querySelector('[data-tut="list"]'))b.insertAdjacentHTML('beforeend',`<button data-tut="list">🎓 ${LANG==='en'?'Tutorial':'Tutorial'}</button>`);}};}
 // Hervorhebung von Gebieten auf der Karte
 function drawTutHL(ctx){if(!TUT.on||!UI.tutHL)return;const z=UI.zoom,ph=(Math.sin(performance.now()/260)+1)/2;

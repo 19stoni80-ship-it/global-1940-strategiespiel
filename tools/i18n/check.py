@@ -6,7 +6,7 @@ sys.path.insert(0,D)
 from extract import scan
 K=set(json.loads(subprocess.run(['node','-e',"const fs=require('fs');const I18N={},I18P={};eval(fs.readFileSync(process.argv[1],'utf8'));console.log(JSON.stringify(Object.keys(I18N.en)))",R+'/src/i18n_en.js'],capture_output=True,text=True).stdout))
 miss=[]
-for f in ['ui.js','gfx.js','models.js']:
+for f in ['ui.js','news.js','tutorial.js','gfx.js','models.js']:
   s=open(R+'/src/'+f).read()
   for k,a,b,v in scan(s):
     if not(s[max(0,a-2):a].endswith('L(') or s[a-1]=='L'):continue

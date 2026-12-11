@@ -47,6 +47,9 @@ try { db.exec('ALTER TABLE games ADD COLUMN started INTEGER NOT NULL DEFAULT 1')
 try { db.exec("ALTER TABLE games ADD COLUMN turn_key TEXT NOT NULL DEFAULT ''"); } catch {}
 try { db.exec('ALTER TABLE games ADD COLUMN turn_at INTEGER NOT NULL DEFAULT 0'); } catch {}
 try { db.exec("ALTER TABLE games ADD COLUMN away TEXT NOT NULL DEFAULT '{}'"); } catch {}
+// Nachrichten je Partie (kurze Sätze an die Mitspieler)
+db.exec('CREATE TABLE IF NOT EXISTS msgs(id INTEGER PRIMARY KEY AUTOINCREMENT, gid INTEGER NOT NULL, uid INTEGER NOT NULL, text TEXT NOT NULL, at INTEGER NOT NULL)');
+try { db.exec('CREATE INDEX IF NOT EXISTS msgs_gid ON msgs(gid, id)'); } catch {}
 
 const now = () => Date.now();
 const genPassword = () => {
@@ -394,7 +397,7 @@ async function games(req, res, url, u) {
     const g = db.prepare('SELECT * FROM games WHERE id=?').get(r.lastInsertRowid);
     return send(res, 200, gameOut(g, u, false));
   }
-  const gm = p.match(/^\/api\/games\/(\d+)(\/(events|seat|join|start|leave|kick|password|ask|answer|live|back))?$/);
+  const gm = p.match(/^\/api\/games\/(\d+)(\/(events|seat|join|start|leave|kick|password|ask|answer|live|back|msgs))?$/);
   if (!gm) return send(res, 404, { error: 'Unbekannt' });
   const id = +gm[1], g = db.prepare('SELECT * FROM games WHERE id=?').get(id);
   const changed = seats => { // Sitze speichern; sind keine Plätze mehr frei, startet die Partie von selbst
@@ -469,6 +472,23 @@ async function games(req, res, url, u) {
     const b = await readBody(req); const ev = b.ev;
     if (!ev || JSON.stringify(ev).length > 200000) return send(res, 400, { error: 'Zu groß' });
     notify(id, { live: ev, from: u.id }); return send(res, 200, { ok: true });
+  }
+  if (gm[3] === 'msgs' && m === 'GET') { // Nachrichten der Partie (die letzten 100)
+    const rows = db.prepare('SELECT id,uid,text,at FROM msgs WHERE gid=? ORDER BY id DESC LIMIT 100').all(id).reverse();
+    return send(res, 200, { msgs: rows.map(r => ({ ...r, name: nameOf(r.uid).display })) });
+  }
+  if (gm[3] === 'msgs' && m === 'POST') { // neue Nachricht: live an alle, als Push an Mitspieler, die die Partie nicht offen haben
+    const b = await readBody(req); const text = String(b.text || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 300);
+    if (!text) return send(res, 400, { error: 'Leere Nachricht' });
+    const recent = db.prepare('SELECT COUNT(*) n FROM msgs WHERE uid=? AND at>?').get(u.id, now() - 60e3).n;
+    if (recent >= 10) return send(res, 429, { error: 'Zu viele Nachrichten – bitte kurz warten.' });
+    const r = db.prepare('INSERT INTO msgs(gid,uid,text,at) VALUES(?,?,?,?)').run(id, u.id, text, now());
+    const msg = { id: Number(r.lastInsertRowid), uid: u.id, name: nameOf(u.id).display, text, at: now() };
+    notify(id, { msg });
+    const on = onlineOf(id), seats = seatsOf(g);
+    for (const o of new Set([...Object.values(seats), ...Object.values(awayOf(g)).map(a => a.u)].filter(v => typeof v === 'number' && v !== u.id && !on.includes(v))))
+      push.toUser(o, lang => ({ title: (lang === 'en' ? 'Global 1940 – message from ' : 'Global 1940 – Nachricht von ') + msg.name, body: `„${g.name}“: ${text}`, tag: 'g40-msg-' + id, url: '/spiel?partie=' + id }));
+    return send(res, 200, msg);
   }
   if (gm[3] === 'answer' && m === 'POST') {
     const b = await readBody(req); const qid = +b.qid; const q = asks.get(qid);

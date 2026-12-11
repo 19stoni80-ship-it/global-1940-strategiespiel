@@ -95,6 +95,10 @@ function allied(p,q){return p===q||(side(p)===side(q)&&side(p)!=='N');}
 function atWar(p,q){if(!p||!q||p===q)return false;if(p==='N'||q==='N')return true;return !!G.war[wk(p,q)];}
 function inAnyWar(p){return ORDER.some(q=>atWar(p,q));}
 const cur=()=>ORDER[G.turn];
+// Ereignisse für „Was ist passiert?“ (Bewegungen, Eroberungen, Schlachten, Käufe), fortlaufend nummeriert
+function hist(ev){if(!G)return;if(!G.hist)G.hist=[];const la=G.hist[G.hist.length-1];
+  if(ev.k==='mv'&&la&&la.k==='mv'&&la.f===ev.f&&la.t===ev.t&&la.p===cur()&&la.ph===G.phase&&la.r===G.round){for(const t in ev.u)la.u[t]=(la.u[t]||0)+ev.u[t];return;} // gleiche Bewegung gleich danach: zusammenfassen
+  G.hseq=(G.hseq||0)+1;ev.s=G.hseq;ev.r=G.round;ev.p=cur();ev.ph=G.phase;G.hist.push(ev);if(G.hist.length>800)G.hist.splice(0,G.hist.length-800);}
 function log(msg,cls){G.log.push({r:G.round,p:cur(),m:msg,c:cls||''});if(G.log.length>400)G.log.shift();}
 
 // --- Krieg erklären ---
@@ -344,7 +348,8 @@ function doUndoAll(){if(!G.undo.length)return false;const s=G.undo[0];G=JSON.par
 
 // Ein Zug wird ganz oder gar nicht ausgeführt: tritt mittendrin ein Fehler auf, gilt wieder der Stand davor
 function moveUnits(ids,dst,phase){const snap=JSON.stringify({...G,undo:[]}),ul=G.undo.length;
-  try{return moveUnitsRaw(ids,dst,phase);}
+  const org={};for(const id of ids){const u=G.units.find(x=>x.id===id);if(u){const k=u.loc;(org[k]=org[k]||{})[u.t]=(org[k][u.t]||0)+1;}}
+  try{const r=moveUnitsRaw(ids,dst,phase);if(r&&r.ok!==false)for(const f in org)if(f!==dst)hist({k:'mv',f,t:dst,u:org[f]});return r;}
   catch(e){const u=G.undo.slice(0,ul);G=JSON.parse(snap);G.undo=u;if(typeof console!=='undefined')console.error('Zug abgebrochen',e);return {ok:false,why:'Zug nicht möglich: '+e.message};}}
 function moveUnitsRaw(ids,dst,phase){
   const us=ids.map(i=>G.units.find(u=>u.id===i)).filter(Boolean);
@@ -433,7 +438,7 @@ function capture(t,p,blitz){
   if(p==='J'&&(prev==='B'||prev==='A'))G.usFree=true;
   if(t==='fra'&&nc==='F'&&prev!=='F'&&!G.frLiberated){G.frLiberated=true;for(let i=0;i<4;i++)G.units.push({id:G.nextId++,t:'inf',o:'F',loc:'fra',ml:0,dmg:0,mvn:1});log('Paris befreit: Frankreich erhält 4 Infanterie (12 IPC) in Frankreich','big');}
   if(['uk','que','ont','wcan','eus','wus','cus'].includes(t))G.usFree=true;
-  log(`${POWERS[p].n} ${blitz?'überrollt':'erobert'} ${T[t].name}`+(nc!==p?` (befreit für ${POWERS[nc].n})`:''),'cap');
+  hist({k:'cap',t,by:p,cap:!!T[t].cap});log(`${POWERS[p].n} ${blitz?'überrollt':'erobert'} ${T[t].name}`+(nc!==p?` (befreit für ${POWERS[nc].n})`:''),'cap');
 }
 
 // --- Phasen ---
@@ -498,7 +503,7 @@ function nbOk(t){const f=G.fac[t];return !!(f&&f.nb&&(f.nbDmg||0)<3&&!(G.baseLoc
 function endPurchase(){
   const p=cur();const c=buyCost();
   if(c>G.ipc[p])return {ok:false,why:'Zu wenig IPC'};
-  G.ipc[p]-=c;G.toPlace={...G.buy};G.facPlace=[...G.facBuy];
+  G.ipc[p]-=c;G.toPlace={...G.buy};G.facPlace=[...G.facBuy];{const ub={};for(const t in G.buy)if(G.buy[t]>0)ub[t]=G.buy[t];if(Object.keys(ub).length||G.facBuy.length)hist({k:'buy',u:ub,fac:[...G.facBuy]});}
   const parts=Object.entries(G.buy).filter(e=>e[1]>0).map(([t,n])=>`${n}× ${UT[t].n}`).concat(G.facBuy.map(f=>FAC[f].n));
   if(parts.length)log(`Kauf (${c} IPC): `+parts.join(', '));
   G.phase='combat';G.undo=[];
@@ -900,7 +905,7 @@ function finishBattle(b){
       if(land){u.loc=land;b.log.push(`${UT[u.t].n} weicht nach ${T[land].name} aus`);}
       else{G.units=G.units.filter(x=>x!==u);b.log.push(`${UT[u.t].n} ohne Landeplatz verloren`);}}
   }
-  b.msg=msg;b.ok=/^Sieg|gewonnen/.test(msg);b.log.push(msg);log(msg,'battle');
+  b.msg=msg;b.ok=/^Sieg|gewonnen/.test(msg);b.log.push(msg);log(msg,'battle');hist({k:'bat',t:b.loc,res:b.ok?'win':/gescheitert|verloren/.test(msg)?'lose':'draw',sea:!!T[b.loc].sea});
 }
 // U-Boote abtauchen: vor jeder Runde, wenn die Gegenseite keinen Zerstörer hat
 function canSubmerge(b,side){if(b.kind!=='sea'||b.done)return false;const S=battleSides(b);const X=side==='A'?S.A:S.D,Y=side==='A'?S.D:S.A;
