@@ -498,7 +498,7 @@ function nbOk(t){const f=G.fac[t];return !!(f&&f.nb&&(f.nbDmg||0)<3&&!(G.baseLoc
 function endPurchase(){
   const p=cur();const c=buyCost();
   if(c>G.ipc[p])return {ok:false,why:'Zu wenig IPC'};
-  G.ipc[p]-=c;G.toPlace={...G.buy};G.facPlace=[...G.facBuy];
+  G.ipc[p]-=c;G.toPlace={...G.buy};G.facPlace=[...G.facBuy];if(typeof aiObserve==='function')aiObserve('buy');
   const parts=Object.entries(G.buy).filter(e=>e[1]>0).map(([t,n])=>`${n}× ${UT[t].n}`).concat(G.facBuy.map(f=>FAC[f].n));
   if(parts.length)log(`Kauf (${c} IPC): `+parts.join(', '));
   G.phase='combat';G.undo=[];
@@ -559,7 +559,7 @@ function computeBattles(){
 }
 function paraCheck(){for(const u of G.units){if(!u.para||u.o!==cur())continue;
     if(!G.units.some(y=>y.loc===u.loc&&y.o===u.o&&isLand(y)&&!y.para)){u.loc=u.paraFrom;u.para=false;delete u.paraFrom;log('Fallschirmjäger kehren zurück – kein Landangriff auf das Ziel','battle');}}}
-function endCombatMove(){paraCheck();if(cur()==='J'&&G.units.some(u=>u.o==='J'&&u.loc==='ich'&&!u.onT)&&G.ctrl.ich!=='J')G.jAttackedIch=true;for(const u of G.units){delete u.org;delete u.orgMl;delete u.blz;}G.battles=computeBattles();for(const b of G.battles){if(G.ctrl[b.loc]==='N')neuAttacked(b.loc,cur());if(!T[b.loc].sea)monPactCheck(b.loc,cur(),G.ctrl[b.loc]);}G.phase='battle';G.undo=[];
+function endCombatMove(){paraCheck();if(cur()==='J'&&G.units.some(u=>u.o==='J'&&u.loc==='ich'&&!u.onT)&&G.ctrl.ich!=='J')G.jAttackedIch=true;for(const u of G.units){delete u.org;delete u.orgMl;delete u.blz;}G.battles=computeBattles();if(typeof aiObserve==='function')aiObserve('combat');for(const b of G.battles){if(G.ctrl[b.loc]==='N')neuAttacked(b.loc,cur());if(!T[b.loc].sea)monPactCheck(b.loc,cur(),G.ctrl[b.loc]);}G.phase='battle';G.undo=[];
   // Alarmstart: KI-Verteidiger entscheiden sofort, menschliche Verteidiger werden gefragt (G.scrPend)
   const opts=scrambleOpts();G.scrPend=[];
   for(const o of opts){if(decides(o.o)){G.scrPend.push(o);continue;}const n=aiScramble(o);if(n)doScramble(o,n);}

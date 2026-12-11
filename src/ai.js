@@ -3,9 +3,21 @@
 // AIP_HARD wird durch Self-Play-Training ermittelt (tools/ki-training), AIP_EASY ist die absichtlich schwächere Stufe.
 const AIP_DEF={seaThr:0.7,seaThr2:0.72,landThrCap:0.6,landThr:0.72,retreat:0.2,garCap:0.25,garOther:0.4,navMul:1,trAdd:0,airProb:0.55,airMin:26,pat:0,valCap:12,valVc:4,valIc:4,resProb:0.3,ctrMax:1,capW:2,skip:0};
 const AIP_EASY={...AIP_DEF,seaThr:0.55,seaThr2:0.57,landThrCap:0.45,landThr:0.57,retreat:0.1,skip:0.25};
-let AIP_HARD={...AIP_DEF,seaThr:0.88,seaThr2:0.9,landThrCap:0.78,landThr:0.9,retreat:0.35};
+const AIP_HARD={X:{...AIP_DEF,...{"seaThr":0.724,"landThrCap":0.532,"landThr":0.881,"retreat":0.339,"garCap":0.1,"garOther":0.484,"navMul":0.679,"trAdd":0,"airProb":0.622,"airMin":16.695,"pat":0,"valCap":10.233,"valVc":4.423,"valIc":5.773,"resProb":0.164,"ctrMax":1,"capW":0.719,"seaThr2":0.744}},A:{...AIP_DEF,...{"seaThr":0.662,"landThrCap":0.623,"landThr":0.66,"retreat":0.007,"garCap":0.357,"garOther":0.42,"navMul":1.012,"trAdd":0,"airProb":0.761,"airMin":26.438,"pat":1,"valCap":10.892,"valVc":3.307,"valIc":5.075,"resProb":0.358,"ctrMax":1,"capW":2.563,"seaThr2":0.682}}}; // je Seite, aus dem Self-Play-Training (Dez. 2026; noch nicht klar stärker, daher „Schwer“ versteckt)
+// Weg 3: Anpassung an den menschlichen Spieler während der Partie (nur „Schwer“)
+function aiObserve(kind){const p=cur();if(!G||G.diff!=='hard'||G.players[p]==='ai')return;
+  const A=G.adapt||(G.adapt={turns:0,atk:0,bold:0,sea:0,air:0,land:0});
+  if(kind==='buy'){for(const t in G.toPlace){const c=unitCost(p,t)*G.toPlace[t];const k=UT[t].k;if(k==='sea')A.sea+=c;else if(k==='air')A.air+=c;else A.land+=c;}A.turns++;}
+  if(kind==='combat')for(const b of G.battles){if(b.kind==='sbr')continue;const S=battleSides(b);if(!S.D.length)continue;A.atk++;const pw=(L,k)=>L.reduce((s,u)=>s+(UT[u.t][k]||0)+1,0);if(pw(S.A,'a')<pw(S.D,'d')*1.15)A.bold++;}} // ohne Würfel, damit die Würfe des Spielers unverändert bleiben
+function aipAdapt(base){const A=G.adapt;if(!A||A.turns<2)return base;const r={...base};const sp=(A.sea+A.air+A.land)||1;
+  const bold=A.atk>=4?A.bold/A.atk:0;const rate=A.atk/A.turns;
+  if(bold>0.35){r.garOther=Math.min(0.7,r.garOther+0.1);r.garCap=Math.min(0.6,r.garCap+0.08);r.ctrMax=Math.min(r.ctrMax,0.6);} // wagemutiger Gegner: mehr Besatzung, Gegenschlag einrechnen
+  if(rate<0.6&&A.turns>=3){r.landThr=Math.max(0.5,r.landThr-0.05);r.landThrCap=Math.max(0.45,r.landThrCap-0.05);} // zögerlicher Gegner: früher zugreifen
+  if(A.sea/sp>0.35)r.navMul=Math.min(1.8,r.navMul*1.25); // Gegner rüstet zur See: mithalten
+  if(A.air/sp>0.3){r.seaThr+=0.04;r.seaThr2+=0.04;} // viel gegnerische Luftwaffe: Flotte vorsichtiger
+  return r;}
 const AI_PATS=[null,['inf','art','inf','arm'],['inf','inf','arm','art','arm'],['inf','art','mech','arm'],['inf','inf','inf','art','arm'],['inf','arm','art','mech','arm']];
-function aip(){const g=G&&G.diff,p=G&&cur();if(g==='hard'&&G.players[p]==='ai')return AIP_HARD;if(g==='easy'&&G.players[p]==='ai')return AIP_EASY;return AIP_DEF;}
+function aip(){const g=G&&G.diff,p=G&&cur();if(g==='hard'&&G.players[p]==='ai')return aipAdapt(AIP_HARD[POWERS[p].side]||AIP_DEF);if(g==='easy'&&G.players[p]==='ai')return AIP_EASY;return AIP_DEF;}
 function landBFS(starts,max,canStep){
   const d=new Map();let fr=[];for(const s of starts){d.set(s,0);fr.push(s);}
   for(let k=1;k<=max&&fr.length;k++){const nf=[];for(const n of fr)for(const x of T[n].adj){if(d.has(x)||T[x].sea||T[x].imp)continue;if(canStep&&!canStep(x))continue;d.set(x,k);nf.push(x);}fr=nf;}
