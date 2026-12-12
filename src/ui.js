@@ -1278,7 +1278,7 @@ async function myGames(){const el=$('suGames');if(!el||!SRV.on)return;let j;try{
   el.style.display='';}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mygame]');if(b)onlOpenGo(+b.dataset.mygame);});
 // Schwierigkeitsgrad (gilt für die Mächte der KI); Auswahl wird auf diesem Gerät gemerkt
-const DIFF_SHOWN=['easy','normal']; // „Schwer“ kommt, sobald die klügere KI fertig ist
+const DIFF_SHOWN=['easy','normal','hard'];
 function curDiff(){try{const v=localStorage.getItem('g40-diff');if(DIFF_SHOWN.includes(v))return v;}catch(e){}return 'normal';}
 function diffSelHTML(id){const c=curDiff();return `<label class="sudiff">${L('Schwierigkeit')} <select id="${id}">${DIFF_SHOWN.map(k=>`<option value="${k}" ${c===k?'selected':''}>${L(DIFF[k].n)}</option>`).join('')}</select> <small class="hint">${L('Leicht: die KI übersieht Gelegenheiten und greift auch bei schlechten Chancen an · Einkommen und Würfel immer nach Regelwerk')}</small></label>`;}
 document.addEventListener('change',e=>{if(e.target&&(e.target.id==='diffSel'||e.target.id==='onDiff')){try{localStorage.setItem('g40-diff',e.target.value);}catch(err){}}});

@@ -4129,7 +4129,7 @@ function renderSetup(){const pl=UI.setupPl;if(!pl)return;
   const hum=ORDER.filter(p=>pl[p]==='human').map(p=>POWERS[p].n);
   if($('suSum'))$('suSum').textContent=!hum.length?L('Alle Mächte spielt der Computer – du schaust zu.'):hum.length===ORDER.length?L('Du führst alle neun Mächte. Mehrere Menschen ziehen abwechselnd am selben Gerät.'):L('Du führst: ')+hum.join(', ')+L('. Den Rest übernimmt der Computer.');}
 // ---------- Spielserver: Anmeldung, Spielstände (5 Plätze + Autosave), Versionsprüfung ----------
-const SRV={on:false,user:null,last:0,busy:false,turnKey:'',auto:null};const BUILD='5199a04c5d25';const SLOTS=5;
+const SRV={on:false,user:null,last:0,busy:false,turnKey:'',auto:null};const BUILD='65bb8026e520';const SLOTS=5;
 const LKEY=()=>SAVEKEY+(SRV.user?'_'+SRV.user.username:'');
 async function srvApi(path,opt={}){const r=await fetch(path,{method:opt.method||'GET',credentials:'same-origin',keepalive:!!opt.keepalive,headers:opt.body?{'Content-Type':'application/json'}:{},body:opt.body?JSON.stringify(opt.body):undefined});let j={};try{j=await r.json();}catch(_){}
   if(r.status===401||(r.status===403&&j.mustChange)){location.href=j.mustChange?'/?passwort=1':'/?anmelden=1';throw new Error('abgemeldet');}
@@ -4212,7 +4212,7 @@ async function myGames(){const el=$('suGames');if(!el||!SRV.on)return;let j;try{
   el.style.display='';}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mygame]');if(b)onlOpenGo(+b.dataset.mygame);});
 // Schwierigkeitsgrad (gilt für die Mächte der KI); Auswahl wird auf diesem Gerät gemerkt
-const DIFF_SHOWN=['easy','normal']; // „Schwer“ kommt, sobald die klügere KI fertig ist
+const DIFF_SHOWN=['easy','normal','hard'];
 function curDiff(){try{const v=localStorage.getItem('g40-diff');if(DIFF_SHOWN.includes(v))return v;}catch(e){}return 'normal';}
 function diffSelHTML(id){const c=curDiff();return `<label class="sudiff">${L('Schwierigkeit')} <select id="${id}">${DIFF_SHOWN.map(k=>`<option value="${k}" ${c===k?'selected':''}>${L(DIFF[k].n)}</option>`).join('')}</select> <small class="hint">${L('Leicht: die KI übersieht Gelegenheiten und greift auch bei schlechten Chancen an · Einkommen und Würfel immer nach Regelwerk')}</small></label>`;}
 document.addEventListener('change',e=>{if(e.target&&(e.target.id==='diffSel'||e.target.id==='onDiff')){try{localStorage.setItem('g40-diff',e.target.value);}catch(err){}}});
