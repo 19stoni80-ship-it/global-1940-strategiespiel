@@ -1,15 +1,16 @@
 // ===== KI =====
 // Stellschrauben der KI. AIP_DEF = die KI auf „Normal“ (genau das bisherige Verhalten).
 // AIP_HARD wird durch Self-Play-Training ermittelt (tools/ki-training), AIP_EASY ist die absichtlich schwächere Stufe.
-const AIP_DEF={seaThr:0.7,seaThr2:0.72,landThrCap:0.6,landThr:0.72,retreat:0.2,garCap:0.25,garOther:0.4,navMul:1,trAdd:0,airProb:0.55,airMin:26,pat:0,valCap:12,valVc:4,valIc:4,resProb:0.3,ctrMax:1,capW:2,skip:0,garAll:0,reinf:0,tradeK:0,buyDef:0,dGR:3,dJ:3,dUS:4,dRG:4,focus:0}; // die letzten vier: neue Fähigkeiten, 0 = aus (Normal)
+const AIP_DEF={seaThr:0.7,seaThr2:0.72,landThrCap:0.6,landThr:0.72,retreat:0.2,garCap:0.25,garOther:0.4,navMul:1,trAdd:0,airProb:0.55,airMin:26,pat:0,valCap:12,valVc:4,valIc:4,resProb:0.3,ctrMax:1,capW:2,skip:0,garAll:0,reinf:0,tradeK:0,buyDef:0,dGR:3,dJ:3,dUS:4,dRG:4,focus:0,joint:0,jdem:0,jtrim:0}; // die letzten vier: neue Fähigkeiten, 0 = aus (Normal)
 const AIP_EASY={...AIP_DEF,seaThr:0.55,seaThr2:0.57,landThrCap:0.45,landThr:0.57,retreat:0.1,skip:0.25};
-const AIP_HARD={X:{...AIP_DEF,...{"seaThr":0.724,"landThrCap":0.532,"landThr":0.881,"retreat":0.339,"garCap":0.1,"garOther":0.484,"navMul":0.679,"trAdd":0,"airProb":0.622,"airMin":16.695,"pat":0,"valCap":10.233,"valVc":4.423,"valIc":5.773,"resProb":0.164,"ctrMax":1,"capW":0.719,"seaThr2":0.744}},A:{...AIP_DEF,...{"seaThr":0.662,"landThrCap":0.623,"landThr":0.66,"retreat":0.007,"garCap":0.357,"garOther":0.42,"navMul":1.012,"trAdd":0,"airProb":0.761,"airMin":26.438,"pat":1,"valCap":10.892,"valVc":3.307,"valIc":5.075,"resProb":0.358,"ctrMax":1,"capW":2.563,"seaThr2":0.682}}}; // je Seite, aus dem Self-Play-Training (Dez. 2026; noch nicht klar stärker, daher „Schwer“ versteckt)
+const AIP_HARD={X:{...AIP_DEF,landThr:0.88,landThrCap:0.76},A:{...AIP_DEF,landThr:0.88,landThrCap:0.76}}; // „Schwer“: erst bei hoher Siegchance angreifen (Messung 12.12.2026: Achse +3,3 ± 1,0, Alliierte +1,3 ± 1,3 Punkte Einkommensanteil gegen Normal)
 // Weg 3: Anpassung an den menschlichen Spieler während der Partie (nur „Schwer“)
 function aiObserve(kind){const p=cur();if(!G||G.diff!=='hard'||G.players[p]==='ai')return;
   const A=G.adapt||(G.adapt={turns:0,atk:0,bold:0,sea:0,air:0,land:0});
   if(kind==='buy'){for(const t in G.toPlace){const c=unitCost(p,t)*G.toPlace[t];const k=UT[t].k;if(k==='sea')A.sea+=c;else if(k==='air')A.air+=c;else A.land+=c;}A.turns++;}
   if(kind==='combat')for(const b of G.battles){if(b.kind==='sbr')continue;const S=battleSides(b);if(!S.D.length)continue;A.atk++;const pw=(L,k)=>L.reduce((s,u)=>s+(UT[u.t][k]||0)+1,0);if(pw(S.A,'a')<pw(S.D,'d')*1.15)A.bold++;}} // ohne Würfel, damit die Würfe des Spielers unverändert bleiben
-function aipAdapt(base){const A=G.adapt;if(!A||A.turns<2)return base;const r={...base};const sp=(A.sea+A.air+A.land)||1;
+const AI_ADAPT=false; // Anpassung an den Spieler vorerst aus (noch nicht gemessen; „früher zugreifen“ schadet nachweislich)
+function aipAdapt(base){const A=G.adapt;if(!AI_ADAPT||!A||A.turns<2)return base;const r={...base};const sp=(A.sea+A.air+A.land)||1;
   const bold=A.atk>=4?A.bold/A.atk:0;const rate=A.atk/A.turns;
   if(bold>0.35){r.garOther=Math.min(0.7,r.garOther+0.1);r.garCap=Math.min(0.6,r.garCap+0.08);r.ctrMax=Math.min(r.ctrMax,0.6);} // wagemutiger Gegner: mehr Besatzung, Gegenschlag einrechnen
   if(rate<0.6&&A.turns>=3){r.landThr=Math.max(0.5,r.landThr-0.05);r.landThrCap=Math.max(0.45,r.landThrCap-0.05);} // zögerlicher Gegner: früher zugreifen
@@ -91,12 +92,15 @@ function aiCombatMove(p){
   // 2. Landziele
   const targets=Object.keys(T).filter(t=>!T[t].sea&&!T[t].imp&&G.ctrl[t]!=='N'&&isHostile(t,p)&&!blockedFor(t,p)&&(p!=='C'||CHINA_OK(t)))
     .sort((a,b)=>valueOf(b)-valueOf(a)+(RNG()-0.5));
-  for(const t of targets){
-    if(!isHostile(t,p))continue;
-    if(aip().skip&&RNG()<aip().skip)continue; // Leicht: übersieht manche Gelegenheit
+  // Nachfrage je Einheit (nur mit jdem): Anzahl erreichbarer Landziele – vielseitige Einheiten werden geschont
+  const DEM=new Map();
+  if(aip().jdem)for(const u of mine()){if(!(isLand(u)||isAir(u))||u.onT)continue;let k=0;for(const t of targets)if(moveCheck(u,t,'combat').ok)k++;DEM.set(u.id,k);}
+  const dm=u=>DEM.get(u.id)||0;
+  // Plan für ein Landziel mit den gerade freien Einheiten (ohne auszuführen)
+  const planFor=t=>{
     const def=enemyAt(t,p);
-    const landPool=mine().filter(u=>isLand(u)&&!u.onT&&u.t!=='aaa'&&moveCheck(u,t,'combat').ok).sort((a,b)=>({inf:0,art:1,mech:2,arm:3}[a.t]-{inf:0,art:1,mech:2,arm:3}[b.t]));
-    const airPool=mine().filter(u=>isAir(u)&&moveCheck(u,t,'combat').ok).sort((a,b)=>UT[a.t].c-UT[b.t].c);
+    const landPool=mine().filter(u=>isLand(u)&&!u.onT&&u.t!=='aaa'&&moveCheck(u,t,'combat').ok).sort((a,b)=>(aip().jdem?dm(a)-dm(b):0)||({inf:0,art:1,mech:2,arm:3}[a.t]-{inf:0,art:1,mech:2,arm:3}[b.t]));
+    const airPool=mine().filter(u=>isAir(u)&&moveCheck(u,t,'combat').ok).sort((a,b)=>(aip().jdem?dm(a)-dm(b):0)||UT[a.t].c-UT[b.t].c);
     // Landungsoptionen
     const amph=[];
     const coast=T[t].adj.filter(z=>T[z].sea&&!enemyAt(z,p).length);
@@ -116,21 +120,25 @@ function aiCombatMove(p){
       if(cargo.length+loads.length)amph.push({tr,z2,cargo,loads});
     }
     const steps=[...landPool.map(u=>({land:[u]})),...amph.map(a=>({amph:a,land:[...a.cargo,...a.loads]})),...airPool.map(u=>({air:u}))];
-    if(!steps.length)continue;
+    if(!steps.length)return null;
     const chosen=[];let ok=false;
     const thr=T[t].cap?aip().landThrCap:aip().landThr;
     const types=()=>chosen.flatMap(s=>s.air?[s.air]:s.land);
     const bomb=()=>chosen.filter(s=>s.amph).flatMap(s=>G.units.filter(u=>u.loc===s.amph.z2&&u.o===p&&(u.t==='bb'||u.t==='ca')).map(u=>u.t)).slice(0,4);
     if(!def.length){const s=steps.find(s=>s.land);if(s){chosen.push(s);ok=true;}}
     else for(const s of steps){chosen.push(s);const at=types();if(!at.some(isLand))continue;if(simBattle(at,def,'land',30,bomb()).p>=thr){ok=true;break;}}
-    if(!ok)continue;
+    if(!ok)return null;
     // Lohnt sich der Angriff? erwartete eigene Verluste gegen erwartete feindliche Verluste und Wert des Gebiets
     if(aip().tradeK&&def.length){const at=types();const r=simBattle(at,def,'land',30,bomb());
       const cost=at.reduce((s,x)=>s+UT[x.t].c,0)-r.left,kill=def.reduce((s,u)=>s+UT[u.t].c,0)*r.p;
-      if(cost-kill>valueOf(t)*aip().tradeK)continue;}
+      if(cost-kill>valueOf(t)*aip().tradeK)return null;}
     // Gegenschlag einrechnen (nur wenn trainiert eingeschaltet): kann der Feind das Gebiet danach leicht zurückerobern?
-    if(aip().ctrMax<1&&def.length){const th=threatTo(t,p);if(th.length&&simBattle(th,types().filter(isLand),'land',12).p>aip().ctrMax)continue;}
-    // ausführen
+    if(aip().ctrMax<1&&def.length){const th=threatTo(t,p);if(th.length&&simBattle(th,types().filter(isLand),'land',12).p>aip().ctrMax)return null;}
+    return {t,chosen,def,thr,types,bomb};};
+  const trimPlan=best=>{if(!best.def.length)return;const sing=best.chosen.filter(s=>!s.amph&&(s.air||s.land.length===1)).sort((a,b)=>UT[(b.air||b.land[0]).t].c-UT[(a.air||a.land[0]).t].c);
+    for(const s of sing){const rest=best.chosen.filter(x=>x!==s);const at=rest.flatMap(x=>x.air?[x.air]:x.land);if(!at.some(isLand))continue;
+      if(simBattle(at,best.def,'land',30).p>=best.thr)best.chosen.splice(best.chosen.indexOf(s),1);}};
+  const execPlan=pl=>{const {t,chosen}=pl;
     for(const s of chosen){
       if(s.air){if(moveUnits([s.air.id],t,'combat').ok)used.add(s.air.id);}
       else if(s.amph){const a=s.amph;for(const u of a.loads){aiLoad(u,a.tr);}
@@ -138,6 +146,33 @@ function aiCombatMove(p){
         for(const c of cargoOf(a.tr)){moveUnits([c.id],t,'combat');used.add(c.id);}used.add(a.tr.id);}
       else for(const u of s.land){if(moveUnits([u.id],t,'combat').ok)used.add(u.id);}
     }
+  };
+  if(!aip().joint){
+  for(const t of targets){
+    if(!isHostile(t,p))continue;
+    if(aip().skip&&RNG()<aip().skip)continue; // Leicht: übersieht manche Gelegenheit
+    const pl=planFor(t);if(pl){if(aip().jtrim)trimPlan(pl);execPlan(pl);}
+  }
+  }else{
+  // Gemeinsame Planung („Schwer“): alle Ziele betrachten, zuerst den Plan mit dem besten Verhältnis von Gewinn zu gebundenen Einheiten,
+  // vorher überflüssige Einheiten streichen; Einheiten, die viele Ziele erreichen, zählen teurer.
+  let cand=targets.slice();const cache=new Map();
+  for(let guard=0;guard<40&&cand.length;guard++){
+    cand=cand.filter(t=>isHostile(t,p));
+    for(const t of cand)if(!cache.has(t))cache.set(t,planFor(t));
+    const plans=cand.map(t=>cache.get(t)).filter(Boolean);if(!plans.length)break;
+    const ids=pl=>pl.chosen.flatMap(s=>s.air?[s.air.id]:s.amph?[s.amph.tr.id,...s.land.map(u=>u.id)]:s.land.map(u=>u.id));
+    const dem=new Map();for(const pl of plans)for(const id of ids(pl))dem.set(id,(dem.get(id)||0)+1);
+    const score=pl=>{const c=pl.chosen.flatMap(s=>s.air?[s.air]:s.amph?[s.amph.tr,...s.land]:s.land).reduce((a,u)=>a+UT[u.t].c*(1+aip().joint*((dem.get(u.id)||1)-1)),0);return valueOf(pl.t)/(1+c/10);};
+    plans.sort((a,b)=>score(b)-score(a));const best=plans[0];
+    // überflüssige Einheiten streichen (teure zuerst), solange die Siegchance reicht
+    if(best.def.length){const sing=best.chosen.filter(s=>!s.amph&&(s.air||s.land.length===1)).sort((a,b)=>UT[(b.air||b.land[0]).t].c-UT[(a.air||a.land[0]).t].c);
+      for(const s of sing){const rest=best.chosen.filter(x=>x!==s);const at=rest.flatMap(x=>x.air?[x.air]:x.land);if(!at.some(isLand))continue;
+        if(simBattle(at,best.def,'land',30).p>=best.thr)best.chosen.splice(best.chosen.indexOf(s),1);}}
+    const used0=new Set(ids(best));execPlan(best);
+    cand=cand.filter(t=>t!==best.t);
+    for(const [t,pl] of cache)if(!pl||ids(pl).some(id=>used0.has(id)))cache.delete(t); // betroffene Pläne neu rechnen
+  }
   }
   G.undo=[];
 }
