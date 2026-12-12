@@ -1,7 +1,7 @@
 // ===== KI =====
 // Stellschrauben der KI. AIP_DEF = die KI auf „Normal“ (genau das bisherige Verhalten).
 // AIP_HARD wird durch Self-Play-Training ermittelt (tools/ki-training), AIP_EASY ist die absichtlich schwächere Stufe.
-const AIP_DEF={seaThr:0.7,seaThr2:0.72,landThrCap:0.6,landThr:0.72,retreat:0.2,garCap:0.25,garOther:0.4,navMul:1,trAdd:0,airProb:0.55,airMin:26,pat:0,valCap:12,valVc:4,valIc:4,resProb:0.3,ctrMax:1,capW:2,skip:0};
+const AIP_DEF={seaThr:0.7,seaThr2:0.72,landThrCap:0.6,landThr:0.72,retreat:0.2,garCap:0.25,garOther:0.4,navMul:1,trAdd:0,airProb:0.55,airMin:26,pat:0,valCap:12,valVc:4,valIc:4,resProb:0.3,ctrMax:1,capW:2,skip:0,garAll:0,reinf:0,tradeK:0,buyDef:0,dGR:3,dJ:3,dUS:4,dRG:4,focus:0}; // die letzten vier: neue Fähigkeiten, 0 = aus (Normal)
 const AIP_EASY={...AIP_DEF,seaThr:0.55,seaThr2:0.57,landThrCap:0.45,landThr:0.57,retreat:0.1,skip:0.25};
 const AIP_HARD={X:{...AIP_DEF,...{"seaThr":0.724,"landThrCap":0.532,"landThr":0.881,"retreat":0.339,"garCap":0.1,"garOther":0.484,"navMul":0.679,"trAdd":0,"airProb":0.622,"airMin":16.695,"pat":0,"valCap":10.233,"valVc":4.423,"valIc":5.773,"resProb":0.164,"ctrMax":1,"capW":0.719,"seaThr2":0.744}},A:{...AIP_DEF,...{"seaThr":0.662,"landThrCap":0.623,"landThr":0.66,"retreat":0.007,"garCap":0.357,"garOther":0.42,"navMul":1.012,"trAdd":0,"airProb":0.761,"airMin":26.438,"pat":1,"valCap":10.892,"valVc":3.307,"valIc":5.075,"resProb":0.358,"ctrMax":1,"capW":2.563,"seaThr2":0.682}}}; // je Seite, aus dem Self-Play-Training (Dez. 2026; noch nicht klar stärker, daher „Schwer“ versteckt)
 // Weg 3: Anpassung an den menschlichen Spieler während der Partie (nur „Schwer“)
@@ -45,6 +45,7 @@ function frontInfo(p){
 function garrison(p){
   const keep=new Set();const spots=new Set();
   if(CAPITAL[p])spots.add(CAPITAL[p]);
+  if(aip().garAll)for(const id in T){if(T[id].sea||G.ctrl[id]!==p)continue;if(T[id].vc||(G.fac[id]&&G.fac[id].ic))spots.add(id);} // Siegesstädte und Industriekomplexe
   for(const s of spots){if(G.ctrl[s]!==p)continue;const th=threatTo(s,p);if(!th.length)continue;
     const here=G.units.filter(u=>u.loc===s&&u.o===p&&(isLand(u)||isAir(u))&&!u.onT).sort((a,b)=>UT[b.t].d/UT[b.t].c-UT[a.t].d/UT[a.t].c);
     const allies=G.units.filter(u=>u.loc===s&&u.o!==p&&allied(u.o,p)&&!T[s].sea).map(u=>u.t);
@@ -54,13 +55,18 @@ function garrison(p){
   }
   return keep;
 }
+// Schwerpunkt: lohnendstes feindliches Landziel (Wert / Entfernung zur eigenen Front); Abstand jedes Gebiets dorthin
+function aiFocus(p,front){const fs=[...front];if(!fs.length)return null;const df=landBFS(fs,12);let best=null,bv=0;
+  for(const t in T){if(T[t].sea||T[t].imp||G.ctrl[t]==='N'||!isHostile(t,p)||!df.has(t))continue;const v=valueOf(t)/(1+df.get(t));if(v>bv){bv=v;best=t;}}
+  return best?landBFS([best],30):null;}
 function aiDeclare(p){
   const r=G.round;
   const tryD=q=>{if(canDeclare(p,q))declareWar(p,q);};
-  if(p==='G'&&r>=3)tryD('R');
-  if(p==='J'&&r>=3){tryD('B');tryD('U');}
-  if(p==='U'&&(r>=4||G.usFree))tryD('G');
-  if(p==='R'&&r>=4){tryD('G');}
+  const a=aip(); // Runde der Kriegserklärung (Normal: 3/3/4/4)
+  if(p==='G'&&r>=a.dGR)tryD('R');
+  if(p==='J'&&r>=a.dJ){tryD('B');tryD('U');}
+  if(p==='U'&&(r>=a.dUS||G.usFree))tryD('G');
+  if(p==='R'&&r>=a.dRG){tryD('G');}
 }
 function aiLoad(u,tr){u.from=u.loc;u.loc=tr.loc;u.onT=tr.id;}
 function valueOf(t){const a=aip();return T[t].ipc+(T[t].cap?a.valCap:0)+(T[t].vc?a.valVc:0)+(G.fac[t]&&G.fac[t].ic?a.valIc:0)+1;}
@@ -118,6 +124,10 @@ function aiCombatMove(p){
     if(!def.length){const s=steps.find(s=>s.land);if(s){chosen.push(s);ok=true;}}
     else for(const s of steps){chosen.push(s);const at=types();if(!at.some(isLand))continue;if(simBattle(at,def,'land',30,bomb()).p>=thr){ok=true;break;}}
     if(!ok)continue;
+    // Lohnt sich der Angriff? erwartete eigene Verluste gegen erwartete feindliche Verluste und Wert des Gebiets
+    if(aip().tradeK&&def.length){const at=types();const r=simBattle(at,def,'land',30,bomb());
+      const cost=at.reduce((s,x)=>s+UT[x.t].c,0)-r.left,kill=def.reduce((s,u)=>s+UT[u.t].c,0)*r.p;
+      if(cost-kill>valueOf(t)*aip().tradeK)continue;}
     // Gegenschlag einrechnen (nur wenn trainiert eingeschaltet): kann der Feind das Gebiet danach leicht zurückerobern?
     if(aip().ctrMax<1&&def.length){const th=threatTo(t,p);if(th.length&&simBattle(th,types().filter(isLand),'land',12).p>aip().ctrMax)continue;}
     // ausführen
@@ -165,11 +175,21 @@ function aiNoncombat(p){
       if(land){for(const c of cargoOf(tr)){if(moveCheck(c,land,'noncombat').ok)moveUnits([c.id],land,'noncombat');}}
     }
   }
-  // Landeinheiten zur Front
+  // Bedrohte eigene Frontgebiete gezielt verstärken (bis die Eroberungschance des Gegners höchstens reinf ist)
+  if(aip().reinf){const lim=aip().reinf;
+    const defOf=t=>G.units.filter(u=>u.loc===t&&allied(u.o,p)&&(isLand(u)||isAir(u))&&!u.onT&&u.t!=='aaa');
+    const thr=[...front].filter(t=>G.ctrl[t]===p).map(t=>{const th=threatTo(t,p);if(!th.length)return null;return {t,th,pr:simBattle(th,defOf(t),'land',12).p};})
+      .filter(x=>x&&x.pr>lim).sort((a,b)=>valueOf(b.t)*b.pr-valueOf(a.t)*a.pr).slice(0,6);
+    for(const x of thr){let pr=x.pr;
+      const cands=G.units.filter(u=>u.o===p&&isLand(u)&&!u.onT&&u.ml>0&&!keep.has(u.id)&&u.loc!==x.t&&u.t!=='aaa'&&!thr.some(y=>y.t===u.loc)&&moveCheck(u,x.t,'noncombat').ok).sort((a,b)=>UT[b.t].d/UT[b.t].c-UT[a.t].d/UT[a.t].c);
+      for(const u of cands){if(pr<=lim)break;if(moveUnits([u.id],x.t,'noncombat').ok!==false){keep.add(u.id);pr=simBattle(x.th,defOf(x.t),'land',12).p;}}}}
+  // Landeinheiten zur Front (mit Schwerpunkt: Richtung des Hauptziels bevorzugen)
+  const FD=aip().focus?aiFocus(p,front):null,fm=t=>FD&&FD.has(t)?FD.get(t):99;
   for(const u of G.units.filter(u=>u.o===p&&isLand(u)&&!u.onT&&u.ml>0&&!keep.has(u.id))){
     const cd=fd(u.loc);if(cd===0)continue;
     const r=reach(u,'noncombat');let best=null,bd=cd;
-    for(const [n] of r){const d=fd(n);if(d<bd||(d===bd&&best&&valueOf(n)>valueOf(best))){if(d<bd||best){bd=d;best=n;}}}
+    if(FD){let bs=fd(u.loc)+aip().focus*fm(u.loc);for(const [n] of r){const d=fd(n);if(d>=cd)continue;const sc=d+aip().focus*fm(n);if(sc<bs){bs=sc;best=n;bd=d;}}}
+    else for(const [n] of r){const d=fd(n);if(d<bd||(d===bd&&best&&valueOf(n)>valueOf(best))){if(d<bd||best){bd=d;best=n;}}}
     if(best&&bd<cd)moveUnits([u.id],best,'noncombat');
   }
   // Kriegsschiffe: Transporter begleiten
@@ -211,6 +231,11 @@ function aiPurchase(p){
     if(cand.length&&!hasMain){G.facBuy.push('icm');m-=12;}
   }
   let n=0;
+  // Hauptstadt bedroht: zuerst Infanterie für die Hauptstadt (bis die Eroberungschance höchstens buyDef ist)
+  if(aip().buyDef&&CAPITAL[p]&&G.ctrl[CAPITAL[p]]===p&&G.fac[CAPITAL[p]]&&G.fac[CAPITAL[p]].ic){const c=CAPITAL[p],th=threatTo(c,p);
+    if(th.length){const def=G.units.filter(u=>u.loc===c&&allied(u.o,p)&&(isLand(u)||isAir(u))&&!u.onT&&u.t!=='aaa').map(u=>u.t);let pr=simBattle(th,def,'land',16).p;const cc=prodCap(c,p);let k=0;
+      while(pr>aip().buyDef&&m>=3&&k<cc&&n<cap){add('inf');n++;k++;def.push('inf');if(k%2===0)pr=simBattle(th,def,'land',12).p;}
+      if(k)G.aiCapInf=k;}}
   const NAV=Math.min(0.9,({U:0.45,B:0.35,J:0.35,A:0.4,G:0.12,I:0.2,R:0,F:0.3}[p]||0)*aip().navMul);
   const wantTr=Math.max(0,({U:5,B:3,J:4,A:2,G:1,I:1,F:0,R:0}[p]||0)+(NAV>0?aip().trAdd:0));
   const haveTr=G.units.filter(u=>u.o===p&&u.t==='tr').length;
@@ -226,12 +251,14 @@ function aiMobilize(p){
   const {front,dist}=frontInfo(p);const fd=t=>dist.has(t)?dist.get(t):99;
   for(const f of [...G.facPlace]){const tg=placeTargets(p,f).sort((a,b)=>fd(a)-fd(b)||T[b].ipc-T[a].ipc);if(tg.length)place(f,tg[0]);}
   const cap=CAPITAL[p];const capTh=cap&&G.ctrl[cap]===p?threatTo(cap,p).length:0;
+  const FD=aip().focus?aiFocus(p,front):null;
   const types=Object.keys(G.toPlace).sort((a,b)=>({land:0,air:1,sea:2}[UT[a].k]-{land:0,air:1,sea:2}[UT[b].k]));
   for(const t of types){while(G.toPlace[t]>0){
     const tg=placeTargets(p,t);if(!tg.length)break;
     const sc=x=>{if(T[x].sea){let s=G.units.filter(u=>u.loc===x&&u.o===p).length;s+=T[x].adj.filter(n=>!T[n].sea&&front.has(n)).length*2;return s;}
-      let s=-fd(x)*2;if(x===cap&&capTh)s+=capTh*aip().capW;if(p!=='C')s+=prodCap(x,p)*0.1;return s;};
-    tg.sort((a,b)=>sc(b)-sc(a));if(!place(t,tg[0]))break;}}
+      let s=-fd(x)*2;if(x===cap&&capTh)s+=capTh*aip().capW;if(x===cap&&G.aiCapInf&&UT[t].k==='land')s+=1000;if(FD&&UT[t].k==='land')s-=aip().focus*(FD.has(x)?FD.get(x):30);if(p!=='C')s+=prodCap(x,p)*0.1;return s;};
+    tg.sort((a,b)=>sc(b)-sc(a));if(tg[0]===cap&&G.aiCapInf&&UT[t].k==='land')G.aiCapInf--;if(!place(t,tg[0]))break;}}
+  G.aiCapInf=0;
 }
 function aiPhase(p){
   switch(G.phase){
