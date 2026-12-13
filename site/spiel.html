@@ -1688,7 +1688,8 @@ function prepBattle(b,kami){
     for(const u of G.units.filter(u=>u.loc===b.loc&&u.o===p&&u.amph)){
       const tr=G.units.find(x=>x.id===u.viaT);
       if(!tr){u.dead=true;b.log.push(`${UT[u.t].n} ging mit dem Transporter unter`);}
-      else if(enemyAt(u.amph,p).some(e=>!(seaSkipped(u.amph)&&(e.t==='sub'||e.t==='tr')))){u.loc=tr.loc;u.onT=tr.id;delete u.amph; // dorthin, wo der Transporter jetzt ist (er kann sich aus der Seeschlacht zurückgezogen haben)
+      else if(enemyAt(u.amph,p).some(e=>!e.subm&&!(seaSkipped(u.amph)&&(e.t==='sub'||e.t==='tr')))){ // abgetauchte U-Boote blockieren keine Landung (Seeschlacht damit beendet)
+       u.loc=tr.loc;u.onT=tr.id;delete u.amph; // dorthin, wo der Transporter jetzt ist (er kann sich aus der Seeschlacht zurückgezogen haben)
         b.log.push(`${UT[u.t].n} konnte nicht landen (Seezone umkämpft)`);}
     }
     G.units=G.units.filter(u=>!u.dead);
@@ -3982,6 +3983,8 @@ function askHTML(){const a=UI.ask;if(!a)return '';
    <div class="btns">${a.opts.map(([v,l],i)=>`<button data-aact="${v}" class="${i===0?'pri':''}">${esc(l)}</button>`).join('')}</div></div>`;}
 function askUser(title,text,opts){return new Promise(res=>{UI.ask={title,text,opts,resolve:res};renderBattle();});}
 function renderBattle(view){
+  // Einheiten, die nicht mehr in der Schlacht sind (z. B. Landung abgebrochen, wieder an Bord), aus der Anzeige nehmen
+  if(view&&UI.battle){const bl=UI.battle.loc,keep=x=>!x.ref||x.ref.dead||!G.units.includes(x.ref)||x.ref.loc===bl;if(view.A)view.A=view.A.filter(keep);if(view.D)view.D=view.D.filter(keep);}
   view=view||UI.view||(UI.watchOnly?UI.watchView:null)||{};
   const b=UI.battle;if(!b)return;const S=battleSides(b);
   const A=view.A||S.A,D=view.D||S.D;
@@ -4147,7 +4150,7 @@ function renderSetup(){const pl=UI.setupPl;if(!pl)return;
   const hum=ORDER.filter(p=>pl[p]==='human').map(p=>POWERS[p].n);
   if($('suSum'))$('suSum').textContent=!hum.length?L('Alle Mächte spielt der Computer – du schaust zu.'):hum.length===ORDER.length?L('Du führst alle neun Mächte. Mehrere Menschen ziehen abwechselnd am selben Gerät.'):L('Du führst: ')+hum.join(', ')+L('. Den Rest übernimmt der Computer.');}
 // ---------- Spielserver: Anmeldung, Spielstände (5 Plätze + Autosave), Versionsprüfung ----------
-const SRV={on:false,user:null,last:0,busy:false,turnKey:'',auto:null};const BUILD='e13e2d4827f8';const SLOTS=5;
+const SRV={on:false,user:null,last:0,busy:false,turnKey:'',auto:null};const BUILD='21b45e5587ee';const SLOTS=5;
 const LKEY=()=>SAVEKEY+(SRV.user?'_'+SRV.user.username:'');
 async function srvApi(path,opt={}){const r=await fetch(path,{method:opt.method||'GET',credentials:'same-origin',keepalive:!!opt.keepalive,headers:opt.body?{'Content-Type':'application/json'}:{},body:opt.body?JSON.stringify(opt.body):undefined});let j={};try{j=await r.json();}catch(_){}
   if(r.status===401||(r.status===403&&j.mustChange)){location.href=j.mustChange?'/?passwort=1':'/?anmelden=1';throw new Error('abgemeldet');}

@@ -795,7 +795,8 @@ function prepBattle(b,kami){
     for(const u of G.units.filter(u=>u.loc===b.loc&&u.o===p&&u.amph)){
       const tr=G.units.find(x=>x.id===u.viaT);
       if(!tr){u.dead=true;b.log.push(`${UT[u.t].n} ging mit dem Transporter unter`);}
-      else if(enemyAt(u.amph,p).some(e=>!(seaSkipped(u.amph)&&(e.t==='sub'||e.t==='tr')))){u.loc=tr.loc;u.onT=tr.id;delete u.amph; // dorthin, wo der Transporter jetzt ist (er kann sich aus der Seeschlacht zurückgezogen haben)
+      else if(enemyAt(u.amph,p).some(e=>!e.subm&&!(seaSkipped(u.amph)&&(e.t==='sub'||e.t==='tr')))){ // abgetauchte U-Boote blockieren keine Landung (Seeschlacht damit beendet)
+       u.loc=tr.loc;u.onT=tr.id;delete u.amph; // dorthin, wo der Transporter jetzt ist (er kann sich aus der Seeschlacht zurückgezogen haben)
         b.log.push(`${UT[u.t].n} konnte nicht landen (Seezone umkämpft)`);}
     }
     G.units=G.units.filter(u=>!u.dead);

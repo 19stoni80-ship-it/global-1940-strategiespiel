@@ -1046,6 +1046,8 @@ function askHTML(){const a=UI.ask;if(!a)return '';
    <div class="btns">${a.opts.map(([v,l],i)=>`<button data-aact="${v}" class="${i===0?'pri':''}">${esc(l)}</button>`).join('')}</div></div>`;}
 function askUser(title,text,opts){return new Promise(res=>{UI.ask={title,text,opts,resolve:res};renderBattle();});}
 function renderBattle(view){
+  // Einheiten, die nicht mehr in der Schlacht sind (z. B. Landung abgebrochen, wieder an Bord), aus der Anzeige nehmen
+  if(view&&UI.battle){const bl=UI.battle.loc,keep=x=>!x.ref||x.ref.dead||!G.units.includes(x.ref)||x.ref.loc===bl;if(view.A)view.A=view.A.filter(keep);if(view.D)view.D=view.D.filter(keep);}
   view=view||UI.view||(UI.watchOnly?UI.watchView:null)||{};
   const b=UI.battle;if(!b)return;const S=battleSides(b);
   const A=view.A||S.A,D=view.D||S.D;
