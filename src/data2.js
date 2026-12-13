@@ -205,7 +205,7 @@ const LANDS=[
  ['anh','Anhwe',115.5,32,'C',1,'w1.2',''],
  ['hop','Hopei',115,38.5,'C',1,'w1.2',''],
  ['sha','Shantung',118.3,36.3,'J',2,'w1.3','inf3 art1'],
- ['kia','Kiangsu',120,32.5,'J',3,'vcP:Shanghai w1.2','inf3 art1 ftr1 tac1'],
+ ['kia','Kiangsu',120,32.5,'J<C',3,'vcP:Shanghai w1.2','inf3 art1 ftr1 tac1'],
  ['jeh','Jehol',118.5,41.5,'J',1,'w1.2','inf2 art1'],
  ['man','Mandschurei',126,45,'J',3,'','inf6 art1 mech1 aaa1 ftr2 tac2'],
  ['kor','Korea',127.5,38.5,'J',3,'','inf4 ftr1'],

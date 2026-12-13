@@ -590,7 +590,7 @@ const LANDS=[
  ['anh','Anhwe',115.5,32,'C',1,'w1.2',''],
  ['hop','Hopei',115,38.5,'C',1,'w1.2',''],
  ['sha','Shantung',118.3,36.3,'J',2,'w1.3','inf3 art1'],
- ['kia','Kiangsu',120,32.5,'J',3,'vcP:Shanghai w1.2','inf3 art1 ftr1 tac1'],
+ ['kia','Kiangsu',120,32.5,'J<C',3,'vcP:Shanghai w1.2','inf3 art1 ftr1 tac1'],
  ['jeh','Jehol',118.5,41.5,'J',1,'w1.2','inf2 art1'],
  ['man','Mandschurei',126,45,'J',3,'','inf6 art1 mech1 aaa1 ftr2 tac2'],
  ['kor','Korea',127.5,38.5,'J',3,'','inf4 ftr1'],
@@ -4131,7 +4131,7 @@ function renderSetup(){const pl=UI.setupPl;if(!pl)return;
   const hum=ORDER.filter(p=>pl[p]==='human').map(p=>POWERS[p].n);
   if($('suSum'))$('suSum').textContent=!hum.length?L('Alle Mächte spielt der Computer – du schaust zu.'):hum.length===ORDER.length?L('Du führst alle neun Mächte. Mehrere Menschen ziehen abwechselnd am selben Gerät.'):L('Du führst: ')+hum.join(', ')+L('. Den Rest übernimmt der Computer.');}
 // ---------- Spielserver: Anmeldung, Spielstände (5 Plätze + Autosave), Versionsprüfung ----------
-const SRV={on:false,user:null,last:0,busy:false,turnKey:'',auto:null};const BUILD='92171652aaa8';const SLOTS=5;
+const SRV={on:false,user:null,last:0,busy:false,turnKey:'',auto:null};const BUILD='571ac4da93bf';const SLOTS=5;
 const LKEY=()=>SAVEKEY+(SRV.user?'_'+SRV.user.username:'');
 async function srvApi(path,opt={}){const r=await fetch(path,{method:opt.method||'GET',credentials:'same-origin',keepalive:!!opt.keepalive,headers:opt.body?{'Content-Type':'application/json'}:{},body:opt.body?JSON.stringify(opt.body):undefined});let j={};try{j=await r.json();}catch(_){}
   if(r.status===401||(r.status===403&&j.mustChange)){location.href=j.mustChange?'/?passwort=1':'/?anmelden=1';throw new Error('abgemeldet');}
