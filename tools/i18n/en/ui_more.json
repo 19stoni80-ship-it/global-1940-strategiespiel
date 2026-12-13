@@ -200,5 +200,11 @@
  "Gespeichert": "Saved",
  "{} Flugzeuge": "{} aircraft",
  "abgetaucht": "submerged",
- "gekämpft": "fought"
+ "gekämpft": "fought",
+ "Du hast in dieser Runde nichts gekauft und noch {} IPC. Ohne Einkauf weitermachen?": "You haven't bought anything this round and still have {} IPC. Continue without buying?",
+ "Du hast in der Kampfbewegung keine Einheit bewegt. Ohne Angriff weitermachen?": "You haven't moved any unit in combat movement. Continue without attacking?",
+ "Du hast in der Nichtkampfbewegung keine Einheit bewegt. Ohne Bewegung weitermachen?": "You haven't moved any unit in non-combat movement. Continue without moving?",
+ "Bist du sicher?": "Are you sure?",
+ "Ja, weiter": "Yes, continue",
+ "Nein, zurück": "No, go back"
 }

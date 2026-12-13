@@ -711,8 +711,24 @@ function onCell(id,e){
   }
   UI.sel=id;UI.pick={};UI.info=null;refresh();
 }
+// „Bist du sicher?“, wenn in Kauf, Kampf- oder Nichtkampfbewegung nichts getan wurde
+function sureNeed(p){
+  if(G.phase==='purchase'){const any=Object.values(G.buy||{}).some(n=>n>0)||(G.facBuy||[]).length||G.researched;
+    return !any&&p!=='C'&&G.ipc[p]>=3?L`Du hast in dieser Runde nichts gekauft und noch ${G.ipc[p]} IPC. Ohne Einkauf weitermachen?`:null;}
+  if(G.phase==='combat'||G.phase==='noncombat'){const moved=(G.hist||[]).some(e=>e.k==='mv'&&e.p===p&&e.r===G.round&&e.ph===G.phase);
+    if(moved||!G.units.some(u=>u.o===p&&u.ml>0))return null;
+    if(G.phase==='combat'&&computeBattles().length)return null; // es kommt ohnehin zum Kampf (Einheiten stehen schon beim Feind)
+    return G.phase==='combat'?L('Du hast in der Kampfbewegung keine Einheit bewegt. Ohne Angriff weitermachen?'):L('Du hast in der Nichtkampfbewegung keine Einheit bewegt. Ohne Bewegung weitermachen?');}
+  return null;}
+function showSure(txt,yes){const m=$('menubox');$('mMenu').classList.add('on');
+  m.innerHTML=`<h2>${L('Bist du sicher?')}</h2><p>${esc(txt)}</p><div class="btns"><button class="pri" data-sure="yes">${L('Ja, weiter')}</button><button data-sure="no">${L('Nein, zurück')}</button></div>`;
+  m.onclick=e=>{const b=e.target.closest('[data-sure]');if(!b)return;m.onclick=null;$('mMenu').classList.remove('on');
+    if(b.dataset.sure==='yes')yes();else if(G.phase==='purchase')openBuy();};}
 function nextPhase(){
-  if(!isHuman())return;const p=cur();if(ONL.g)ONL.aiRun=true;
+  if(!isHuman())return;const p=cur();
+  let sureOn=true;try{const v=localStorage.getItem('g40-sure');sureOn=v==='1'||(v!=='0'&&!navigator.webdriver);}catch(e){} // automatische Tests: nur wenn ausdrücklich eingeschaltet
+  if(sureOn&&!UI.sureOk&&!(typeof TUT!=='undefined'&&TUT.on)){const s=sureNeed(p);if(s){showSure(s,()=>{UI.sureOk=true;nextPhase();});return;}}
+  UI.sureOk=false;if(ONL.g)ONL.aiRun=true;
   switch(G.phase){
     case 'purchase':{const r=endPurchase();if(!r.ok){toast(r.why);return;}break;}
     case 'combat':{if(!UI.warnOk){const w=interveneInfo(p);if(w.length){showIntervene(w);return;}}UI.warnOk=false;endCombatMove();break;}
