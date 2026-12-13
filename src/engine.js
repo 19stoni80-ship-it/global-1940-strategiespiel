@@ -447,6 +447,7 @@ function capture(t,p,blitz){
 function fixStranded(){let n=0;
   for(const u of G.units){if(!isLand(u)||!T[u.loc]||!T[u.loc].sea)continue;
     const tr=u.onT&&G.units.find(t=>t.id===u.onT);if(tr&&tr.loc===u.loc)continue;
+    if(tr&&T[tr.loc]&&T[tr.loc].sea){u.loc=tr.loc;n++;continue;} // eigener Transporter ist woanders: dorthin zurück (Fehler bei gescheiterter Landung)
     u.onT=null;const free=G.units.find(t=>t.loc===u.loc&&t.t==='tr'&&allied(t.o,u.o)&&trCanTake(t,u.t));
     if(free){u.onT=free.id;n++;continue;}
     const nb=T[u.loc].adj.filter(x=>!T[x].sea&&!T[x].imp&&allied(G.ctrl[x],u.o)&&!enemyAt(x,u.o).length).sort((a,b)=>(G.ctrl[b]===u.o)-(G.ctrl[a]===u.o));
@@ -794,7 +795,8 @@ function prepBattle(b,kami){
     for(const u of G.units.filter(u=>u.loc===b.loc&&u.o===p&&u.amph)){
       const tr=G.units.find(x=>x.id===u.viaT);
       if(!tr){u.dead=true;b.log.push(`${UT[u.t].n} ging mit dem Transporter unter`);}
-      else if(enemyAt(u.amph,p).some(e=>!(seaSkipped(u.amph)&&(e.t==='sub'||e.t==='tr')))){u.loc=u.amph;u.onT=tr.id;delete u.amph;b.log.push(`${UT[u.t].n} konnte nicht landen (Seezone umkämpft)`);}
+      else if(enemyAt(u.amph,p).some(e=>!(seaSkipped(u.amph)&&(e.t==='sub'||e.t==='tr')))){u.loc=tr.loc;u.onT=tr.id;delete u.amph; // dorthin, wo der Transporter jetzt ist (er kann sich aus der Seeschlacht zurückgezogen haben)
+        b.log.push(`${UT[u.t].n} konnte nicht landen (Seezone umkämpft)`);}
     }
     G.units=G.units.filter(u=>!u.dead);
     const amphUnits=G.units.filter(u=>u.loc===b.loc&&u.o===p&&u.amph);
