@@ -473,6 +473,7 @@ footer a{color:rgba(243,238,224,.8)}
             <li><b>Abschließen</b><span>Truppen verlegen, neue Einheiten aufstellen, Einkommen kassieren. Dann ist die nächste Macht dran.</span></li>
           </ol>
           <div class="box tip"><b class="l">Tipp für den Anfang</b><p>Spiele die Achse mit Deutschland: Die Wehrmacht startet mit starken Panzerverbänden direkt an der französischen Grenze. Ein Angriff auf Frankreich in Runde 1 ist der klassische Auftakt.</p></div>
+          <div class="box"><b class="l">Neu im Spiel</b><p>Schwierigkeit <b>Schwer</b> mit einer KI, die nur mit Übermacht angreift · <b>Reichweite</b> beim Antippen einer Einheit · <b>Was ist passiert?</b> mit Wiedergabe der gegnerischen Züge · <b>Nachrichten</b> an Mitspieler · Vorgaben <b>„Wenn ich nicht online bin“</b> · einklappbare Rückfragen im Kampf mit „Auf Karte zeigen“ · Sicherheitsabfrage bei „Weiter“ ohne Einkauf oder Bewegung.</p></div>
           <figure class="shotframe" style="margin:24px 0 0;border-color:var(--ln)"><img src="img/start.jpg" alt="Fenster Neues Spiel mit der Auswahl Mensch oder KI für jede Macht" width="1600" height="1000" loading="lazy"></figure>
         </article>
 
@@ -486,10 +487,13 @@ footer a{color:rgba(243,238,224,.8)}
             <tr><td><b>Gebiet ansehen</b></td><td>Gebiet anklicken – rechts erscheinen Besitzer, Wert und alle Einheiten</td></tr>
             <tr><td><b>Einheiten auswählen</b></td><td>Einheitenbild anklicken; im Seitenfeld mit <kbd>+</kbd> <kbd>−</kbd> die Anzahl wählen oder „Alle“</td></tr>
             <tr><td><b>Einheiten bewegen</b></td><td>Einheitenbild mit <kbd>linker Maustaste</kbd> gedrückt halten und auf das Ziel ziehen. Nur die gezogene Art wird bewegt</td></tr>
+            <tr><td><b>Reichweite sehen</b></td><td>Einheit antippen: <b>grün</b> = erreichbar, <b>rot</b> = Angriffsziel, grün gestrichelt = erst in der Nichtkampfbewegung, <b>✈</b> = Landeplatz in Reichweite. Auch fremde Einheiten lassen sich antippen – so siehst du, wie weit der Gegner kommt</td></tr>
+            <tr><td><b>Rückfragen im Kampf</b></td><td>Bei Alarmstart, Verlusten, U-Booten und Kamikaze „📍 Auf Karte zeigen“ oder „▾ Einklappen“ – die betroffenen Gebiete leuchten auf der Karte, der Rest wird abgedunkelt</td></tr>
+            <tr><td><b>Weiter ohne Aktion</b></td><td>Klickst du ohne Einkauf oder ohne eine einzige Bewegung auf „Weiter“, fragt das Spiel „Bist du sicher?“</td></tr>
             <tr><td><b>Auswahl aufheben</b></td><td><kbd>Esc</kbd> oder kurzer Klick mit der rechten Maustaste</td></tr>
             <tr><td><b>Zug zurücknehmen</b></td><td>„Rückgängig“ oben oder <kbd>Strg</kbd> + <kbd>Z</kbd>; „Alles zurück“ setzt die ganze Phase zurück</td></tr>
             <tr><td><b>Info zu einer Einheit</b></td><td>Auf das <kbd>?</kbd> neben der Einheit klicken</td></tr>
-            <tr><td><b>Menü</b></td><td>„Menü“ oben rechts: Spielstände, Spielregeln, Tutorial, KI-Tempo, Mensch/KI je Macht, Abmelden</td></tr>
+            <tr><td><b>Menü</b></td><td>„Menü“ oben rechts: Spielstände, Spielregeln, Tutorial, KI-Tempo, Treffer entfernen, „Wenn ich nicht online bin“, Mensch/KI je Macht, Abmelden</td></tr>
           </table></div>
           <div class="box tip"><b class="l">Gut zu wissen</b><p>Ziehst du Einheiten auf eine Seezone mit eigenem Transporter, wird pro Ablegen genau eine Einheit verladen – so stellst du Ladungen wie „Infanterie + Panzer“ gezielt zusammen.</p></div>
         </article>
@@ -747,7 +751,7 @@ footer a{color:rgba(243,238,224,.8)}
             <li><b>Angreifer würfelt:</b> jede Einheit einmal, Treffer bei Wurf ≤ Angriffswert.</li>
             <li><b>Verteidiger würfelt:</b> ebenso, mit dem Verteidigungswert – auch Einheiten, die gerade getroffen wurden, schießen noch zurück.</li>
             <li><b>Verluste wählen:</b> Jede Seite entfernt so viele eigene Einheiten, wie sie Treffer erhalten hat. Unter „Menü → Treffer entfernen“ (oder direkt im Kampffenster) stellst du ein, ob du die Verluste jedes Mal <b>selbst auswählst</b> oder ob das Spiel sie automatisch entfernt: <b>Billigste zuerst</b>, <b>Kampfkraft erhalten</b> (die stärksten Einheiten bleiben, wie bei der KI) oder <b>Flugzeuge schützen</b> (Flugzeuge zuletzt). Schiffe mit zwei Treffern nehmen immer zuerst einen Schaden auf, Transporter fallen zuletzt, und beim Angriff bleibt die letzte Landeinheit möglichst stehen, damit du das Gebiet erobern kannst. Die Einstellung gilt auch in Online-Partien.</li>
-            <li><b>Weiter oder zurück:</b> Der Angreifer entscheidet, ob er eine neue Runde würfelt oder sich zurückzieht.</li>
+            <li><b>Weiter oder zurück:</b> Der Angreifer entscheidet, ob er eine neue Runde würfelt oder sich zurückzieht. Angreifende Flugzeuge dürfen sich auch aus Seeschlachten zurückziehen, selbst wenn nur noch sie übrig sind.</li>
           </ol>
           <div class="dice" aria-label="Beispiel: Panzer greift mit 3 an">
             <div class="die hit"><i style="grid-area:2/2"></i></div>
@@ -846,12 +850,15 @@ footer a{color:rgba(243,238,224,.8)}
           <ul class="std">
             <li><b>Anlegen:</b> „Menü → Online-Partien … → Neue Online-Partie“. Gib der Partie einen Namen und lege für jede Macht fest: du selbst, der Computer oder ein Mitspieler (sein Benutzername hier im Spiel). Jeder kann mehrere Mächte führen – mit „Ganze Seite auf einmal“ spielt zum Beispiel einer die Achse und ein anderer alle Alliierten.</li>
             <li><b>Öffentlich oder privat:</b> Statt Benutzernamen einzutragen, kannst du Mächte auf „Freier Platz“ stellen. Eine <b>öffentliche</b> Partie sehen alle angemeldeten Spieler unter „Offene Partien“ und können einen freien Platz nehmen; bei einer <b>privaten</b> Partie (🔒) brauchen sie das Passwort, das du festlegst und ihnen gibst. Mit „Alle freien Alliierten“ bzw. „Alle freien Achsenmächte“ übernimmt man eine ganze Seite auf einmal. Im Warteraum siehst du, wer beigetreten ist, kannst Spieler entfernen und das Passwort ändern. Mit „Partie starten“ geht es los – freie Mächte spielt dann der Computer bis zum Ende, später beitreten geht nicht. Sind alle Plätze vergeben, startet die Partie von selbst.</li>
-            <li><b>Fernpartie:</b> Jeder zieht, wann er Zeit hat. Der Server merkt sich den Stand. In „Online-Partien“ steht, wer dran ist – „du bist am Zug“ ist hervorgehoben.</li>
+            <li><b>Fernpartie:</b> Jeder zieht, wann er Zeit hat. Der Server merkt sich den Stand. Im Startfenster zeigt „Deine Online-Games“ alle deine Partien: wer am Zug ist und wie lange noch, bis die KI übernimmt. Ein grüner Punkt zeigt, wer gerade online ist.</li>
             <li><b>Benachrichtigung:</b> Unter „Online-Partien“ (oder mit 🔔 in der Leiste unten) schaltest du Benachrichtigungen ein. Dann meldet dein Gerät, sobald du am Zug bist – auch wenn das Spiel geschlossen ist. Ein Tipp auf die Meldung öffnet die Partie. Auf iPhone und iPad geht das, wenn du Global 1940 in Safari über „Teilen → Zum Home-Bildschirm“ hinzufügst und von dort öffnest. Hast du die Partie offen, hörst du einen Ton, und der Tab-Titel blinkt.</li>
             <li><b>24-Stunden-Regel:</b> Wer an der Reihe ist und 24 Stunden lang keinen Zug macht, wird von der KI vertreten – für alle seine Mächte. Die Mitspieler bekommen Bescheid, damit die KI weiterziehen kann. Öffnest du die Partie wieder (oder tippst auf „Zurückkehren“), bekommst du deinen Platz zurück; zieht die KI gerade für dich, spielst du ab dem nächsten Zug wieder selbst. Die Leiste unten zeigt in den letzten 12 Stunden, wie viel Zeit dir noch bleibt.</li>
             <li><b>Live:</b> Sind mehrere gleichzeitig in der Partie, sehen sie die Züge der anderen nach wenigen Sekunden auf der Karte. Unten links zeigt eine Leiste, wer gerade zieht.</li>
             <li><b>Computer-Mächte</b> ziehen auf dem Gerät dessen, der vorher dran war. Bleibt das hängen (zum Beispiel weil das Fenster geschlossen wurde), erscheint nach kurzer Zeit „KI-Züge hier ausführen“; wer die Partie nach längerer Pause öffnet, lässt die KI automatisch weiterziehen.</li>
-            <li><b>Verteidigen:</b> Greift jemand deine Truppen an, während du die Partie offen hast, entscheidest du selbst: Verluste, Alarmstart, Abfangjäger, Abtauchen und Kamikaze. Das Fenster erscheint bei dir, der Angreifer wartet so lange. Nur wenn du gerade nicht online bist (oder 3 Minuten nicht antwortest), entscheidet die KI für dich.</li>
+            <li><b>Verteidigen:</b> Greift jemand deine Truppen an, während du die Partie offen hast, entscheidest du selbst: Verluste, Alarmstart, Abfangjäger, Abtauchen und Kamikaze. Das Fenster erscheint bei dir, der Angreifer sieht „Warte auf …“ und kann mit „Nicht warten“ die KI entscheiden lassen; nach 3 Minuten ohne Antwort entscheidet sie ebenfalls.</li>
+            <li><b>Wenn ich nicht online bin:</b> Unter „Menü“ legst du für dein Konto fest, wie für dich entschieden wird, solange du offline bist – Alarmstart (KI, immer, nur zur Rettung der Seezone, nie), Verluste (KI, billigste zuerst, Kampfkraft erhalten, Flugzeuge schützen), U-Boote abtauchen, Abfangjäger und Kamikaze. Im Kriegstagebuch steht dann z. B. „Verluste nach Vorgabe von Anna (offline)“.</li>
+            <li><b>Was ist passiert?</b> Kommst du nach den Zügen der anderen zurück, fasst das Spiel zusammen, wer was erobert, gekauft und gewonnen hat. Mit „Auf der Karte abspielen“ siehst du jede Bewegung als Pfeil, Schritt für Schritt. Jederzeit über 📜 in der Leiste unten.</li>
+            <li><b>Nachrichten:</b> Mit 💬 in der Leiste schreibst du deinen Mitspielern kurze Sätze, etwa „bin erst morgen Abend dran“. Wer die Partie nicht offen hat, bekommt sie als Benachrichtigung.</li>
             <li>Nur wer die Partie angelegt hat, kann sie löschen. Bei Konten mit Jugendschutz im Familien-Abo sind Online-Partien gesperrt.</li>
           </ul>
         </article>
