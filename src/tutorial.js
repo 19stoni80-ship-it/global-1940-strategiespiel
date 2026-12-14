@@ -4,7 +4,7 @@
 // Der eigentliche Spielstand bleibt unberührt: Er wird vorher gemerkt, im Tutorial wird nichts gespeichert,
 // und die KI zieht nicht. Beim Beenden kehrt das Spiel zum vorherigen Stand zurück.
 const TUT={on:false,ch:null,i:0,steps:[],backup:null,onlId:null,timer:0,mem:{},done:false,min:false};
-const tx=o=>typeof o==='string'?o:(o[LANG]||o.de);
+const tx=o=>typeof o==='string'?o:(o[LANG]||(LANG!=='de'&&I18T[LANG]&&I18T[LANG][o.en])||(LANG==='de'?o.de:o.en||o.de));
 const tCnt=(o,t,loc,f)=>G.units.filter(u=>u.o===o&&(!t||u.t===t)&&(!loc||u.loc===loc)&&(!f||f(u))).length;
 const tUnit=(o,t,loc,f)=>G.units.find(u=>u.o===o&&u.t===t&&(!loc||u.loc===loc)&&(!f||f(u)));
 const tMenuOpen=()=>$('mMenu').classList.contains('on');
@@ -215,12 +215,12 @@ function tutEnd(){clearInterval(TUT.timer);TUT.on=false;UI.tutHL=null;document.q
 function tutRender(){let box=$('tutbox');if(!box){box=document.createElement('div');box.id='tutbox';box.setAttribute('role','dialog');box.setAttribute('aria-live','polite');document.body.appendChild(box);}
   const ch=TUT_CH[TUT.ch],s=ch.steps[TUT.i],n=ch.steps.length;box.classList.toggle('min',TUT.min);
   if(TUT.done){const nx=TUT_CH[TUT.ch+1];
-    box.innerHTML=`<div class="th"><span>${ch.icon} ${tx(ch.name)}</span><button data-tut="min" title="${L('Verkleinern')}">–</button></div><h3>${LANG==='en'?'Chapter complete!':'Kapitel geschafft!'} 🎉</h3><p>${tx(s?s.x:ch.steps[n-1].x)}</p>
-      <div class="btns">${nx?`<button class="pri" data-tut="next">${LANG==='en'?'Next chapter: ':'Nächstes Kapitel: '}${tx(nx.name)}</button>`:''}<button data-tut="list">${LANG==='en'?'All chapters':'Alle Kapitel'}</button><button data-tut="end">${LANG==='en'?'Back to my game':'Zurück zu meinem Spiel'}</button></div>`;return;}
+    box.innerHTML=`<div class="th"><span>${ch.icon} ${tx(ch.name)}</span><button data-tut="min" title="${L('Verkleinern')}">–</button></div><h3>${tx({de:'Kapitel geschafft!',en:'Chapter complete!'})} 🎉</h3><p>${tx(s?s.x:ch.steps[n-1].x)}</p>
+      <div class="btns">${nx?`<button class="pri" data-tut="next">${tx({de:'Nächstes Kapitel: ',en:'Next chapter: '})}${tx(nx.name)}</button>`:''}<button data-tut="list">${tx({de:'Alle Kapitel',en:'All chapters'})}</button><button data-tut="end">${tx({de:'Zurück zu meinem Spiel',en:'Back to my game'})}</button></div>`;return;}
   const last=TUT.i===n-1;
-  box.innerHTML=`<div class="th"><span>${ch.icon} ${tx(ch.name)} · ${LANG==='en'?'Step':'Schritt'} ${TUT.i+1}/${n}</span><button data-tut="min" title="${L('Verkleinern')}">–</button></div>
+  box.innerHTML=`<div class="th"><span>${ch.icon} ${tx(ch.name)} · ${tx({de:'Schritt',en:'Step'})} ${TUT.i+1}/${n}</span><button data-tut="min" title="${L('Verkleinern')}">–</button></div>
     <h3>${tx(s.t)}</h3><p>${tx(s.x)}</p>
-    <div class="btns">${!s.done?`<button class="pri" data-tut="go">${last?(LANG==='en'?'Finish chapter':'Kapitel abschließen'):(LANG==='en'?'Next':'Weiter')} →</button>`:`<button data-tut="skip" title="${LANG==='en'?'Do this step for me':'Diesen Schritt für mich erledigen'}">${LANG==='en'?'Do it for me':'Für mich erledigen'}</button>`}<button data-tut="end" class="tq">${LANG==='en'?'End tutorial':'Tutorial beenden'}</button></div>`;}
+    <div class="btns">${!s.done?`<button class="pri" data-tut="go">${last?tx({de:'Kapitel abschließen',en:'Finish chapter'}):tx({de:'Weiter',en:'Next'})} →</button>`:`<button data-tut="skip" title="${tx({de:'Diesen Schritt für mich erledigen',en:'Do this step for me'})}">${tx({de:'Für mich erledigen',en:'Do it for me'})}</button>`}<button data-tut="end" class="tq">${tx({de:'Tutorial beenden',en:'End tutorial'})}</button></div>`;}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tut]');if(!b)return;const a=b.dataset.tut;e.stopPropagation();
   if(a==='go'){tutStep(TUT.i+1);}
   else if(a==='skip'){const s=TUT_CH[TUT.ch].steps[TUT.i];try{s.auto&&s.auto();}catch(err){console.error(err);}setTimeout(tutTick,50);}
@@ -230,13 +230,13 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   else if(a==='list'){if(b.dataset.from==='setup')TUT.fromSetup=true;else if(!TUT.on)TUT.fromSetup=false;showTutMenu();}
   else if(a==='start'){tutStart(+b.dataset.ch);}},true);
 function showTutMenu(){const m=$('menubox'),pr=tutProgress();$('mMenu').classList.add('on');$('mMenu').classList.remove('aside');
-  m.innerHTML=`<h2>${LANG==='en'?'Tutorial':'Tutorial'}</h2><p class="hint">${LANG==='en'?'Guided practice games on the real map. Your own game is not changed – you return to it afterwards.':'Geführte Übungspartien auf der echten Karte. Dein eigenes Spiel bleibt unverändert – danach geht es dort weiter.'}</p>
-   <div class="tutlist">${TUT_CH.map((c,i)=>`<div class="tutch"><span class="ic">${c.icon}</span><div><b>${tx(c.name)}</b>${pr[c.id]?` <span class="ok">✓</span>`:''}<small>${tx(c.desc)}</small></div><button class="${i===0&&!pr[c.id]?'pri':''}" data-tut="start" data-ch="${i}">${LANG==='en'?'Start':'Starten'}</button></div>`).join('')}</div>
-   <div class="btns">${TUT.fromSetup&&!TUT.on?`<button data-mact="setup">${LANG==='en'?'Back':'Zurück'}</button>`:`<button data-mact="close">${L('Schließen')}</button>`}</div>`;}
+  m.innerHTML=`<h2>${tx({de:'Tutorial',en:'Tutorial'})}</h2><p class="hint">${tx({de:'Geführte Übungspartien auf der echten Karte. Dein eigenes Spiel bleibt unverändert – danach geht es dort weiter.',en:'Guided practice games on the real map. Your own game is not changed – you return to it afterwards.'})}</p>
+   <div class="tutlist">${TUT_CH.map((c,i)=>`<div class="tutch"><span class="ic">${c.icon}</span><div><b>${tx(c.name)}</b>${pr[c.id]?` <span class="ok">✓</span>`:''}<small>${tx(c.desc)}</small></div><button class="${i===0&&!pr[c.id]?'pri':''}" data-tut="start" data-ch="${i}">${tx({de:'Starten',en:'Start'})}</button></div>`).join('')}</div>
+   <div class="btns">${TUT.fromSetup&&!TUT.on?`<button data-mact="setup">${tx({de:'Zurück',en:'Back'})}</button>`:`<button data-mact="close">${L('Schließen')}</button>`}</div>`;}
 // Menü: Knopf „Tutorial“
 {const sm=showMenu;showMenu=function(mode){sm(mode);
-  if(mode==='setup'){const st=$('menubox').querySelector('.sufoot [data-mact="start"]');if(st&&!$('menubox').querySelector('.sufoot [data-tut="list"]'))st.insertAdjacentHTML ('beforebegin',`<button data-tut="list" data-from="setup">🎓 ${LANG==='en'?'Tutorial':'Tutorial'}</button>`);}
-  if(!mode){const b=$('menubox').querySelector('.btns');if(b&&!b.querySelector('[data-tut="list"]'))b.insertAdjacentHTML('beforeend',`<button data-tut="list">🎓 ${LANG==='en'?'Tutorial':'Tutorial'}</button>`);}};}
+  if(mode==='setup'){const st=$('menubox').querySelector('.sufoot [data-mact="start"]');if(st&&!$('menubox').querySelector('.sufoot [data-tut="list"]'))st.insertAdjacentHTML ('beforebegin',`<button data-tut="list" data-from="setup">🎓 ${tx({de:'Tutorial',en:'Tutorial'})}</button>`);}
+  if(!mode){const b=$('menubox').querySelector('.btns');if(b&&!b.querySelector('[data-tut="list"]'))b.insertAdjacentHTML('beforeend',`<button data-tut="list">🎓 ${tx({de:'Tutorial',en:'Tutorial'})}</button>`);}};}
 // Hervorhebung von Gebieten auf der Karte
 function drawTutHL(ctx){if(!TUT.on||!UI.tutHL)return;const z=UI.zoom,ph=(Math.sin(performance.now()/260)+1)/2;
   for(const id of UI.tutHL){const c=cellOf(id);if(!c)continue;const r=Math.max(22,Math.min(90,Math.sqrt(c.area)*0.5))*(1+0.1*ph);

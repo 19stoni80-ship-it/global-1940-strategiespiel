@@ -1,0 +1,401 @@
+584	{0} sottomarini di {1} si immergono
+585	attaccante
+586	difensore
+587	Ritirata parziale da {0} a {1}: {2} unità; le truppe sbarcate continuano a combattere
+588	Ritirata da {0} a {1}
+589	{0} aerei precipitati senza punto di atterraggio
+590	{0} costruito in {1}
+591	{0} unità acquistate non hanno potuto essere schierate e sono perse
+592	mancano:
+593	Commercio con l'Unione Sovietica
+594	in guerra con l'Unione Sovietica
+595	 conquistato
+596	non ancora tedesco
+597	Caucaso
+598	Caucaso non in mano all'Asse
+599	Truppe tedesche in Egitto
+600	nessuna unità terrestre tedesca in Egitto
+601	Minerale di ferro svedese
+602	La Svezia è dalla parte degli Alleati
+603	Petrolio:
+604	non tedesco
+605	Affitti e prestiti via Arcangelo
+606	solo in guerra
+607	Arcangelo non sovietica
+608	Navi da guerra dell'Asse nel Mare di Barents
+609	truppe alleate su suolo sovietico
+610	Diffusione del comunismo{0}
+611	 ({0} {1=:territorio|territori})
+612	3 IPC per ogni territorio tedesco, italiano o filo-Asse conquistato; ancora nessuno
+613	Commercio con gli USA
+614	in guerra con gli USA
+615	Indocina francese attaccata
+616	ha dichiarato guerra a Regno Unito/ANZAC
+617	Perimetro difensivo strategico
+618	 in mano all'Asse
+619	non ancora conquistato
+620	Indie orientali olandesi
+621	Territorio nazionale
+622	Territori periferici
+623	Messico, America centrale, India occidentale
+624	Filippine
+625	non americano
+626	Truppe USA in Francia
+627	nessuna unità terrestre USA in Francia
+628	Strada della Birmania aperta
+629	RU Europa: tutti i territori originali
+630	Londra occupata
+631	RU Pacifico: Kwangtung e Malesia
+632	Calcutta occupata
+633	solo in guerra con il Giappone
+634	Mare Nostrum
+635	Navi da guerra alleate nel Mediterraneo
+636	Impero romano
+637	servono 3 tra Gibilterra, Francia meridionale, Grecia, Egitto:
+638	Nordafrica
+639	non italiano
+640	Territori originali e Malesia mantenuti
+641	Perimetro difensivo esterno
+642	Regno Unito: Londra e Calcutta occupate; nessuna entrata
+643	Londra e Calcutta sono occupate: nessuna entrata.
+644	Londra occupata: contano solo i territori del Pacifico
+645	Calcutta occupata: contano solo i territori d'Europa
+646	Entrate Regno Unito: {0} territori
+647	 (Londra occupata: solo Pacifico)
+648	 (Calcutta occupata: solo Europa)
+649	 + {0} obiettivi ({1})
+650	 + {0} buoni di guerra
+651	 − {0} convogli ({1})
+652	 = {0} IPC
+653	{0}: capitale occupata; nessuna entrata
+654	La capitale è occupata: nessuna entrata.
+655	Berlino conquistata (una volta)
+656	Entrate {0}: {1} territori
+657	 + 10 Berlino
+658	{0} non soddisfano più la condizione di vittoria
+659	L'Asse
+660	Gli Alleati
+661	{0} soddisfano la condizione di vittoria! Se la mantengono fino alla fine del turno di {1} nel round {2}, la guerra è vinta.
+662	Le potenze dell'Asse hanno vinto!
+663	Gli Alleati hanno vinto!
+664	===== Round {0} =====
+665	{0} conquista {1}
+666	{0} travolge {1}
+667	{0} conquista {1} (liberato per {2})
+668	{0} travolge {1} (liberato per {2})
+669	Acquisto ({0} IPC): {1}
+670	{0} territori
+671	Entrate Regno Unito: {0} territori (Londra occupata: solo Pacifico)
+672	Entrate Regno Unito: {0} territori (Calcutta occupata: solo Europa)
+673	mancano: {0}
+674	{0}× {1}
+675	{0} prende {1} con {2} unità (+{4} IPC)
+676	{0} prende {1} (+{2} IPC)
+677	Ricerca: {0} dadi ({1} IPC) – {2} – svolta!
+678	Ricerca: {0} dadi ({1} IPC) – {2} – nessuna svolta
+679	Petrolio: {0}
+680	{0} conquistato
+681	{0} in mano all'Asse
+682	{0} aerei non possono più raggiungere un punto di atterraggio e precipitano: {1}
+683	<p class="hint" style="color:#ffb08f">{0} aerei aspettano una nuova portaerei in: {1}; piazzala lì, altrimenti precipitano a fine turno.</p>
+684	Stati Uniti occidentali
+685	San_Francisco
+686	Stati Uniti centrali
+687	Stati Uniti orientali
+688	Alaska
+689	Canada occidentale
+690	Ontario
+691	Québec
+692	Ottawa
+693	Nuovo Brunswick
+694	Terranova
+695	Groenlandia
+696	Islanda
+697	Messico
+698	America centrale
+699	Isole caraibiche
+700	Baia di Hudson
+701	Venezuela
+702	Colombia
+703	Guyana
+704	Ecuador
+705	Perù
+706	Bolivia
+707	Brasile
+708	Paraguay
+709	Uruguay
+710	Argentina
+711	Cile
+712	Scozia
+713	Irlanda
+714	Gibilterra
+715	Spagna
+716	Portogallo
+717	Normandia/Bordeaux
+718	Francia meridionale
+719	Olanda/Belgio
+720	Germania occidentale
+721	Germania meridionale
+722	Danimarca
+723	Norvegia
+724	Svezia
+725	Finlandia
+726	Svizzera
+727	Italia settentrionale
+728	Italia meridionale
+729	Sardegna
+730	Sicilia
+731	Malta
+732	Albania
+733	Jugoslavia
+734	Grecia
+735	Bulgaria
+736	Romania
+737	Ungheria/Slovacchia
+738	Polonia
+739	Varsavia
+740	Turchia
+741	Cipro
+742	Stati baltici
+743	Polonia orientale
+744	Bielorussia
+745	Ucraina occidentale
+746	Paludi del Pripjat
+747	Ucraina
+748	Bessarabia
+749	Carelia
+750	Novgorod
+751	Leningrado
+752	Vologda
+753	Smolensk
+754	Brjansk
+755	Russia
+756	Tambov
+757	Rostov
+758	Volgograd
+759	Stalingrado
+760	Arcangelo
+761	Nenezia
+762	Samara
+763	Urali
+764	Kazakistan
+765	Turkmenistan
+766	Novosibirsk
+767	Evenkia
+768	Tunguska
+769	Jakutsk
+770	Sacha
+771	Estremo Oriente sovietico
+772	Buriazia
+773	Amur
+774	Mongolia
+775	Siria
+776	Transgiordania
+777	Iraq
+778	Arabia Saudita
+779	Persia
+780	Persia nord-occidentale
+781	Afghanistan
+782	Marocco
+783	Algeria
+784	Tunisia
+785	Libia
+786	Tobruch
+787	Alessandria
+788	Egitto
+789	Il Cairo
+790	Sahara
+791	Rio de Oro
+792	Africa occidentale francese
+793	Costa d'Oro
+794	Nigeria
+795	Africa equatoriale francese
+796	Sudan anglo-egiziano
+797	Etiopia
+798	Somalia italiana
+799	Somalia britannica
+800	Kenya
+801	Territorio del Tanganica
+802	Congo belga
+803	Angola
+804	Mozambico
+805	Rhodesia
+806	Africa del Sud-Ovest
+807	Unione Sudafricana
+808	Madagascar
+809	India occidentale
+810	India
+811	Calcutta
+812	Ceylon
+813	Himalaya
+814	Birmania
+815	Stato Shan
+816	Siam
+817	Indocina francese
+818	Malesia
+819	Sinkiang
+820	Tsinghai
+821	Kansu
+822	Ningxia
+823	Suiyuan
+824	Chahar
+825	Shensi
+826	Sikang
+827	Szechwan
+828	Yunnan
+829	Kweichow
+830	Kwangsi
+831	Hunan
+832	Kiangsi
+833	Fukien
+834	Anhwei
+835	Hopei
+836	Shantung
+837	Kiangsu
+838	Shanghai
+839	Jehol
+840	Manciuria
+841	Corea
+842	Kwangtung
+843	Hong Kong
+844	Hainan
+845	Formosa
+846	Okinawa
+847	Iwo Jima
+848	Manila
+849	Borneo
+850	Sumatra
+851	Giava
+852	Celebes
+853	Nuova Guinea olandese
+854	Nuova Guinea
+855	Nuova Britannia
+856	Isole Salomone
+857	Marianne
+858	Guam
+859	Isole Caroline
+860	Palau
+861	Isole Marshall
+862	Isole Gilbert
+863	Isola di Wake
+864	Midway
+865	Isole Hawaii
+866	Honolulu
+867	Isola Johnston
+868	Isole della Linea
+869	Figi
+870	Samoa
+871	Isole Aleutine
+872	Nuova Zelanda
+873	Australia occidentale
+874	Territorio del Nord
+875	Australia meridionale
+876	Queensland
+877	Nuovo Galles del Sud
+878	Victoria
+879	Mar Caspio
+880	Atlantico settentrionale
+881	Stretto di Danimarca
+882	Mare del Labrador
+883	Acque dell'Islanda
+884	Mare di Norvegia
+885	Mare di Barents
+886	Oceano Artico
+887	Artico
+888	Mare del Nord
+889	Canale della Manica
+890	A ovest dell'Irlanda
+891	Mar Baltico
+892	Golfo di Biscaglia
+893	Atlantico davanti a Gibilterra
+894	Atlantico centrale
+895	Costa canadese
+896	Costa orientale USA
+897	Mar dei Sargassi
+898	Golfo del Messico
+899	Mar dei Caraibi
+900	Costa dell'Africa occidentale
+901	Atlantico meridionale
+902	Atlantico sud-occidentale
+903	Golfo di Guinea
+904	Atlantico sud-orientale
+905	Capo di Buona Speranza
+906	Mediterraneo occidentale
+907	Mar Tirreno
+908	Mediterraneo centrale
+909	Mar Adriatico
+910	Mar Ionio
+911	Mar Egeo
+912	Mediterraneo orientale
+913	Mar Nero
+914	Mar Rosso
+915	Golfo di Aden
+916	Golfo Persico
+917	Mar Arabico
+918	Mar delle Laccadive
+919	Oceano Indiano occidentale
+920	Canale di Mozambico
+921	Oceano Indiano meridionale
+922	Oceano Indiano centrale
+923	Golfo del Bengala
+924	Mare delle Andamane
+925	Stretto di Malacca
+926	Oceano Indiano orientale
+927	Mar di Timor
+928	Mar degli Arafura
+929	A sud dell'Australia
+930	Mar di Giava
+931	Stretto di Makassar
+932	Mar di Celebes
+933	Mar Cinese Meridionale
+934	Mar Cinese Orientale
+935	Mar Giallo
+936	Mar del Giappone
+937	Mare di Ochotsk
+938	Mare di Bering
+939	Pacifico a est del Giappone
+940	Acque di Iwo Jima
+941	Mar delle Filippine
+942	Acque delle Marianne
+943	Mare delle Caroline
+944	Acque di Palau
+945	Mare di Bismarck
+946	Mare delle Salomone
+947	Mar dei Coralli
+948	Mar di Tasman
+949	Acque delle Figi
+950	Acque delle Samoa
+951	Acque delle Gilbert
+952	Acque delle Marshall
+953	Acque di Wake
+954	Acque di Midway
+955	Acque di Johnston
+956	Acque delle Hawaii
+957	Acque delle Isole della Linea
+958	Pacifico meridionale
+959	Acque delle Aleutine
+960	Golfo d'Alaska
+961	Pacifico orientale
+962	Costa occidentale USA
+963	Pacifico davanti al Messico
+964	Pacifico davanti a Panama
+965	Pacifico sud-orientale
+966	Fant
+967	Art
+968	Mecc
+969	Carro
+970	CA
+971	Cacc
+972	BTat
+973	BStr
+974	Tr
+975	Sub
+976	CT
+977	Incr
+978	PA
+979	Cor
+980	<tr><td><b>{0}</b> {1}<br><small>{2}</small></td><td><small>in attesa di giocatori<br>{3} liberi</small></td><td><small>{4}</small></td><td><button class="pri" data-on="wait" data-id="{5}">Sala d'attesa</button>{6}</td></tr>
+981	terminata
+982	<tr><td><b>{0}</b> {1}<br><small>di {2}</small></td>⏎    <td>{3}</td>⏎    <td>{4}</td></tr>
+983	<input type="password" data-onpw="{0}" placeholder="Password" maxlength="64" style="width:110px">
+984	<h2>Partite online</h2><p class="hint">Gioco a distanza: ognuno muove quando ha tempo; il server conserva la partita e mostra a chi tocca. Se più giocatori sono online contemporaneamente, vedono le mosse in diretta.</p>⏎   {0}⏎   <h3 style="margin:12px 0 4px">Partite aperte a cui unirsi</h3>{1}⏎   <div class="btns"><button class="pri" data-on="new">Nuova partita online</button>{2}<button data-mact="menu">Indietro</button></div>

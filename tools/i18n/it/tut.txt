@@ -1,0 +1,105 @@
+0	Le basi
+1	Mappa e comandi, acquisti, attacchi, combattimento e perdite, movimento non di combattimento, schieramento, entrate.
+2	Benvenuto in Global 1940
+3	In questo capitolo giochi un turno come <b>Germania</b>. Conosci la mappa, compri truppe, attacchi e schieri nuove unità.<br><br>Un turno ha sempre le stesse fasi: <b>Acquisto → Movimento di combattimento → Battaglie → Movimento non di combattimento → Schieramento → Entrate</b>.<br><br>Questa partita di prova non viene salvata: la tua partita resta invariata.
+4	La mappa
+5	Con la rotellina del mouse (o due dita) fai lo zoom; tenendo premuto il tasto destro (o trascinando con un dito) sposti la mappa.<br><br><b>Ora clicca sulla Germania.</b>
+6	Territori e unità
+7	A destra vedi ora tutto sulla Germania: proprietario, valore in IPC (entrate), fabbrica e basi e tutte le unità presenti.<br><br>Il numero accanto a un nome sulla mappa è il valore del territorio. Il numero sotto una pedina indica quante ce ne sono.
+8	Le potenze
+9	In alto ci sono tutte e nove le potenze in ordine di turno. Quella di turno è evidenziata. Sotto: cassa ed entrate in IPC.<br><br>Asse: Germania, Giappone, Italia. Alleati: Unione Sovietica, USA, Cina, Regno Unito, ANZAC, Francia.
+10	Acquisto
+11	Ogni turno inizia con l'acquisto. La Germania ha 30 IPC.<br><br><b>Compra un carro armato e due fanterie</b> (clicca sull'immagine o su «+»).
+12	Conferma l'acquisto
+13	Bene! Le nuove unità arrivano sulla mappa solo alla fine del turno, nella fase «Schieramento».<br><br><b>Clicca su «Conferma acquisto».</b>
+14	Movimento di combattimento: carro
+15	Ora si attacca. La Germania è in guerra con l'Unione Sovietica (in questo esercizio).<br><br><b>Trascina il carro dalla Polonia alla Polonia orientale</b>: clicca sull'immagine del carro in Polonia e trascinala sulla Polonia orientale tenendo premuto il tasto. Le destinazioni consentite si illuminano.
+16	Movimento di combattimento: fanteria
+17	Più truppe aumentano la probabilità di vittoria. <b>Trascina anche una fanteria dalla Polonia alla Polonia orientale.</b><br><br>La barra «Attacchi pianificati» in alto mostra la probabilità di vittoria di ogni attacco.
+18	Termina il movimento di combattimento
+19	Tutti gli attacchi sono pianificati. <b>Clicca in alto su «Fine movimento di combattimento».</b><br><br>Se un avviso dice che il nemico può intervenire, scegli «Attacca comunque».
+20	Combatti la battaglia
+21	Tutte le battaglie sono elencate a destra. <b>Clicca su «Risolvi» per la Polonia orientale</b> e poi su <b>«Tira il round»</b> nella finestra di battaglia.<br><br>Ogni unità tira una volta: un risultato <b>uguale o inferiore al suo valore di combattimento</b> è un colpo (la fanteria attacca con 1, i carri con 3).
+22	Perdite
+23	Ben fatto! Chi subisce colpi sceglie quali unità perdere, di solito le più economiche. In «Menu → Rimuovi le perdite» puoi farlo fare automaticamente al gioco.<br><br>Un territorio conquistato è tuo: le sue entrate contano dal prossimo incasso.<br><br>Chiudi la finestra di battaglia e <b>clicca in alto su «Continua al movimento non di combattimento».</b>
+24	Movimento non di combattimento
+25	Ora sposti truppe in territori propri o alleati, senza combattere. Le unità che hanno già attaccato restano ferme.<br><br><b>Trascina una fanteria dalla Germania alla Polonia</b> per rinforzare il fronte.
+26	Termina il movimento
+27	<b>Clicca in alto su «Fine movimento».</b> Poi schieri le unità acquistate.
+28	Schiera le unità
+29	Le nuove unità compaiono nei territori con una <b>fabbrica</b> propria (complesso industriale, ■). La Germania ne ha una.<br><br>A destra: clicca su «Piazza» accanto a un'unità, poi sulla <b>Germania</b>. <b>Schiera tutte e tre le unità.</b>
+30	Fine turno ed entrate
+31	<b>Clicca su «Fine turno».</b> Poi ricevi le tue entrate: il valore di tutti i tuoi territori più i bonus per gli <b>obiettivi nazionali</b> raggiunti. Con questi compri nel turno successivo.
+32	Fatto!
+33	Questo era un turno completo. Poi muovono le altre potenze: in una partita vera lo fanno l'IA o gli altri giocatori.<br><br>Scopo del gioco: l'Asse vince con 8 città della vittoria in Europa o 6 nel Pacifico, gli Alleati con Berlino, Roma e Tokyo, ciascuna tenuta per un round intero.
+34	Mare e aria
+35	Caricare i trasporti, sbarchi, aerei e punti di atterraggio, portaerei, sottomarini.
+36	Guerra sul mare
+37	Giochi con il <b>Giappone</b> e attacchi le <b>Filippine</b>, oltre il mare.<br><br>Un <b>trasporto</b> porta due unità terrestri, al massimo una delle quali non è fanteria (es. fanteria + carro).
+38	Carica il trasporto
+39	<b>Trascina una fanteria dal Giappone nel Mar Cinese Orientale</b>: lì aspetta un trasporto. L'unità si imbarca ed è segnata con «*».
+40	Aggiungi un carro
+41	<b>Trascina anche il carro dal Giappone nel Mar Cinese Orientale.</b>
+42	Muovi il trasporto
+43	Trasporti e navi si muovono di 2 caselle (3 da una base navale). <b>Trascina il trasporto carico dal Mar Cinese Orientale al Mar Cinese Meridionale</b>: il carico viaggia con lui.
+44	Sbarco
+45	Ora lo sbarco: <b>trascina le unità dal trasporto (immagine con «*») sulle Filippine.</b><br><br>Le truppe sbarcate non possono ritirarsi: combattono fino alla fine.
+46	Supporto aereo
+47	Gli aerei attaccano ovunque possano arrivare, <b>ma dopo devono poter atterrare</b>: in un territorio che possedevi all'inizio del turno o su una portaerei. Il gioco mostra solo bersagli da cui è possibile il volo di ritorno.<br><br><b>Trascina un caccia dalla portaerei nel Mar Cinese Meridionale sulle Filippine.</b>
+48	Battaglia
+49	<b>Termina il movimento di combattimento</b> (in alto) e <b>combatti la battaglia</b>: con «Risolvi» o «Risolvi tutto automaticamente» a destra.
+50	Avanti al movimento non di combattimento
+51	<b>Clicca in alto su «Continua al movimento non di combattimento».</b>
+52	Atterraggio
+53	Ora il caccia deve atterrare. Le Filippine conquistate non contano (conquistate in questo round).<br><br><b>Trascina il caccia di nuovo nel Mar Cinese Meridionale</b>, sulla portaerei. Una portaerei porta <b>due</b> aerei. Una portaerei danneggiata (due colpi) non può far decollare né atterrare aerei.
+54	Sottomarini e cacciatorpediniere
+55	Nel Mar delle Filippine ci sono un sottomarino e un cacciatorpediniere americani.<br><br>I <b>sottomarini</b> colpiscono per primi di sorpresa (i colpi vengono rimossi subito), possono immergersi e non possono sparare agli aerei. Gli aerei colpiscono i sottomarini solo se nella battaglia c'è un proprio <b>cacciatorpediniere</b>, che annulla anche l'attacco a sorpresa.
+56	Ora sai spostare truppe via mare, sbarcarle e usare gli aerei in sicurezza.<br><br>Consiglio: le navi in una zona di mare con navi nemiche combattono prima; solo dopo le truppe possono sbarcare.
+57	Avanzato
+58	Ricerca, obiettivi nazionali, neutrali e dichiarazioni di guerra, bombardamento strategico, decollo d'emergenza.
+59	Regole avanzate
+60	Giochi di nuovo con la <b>Germania</b>, questa volta in guerra con il Regno Unito. Qui impari le regole che possono decidere una partita.
+61	Ricerca e sviluppo
+62	Nel menu acquisti compri <b>dadi di ricerca</b> (5 IPC ciascuno). Ogni 6 è una svolta: scegli una tabella (Terra e produzione o Aria e mare) e tiri per una tecnologia, ad es. razzi, paracadutisti, caccia a reazione o bombardieri pesanti. Ha effetto subito.
+63	Obiettivi nazionali
+64	Ogni potenza ha <b>obiettivi nazionali</b>, ad es. tenere certi territori o mantenere libere le rotte marittime. Gli obiettivi raggiunti danno IPC in più all'incasso. Il resoconto dopo ogni turno mostra quali sono raggiunti e cosa manca ancora.
+65	Paesi neutrali
+66	<b>Clicca sulla Svezia.</b> I territori segnati con «i» sono neutrali.
+67	Neutrali e dichiarazioni di guerra
+68	I <b>neutrali stretti</b> possono essere attaccati, ma allora tutti gli altri neutrali stretti diventano ostili. I <b>neutrali amichevoli</b> si uniscono a una parte quando le sue truppe vi entrano.<br><br>Attaccare una potenza con cui non sei ancora in guerra equivale a dichiararle guerra. Alcune potenze (ad es. gli USA) possono attaccare solo a partire da un certo round.
+69	Bombardamento strategico
+70	I bombardieri strategici possono bombardare <b>fabbriche e basi</b>. Il danno riduce quante unità vi si possono schierare e va riparato a pagamento.<br><br><b>Trascina un bombardiere strategico dalla Germania al Regno Unito.</b>
+71	Sgancia le bombe
+72	<b>Termina il movimento di combattimento</b> («Attacca comunque» se avvisato) e <b>risolvi l'attacco al Regno Unito</b>: «Sgancia le bombe».<br><br>Prima spara la contraerea, poi possono intercettare i caccia britannici. Ogni bombardiere che passa infligge un tiro di dado di danni.
+73	Decollo d'emergenza
+74	Se attacchi navi in una zona di mare accanto a una <b>base aerea</b> nemica, il difensore può far <b>decollare d'emergenza</b> da lì fino a tre caccia o bombardieri tattici per aiutare la difesa. Il gioco ti avvisa prima («Il nemico può intervenire»).<br><br>Anche i <b>kamikaze</b> (Giappone) e gli <b>intercettori</b> nei bombardamenti sono interventi di questo tipo.
+75	Ora conosci le regole avanzate più importanti. Tutti i dettagli sono nel manuale («Menu → Regole»).
+76	Partite online
+77	Creare una partita o unirsi, partite pubbliche e private, difesa, notifiche, regola delle 24 ore.
+78	Giocare contro persone
+79	Con un account puoi giocare contro altre persone, in contemporanea (dal vivo) o come <b>partita a distanza</b> in cui ognuno muove quando ha tempo. Il server conserva lo stato della partita.
+80	Apri le partite online
+81	<b>Clicca su «Menu» in alto a destra</b> e poi su <b>«Partite online»</b>.
+82	Crea una partita o unisciti
+83	Qui vedi le tue partite e le <b>partite aperte</b> degli altri giocatori.<br><br>Quando ne crei una scegli: <b>pubblica</b> (chiunque abbia effettuato l'accesso può unirsi) o <b>privata</b> (solo con la password che imposti tu). Per ogni potenza decidi: tu, un altro giocatore, libera o IA. Un giocatore può anche guidare <b>più potenze</b>, ad es. tutto l'Asse.<br><br>All'avvio l'IA prende tutti i posti ancora liberi.
+84	Difesa e dadi
+85	Se vieni attaccato e sei online, decidi <b>tu</b> come difensore: perdite, decollo d'emergenza, immersione. Entrambi i giocatori vedono i dadi in diretta. Se non sei online, l'IA decide per te.<br><br>In «Menu → Rimuovi le perdite» puoi far rimuovere le tue perdite automaticamente.
+86	Notifiche
+87	Attiva le <b>notifiche</b> in «Partite online» (o con 🔔 nella barra in basso). Il tuo dispositivo ti avvisa appena tocca a te, anche a gioco chiuso. Su iPhone e iPad: prima aggiungi la pagina con «Condividi → Aggiungi alla schermata Home».
+88	Regola delle 24 ore
+89	Chi è di turno e non fa nulla per <b>24 ore</b> viene sostituito dall'IA, così la partita continua. Quando riapri la partita (o tocchi «Riprendi il mio posto») riottieni il tuo posto.
+90	Buon divertimento con gli altri giocatori! Consiglio: in caso di daltonismo aiuta «Menu → Aiuto per daltonici», che vale solo per il tuo dispositivo.
+91	Capitolo completato!
+92	Capitolo successivo:
+93	Tutti i capitoli
+94	Torna alla mia partita
+95	Passo
+96	Concludi il capitolo
+97	Avanti
+98	Esegui questo passo per me
+99	Fallo per me
+100	Termina il tutorial
+101	Tutorial
+102	Partite di prova guidate sulla mappa vera. La tua partita resta invariata: poi ci torni.
+103	Inizia
+104	Indietro

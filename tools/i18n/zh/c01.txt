@@ -1,0 +1,21 @@
+84	<div class="btns"><button data-act="autoplace">自动部署</button></div>
+85	<div class="btns"><button data-act="pickall">全选</button><button data-act="picknone">全不选</button></div>
+86	<div class="choose"><h4>日本：使用神风特攻 <small>（剩余 {0} 枚标记）</small></h4>⏎   <p class="hint" style="margin:0 0 6px">敌方战舰位于日本本土海域。每枚标记攻击所选舰船，掷出 1–2 即命中。战列舰和航空母舰需要两次命中。用过的标记即消耗。</p>⏎   <div class="bunits">{2}</div>⏎   <div class="btns"><button data-kact="none">不使用</button><button class="pri" data-kact="ok" {3}>使用 {4} 枚标记</button></div></div>
+87	<div class="choose"><h4>{0}：选择 {1} 个伤亡 <small>（{3}）</small></h4>⏎   {4}⏎   <div class="bunits">{5}</div>⏎   {6}⏎   <p class="hint" style="margin:6px 0 0">已选 {7} / {8}。战列舰和航空母舰第一次被命中只受损，第二次才沉没。</p>⏎   <div class="btns"><button data-cact="auto">自动选择</button><button class="pri" data-cact="ok" {9}>确认伤亡</button></div></div>
+88	<div class="dicebox"><div class="stat">尚未掷骰。</div></div>
+89	<div class="flbl fa">你的进攻方</div>
+90	<div class="flbl fd">防守方</div><div class="fgrp def">{0}</div>
+91	<div class="fodds"><div><span>胜率</span><b style="color:{0}">{1}</b></div><span class="fbar"><i style="width:{2}%;background:{3}"></i></span><div><span class="fa">{4} 进攻方</span><span class="fd">{5} 防守方</span></div></div>
+92	<div class="handover" style="--c:{0}">{1}<h2>轮到{2}</h2><p>请把设备交给指挥{3}的玩家。</p><p class="hint">第 {4} 回合 · 金库中有 {5} IPC</p><div class="btns" style="justify-content:center"><button class="pri" data-mact="hsok">准备好了——开始</button></div></div>
+93	<div class="help"><h2>规则（简要）</h2>⏎<p>在一张连贯的风格化世界地图（欧洲和太平洋）上实现 <i>Axis &amp; Allies Global 1940 第二版</i> 的规则。行动顺序：德国、苏联、日本、美国、中国、英国、意大利、澳新、法国。</p>⏎<h4>回合流程</h4><ol><li><b>购买与修复</b>——购买单位和设施、研发、修复受损设施（每点损伤 1 IPC）。</li><li><b>作战移动</b>——进入敌方领土和海区，宣战。</li><li><b>战斗</b>——先战略轰炸，再海战，最后陆战。</li><li><b>非作战移动</b>——调动单位，飞机降落。</li><li><b>部署</b>——在自己的工业综合体部署新单位（大型：10，小型：3，减去损伤）。</li><li><b>收入</b>——领土 + 国家目标 − 船队损失。</li></ol>⏎<h4>单位</h4><table class="utab"><tr><th>单位</th><th>费用</th><th>攻击</th><th>防御</th><th>移动</th></tr>{0}</table>⏎<h4>特殊规则</h4><ul><li>炮兵使一个步兵或机械化步兵的攻击提升到 2。战术轰炸机与战斗机或坦克一同作战时攻击为 4。</li><li>坦克（以及与坦克同行的机械化步兵）可以闪击穿过空的敌方领土。</li><li>潜艇：敌方没有驱逐舰时可突袭和下潜；潜艇不能命中飞机。飞机只有在己方驱逐舰在场时才能命中潜艇。</li><li>战列舰和航空母舰能承受两次命中，在己方海军基地相邻的海区中修复。</li><li>防空炮在第一轮最多向来袭飞机射击 3 次（掷 1 命中）。</li><li>战列舰（4）和巡洋舰（3）在两栖登陆时对岸轰击一次。</li><li>运输船：2 个单位，其中最多一个不是步兵。无防护的运输船会被击沉。登陆的单位不能撤退。</li><li>战略轰炸机攻击工业综合体和基地（D6+2 点损伤）；截击机和设施防空负责防御。</li><li>空军基地：航程 +1 并可紧急起飞。海军基地：舰船移动 +1。</li><li>运河和海峡（直布罗陀、苏伊士、巴拿马、丹麦海峡、博斯普鲁斯）只有在你方控制相关陆地领土时才开放。</li><li>占领一国首都即夺取该国全部资金；失去首都的国家既不能购买也不能获得收入。</li></ul>⏎<h4>政治</h4><p>德国和意大利与英国、澳新和法国交战，日本与中国交战。美国保持中立，直到遭到攻击、日本攻击英国/澳新或第 4 回合开始。苏联从第 4 回合起才可以向德国/意大利宣战。与任何国家都不处于战争状态的国家不得进入其他国家的领土。</p>⏎<h4>胜利</h4><p>轴心国在欧洲侧拥有 8 座胜利城市或在太平洋侧拥有 6 座，并保有一座自己的首都即获胜。同盟国在控制柏林、罗马和东京并拥有一座自己的首都时获胜。条件必须持续整整一个回合。</p>⏎<h4>相对桌游的简化</h4><ul><li>自制的世界地图，采用真实的大陆轮廓和原版的领土划分（约 190 块陆地领土、85 个以名称代替编号的海区）；边界、数值和开局布置参照原版，但并不完全一致。</li><li>英国使用统一的金库（欧洲 + 太平洋）。</li><li>人类玩家自行选择伤亡（防守时也一样）；AI 自动选择。</li><li>国家目标经过合并简化。</li></ul></div>
+94	<div class="inrow mute"><span>未达成任何目标</span><b>0</b></div>
+95	<div class="inrow sum"><span>合计</span><b>{0} IPC</b></div><p class="hint" style="margin:4px 0 0">当前金库：{1} IPC</p>
+96	<div class="insub">船队破袭</div>
+97	<div class="insub">国家目标</div>
+98	<div class="insub">尚未达成</div>
+99	<div class="insub">其他</div>
+100	<div class="ivodds">胜率 {0} → 介入后 <b class="{1}">{2}</b></div>
+101	<div class="jhead jcol"><b>战争日志</b>{0}<button data-j="col" aria-label="展开战争日志" title="展开">▴</button></div>
+102	<div class="jhead"><b>战争日志</b><span class="jnav"><button data-j="prev" {0} aria-label="上一回合">◀</button><span>第 {1} 回合</span><button data-j="next" {2} aria-label="下一回合">▶</button><button data-j="col" aria-label="收起战争日志" title="收起">▾</button></span></div>
+103	<div class="kcard done" style="--c:{0}"><div class="kh"><b>{1}</b><small>{2}</small></div><div class="kres" style="color:{3}">{4}</div><button data-act="battle" data-t="{5}" class="kbtn2">报告</button></div>
+104	<div class="kcard" style="--c:{0}"><div class="kh"><b>{1}</b><small>{2}</small>{3}</div>⏎    <div class="kvs"><span class="kside">{4}</span><span class="kgg">对</span><span class="kside r">{5}</span></div>⏎    <div class="kft"><button class="pri" data-act="battle" data-t="{6}" {7}>结算</button>{8}</div></div>

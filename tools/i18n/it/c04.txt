@@ -1,0 +1,203 @@
+184	<tr><td>Punti struttura</td><td><b>{0}</b></td></tr>
+185	<tr><td>{0} <b>{1}</b></td><td><select data-onp="{2}"><option value="me" {3}>Io</option><option value="ai" {4}>Computer (IA)</option><option value="mate" {5}>Altro giocatore …</option></select>⏎     {6}</td></tr>
+186	<tr><td>{0}</td><td><select data-pl="{1}"><option value="human" {2}>Umano</option><option value="ai" {3}>IA</option></select></td></tr>
+187	Immergersi
+188	Asse
+189	Tutte le unità si sono mosse o restano ferme.
+190	Tutte le potenze
+191	Il computer gioca tutte le potenze: tu guardi.
+192	Fai decollare tutti ({0})
+193	Alleati
+194	Attaccante
+195	Tira l'attaccante
+196	Attaccante {0} : {1} Difensore
+197	Attacco
+198	Attacco 4 insieme a un caccia o un carro armato. Può atterrare sulle portaerei. Può bombardare basi aeree e navali (D6 danni) e difendere zone di mare con il decollo d'emergenza.
+199	Un clic su un'immagine aggiunge un'unità. In grigio = ora non te la puoi permettere con il resto.
+200	Decollo d'emergenza
+201	Schiera
+202	Automatico
+203	Partita salvata automaticamente caricata.
+204	Trasforma un complesso industriale minore in maggiore (solo nel proprio territorio nazionale con valore 3 o più). Produzione piena dal round successivo.
+205	Amichevole, ma {0} non è ancora in guerra. Puoi prenderlo solo quando sei in guerra.
+206	Scorte e bombardieri colpiscono con 1, intercettori con 2
+207	Pronti
+208	Berlino
+209	Berlino, Roma e Tokyo sono rimaste in mano alleata per un round intero.
+210	Movimento
+211	Fine movimento →
+212	Combatti fino alla fine
+213	Inserisci un nome utente per {0}.
+214	Copia a mano (Ctrl+C)
+215	Blitz: può attraversare territori nemici vuoti e conquistarli strada facendo. Supporta un bombardiere tattico (attacco 4).
+216	Bombe
+217	Bombardamento
+218	Danni da bombardamento
+219	Bombardieri
+220	Bombardiere D6+2, bombardiere tattico D6
+221	La Cina non può entrare in territori neutrali amichevoli.
+222	La Cina compra solo fanteria{0}; fino a 3 unità per territorio cinese.
+223	Computer
+224	L'attaccante non ha cacciatorpediniere. I sottomarini immersi lasciano la battaglia e restano illesi nella zona di mare.
+225	Al momento il server di gioco non è raggiungibile.
+226	La partita viene salvata automaticamente sul server (a ogni cambio di potenza e ogni pochi minuti): puoi continuare su qualsiasi dispositivo.
+227	La partita viene salvata automaticamente in questo browser dopo ogni fase.
+228	Dettagli e annullamento a destra
+229	L'Asse ha tenuto abbastanza città della vittoria e una delle sue capitali per un round intero.
+230	L'IA sceglie le proprie perdite.
+231	La partita è stata eliminata.
+232	Nel frattempo la partita è proseguita altrove: carico lo stato attuale.
+233	L'Unione Sovietica ha attaccato la Corea o un territorio di confine giapponese: la Mongolia resta neutrale per sempre.
+234	Le unità rimanenti ({0}) restano ferme e non si muovono più.
+235	Questa selezione non corrisponde ai colpi.
+236	Combatti questo round
+237	Tocca a te!
+238	Guidi tutte e nove le potenze. Più persone si alternano sullo stesso dispositivo.
+239	Guidi:
+240	Devi giocare tu almeno una potenza.
+241	Non si può attaccare, attraversare né sorvolare.
+242	Una potenza {0} in guerra prende il territorio con le sue unità non appena vi muove un'unità terrestre nel movimento non di combattimento.
+243	Incassa entrate
+244	Entrate +{0} IPC
+245	Strutture
+246	Singolo
+247	Fatto
+248	Risolvi prima tutte le battaglie
+249	Scegli prima la tabella per la svolta
+250	Europa
+251	Contraerea
+252	Fuoco contraereo sugli aerei
+253	Contraerea della struttura
+254	Aerei +1 raggio d'azione
+255	Ora gli aerei possono sorvolare il territorio.
+256	Ritira aerei e truppe via terra in {0}
+257	Ricerca e sviluppo
+258	Colpo libero del difensore: sempre per primo
+259	Colpi liberi dell'attaccante
+260	Colpi liberi del difensore
+261	Territori ({0})
+262	Le truppe sbarcate non possono ritirarsi e continuano a combattere
+263	Non possibile insieme
+264	Se il Giappone attacca un territorio sovietico confinante con la Mongolia (o l'Amur), la Mongolia si unisce all'Unione Sovietica con il suo esercito alla fine della fase di combattimento del Giappone. Ma se l'Unione Sovietica attacca la Corea, la Manciuria o un territorio giapponese confinante con la Mongolia, la Mongolia resta neutrale per sempre.
+265	Maggiore
+266	Capitale
+267	Capitale
+268	Annulla l'attacco a sorpresa dei sottomarini e permette ai tuoi aerei di colpire i sottomarini.
+269	Porta una fanteria o fanteria meccanizzata ad attacco 2.
+270	Regge 2 colpi. Bombardamento costiero con 4 negli sbarchi.
+271	Regge 2 colpi. Trasporta 2 caccia o bombardieri tattici. Finché è danneggiata nessun aereo può decollare o atterrare su di essa, finché non viene riparata in una base navale.
+272	Nello slot
+273	In una partita online le potenze vengono assegnate tramite la partita.
+274	Isola
+275	Il Giappone attacca le navi nelle sue acque metropolitane, prima della battaglia
+276	IA contro IA
+277	Tocca all'IA
+278	Errore dell'IA:
+279	Kamikaze
+280	Kamikaze su {0}
+281	Combattimento
+282	Fine movimento di combattimento →
+283	Movimento di combattimento
+284	Può atterrare sulle portaerei. Supporta un bombardiere tattico (attacco 4). Colpisce i sottomarini solo con un proprio cacciatorpediniere presente. Scorta e intercettore nei bombardamenti; decolla d'emergenza da una base aerea verso una zona di mare adiacente.
+285	Può attraversare in blitz territori nemici vuoti: una fanteria meccanizzata per ogni carro che avanza con lei.
+286	Capacità piena
+287	Acquisto
+288	Conferma acquisto →
+289	Acquisto {0} IPC
+290	Nessun bombardamento: attacco aereo contro le truppe
+291	Nessuna partita salvata trovata.
+292	Nessuno
+293	Minore
+294	Meno ▾
+295	Convoglio
+296	Copiato
+297	Battaglie
+298	Bombardamento costiero con 3 negli sbarchi.
+299	Carica
+300	Terra e produzione
+301	Unità terrestri
+302	Battaglia terrestre
+303	Sbarco da <b>
+304	Londra
+305	Aria e mare
+306	Combattimento aereo
+307	Aviazione
+308	Base aerea
+309	Base aerea · {0}/6
+310	Elimina
+311	Marina
+312	Base navale
+313	Base navale · {0}/6
+314	Mostra di più ▴
+315	Umano
+316	I giocatori umani scelgono le proprie perdite.
+317	Attacco 2 con supporto dell'artiglieria.
+318	Mosca
+319	Non decollare
+320	IPC insufficienti
+321	Colonia olandese (governo in esilio, con gli Alleati) ·
+322	Ancora di più ▴
+323	Non tutto è schierato: clicca di nuovo per rinunciare
+324	Ancora nulla selezionato.
+325	Attaccare solo con aerei non conquista il territorio; le conseguenze valgono comunque.
+326	Partita online «{0}» creata
+327	Partita online «{0}» caricata
+328	Parigi
+329	Partita
+330	Pacifico
+331	Produce fino a 10 unità per round. Solo nei territori posseduti in origine con valore 3 o più, non su piccole isole. Produce dal round successivo.
+332	Produce fino a 3 unità per round. Solo in territori con valore 2 o più che controlli dall'inizio del turno, non su piccole isole. Produce dal round successivo.
+333	Riparazioni
+334	Roma
+335	Round {0}
+336	Round {0} · tocca a {1} · {2}{3}<br><span class="stat">{4}</span>
+337	Ritirata in {0}
+338	Danni: {0}
+339	Spara fino a 3 volte sugli aerei attaccanti nel primo round di combattimento (colpo con 1). Non attacca.
+340	Navi +1 movimento, riparazione
+341	Chiudi
+342	Veloce
+343	Battaglia navale
+344	Vittoria dell'Asse
+345	Vittoria alleata
+346	Città della vittoria
+347	Istantaneo
+348	Salva
+349	Salvataggio non possibile.
+350	Slot
+351	Partita finita
+352	Partita
+353	Partita caricata
+354	Impossibile caricare la partita.
+355	Bombardamento strategico
+356	Bombardamento strategico su complessi industriali o basi (D6+2 danni). Prima combattono gli intercettori, poi spara la contraerea della struttura (abbattuto con 1).
+357	Neutrale stretto
+358	Sydney
+359	Bomb. tattico
+360	Tokyo
+361	I trasporti possono essere scelti solo quando tutte le altre unità sono state colpite.
+362	Trasporta 2 unità, almeno una delle quali fanteria, anche truppe di potenze alleate. Indifeso; viene perso come ultima perdita.
+363	Colpi: {0}
+364	Salvataggio non valido
+365	Invalicabile
+366	Difensore
+367	Tira il difensore
+368	Difensore: far decollare gli intercettori?
+369	Difensore: immergere i sottomarini?
+370	Washington
+371	Continua
+372	Continua al movimento non di combattimento →
+373	Continua →
+374	Valore {0} IPC
+375	Salvataggio …
+376	Caricare davvero?
+377	Eliminare davvero?
+378	Fine turno →
+379	tutto al computer
+380	di turno: {0} ({1})
+381	sul server: disponibile su ogni dispositivo dove accedi
+382	da <b>
+383	fino a 10 unità per round
+384	fino a 3 unità per round
+385	gli Alleati
+386	l'Asse

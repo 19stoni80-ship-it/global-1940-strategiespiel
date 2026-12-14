@@ -1,0 +1,197 @@
+1045	<h2>Partite online</h2><p class="hint">Gioco a distanza: ognuno muove quando ha tempo; il server conserva la partita e mostra a chi tocca. Se più giocatori sono online contemporaneamente, vedono le mosse in diretta.</p>⏎   {0}{1}⏎   <h3 style="margin:12px 0 4px">Partite aperte a cui unirsi</h3>{2}⏎   <div class="btns"><button class="pri" data-on="new">Nuova partita online</button>{3}<button data-mact="menu">Indietro</button></div>
+1046	Scelgo io
+1047	Prima le più economiche
+1048	Mantieni la forza di combattimento
+1049	Proteggi gli aerei
+1050	Rimuovi le perdite
+1051	Perdite:
+1052	Rimuovi le perdite:
+1053	«Scelgo io» apre la selezione a ogni colpo; altrimenti il gioco rimuove le perdite automaticamente nel modo che hai scelto.
+1054	nessun service worker
+1055	Il browser non ha consentito le notifiche.
+1056	Le notifiche sono attive.
+1057	Impossibile attivare le notifiche:
+1058	Le notifiche sono disattivate su questo dispositivo.
+1059	<p class="hint">🔔 Notifica quando tocca a te: <b>attiva</b> su questo dispositivo. <button data-push="off">Disattiva</button></p>
+1060	<p class="hint">🔔 Ricevi un avviso quando tocca a te, anche a gioco chiuso. <button class="pri" data-push="on">Attiva le notifiche</button></p>
+1061	<p class="hint">🔕 Le notifiche di questo sito sono bloccate nel tuo browser. Puoi consentirle di nuovo nelle impostazioni del sito del browser.</p>
+1062	<p class="hint">🔔 Su iPhone e iPad: in Safari tocca «Condividi» → «Aggiungi alla schermata Home» e apri Global 1940 da lì. Lì puoi attivare le notifiche.</p>
+1063	<p class="hint">🔕 Questo browser non può ricevere notifiche.</p>
+1064	La tua decisione
+1065	Tocca a te
+1066	 · <b>Sei tornato</b>: dopo questo turno dell'IA giochi di nuovo tu.
+1067	 · <b>L'IA ti sostituisce</b> (nessuna mossa da 24 ore).
+1068	 · restano {0} h, poi subentra l'IA
+1069	 · l'IA sostituisce {0}
+1070	<button class="pri" data-ob="back">Riprendi il mio posto</button>
+1071	<button data-push="on" title="Avvisami quando tocca a me">🔔</button>
+1072	<b class="ok">l'IA ti sostituisce</b>: apri per riprendere il tuo posto
+1073	<h2>Menu</h2>⏎   <div class="btns"><button data-mact="close" class="pri">Continua</button><button data-mact="setup">Nuova partita</button><button data-mact="help">Regole</button><button data-mact="slots">Partite salvate …</button><button data-mact="online">Partite online …</button><button data-mact="io">Esporta/importa partita</button></div>⏎   <p style="margin-top:14px">{0} {1} <small class="hint">{2}</small></p>⏎   <p><label style="cursor:pointer"><input type="checkbox" id="cbSel" {3}> {4}</label> <small class="hint">{5}</small></p>⏎   <p>Velocità dell'IA: <select id="speed"><option value="700">lenta</option><option value="350">normale</option><option value="80">veloce</option><option value="0">istantanea</option></select></p>⏎   <p class="hint">{6}</p>⏎   <h3 style="margin:10px 0 4px">Giocatori</h3><table class="setup">{7}</table>{8}
+1074	<b>Aiuto per daltonici</b>: emblema nazionale e base colorata su ogni pedina
+1075	Vale solo per questo dispositivo: gli altri giocatori mantengono la vista normale.
+1076	Riduci
+1077	proprio ora
+1078	{0} min fa
+1079	{0} h fa
+1080	{0} giorni fa
+1081	online: ha la partita aperta in questo momento
+1082	offline: ultimo accesso {0}
+1083	offline
+1084	<b>{0}</b> giocatori online ora:
+1085	 e tu
+1086	In questo momento sei online solo tu.
+1087	Difficoltà
+1088	Facile: l'IA commette errori e ha il 20 % di entrate in meno · Difficile: l'IA attacca solo con buone probabilità e ha il 20 % di entrate in più
+1089	Facile
+1090	Normale
+1091	Difficile
+1092	Facile: l'IA si lascia sfuggire occasioni e attacca anche con scarse probabilità · Difficile: l'IA attacca solo con buone probabilità · entrate e dadi sempre secondo le regole
+1093	Facile: l'IA si lascia sfuggire occasioni e attacca anche con scarse probabilità · entrate e dadi sempre secondo le regole
+1094	Partita online «{0}» aperta
+1095	ora
+1096	{0} h {1} min
+1097	{0} min
+1098	L'IA ti sostituisce
+1099	Round
+1100	Continua
+1101	Guarda
+1102	Le tue partite online
+1103	Di turno
+1104	Giocatori
+1105	Tempo fino all'IA
+1106	{0} aerei pronti
+1107	Mostra sulla mappa
+1108	Comprimi
+1109	Espandi
+1110	Decollo d'emergenza
+1111	decollo d'emergenza (max. {0}):
+1112	Bersaglio kamikaze
+1113	Scegli le perdite
+1114	{0} colpi
+1115	Scegli automaticamente
+1116	Seleziona
+1117	restano {0} gettoni
+1118	Non usarne
+1119	Non aspettare: decide l'IA
+1120	clicca su un bersaglio evidenziato.
+1121	Raggio
+1122	con movimento completo ({0}): tocca di nuovo l'unità per nasconderlo
+1123	solo nel movimento non di combattimento
+1124	punto di atterraggio a portata
+1125	Giocatore
+1126	Cos'è successo?
+1127	Round {0}–{1}
+1128	Hanno mosso {0} potenze
+1129	conquistato
+1130	{0} battaglie
+1131	{0} vinte
+1132	{0} perse
+1133	acquistato
+1134	{0} mosse
+1135	niente di particolare
+1136	Riproduci sulla mappa
+1137	conquista {0}
+1138	Battaglia per {0}
+1139	vinta
+1140	persa
+1141	indecisa
+1142	compra
+1143	All'inizio
+1144	Indietro
+1145	Pausa
+1146	Riproduci
+1147	Chiudi
+1148	Ancora nessun messaggio. Scrivi una riga agli altri giocatori: la ricevono anche come notifica.
+1149	Messaggi
+1150	Messaggio agli altri giocatori …
+1151	Invia
+1152	Nessuna mossa degli altri giocatori ancora registrata.
+1153	<div class="sec"><h3>Movimento di combattimento</h3><p class="hint">Clicca sull'immagine di un'unità (oppure su un territorio e scegli un numero), poi su un bersaglio <b>evidenziato</b> (rosso = attacco), oppure trascina l'immagine sul bersaglio. Le unità terrestri entrano solo in territori nemici; per imbarcare scegli una zona di mare con un tuo trasporto; per sbarcare scegli il carico in mare e clicca su un territorio costiero nemico.</p>
+1154	Potenza successiva
+1155	Decide l'IA
+1156	Sempre tutti i possibili
+1157	Solo se altrimenti la zona di mare andrebbe persa
+1158	Mai
+1159	Perdite
+1160	Immersione dei sottomarini
+1161	Immergersi sempre
+1162	Mai: combattere sempre
+1163	Decollano tutti
+1164	Nessuno
+1165	Kamikaze (Giappone)
+1166	Quanti più possibile
+1167	{0} secondo le impostazioni di {1} (offline): {2}
+1168	Quando non sono online
+1169	Se una partita richiede una tua decisione mentre sei offline, il dispositivo dell'avversario decide con queste impostazioni. Quando sei online ti viene chiesto come al solito.
+1170	Salvato
+1171	{0} aerei
+1172	immerso
+1173	ha combattuto
+1174	In questo round non hai comprato nulla e hai ancora {0} IPC. Continuare senza comprare?
+1175	Non hai mosso nessuna unità nel movimento di combattimento. Continuare senza attaccare?
+1176	Non hai mosso nessuna unità nel movimento non di combattimento. Continuare senza muovere?
+1177	Sei sicuro?
+1178	Sì, continua
+1179	No, torna indietro
+1180	Disegno della mappa …
+1181	Annulla l'ultima mossa
+1182	Annulla
+1183	Fine fase →
+1184	Riduci zoom
+1185	Aumenta zoom
+1186	Menu
+1187	Pannello laterale più grande o più piccolo
+1188	Trascina per cambiare l'altezza · doppio clic: altezza predefinita
+1189	Global 1940 – Gioco di strategia
+1190	A {0} · D {1} · M {2}
+1191	Obice da 10,5 cm
+1192	Obice da 152 mm
+1193	25 libbre
+1194	8,8 cm Flak 41
+1195	BL 5,5 pollici
+1196	QF 3,7 pollici
+1197	Mercantile
+1198	Incrociatore ausiliario
+1199	Mercantile in legno
+1200	Classe I
+1201	Il-2 Shturmovik
+1202	Liberty ship
+1203	Semicingolato M3
+1204	Mercantile Maru
+1205	Shchuka
+1206	Classe T
+1207	Tipo 1 Ho-Ha
+1208	Tipo 88 75 mm
+1209	Tipo 92
+1210	Tipo 95 Ha-Go
+1211	Tipo VII
+1212	Cacciatorpediniere 1934
+1213	Kirov
+1214	Gnevny
+1215	Filo-alleato
+1216	Filo-Asse
+1217	Accedi, per favore.
+1218	Nel frattempo la partita è proseguita.
+1219	Questa partita non esiste (più).
+1220	Questa partita è terminata.
+1221	Questo slot di salvataggio non esiste.
+1222	Questo slot di salvataggio è vuoto.
+1223	In questo momento non tocca a te.
+1224	Nessuna partita salvata
+1225	Il multigiocatore è disattivato per questo account (tutela dei minori nel piano famiglia).
+1226	Almeno un umano deve giocare.
+1227	Solo il creatore della partita può cambiare i posti.
+1228	Solo il creatore della partita può eliminarla.
+1229	Potenza sconosciuta
+1230	Troppi tentativi: attendi 10 minuti.
+1231	Questi account non esistono: {0}
+1232	Sottomarino
+1233	Sottomarini
+1234	Supersottomarini
+1235	ANZAC
+1236	USA
+1237	IA
+1238	tu
+1239	{0} era in mare senza trasporto e sbarca in {1}
+1240	{0} era in mare senza trasporto ed è perso
+1241	Mossa non possibile: {0}

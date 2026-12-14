@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Global 1940 – стратегия Второй мировой в браузере · с руководством</title>
+<meta name="description" content="Global 1940: пошаговая стратегия о Второй мировой войне в браузере. Девять держав, одна карта мира, бои с кубиками на виду. С полным руководством.">
+<meta name="theme-color" content="#101512">
+<link rel="alternate" hreflang="de" href="https://global-1940.tonisteiner.com/">
+<link rel="alternate" hreflang="en" href="https://global-1940.tonisteiner.com/en/">
+<link rel="alternate" hreflang="es" href="https://global-1940.tonisteiner.com/es/">
+<link rel="alternate" hreflang="it" href="https://global-1940.tonisteiner.com/it/">
+<link rel="alternate" hreflang="pt" href="https://global-1940.tonisteiner.com/pt/">
+<link rel="alternate" hreflang="ru" href="https://global-1940.tonisteiner.com/ru/">
+<link rel="alternate" hreflang="zh" href="https://global-1940.tonisteiner.com/zh/">
+<script>/* Language: remember an explicit choice */
+(function(){var q=new URLSearchParams(location.search),l=null;try{if(q.get('lang'))localStorage.setItem('g40-lang',q.get('lang'));l=localStorage.getItem('g40-lang')}catch(e){}
+})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#0f1411; --night2:#161d18; --panel:#1c241f; --line:#2c372f;
+  --brass:#d8b25a; --brass2:#b8923a; --brass3:#8a6a1f;
+  --paper:#f3eee0; --paper2:#e9e2cf; --ink:#1f241f; --mu:#5e6356; --ln:#d6ceb6;
+  --red:#a8321f; --olive:#5d6b3a;
+  --disp:"Saira Condensed","Fira Sans Extra Condensed","Arial Narrow",sans-serif;
+  --sans:Barlow,"Fira Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono","DejaVu Sans Mono",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;font:400 18px/1.6 var(--sans);color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit}
+h1,h2,h3,h4{font-family:var(--disp);line-height:1.02;margin:0;letter-spacing:.005em}
+.wrap{max-width:1220px;margin:0 auto;padding:0 28px}
+.mono{font-family:var(--mono);font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;padding:13px 22px;font:700 16px/1.2 var(--sans);text-decoration:none;cursor:pointer;border:1.5px solid transparent;background:#fff;color:var(--ink);transition:transform .15s,filter .15s,background .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn[disabled]{opacity:.6;cursor:default;transform:none}
+.btn.red{background:linear-gradient(180deg,#e7c470,var(--brass2));color:#1d1a10;border-color:#a8842e;box-shadow:0 8px 22px rgba(216,178,90,.28)}
+.btn.red:hover{filter:brightness(1.06)}
+.btn.line{background:transparent;color:#f3eee0;border-color:rgba(243,238,224,.4)}
+.btn.line:hover{border-color:#f3eee0;background:rgba(255,255,255,.06)}
+.btn.ghost{background:#fff;border-color:var(--ln)}
+.btn.ghost:hover{border-color:#a69c80}
+.btn svg{flex:none}
+
+/* Kopfleiste */
+.top{position:sticky;top:0;z-index:50;background:rgba(15,20,17,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(216,178,90,.18);color:#f3eee0}
+.top .wrap{display:flex;align-items:center;gap:22px;height:64px}
+.brand{font:800 26px/1 var(--disp);letter-spacing:.04em;text-decoration:none;color:#f3eee0;white-space:nowrap;display:flex;align-items:center;gap:10px}
+.brand b{color:var(--brass)}
+.brand .seal{width:30px;height:30px;border-radius:50%;border:2px solid var(--brass);display:grid;place-items:center;font:700 11px/1 var(--mono);color:var(--brass)}
+.top nav{margin-left:auto;display:flex;align-items:center;gap:4px}
+.top nav a:not(.btn){text-decoration:none;font-weight:600;font-size:15.5px;padding:8px 12px;border-radius:8px;color:rgba(243,238,224,.82)}
+.top nav a:not(.btn):hover{color:#fff;background:rgba(255,255,255,.07)}
+.langsel{font:600 15px/1 inherit;font-family:inherit;color:rgba(243,238,224,.85);background:transparent;border:1px solid rgba(243,238,224,.22);border-radius:8px;padding:7px 8px;margin:0 6px;cursor:pointer}
+.langsel option{color:#111;background:#f3eee0}
+.langwrap{position:relative;display:inline-flex}.langcode{display:none}
+@media (max-width:600px){.langcode{display:inline-block;white-space:nowrap;font:700 13px/1 var(--mono);color:rgba(243,238,224,.85);border:1px solid rgba(243,238,224,.22);border-radius:8px;padding:9px 8px;margin:0 6px 0 0}.langsel{position:absolute;inset:0;width:100%;opacity:0;margin:0}}
+.top .btn{padding:9px 18px;font-size:15px;margin-left:8px}
+
+/* Hero */
+.hero{position:relative;color:#f3eee0;background:var(--night);overflow:hidden;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;background:url(../img/ru/welt.jpg) 30% 40%/cover;opacity:.42;z-index:-2;filter:saturate(.85) contrast(1.05)}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:
+  linear-gradient(90deg,rgba(15,20,17,.97) 0%,rgba(15,20,17,.86) 38%,rgba(15,20,17,.35) 70%,rgba(15,20,17,.6) 100%),
+  linear-gradient(180deg,rgba(15,20,17,0) 60%,var(--night) 100%),
+  repeating-linear-gradient(0deg,rgba(216,178,90,.05) 0 1px,transparent 1px 80px),
+  repeating-linear-gradient(90deg,rgba(216,178,90,.05) 0 1px,transparent 1px 80px)}
+.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;padding-top:86px;padding-bottom:96px}
+.stamp{display:inline-flex;align-items:center;gap:10px;color:var(--brass);border:1.5px solid rgba(216,178,90,.55);border-radius:6px;padding:7px 12px}
+.hero h1{font-size:clamp(68px,10vw,148px);font-weight:800;text-transform:uppercase;letter-spacing:-.01em;margin:22px 0 4px;line-height:.86}
+.hero h1 span{display:block;color:var(--brass);font-size:.62em;letter-spacing:.06em}
+.hero .lead{font-size:21px;line-height:1.55;max-width:34em;color:rgba(243,238,224,.86);margin:22px 0 32px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.hero .stats{display:grid;grid-template-columns:repeat(4,auto);gap:30px;justify-content:start;margin-top:46px;padding-top:24px;border-top:1px solid rgba(216,178,90,.22)}
+.stats b{display:block;font:800 44px/1 var(--disp);color:#fff}
+.stats span{font:500 12.5px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:rgba(243,238,224,.62)}
+.hero .shotframe{position:relative;transform:perspective(1400px) rotateY(-9deg) rotateX(3deg);transform-origin:left center}
+.shotframe{border-radius:14px;overflow:hidden;border:1px solid rgba(216,178,90,.35);box-shadow:0 40px 80px -30px rgba(0,0,0,.85),0 0 0 8px rgba(255,255,255,.03)}
+.shotframe .bar{display:flex;gap:6px;align-items:center;padding:9px 12px;background:#1b221d;border-bottom:1px solid rgba(255,255,255,.06)}
+.shotframe .bar i{width:10px;height:10px;border-radius:50%;background:#3b463e}
+.shotframe .bar span{margin-left:10px;font:500 12px/1 var(--mono);color:rgba(243,238,224,.5)}
+
+/* Abschnitte */
+section{padding:104px 0}
+.kicker{display:block;color:var(--brass3);margin-bottom:14px}
+.dark .kicker{color:var(--brass)}
+h2.sec{font-size:clamp(38px,5.4vw,72px);overflow-wrap:break-word;hyphens:auto;text-transform:uppercase;font-weight:800;margin-bottom:18px}
+.intro{font-size:20px;max-width:44em;color:var(--mu);margin:0 0 54px}
+.dark{background:var(--night);color:#f3eee0}
+.dark .intro{color:rgba(243,238,224,.72)}
+
+/* Ablauf in vier Takten */
+.beats{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--ln);border-radius:16px;overflow:hidden;background:#fbf8f0}
+.beat{padding:28px 26px 30px;border-right:1px solid var(--ln);position:relative}
+.beat:last-child{border-right:0}
+.beat .n{font:800 64px/1 var(--disp);color:var(--paper2);position:absolute;right:18px;top:12px}
+.beat h3{font-size:28px;text-transform:uppercase;margin:0 0 10px;position:relative}
+.beat p{margin:0;color:var(--mu);font-size:16.5px;position:relative}
+.beat svg{color:var(--brass3);margin-bottom:16px;position:relative}
+
+/* Features */
+.feat{display:grid;grid-template-columns:.85fr 1.15fr;gap:56px;align-items:center;margin-top:90px}
+.feat.flip{grid-template-columns:1.15fr .85fr}
+.feat.flip .txt{order:2}
+.feat h3{font-size:clamp(34px,5vw,44px);text-transform:uppercase;font-weight:800;margin-bottom:14px}
+.feat p{color:var(--mu);margin:0 0 18px}
+.feat ul{list-style:none;padding:0;margin:0}
+.feat li{position:relative;padding:9px 0 9px 32px;border-top:1px dashed var(--ln);font-weight:500}
+.feat li::before{content:"";position:absolute;left:4px;top:17px;width:12px;height:12px;border:2px solid var(--brass2);transform:rotate(45deg)}
+.feat .shotframe{border-color:var(--ln);box-shadow:0 30px 60px -30px rgba(31,36,31,.55)}
+
+/* Mächte */
+.sides{display:grid;grid-template-columns:1fr 1.6fr;gap:22px}
+.side{border:1px solid var(--line);border-radius:16px;padding:26px 26px 22px;background:linear-gradient(180deg,#19211c,#131915)}
+.side h3{font-size:34px;text-transform:uppercase;display:flex;justify-content:space-between;align-items:baseline;margin-bottom:18px}
+.side h3 small{font:500 12px/1 var(--mono);letter-spacing:.12em;color:rgba(243,238,224,.5)}
+.side ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.side.al ul{grid-template-columns:1fr 1fr}
+.side li{display:flex;align-items:center;gap:14px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.03);border-left:4px solid var(--c)}
+.side li img{width:40px;height:40px;flex:none}
+.side li b{display:block;font-size:18px;line-height:1.2}
+.side li small{color:rgba(243,238,224,.6);font-size:14px}
+.wide{margin:26px 0 0;border-radius:16px;overflow:hidden;border:1px solid var(--line);position:relative}
+.wide figcaption{position:absolute;left:16px;bottom:14px;background:rgba(15,20,17,.82);border:1px solid rgba(216,178,90,.3);border-radius:8px;padding:8px 12px;color:rgba(243,238,224,.85)}
+
+/* Handbuch */
+.manual{background:var(--paper);position:relative}
+.manual::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(31,36,31,.035) 0 1px,transparent 1px 32px)}
+.mhead{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap;margin-bottom:46px;position:relative}
+.mhead .intro{margin:0}
+.chapters{min-width:0}
+.mgrid{display:grid;grid-template-columns:250px minmax(0,1fr);gap:56px;align-items:start;position:relative}
+.toc{position:sticky;top:90px;border-left:2px solid var(--ln);padding-left:0}
+.toc .mono{display:block;padding:0 0 12px 18px;color:var(--mu)}
+.toc a{display:flex;gap:10px;text-decoration:none;padding:6px 10px 6px 16px;margin-left:-2px;border-left:2px solid transparent;font-weight:600;font-size:15.5px;color:var(--mu);line-height:1.35}
+.toc a span{font:500 12px/1.9 var(--mono);color:#a69c80;min-width:20px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--ink);border-left-color:var(--brass2)}
+.toc a.on span{color:var(--brass3)}
+.toc .pdf{margin:22px 0 0 16px;font-size:15px;padding:10px 14px}
+.chap{padding:0 0 60px;margin:0 0 60px;border-bottom:1px solid var(--ln)}
+.chap:last-child{border-bottom:0;margin-bottom:0}
+.chap>.mono{display:block;color:var(--brass3);margin-bottom:8px}
+.chap h3{font-size:clamp(34px,8vw,46px);overflow-wrap:break-word;hyphens:auto;text-transform:uppercase;font-weight:800;margin:0 0 18px}
+.chap h3.ugrp{font-size:22px;letter-spacing:.06em;margin:34px 0 14px;color:var(--mu)}
+.chap h4{font-size:24px;text-transform:uppercase;margin:30px 0 10px}
+.chap p{margin:0 0 14px;max-width:46em}
+.chap ul.std{margin:0 0 14px;padding-left:22px;max-width:46em}
+.chap ul.std li{margin:4px 0}
+.box{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:20px 22px;margin:18px 0}
+.box.tip{border-left:5px solid var(--olive)}
+.box.warn{border-left:5px solid var(--red)}
+.box b.l{display:block;font:500 12.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--olive);margin-bottom:8px}
+.box.warn b.l{color:var(--red)}
+.box p:last-child{margin-bottom:0}
+
+.quick{counter-reset:q;list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.quick li{counter-increment:q;background:#fff;border:1px solid var(--ln);border-radius:14px;padding:18px 20px 18px 66px;position:relative}
+.quick li::before{content:counter(q);position:absolute;left:18px;top:16px;width:34px;height:34px;border-radius:50%;background:var(--night);color:var(--brass);display:grid;place-items:center;font:800 20px/1 var(--disp)}
+.quick b{display:block;font-size:18px;margin-bottom:2px}
+.quick span{color:var(--mu);font-size:16px}
+
+table{border-collapse:collapse;width:100%}
+.tbl{background:#fff;border:1px solid var(--ln);border-radius:14px;overflow:hidden;margin:16px 0}
+.tbl table{font-size:16px}
+.tbl th{font:500 12px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;text-align:left;color:var(--mu);background:#f8f4e8;padding:12px 14px;border-bottom:1px solid var(--ln)}
+.tbl td{padding:12px 14px;border-bottom:1px solid #ece5d2;vertical-align:top}
+.tbl tr:last-child td{border-bottom:0}
+.tbl .num{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+kbd{display:inline-block;font:600 13px/1 var(--mono);padding:5px 8px;border-radius:6px;border:1px solid #c9c0a6;border-bottom-width:3px;background:#fffdf6;white-space:nowrap}
+
+.phases{list-style:none;margin:20px 0;padding:0;position:relative}
+.phases::before{content:"";position:absolute;left:23px;top:10px;bottom:10px;width:2px;background:repeating-linear-gradient(180deg,var(--brass2) 0 6px,transparent 6px 12px)}
+.phases li{position:relative;padding:4px 0 22px 70px}
+.phases li i{position:absolute;left:0;top:0;width:48px;height:48px;border-radius:12px;background:var(--night);color:var(--brass);display:grid;place-items:center;font:800 22px/1 var(--disp);font-style:normal;box-shadow:0 0 0 5px var(--paper)}
+.phases li>b{display:block;font:800 26px/1.1 var(--disp);text-transform:uppercase;padding-top:2px}
+.phases span{display:block;color:var(--mu);max-width:44em}
+
+.units{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.unit{display:grid;grid-template-columns:128px minmax(0,1fr);gap:4px 16px;background:#fff;border:1px solid var(--ln);border-radius:14px;padding:16px;break-inside:avoid}
+.uimg{background:radial-gradient(ellipse at 50% 70%,#efe8d4,#fbf8f0 70%);border-radius:10px;display:grid;place-items:center;padding:8px;aspect-ratio:5/3}
+.unit h4{margin:0 0 8px;font-size:23px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tag{font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;background:var(--night);color:var(--brass);padding:5px 7px;border-radius:5px}
+.ustat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 10px}
+.ustat div{background:#faf6ea;border:1px solid #ece4cd;border-radius:8px;padding:6px 8px}
+.ustat dt{font:500 9.5px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--mu);margin-bottom:4px}
+.ustat dd{margin:0;display:flex;align-items:baseline;gap:4px;flex-wrap:wrap;font-size:13px;color:var(--mu)}
+.ustat dd .pips{flex-basis:100%;margin-top:3px}
+.ustat dd b{font:800 20px/1 var(--disp)}
+.pips{display:inline-flex;gap:2px}
+.pips i{width:5px;height:10px;border-radius:2px;background:#e8e1cc}
+.pips i.on{background:var(--brass2)}
+.unit p{margin:0;font-size:15px;color:var(--mu);grid-column:1/-1}
+
+.dice{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin:16px 0}
+.die{width:54px;height:54px;border-radius:11px;background:#fff;border:1.5px solid #cfc6ac;box-shadow:0 3px 0 #cfc6ac;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:8px;gap:2px}
+.die i{width:9px;height:9px;border-radius:50%;background:var(--ink);place-self:center}
+.die.hit{border-color:var(--olive);box-shadow:0 3px 0 var(--olive),0 0 0 4px rgba(93,107,58,.18)}
+.die.hit i{background:var(--olive)}
+.dice small{color:var(--mu);font-size:15px;max-width:28em}
+
+.pchip{display:inline-flex;align-items:center;gap:8px;font-weight:700;white-space:nowrap}
+.pchip img{width:24px;height:24px}
+ul.obj{margin:0;padding-left:18px;font-size:15px;color:var(--mu)}
+ul.obj li{margin:2px 0}
+
+.vc{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+.vc>div{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:18px 20px}
+.vc h4{margin:0 0 4px}
+.vc p{font-size:15px;color:var(--mu);margin:0 0 10px}
+.vc ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.vc li{font-weight:600;font-size:15px;background:#f6f1e2;border:1px solid #e4dcc4;border-radius:999px;padding:3px 11px}
+.faq details{background:#fff;border:1px solid var(--ln);border-radius:12px;margin:10px 0;padding:0 18px}
+.faq summary{cursor:pointer;font-weight:700;padding:14px 0;list-style:none;display:flex;justify-content:space-between;gap:16px}
+.faq summary::after{content:"+";font:800 24px/1 var(--disp);color:var(--brass3)}
+.faq details[open] summary::after{content:"–"}
+.faq details p{margin:0 0 16px;color:var(--mu)}
+
+/* Anmeldung */
+.login{background:linear-gradient(180deg,var(--night) 0,var(--night2) 100%);color:#f3eee0}
+.login .grid{display:grid;grid-template-columns:1fr minmax(0,470px);gap:64px;align-items:start}
+.steps{list-style:none;padding:0;margin:34px 0 0;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:18px;padding:18px 0;border-top:1px solid var(--line)}
+.steps li::before{content:counter(s,decimal-leading-zero);font:800 34px/1 var(--disp);color:var(--brass);min-width:48px}
+.steps b{display:block;font-size:19px}
+.steps span{color:rgba(243,238,224,.68)}
+.acct{margin-top:26px;padding:16px 18px;border:1px dashed rgba(216,178,90,.4);border-radius:12px;color:rgba(243,238,224,.8);font-size:16px}
+.acct a{color:var(--brass);font-weight:700}
+.card{background:#fbf8f0;color:var(--ink);border:1px solid var(--ln);border-radius:18px;padding:34px;box-shadow:0 40px 80px -30px rgba(0,0,0,.7);position:relative}
+.card::before{content:"ДОСТУП";position:absolute;top:18px;right:20px;font:500 11px/1 var(--mono);letter-spacing:.2em;color:var(--brass3);border:1px solid var(--brass2);padding:5px 8px;border-radius:4px;transform:rotate(3deg)}
+.card h3{font-size:38px;text-transform:uppercase;margin:0 0 6px}
+.card .sub{color:var(--mu);margin:0 0 22px}
+.field{display:block;font-weight:600;font-size:15px;margin-bottom:16px}
+.field input{display:block;width:100%;margin-top:6px;font:500 17px/1.3 var(--sans);padding:12px 14px;border:1.5px solid var(--ln);border-radius:10px;background:#fff;color:var(--ink)}
+.field input:focus{border-color:var(--ink);outline:none}
+.pw{position:relative;display:block}
+.pw input{padding-right:50px}
+.pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);margin-top:3px;border:0;background:none;cursor:pointer;padding:8px;color:var(--mu)}
+.err{color:#b3261e;font-weight:600;min-height:1.6em;margin:0 0 10px}
+.ok{color:var(--olive);font-weight:600}
+.card .btn{width:100%}
+.card .row{display:flex;gap:10px;flex-wrap:wrap}
+.card .row .btn{flex:1 1 170px;width:auto;white-space:nowrap}
+.small{font-size:14.5px;color:var(--mu);margin:18px 0 0}
+dialog#ldlg{border:0;padding:0;background:transparent;width:min(460px,calc(100vw - 32px));max-width:none;max-height:calc(100vh - 32px);overflow:auto}
+dialog#ldlg::backdrop{background:rgba(7,9,13,.66);backdrop-filter:blur(3px)}
+dialog#ldlg[open]{animation:lin .22s ease-out}@keyframes lin{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){dialog#ldlg[open]{animation:none}}
+[hidden]{display:none!important}
+dialog#ldlg .card{margin:0;position:relative}
+dialog#ldlg .card::before{display:none}
+.dx{position:absolute;top:14px;right:14px;z-index:2;width:40px;height:40px;border-radius:50%;border:1px solid var(--ln);background:#fff;color:#111;font:400 26px/1 sans-serif;cursor:pointer}
+.dx:hover{background:#f3f3f3}.dx:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.who,.pwc{display:none}
+.card.in #lform{display:none}.card.in .who{display:block}
+.card.pwmode .who,.card.pwmode #lform{display:none}.card.pwmode .pwc{display:block}
+.who p{margin:0 0 18px;font-size:18px}
+.note{background:#fff7e0;border:1px solid #f0d58a;border-radius:10px;padding:12px 14px;font-size:15px;margin:0 0 18px}
+
+footer{background:#0b0f0c;color:rgba(243,238,224,.6);padding:34px 0;font-size:15px}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+footer a{color:rgba(243,238,224,.8)}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+
+@media (max-width:1040px){
+  .hero .wrap{grid-template-columns:1fr;padding-top:60px}
+  .hero .shotframe{transform:none}
+  .beats{grid-template-columns:1fr 1fr}.beat:nth-child(2){border-right:0}.beat:nth-child(-n+2){border-bottom:1px solid var(--ln)}
+  .feat,.feat.flip{grid-template-columns:1fr;gap:28px}.feat.flip .txt{order:0}
+  .sides{grid-template-columns:1fr}
+  .mgrid{grid-template-columns:minmax(0,1fr)}.toc{display:none}
+  .units{grid-template-columns:1fr}
+  .login .grid{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  body{font-size:17px}.wrap{padding:0 18px}section{padding:72px 0}
+  .top nav a:not(.btn){display:none}
+  .top .wrap{gap:10px}.brand{font-size:22px}.brand .seal{width:26px;height:26px}.top .btn{margin-left:0;padding:8px 14px}
+  .hero .stats{grid-template-columns:repeat(2,auto)}
+  .beats{grid-template-columns:1fr}.beat{border-right:0;border-bottom:1px solid var(--ln)}
+  .quick,.vc,.side.al ul{grid-template-columns:1fr}
+  .unit{grid-template-columns:1fr}.uimg{max-width:240px}
+  .tbl{overflow-x:auto}.tbl table{min-width:560px}
+  .card{padding:24px}
+  .phases li>b{font-size:21px;overflow-wrap:anywhere}
+  .phases li{padding-left:62px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+
+/* Print: manual only (auch Grundlage für das PDF) */
+.pcover{display:none}
+@media print{
+  @page{size:A4;margin:16mm 14mm 18mm}
+  body{background:#fff;font-size:10.5pt;line-height:1.5}
+  .top,.hero,#spiel,#maechte,#anmelden,footer,.toc,.mhead .btn,.mhead .cta{display:none!important}
+  .manual{padding:0;background:#fff}.manual::before{display:none}
+  .wrap{max-width:none;padding:0}
+  .mgrid{display:block}
+  .pcover{display:flex;flex-direction:column;justify-content:space-between;height:258mm;page-break-after:always;background:#0f1411;color:#f3eee0;margin:-16mm -14mm 0;padding:30mm 22mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pcover h1{font:800 64pt/0.9 var(--disp);text-transform:uppercase}
+  .pcover h1 span{display:block;color:#d8b25a;font-size:.55em;letter-spacing:.08em;margin-top:6pt}
+  .pcover p{font-size:13pt;color:rgba(243,238,224,.8);max-width:30em}
+  .pcover img{border-radius:8pt;border:1pt solid rgba(216,178,90,.4)}
+  .mhead{margin-bottom:10mm}
+  h2.sec{font-size:34pt}
+  .chap{page-break-before:always;border:0;padding:0;margin:0}
+  .chap:first-child{page-break-before:auto}
+  .chap figure.shotframe{display:none}
+  .chap h3{font-size:30pt}
+  .unit,.box,.tbl tr,.quick li,.phases li,.vc>div,.faq details{break-inside:avoid}
+  .units{grid-template-columns:1fr 1fr;gap:8pt}
+  .unit{grid-template-columns:90pt 1fr;padding:9pt}
+  .unit p{font-size:9pt}.unit h4{font-size:15pt}
+  .quick{grid-template-columns:1fr 1fr}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact;box-shadow:none!important}
+  .faq details{display:block}.faq summary::after{display:none}
+  a{text-decoration:none}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/ru/"><span class="seal">40</span>GLOBAL <b>1940</b></a>
+    <nav aria-label="Главное меню">
+      <a href="#spiel">Игра</a>
+      <a href="#maechte">Державы</a>
+      <a href="#handbuch">Руководство</a>
+      <span class="langwrap"><span class="langcode" aria-hidden="true">RU ▾</span><select class="langsel" aria-label="Sprache · Language" onchange="location.href=this.value"><option value="/?lang=de">Deutsch</option><option value="/en/?lang=en">English</option><option value="/es/?lang=es">Español</option><option value="/it/?lang=it">Italiano</option><option value="/pt/?lang=pt">Português</option><option value="/ru/?lang=ru" selected>Русский</option><option value="/zh/?lang=zh">中文</option></select></span>
+      <a class="btn red" href="#anmelden" data-login>Войти</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero" aria-label="Global 1940">
+  <div class="wrap">
+    <div>
+      <span class="stamp mono"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg>Обстановка · весна 1940</span>
+      <h1>Global<span>1940</span></h1>
+      <p class="lead">Вторая мировая война как пошаговая стратегия – Европа и Тихий океан на одной карте мира. Ты ведёшь одну или несколько из девяти держав, покупаешь войска, двигаешь армии и флоты по суше и морю и решаешь каждый бой броском кубиков.</p>
+      <div class="cta">
+        <a class="btn red" href="#anmelden" data-login>Играть</a>
+        <a class="btn line" href="#handbuch">Читать руководство</a>
+      </div>
+      <div class="stats">
+        <div><b>9</b><span>Державы</span></div>
+        <div><b>192</b><span>Сухопутные территории</span></div>
+        <div><b>86</b><span>Морские зоны</span></div>
+        <div><b>14</b><span>Единицы</span></div>
+      </div>
+    </div>
+    <div class="shotframe" aria-hidden="true">
+      <div class="bar"><i></i><i></i><i></i><span>global-1940 · Тихий океан</span></div>
+      <img src="../img/ru/pazifik.jpg" alt="" width="1600" height="1000">
+    </div>
+  </div>
+</section>
+
+<section id="spiel">
+  <div class="wrap">
+    <span class="kicker mono">Игра</span>
+    <h2 class="sec">Один раунд, четыре такта</h2>
+    <p class="intro">Державы ходят по очереди. Ход всегда подчиняется одному ритму – его быстро осваиваешь, но способов использовать силы бесконечно много.</p>
+    <div class="beats">
+      <div class="beat"><span class="n">01</span><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.2a1 1 0 0 0 1 .8h9.7a1 1 0 0 0 1-.8L21 7H6"/></svg><h3>Покупать</h3><p>Трать IPC на пехоту, танки, самолёты, корабли или новые заводы.</p></div>
+      <div class="beat"><span class="n">02</span><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12h13M12 5l7 7-7 7"/></svg><h3>Атаковать</h3><p>Перетаскивай единицы во вражеские территории, отправляй флоты во вражеские морские зоны.</p></div>
+      <div class="beat"><span class="n">03</span><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg><h3>Бросать</h3><p>Бои идут раунд за раундом, кубики у всех на виду. Потери ты выбираешь сам.</p></div>
+      <div class="beat"><span class="n">04</span><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 21V9l6 4V9l6 4V5h6v16z"/></svg><h3>Размещать</h3><p>Новые войска появляются у твоих промышленных комплексов. Затем подсчитывается доход.</p></div>
+    </div>
+
+    <div class="feat">
+      <div class="txt">
+        <span class="kicker mono">Карта</span>
+        <h3>Весь мир на столе</h3>
+        <p>От Аляски до Австралии, чётко при любом масштабе. Каждая территория показывает свои единицы изображениями с числом под ними.</p>
+        <ul>
+          <li>Колесо мыши – масштаб, правая кнопка двигает карту</li>
+          <li>Нажми на единицу и перетащи её на цель – допустимые цели подсвечиваются</li>
+          <li>Любой ход можно отменить, пока фаза не закончилась</li>
+        </ul>
+      </div>
+      <div class="shotframe"><img src="../img/ru/europa.jpg" alt="Западная Европа с изображениями единиц во Франции и Германии" width="1600" height="1000" loading="lazy"></div>
+    </div>
+
+    <div class="feat flip">
+      <div class="txt">
+        <span class="kicker mono">Покупки</span>
+        <h3>Каждая единица с изображением и характеристиками</h3>
+        <p>Окно покупок показывает всё сразу: цену, атаку, защиту и ход. Нажатие на вопросительный знак объясняет единицу.</p>
+        <ul>
+          <li>Четырнадцать единиц на суше, на море и в воздухе</li>
+          <li>Строй промышленные комплексы, авиабазы и военно-морские базы</li>
+          <li>Чини повреждённые заводы</li>
+        </ul>
+      </div>
+      <div class="shotframe"><img src="../img/ru/kauf.jpg" alt="Окно покупок со всеми единицами в изображениях" width="1600" height="1000" loading="lazy"></div>
+    </div>
+
+    <div class="feat">
+      <div class="txt">
+        <span class="kicker mono">Бой</span>
+        <h3>Кубики катятся у всех на глазах</h3>
+        <p>У каждого боя своё окно: атакующий слева, защитник справа, кубики посередине. Попадания подсвечиваются.</p>
+        <ul>
+          <li>Выбирай потери сам или пусть они выбираются автоматически</li>
+          <li>После каждого раунда продолжай бой или отступай</li>
+          <li>С обстрелом побережья, зенитным огнём и внезапными ударами подлодок</li>
+        </ul>
+      </div>
+      <div class="shotframe"><img src="../img/ru/schlacht.jpg" alt="Окно боя с кубиками и выбором потерь" width="1600" height="1000" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<section class="dark" id="maechte">
+  <div class="wrap">
+    <span class="kicker mono">Державы</span>
+    <h2 class="sec">Ось против Союзников</h2>
+    <p class="intro">Играй за одну сторону, одну державу или за все девять. Несколько человек могут по очереди играть на одном устройстве или друг против друга онлайн; остальными державами управляет ИИ. Или смотри, как ИИ воюет сам с собой.</p>
+    <div class="sides">
+      <div class="side"><h3>Ось <small>3 державы</small></h3><ul><li style="--c:#5d615f"><img src="../img/maechte/G.png" alt="" width="40" height="40"><span><b>Германия</b><small>30 IPC на старте · столица Berlin</small></span></li><li style="--c:#d4962a"><img src="../img/maechte/J.png" alt="" width="40" height="40"><span><b>Japan</b><small>26 IPC на старте · Столица Токио</small></span></li><li style="--c:#7a5634"><img src="../img/maechte/I.png" alt="" width="40" height="40"><span><b>Италия</b><small>10 IPC на старте · Столица Рим</small></span></li></ul></div>
+      <div class="side al"><h3>Союзники <small>6 держав</small></h3><ul><li style="--c:#9e2f2a"><img src="../img/maechte/R.png" alt="" width="40" height="40"><span><b>Советский Союз</b><small>37 IPC на старте · Столица Москва</small></span></li><li style="--c:#5b7a37"><img src="../img/maechte/U.png" alt="" width="40" height="40"><span><b>USA</b><small>52 IPC на старте · столица Washington</small></span></li><li style="--c:#8c9440"><img src="../img/maechte/C.png" alt="" width="40" height="40"><span><b>China</b><small>12 IPC на старте · нет столицы</small></span></li><li style="--c:#b8925a"><img src="../img/maechte/B.png" alt="" width="40" height="40"><span><b>Великобритания</b><small>45 IPC на старте · столица London</small></span></li><li style="--c:#4f7d8c"><img src="../img/maechte/A.png" alt="" width="40" height="40"><span><b>ANZAC</b><small>10 IPC на старте · столица Sydney</small></span></li><li style="--c:#3b67ad"><img src="../img/maechte/F.png" alt="" width="40" height="40"><span><b>Франция</b><small>19 IPC на старте · столица Paris</small></span></li></ul></div>
+    </div>
+    <figure class="wide" style="margin-bottom:0"><img src="../img/ru/welt.jpg" alt="Карта мира со всеми державами в их цветах" width="1230" height="640" loading="lazy"><figcaption class="mono">Начальная обстановка · весна 1940</figcaption></figure>
+  </div>
+</section>
+
+<section class="manual" id="handbuch">
+  <div class="wrap">
+    <div class="pcover">
+      <div><span class="mono" style="color:#d8b25a">Руководство</span><h1>Global<span>1940</span></h1><p>Стратегия Второй мировой в браузере. Всё, что нужно для игры: управление, порядок хода, единицы, бой, политика и победа.</p></div>
+      <img src="../img/ru/welt.jpg" alt="">
+      <p class="mono" style="font-size:9pt">global-1940.tonisteiner.com</p>
+    </div>
+    <div class="mhead">
+      <div>
+        <span class="kicker mono">Руководство</span>
+        <h2 class="sec">Всё для штабного стола</h2>
+        <p class="intro">От первых пяти минут до тонкостей морской войны. Краткое изложение есть и в самой игре: «Меню → Правила».</p>
+      </div>
+      <div class="cta"><a class="btn ghost" href="../handbuch/Global-1940-Manual-ru.pdf" download><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>Руководство в PDF</a></div>
+    </div>
+
+    <div class="mgrid">
+      <nav class="toc" aria-label="Содержание руководства">
+        <span class="mono">Содержание</span>
+        <a href="#h-start"><span>01</span>Быстрый старт</a>
+        <a href="#h-bedienung"><span>02</span>Управление</a>
+        <a href="#h-zug"><span>03</span>Порядок хода</a>
+        <a href="#h-einheiten"><span>04</span>Единицы</a>
+        <a href="#h-bauten"><span>05</span>Заводы и базы</a>
+        <a href="#h-bewegung"><span>06</span>Передвижение и транспорт</a>
+        <a href="#h-kampf"><span>07</span>Бой</a>
+        <a href="#h-politik"><span>08</span>Политика и война</a>
+        <a href="#h-einkommen"><span>09</span>Доход и цели</a>
+        <a href="#h-sieg"><span>10</span>Победа</a>
+        <a href="#h-speichern"><span>11</span>Сохранения и аккаунт</a>
+        <a href="#h-fragen"><span>12</span>Вопросы и ответы</a>
+        <a class="btn ghost pdf" href="../handbuch/Global-1940-Manual-ru.pdf" download>Скачать PDF</a>
+      </nav>
+
+      <div class="chapters">
+        <article class="chap" id="h-start">
+          <span class="mono">Глава 01</span>
+          <h3>Быстрый старт</h3>
+          <p>Твой первый бой за пять минут:</p>
+          <ol class="quick">
+            <li><b>Войти</b><span>Войди со своим аккаунтом на этой странице и выбери «Перейти к игре».</span></li>
+            <li><b>Выбрать сторону</b><span>В окне «Новая игра» выбери, например, «Я играю за Ось» – или укажи человека или ИИ для каждой державы.</span></li>
+            <li><b>Покупать</b><span>Выбери единицы в окне покупок и нажми «Подтвердить покупку». Твои деньги (IPC) видны вверху рядом с твоей державой.</span></li>
+            <li><b>Атаковать</b><span>Нажми на единицу, выбери количество и перетащи их на вражескую территорию. Затем «Далее» к фазе боя.</span></li>
+            <li><b>Бросать</b><span>Открой бой, «Бросить раунд» – после каждого раунда продолжай бой или отступай.</span></li>
+            <li><b>Завершить</b><span>Перебрось войска, размести новые единицы, получи доход. Затем ходит следующая держава.</span></li>
+          </ol>
+          <div class="box tip"><b class="l">Совет для начала</b><p>Сыграй за Ось Германией: вермахт начинает с мощными танковыми силами прямо у французской границы. Атака на Францию в 1-м раунде – классический дебют.</p></div>
+          <div class="box"><b class="l">Новое в игре</b><p>Сложность <b>Сложно</b> с ИИ, который атакует только с перевесом · <b>дальность</b> при нажатии на единицу · <b>Что произошло?</b> с повтором ходов соперников · <b>сообщения</b> другим игрокам · настройки <b>«Когда меня нет в сети»</b> · сворачиваемые вопросы в бою с «Показать на карте» · контрольный вопрос при «Далее» без покупок и ходов.</p></div>
+          <figure class="shotframe" style="margin:24px 0 0;border-color:var(--ln)"><img src="../img/ru/start.jpg" alt="Окно новой игры с выбором человека или ИИ для каждой державы" width="1600" height="1000" loading="lazy"></figure>
+        </article>
+
+        <article class="chap" id="h-bedienung">
+          <span class="mono">Глава 02</span>
+          <h3>Управление</h3>
+          <div class="tbl"><table>
+            <tr><th style="width:38%">Действие</th><th>Как</th></tr>
+            <tr><td><b>Масштаб</b></td><td>Колесо мыши или кнопки <kbd>+</kbd> / <kbd>−</kbd> вверху справа</td></tr>
+            <tr><td><b>Двигать карту</b></td><td>Удерживай <kbd>правую кнопку мыши</kbd> и тяни</td></tr>
+            <tr><td><b>Осмотреть территорию</b></td><td>Нажми на территорию – владелец, стоимость и все единицы появятся справа</td></tr>
+            <tr><td><b>Выбрать единицы</b></td><td>Нажми на изображение единицы; количество выбирается на боковой панели кнопками <kbd>+</kbd> <kbd>−</kbd> или «все»</td></tr>
+            <tr><td><b>Перемещать единицы</b></td><td>Удерживай изображение единицы <kbd>левой кнопкой мыши</kbd> и перетащи на цель. Перемещается только перетаскиваемый тип</td></tr>
+            <tr><td><b>Дальность</b></td><td>Нажми на единицу: <b>зелёный</b> = достижимо, <b>красный</b> = цель атаки, зелёный пунктир = только в небоевом передвижении, <b>✈</b> = место посадки в пределах дальности. Можно нажимать и на вражеские единицы – так видно, куда может дойти противник</td></tr>
+            <tr><td><b>Вопросы во время боя</b></td><td>При взлёте по тревоге, потерях, подлодках и камикадзе используй «📍 Показать на карте» или «▾ Свернуть» – затронутые области подсвечиваются на карте, остальное затемняется</td></tr>
+            <tr><td><b>Далее без действий</b></td><td>Если нажать «Далее», ничего не купив или не сделав ни одного хода, игра спросит «Ты уверен?»</td></tr>
+            <tr><td><b>Снять выбор</b></td><td><kbd>Esc</kbd> или короткий правый клик</td></tr>
+            <tr><td><b>Отменить ход</b></td><td>«Отмена» вверху или <kbd>Ctrl</kbd> + <kbd>Z</kbd>; «Отменить всё» сбрасывает всю фазу</td></tr>
+            <tr><td><b>Сведения о единице</b></td><td>Нажми <kbd>?</kbd> рядом с единицей</td></tr>
+            <tr><td><b>Меню</b></td><td>«Меню» вверху справа: сохранения, правила, обучение, скорость ИИ, снятие потерь, «Когда меня нет в сети», человек/ИИ для каждой державы, выход</td></tr>
+          </table></div>
+          <div class="box tip"><b class="l">Полезно знать</b><p>Если перетаскивать единицы в морскую зону со своим транспортом, за одно перетаскивание грузится ровно одна единица – так можно точно собрать груз вроде «пехота + танк».</p></div>
+        </article>
+
+        <article class="chap" id="h-zug">
+          <span class="mono">Глава 03</span>
+          <h3>Порядок хода</h3>
+          <p>Державы всегда ходят в таком порядке: <b>Германия, Советский Союз, Япония, США, Китай, Великобритания, Италия, АНЗАК, Франция</b>. Когда все девять сходили, начинается новый раунд. Каждый ход состоит из шести фаз:</p>
+          <ol class="phases">
+            <li><i>1</i><b>Покупка и ремонт</b><span>Покупай единицы и сооружения, исследуй, чини повреждённые сооружения (1 IPC за единицу урона). Оплата сразу; единицы размещаются в фазе 5.</span></li>
+            <li><i>2</i><b>Боевое передвижение</b><span>Все перемещения, ведущие к бою: во вражеские территории и морские зоны, десанты, бомбардировки. Здесь же объявляется война.</span></li>
+            <li><i>3</i><b>Бои</b><span>Сначала бомбардировки заводов и баз, затем морские бои, затем сухопутные. Каждый бой разыгрывается отдельно.</span></li>
+            <li><i>4</i><b>Небоевое передвижение</b><span>Перемещай войска, которые ещё не ходили, и безопасно сажай самолёты – на свою или союзную территорию или на авианосец.</span></li>
+            <li><i>5</i><b>Размещение</b><span>Купленные единицы появляются у твоих промышленных комплексов: у крупного до 10, у малого до 3 единиц, каждый раз минус урон. Корабли выходят в соседнюю морскую зону, новые истребители и тактические бомбардировщики могут сразу сесть там на авианосец. У <b>Китая</b> нет заводов: он размещает до 3 единиц на каждой своей китайской территории.</span></li>
+            <li><i>6</i><b>Сбор дохода</b><span>Стоимость всех твоих территорий плюс выполненные национальные цели минус потери от вражеских атак на конвои.</span></li>
+          </ol>
+        </article>
+
+        <article class="chap" id="h-einheiten">
+          <span class="mono">Глава 04</span>
+          <h3>Единицы</h3>
+          <p>Каждая единица бросает один шестигранный кубик. Она попадает, если результат <b>не больше</b> её боевого значения – значения атаки при нападении и значения защиты при обороне.</p>
+          <h3 class="ugrp">Суша</h3><div class="units"><article class="unit">
+  <div class="uimg"><img src="../img/einheiten/inf.png" alt="Пехота" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>Пехота </h4>
+    <dl class="ustat">
+      <div><dt>Цена</dt><dd><b>3</b> IPC</dd></div>
+      <div><dt>Атака</dt><dd><b>1</b><span class="pips"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="Защита">Защита</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>Ход</dt><dd><b>1</b><span class="pips"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>Опора любого фронта. Вместе с артиллерией атакует на 2.</p>
+  </div>
+</article>
+<article class="unit">
+  <div class="uimg"><img src="../img/einheiten/art.png" alt="Артиллерия" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>Артиллерия </h4>
+    <dl class="ustat">
+      <div><dt>Цена</dt><dd><b>4</b> IPC</dd></div>
+      <div><dt>Атака</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="Защита">Защита</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>Ход</dt><dd><b>1</b><span class="pips"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>Поднимает атаку одной пехоты или мотопехоты до 2.</p>
+  </div>
+</article>
+<article class="unit">
+  <div class="uimg"><img src="../img/einheiten/mech.png" alt="Мотопехота" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>Мотопехота </h4>
+    <dl class="ustat">
+      <div><dt>Цена</dt><dd><b>4</b> IPC</dd></div>
+      <div><dt>Атака</dt><dd><b>1</b><span class="pips"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="Защита">Защита</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>Ход</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>Ходит на два поля. Идёт блицем с танками через пустые вражеские территории – по одной мотопехоте на танк.</p>
+  </div>
+</article>
+<article class="unit">
+  <div class="uimg"><img src="../img/einheiten/arm.png" alt="Танк" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>Танк </h4>
+    <dl class="ustat">
+      <div><dt>Цена</dt><dd><b>6</b> IPC</dd></div>
+      <div><dt>Атака</dt><dd><b>3</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="Защита">Защита</dt><dd><b>3</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>Ход</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>Силён в атаке и обороне. Может пройти дальше через пустую вражескую территорию (блиц).</p>
+  </div>
+</article>
+<article class="unit">
+  <div class="uimg"><img src="../img/einheiten/aaa.png" alt="Зенитка" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>Зенитка </h4>
+    <dl class="ustat">
+      <div><dt>Цена</dt><dd><b>5</b> IPC</dd></div>
+      <div><dt>Атака</dt><dd><b>0</b><span class="pips"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="Защита">Защита</dt><dd><b>0</b><span class="pips"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>Ход</dt><dd><b>1</b><span class="pips"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>Никогда не атакует. В первом раунде боя стреляет до 3 раз по атакующим самолётам – попадание на 1.</p>
+  </div>
+</article></div>
+<h3 class="ugrp">Воздух</h3><div class="units"><article class="unit">
+  <div class="uimg"><img src="../img/einheiten/ftr.png" alt="Истребитель" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>Истребитель </h4>
+    <dl class="ustat">
+      <div><dt>Цена</dt><dd><b>10</b> IPC</dd></div>
+      <div><dt>Атака</dt><dd><b>3</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="Защита">Защита</dt><dd><b>4</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>Ход</dt><dd><b>4</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>Лучший защитник в воздухе. Садится и на авианосцы. При наличии своего эсминца может поражать подлодки.</p>
+  </div>
+</article>
+<article class="unit">
+  <div class="uimg"><img src="../img/einheiten/tac.png" alt="Тактический бомбардировщик" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>Такт. бомбардировщик </h4>
+    <dl class="ustat">
+      <div><dt>Цена</dt><dd><b>11</b> IPC</dd></div>
+      <div><dt>Атака</dt><dd><b>3</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="Защита">Защита</dt><dd><b>3</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>Ход</dt><dd><b>4</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>Атакует на 4, когда вместе с ним сражается истребитель или танк. Помещается на авианосцы.</p>
+  </div>
+</article>
+<article class="unit">
+  <div class="uimg"><img src="../img/einheiten/bmb.png" alt="Стратегический бомбардировщик" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>Страт. бомбардировщик </h4>
+    <dl class="ustat">
+      <div><dt>Цена</dt><dd><b>12</b> IPC</dd></div>
+      <div><dt>Атака</dt><dd><b>4</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="Защита">Защита</dt><dd><b>1</b><span class="pips"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>Ход</dt><dd><b>6</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></dd></div>
+    </dl>
+    <p>Наибольшая дальность. Может бомбить промышленные комплексы и базы (урон D6+2).</p>
+  </div>
+</article></div>
+<h3 class="ugrp">Море</h3><div class="units"><article class="unit">
+  <div class="uimg"><img src="../img/einheiten/tr.png" alt="Транспорт" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>Транспорт </h4>
+    <dl class="ustat">
+      <div><dt>Цена</dt><dd><b>7</b> IPC</dd></div>
+      <div><dt>Атака</dt><dd><b>0</b><span class="pips"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="Защита">Защита</dt><dd><b>0</b><span class="pips"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>Ход</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>Перевозит по морю 2 единицы – не более одной из них не пехота. В одиночку беззащитен.</p>
+  </div>
+</article>
+<article class="unit">
+  <div class="uimg"><img src="../img/einheiten/sub.png" alt="Подводная лодка" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>Подводная лодка </h4>
+    <dl class="ustat">
+      <div><dt>Цена</dt><dd><b>6</b> IPC</dd></div>
+      <div><dt>Атака</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="Защита">Защита</dt><dd><b>1</b><span class="pips"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>Ход</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>Внезапный удар, пока у противника нет эсминца. Не поражает самолёты. Нарушает конвои.</p>
+  </div>
+</article>
+<article class="unit">
+  <div class="uimg"><img src="../img/einheiten/dd.png" alt="Эсминец" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>Эсминец </h4>
+    <dl class="ustat">
+      <div><dt>Цена</dt><dd><b>8</b> IPC</dd></div>
+      <div><dt>Атака</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="Защита">Защита</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>Ход</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>Отменяет внезапный удар вражеских подлодок и делает их уязвимыми для самолётов.</p>
+  </div>
+</article>
+<article class="unit">
+  <div class="uimg"><img src="../img/einheiten/ca.png" alt="Крейсер" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>Крейсер </h4>
+    <dl class="ustat">
+      <div><dt>Цена</dt><dd><b>12</b> IPC</dd></div>
+      <div><dt>Атака</dt><dd><b>3</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="Защита">Защита</dt><dd><b>3</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>Ход</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>Один раз обстреливает побережье при десантах (попадание до 3).</p>
+  </div>
+</article>
+<article class="unit">
+  <div class="uimg"><img src="../img/einheiten/cv.png" alt="Авианосец" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>Авианосец <span class="tag">2 попадания</span></h4>
+    <dl class="ustat">
+      <div><dt>Цена</dt><dd><b>16</b> IPC</dd></div>
+      <div><dt>Атака</dt><dd><b>0</b><span class="pips"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="Защита">Защита</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>Ход</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>Несёт 2 истребителя или тактических бомбардировщика. Выдерживает 2 попадания.</p>
+  </div>
+</article>
+<article class="unit">
+  <div class="uimg"><img src="../img/einheiten/bb.png" alt="Линкор" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>Линкор <span class="tag">2 попадания</span></h4>
+    <dl class="ustat">
+      <div><dt>Цена</dt><dd><b>20</b> IPC</dd></div>
+      <div><dt>Атака</dt><dd><b>4</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="Защита">Защита</dt><dd><b>4</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>Ход</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>Самый сильный корабль. Выдерживает 2 попадания и обстреливает побережье при десантах (попадание до 4).</p>
+  </div>
+</article></div>
+        </article>
+
+        <article class="chap" id="h-bauten">
+          <span class="mono">Глава 05</span>
+          <h3>Заводы и базы</h3>
+          <p>Сооружения покупаются в фазе 1, как единицы, и размещаются в фазе 5 на твоей территории, которую ты не захватил в этом ходу. Военно-морской базе нужно побережье.</p>
+          <div class="tbl"><table>
+            <tr><th>Сооружение</th><th style="text-align:right">IPC</th><th>Действие</th></tr>
+            <tr><td><b>Малый промышленный комплекс</b></td><td class="num">12</td><td>На своей или захваченной территории стоимостью не менее 2 IPC, которую ты удерживаешь с начала хода (не на маленьких островах). Размещает до 3 единиц за раунд – начиная со следующего раунда.</td></tr>
+<tr><td><b>Крупный промышленный комплекс</b></td><td class="num">30</td><td>Только на исконной территории своей страны стоимостью не менее 3 IPC (не на маленьких островах). Размещает до 10 единиц за раунд – начиная со следующего раунда.</td></tr>
+<tr><td><b>Расширение до крупного ПК</b></td><td class="num">20</td><td>Превращает малый промышленный комплекс в крупный – на исконной территории стоимостью 3 IPC и более. Полное производство со следующего раунда.</td></tr>
+<tr><td><b>Авиабаза</b></td><td class="num">15</td><td>Самолёты, взлетающие отсюда, летят на одно поле дальше. Истребители и тактические бомбардировщики могут подниматься отсюда по тревоге.</td></tr>
+<tr><td><b>Военно-морская база</b></td><td class="num">15</td><td>Корабли, выходящие отсюда, проходят на одно поле больше. Повреждённые крупные корабли ремонтируются рядом с ней.</td></tr>
+          </table></div>
+          <div class="box warn"><b class="l">Осторожно</b><p>Вражеские стратегические бомбардировщики могут повредить твои промышленные комплексы. Каждая единица урона уменьшает число единиц, которые там можно разместить. Ремонт стоит 1 IPC за единицу.</p></div>
+          <div class="box"><b class="l">Захваченные сооружения</b><p>Захвативший территорию получает её промышленный комплекс, авиабазу и военно-морскую базу. <b>Крупный промышленный комплекс навсегда становится малым</b> – даже после освобождения; расширение снова стоит 20 IPC. Захваченный завод может размещать единицы только со следующего твоего хода, и захваченные базы лишь тогда дают дальность и ремонт. Промышленные комплексы, захваченные Китаем или освобождённые на китайской земле, сносятся.</p></div>
+        </article>
+
+        <article class="chap" id="h-bewegung">
+          <span class="mono">Глава 06</span>
+          <h3>Передвижение и транспорт</h3>
+          <h4>По суше</h4>
+          <ul class="std">
+            <li>Наземные единицы проходят столько полей, сколько позволяет их значение хода. Бой завершает передвижение.</li>
+            <li><b>Блиц:</b> танки – и по одной мотопехоте на каждый идущий танк – могут пройти через <i>пустую</i> вражескую территорию дальше и захватить её по пути. Перетащи их сразу на цель (при путях одинаковой длины игра выбирает путь через пустую вражескую территорию) или по этапам: сначала в пустую территорию – она сразу захватывается, – затем дальше.</li>
+            <li><b>Запланированные атаки:</b> каждое столкновение показывает на карте круглый значок с шансом на победу (зелёный – хорошо, оранжевый – рискованно, красный – плохо). Панель вверху перечисляет все атаки. Нажатие на значок или запись показывает стрелки этого столкновения и подробности справа. «Показать все атаки» показывает все стрелки сразу. Запланированные высадки отменяются кнопкой «↩ Отменить высадку».</li>
+            <li><b>После боевого передвижения:</b> единицы, которые двигались или сражались в боевом передвижении, не могут двигаться в небоевом. Исключение – самолёты: им нужно приземлиться.</li>
+                      </ul>
+          <h4>В воздухе</h4>
+          <ul class="std">
+            <li>Значение хода включает полёт туда <i>и</i> обратно. При атаке должно оставаться достаточно хода, чтобы самолёт потом добрался до места посадки, – другие атаки игра не допускает.</li>
+            <li>Самолёты садятся на свои или союзные территории, не захваченные в этом ходу, или на авианосец (2 места; стратегические бомбардировщики – только на суше).</li>
+            <li>Авиабаза увеличивает дальность взлетающих самолётов на 1.</li>
+            <li><b>Посадка на авианосец:</b> истребители и тактические бомбардировщики могут потратить на атаку все очки хода, кроме одного, если потом один из твоих авианосцев сможет оказаться в соседней морской зоне – уже стоящий там, перешедший туда в небоевом передвижении или купленный в этом ходу и размещённый там. Если этот авианосец потоплен или хотя бы поражён в бою, а другого места посадки в пределах дальности нет, самолёты разбиваются.</li>
+          </ul>
+          <h4>На море</h4>
+          <ul class="std">
+            <li>Корабли проходят 2 морские зоны, с военно-морской базы – 3. Вражеские военные корабли останавливают движение.</li>
+            <li><b>Каналы и проливы</b> – Гибралтар, Суэц, Панама, Датские проливы и Босфор – открыты, только если твоя сторона удерживает прилегающие сухопутные территории.</li>
+            <li><b>Транспорты</b> вмещают 2 единицы, не более одной из них не пехота: 2 × пехота или пехота плюс артиллерия, танк, мотопехота или зенитка. Могут ехать и войска союзных держав: они садятся в свой ход, транспорт плывёт в ход своего владельца, а высаживаются они снова в свой ход.</li>
+            <li>Погрузка и высадка не стоят хода, но высадившаяся единица не может отступить в последующем бою. Самолёты и войска, атакующие по суше, отступать могут – высадившиеся войска тогда сражаются одни.</li>
+          </ul>
+        </article>
+
+        <article class="chap" id="h-kampf">
+          <span class="mono">Глава 07</span>
+          <h3>Бой</h3>
+          <p>Когда вражеские единицы встречаются на территории или в морской зоне, происходит бой. Он идёт по раундам:</p>
+          <ol class="std">
+            <li><b>Сначала:</b> зенитки стреляют по атакующим самолётам, линкоры и крейсеры один раз обстреливают побережье при десантах, подлодки наносят внезапный удар.</li>
+            <li><b>Бросает атакующий:</b> каждая единица один раз, попадание при броске ≤ значения атаки.</li>
+            <li><b>Бросает защитник:</b> то же со значением защиты – только что поражённые единицы ещё отвечают огнём.</li>
+            <li><b>Выбор потерь:</b> каждая сторона снимает столько своих единиц, сколько получила попаданий. В «Меню → Снятие потерь» (или прямо в окне боя) ты задаёшь, будешь ли каждый раз <b>выбирать сам</b> или игра снимает потери автоматически: <b>Сначала самые дешёвые</b>, <b>Сохранять боевую силу</b> (сильнейшие единицы остаются, как у ИИ) или <b>Беречь самолёты</b> (самолёты последними). Корабли, выдерживающие два попадания, всегда первыми принимают урон, транспорты идут последними, а при атаке по возможности остаётся последняя наземная единица, чтобы ты мог захватить территорию. Настройка действует и в онлайн-партиях.</li>
+            <li><b>Дальше или назад:</b> атакующий решает, бросать ли новый раунд или отступить. Атакующие самолёты могут отступать и из морских боёв, даже если остались только они.</li>
+          </ol>
+          <div class="dice" aria-label="Пример: танк атакует на 3">
+            <div class="die hit"><i style="grid-area:2/2"></i></div>
+            <div class="die hit"><i style="grid-area:1/1"></i><i style="grid-area:3/3"></i></div>
+            <div class="die hit"><i style="grid-area:1/1"></i><i style="grid-area:2/2"></i><i style="grid-area:3/3"></i></div>
+            <div class="die"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></div>
+            <small>Пример: танк атакует на <b>3</b>. Броски 1, 2 или 3 – попадания; с 4 и выше – промах.</small>
+          </div>
+          <h4>Особые правила</h4>
+          <ul class="std">
+            <li><b>Артиллерия</b> поднимает атаку одной пехоты или мотопехоты с 1 до 2.</li>
+            <li><b>Тактические бомбардировщики</b> атакуют на 4, если рядом сражается истребитель или танк.</li>
+            <li><b>Подводные лодки</b> стреляют первыми и без ответного огня, пока у противника нет эсминца. Они не поражают самолёты, а самолёты поражают их только при наличии дружественного эсминца. Без вражеского эсминца подлодки могут перед каждым раундом <b>погрузиться</b>: они покидают бой невредимыми и остаются в морской зоне.</li>
+            <li><b>Линкоры и авианосцы</b> выдерживают два попадания. Повреждённые корабли ремонтируются в морской зоне рядом со своей военно-морской базой. С повреждённого авианосца самолёты не могут взлетать и на него садиться.</li>
+            <li><b>Транспорты</b> в бою не учитываются. Оставшись без защиты, они тонут.</li>
+            <li><b>Только подлодки и транспорты:</b> если в морской зоне только вражеские подлодки и транспорты, атаковать их не обязательно («Не атаковать»). Высадка оттуда всё равно возможна.</li>
+            <li><b>Бомбардировки:</b> если территорию с сооружениями атакуют только самолёты, это бомбардировка (вместо неё можно атаковать войска). Стратегические бомбардировщики поражают промышленный комплекс или базу (урон D6+2), тактические – только базы (D6). Сначала один раунд воздушного боя: сопровождение и бомбардировщики попадают на 1, перехватчики защитника на 2 – защитник решает, сколько истребителей поднять. Затем ПВО сооружения стреляет по каждому бомбардировщику (попадание на 1). Базы получают не более 6 урона и с 3 урона не работают – пока их не починят (1 IPC за единицу).</li>
+            <li><b>Взлёт по тревоге:</b> если противник атакует в морской зоне – кораблями или высадкой оттуда, – до 3 истребителей или тактических бомбардировщиков могут взлететь с соседней действующей авиабазы и помочь в обороне. Потом они возвращаются.</li>
+            <li><b>Камикадзе:</b> у Японии 6 жетонов камикадзе для своих вод (Японское, Жёлтое и Восточно-Китайское моря, воды у Иводзимы и Марианских островов, Филиппинское море). Если противник атакует там, каждый жетон перед боем может поразить военный корабль на выбор (на 1–2). Использованные жетоны пропадают.</li>
+          </ul>
+          <div class="box tip"><b class="l">Выбирай потери сам</b><p>Как игрок-человек – и в обороне тоже – ты решаешь, какие единицы гибнут. Обычно сначала жертвуют самой дешёвой пехотой и берегут дорогие танки и самолёты. С «Выбрать автоматически» выбирает игра.</p></div>
+          <h4>Захват</h4>
+          <p>Если атакующий выигрывает сухопутный бой и у него остаётся хотя бы одна наземная единица, территория его. Захвативший <b>столицу</b> забирает все деньги этой державы – и пока у державы нет столицы, она не может ни покупать, ни получать доход. Если союзная держава освобождает территорию, та возвращается исходному владельцу – но только если его столица свободна (для Великобритании Лондон отвечает за Европу и Африку, Калькутта – за Азию и Тихий океан). Иначе её удерживает освободитель, пока столица не будет освобождена; тогда все такие территории возвращаются разом.</p>
+        </article>
+
+        <article class="chap" id="h-politik">
+          <span class="mono">Глава 08</span>
+          <h3>Политика и война</h3>
+          <p>В 1940 году ещё не все воюют со всеми. В начале игры:</p>
+          <ul class="std">
+            <li>Германия и Италия воюют с Великобританией, АНЗАК и Францией.</li>
+            <li>Япония воюет с Китаем.</li>
+            <li><b>США</b> остаются нейтральными, пока на них не нападут, пока Япония не нападёт на Великобританию или АНЗАК – или самое позднее до начала 4-го раунда.</li>
+            <li><b>Советский Союз</b> может объявить войну Германии и Италии только с 4-го раунда. Ось же может напасть в любой момент.</li>
+            <li>Держава, которая ни с кем не воюет, не может входить на территории других держав.</li>
+          </ul>
+          <p>Войну объявляют во время боевого передвижения кнопкой на боковой панели.</p>
+          <p><b>Нейтральные территории</b> имеют на карте пунктирную границу и <b>кнопку i</b> рядом с названием – она показывает всё о территории и последствия нападения. Их три вида:</p>
+          <ul>
+            <li><b>Просоюзнические</b> (Югославия, Греция, Персия, Северо-Западная Персия, Бразилия, Ирландия) и <b>проосевые</b> (Болгария, Финляндия, Сиам): дружественная сторона не может на них нападать, но может ввести туда наземную единицу в небоевом передвижении – тогда территория, её доход и вся армия переходят к ней. Это могут только воюющие державы; Китай никогда. Если нападает противоположная сторона, территория сразу присоединяется к дружественной.</li>
+            <li><b>Строго нейтральные</b> (все остальные, например Испания, Швеция, Швейцария, Турция): на них может напасть любая воюющая держава – но тогда <b>все остальные строго нейтральные</b> становятся друзьями противоположной стороны, и та может занять их с армиями без боя.</li>
+            <li><b>Монголия</b> (строго нейтральная, с пактом о взаимной обороне): если Япония атакует советскую территорию, граничащую с Монголией или Амуром, Монголия в конце боевой фазы Японии присоединяется к Советскому Союзу со своей армией. Но если Советский Союз атакует Корею, Маньчжурию или японскую территорию, граничащую с Монголией, она навсегда остаётся нейтральной.</li>
+            <li>Если атака <b>удалась</b>, территория переходит к атакующему. Если она <b>провалилась</b>, уцелевшие остаются на месте; территория тогда переходит к противоположной стороне атакующего, и та может занять её без боя.</li>
+            <li>Через нейтральные территории нельзя проходить и пролетать (только после нападения). Объявлять им войну не нужно.</li>
+          </ul>
+        </article>
+
+        <article class="chap" id="h-einkommen">
+          <span class="mono">Глава 09</span>
+          <h3>Доход и национальные цели</h3>
+          <p>У каждой территории есть стоимость в IPC (сертификатах промышленного производства). В конце хода ты получаешь сумму всех своих территорий плюс бонусы за выполненные национальные цели. Вражеские подлодки и военные корабли в морских зонах конвоев рядом с твоими территориями могут отнять часть дохода. Затем окно точно показывает, за что держава получила свои очки.</p>
+          <div class="tbl"><table>
+            <tr><th>Держава</th><th>Сторона</th><th>Столица</th><th style="text-align:right">IPC на старте</th><th style="text-align:right">Территории</th><th>Национальные цели (бонус за раунд)</th></tr>
+            <tr><td><span class="pchip" style="--c:#5d615f"><img src="../img/maechte/G.png" alt="" width="24" height="24">Германия</span></td><td>Ось</td><td>Берлин</td><td class="num">30</td><td class="num">29</td><td><ul class="obj"><li>+5 пока мир с Советским Союзом (торговля)</li><li>после начала войны на востоке: по +5 за Ленинград, Сталинград, Москву и +5 за Кавказ</li><li>+5 Скандинавия (Норвегия и Дания, Швеция не союзница)</li><li>+2 нефть Ирака</li></ul></td></tr>
+<tr><td><span class="pchip" style="--c:#9e2f2a"><img src="../img/maechte/R.png" alt="" width="24" height="24">Советский Союз</span></td><td>Союзники</td><td>Москва</td><td class="num">37</td><td class="num">43</td><td><ul class="obj"><li>в войне с Осью: +5 конвой в Архангельск (Баренцево море свободно)</li><li>+3 за каждую изначально немецкую или итальянскую территорию (также Финляндия, Болгария) в советских руках</li></ul></td></tr>
+<tr><td><span class="pchip" style="--c:#d4962a"><img src="../img/maechte/J.png" alt="" width="24" height="24">Япония</span></td><td>Ось</td><td>Токио</td><td class="num">26</td><td class="num">21</td><td><ul class="obj"><li>+10 пока мир с США (торговля)</li><li>в войне с США или Великобританией: по +5 за Индию, Новый Южный Уэльс, Гавайи</li><li>+5 Нидерландская Ост-Индия (Суматра, Ява, Борнео, Сулавеси)</li></ul></td></tr>
+<tr><td><span class="pchip" style="--c:#5b7a37"><img src="../img/maechte/U.png" alt="" width="24" height="24">США</span></td><td>Союзники</td><td>Washington</td><td class="num">52</td><td class="num">50</td><td><ul class="obj"><li>в войне: +10 вся Северная Америка в своих руках</li><li>+5 Филиппины (в войне с Японией)</li><li>+5 свои сухопутные войска во Франции (в войне с Германией)</li></ul></td></tr>
+<tr><td><span class="pchip" style="--c:#8c9440"><img src="../img/maechte/C.png" alt="" width="24" height="24">Китай</span></td><td>Союзники</td><td>нет</td><td class="num">12</td><td class="num">17</td><td><ul class="obj"><li>+6 Бирманская дорога открыта</li></ul></td></tr>
+<tr><td><span class="pchip" style="--c:#b8925a"><img src="../img/maechte/B.png" alt="" width="24" height="24">Великобритания</span></td><td>Союзники</td><td>London</td><td class="num">45</td><td class="num">62</td><td><ul class="obj"><li>+5 все британские территории в Европе и Африке в руках Союзников</li><li>+5 Гуандун и Малайя (в войне с Японией)</li></ul></td></tr>
+<tr><td><span class="pchip" style="--c:#7a5634"><img src="../img/maechte/I.png" alt="" width="24" height="24">Италия</span></td><td>Ось</td><td>Рим</td><td class="num">10</td><td class="num">13</td><td><ul class="obj"><li>+5 Mare Nostrum (нет надводных военных кораблей Союзников в Средиземном море)</li><li>+5 минимум три из: Гибралтар, Южная Франция, Греция, Египет</li><li>+5 вся Северная Африка</li><li>+2 нефть Ближнего Востока (Ирак и Персия)</li></ul></td></tr>
+<tr><td><span class="pchip" style="--c:#4f7d8c"><img src="../img/maechte/A.png" alt="" width="24" height="24">АНЗАК</span></td><td>Союзники</td><td>Sydney</td><td class="num">10</td><td class="num">11</td><td><ul class="obj"><li>+5 Малайя удержана (в войне с Японией)</li><li>+5 внешний оборонительный периметр (Нидерландская Новая Гвинея, Новая Гвинея, Новая Британия, Соломоновы острова)</li></ul></td></tr>
+<tr><td><span class="pchip" style="--c:#3b67ad"><img src="../img/maechte/F.png" alt="" width="24" height="24">Франция</span></td><td>Союзники</td><td>Paris</td><td class="num">19</td><td class="num">20</td><td><ul class="obj"><li>нет; при освобождении Парижа Франция однократно получает 4 пехоты</li></ul></td></tr>
+          </table></div>
+          <p style="font-size:15px;color:var(--mu)">«Территории» – стоимость всех территорий в начале игры. Великобритания играет с общей казной для Европы и Тихого океана.</p>
+          <h4>Исследования и разработки</h4>
+          <p>В начале фазы покупки в окне покупок можно купить кубики исследований по 5 IPC, раз за ход. Если хотя бы на одном выпала шестёрка, это прорыв: ты выбираешь одну из двух таблиц и бросаешь на получаемую технологию (повторы перебрасываются). Она действует сразу. Без шестёрки IPC пропадают. Китай не исследует. Компьютерные противники иногда исследуют начиная со 2-го раунда.</p>
+          <p><b>Таблица 1 – Суша и производство</b></p><ol class="std"><li><b>Улучшенная артиллерия:</b> каждая артиллерия поддерживает до 2 пехоты или мотопехоты (атака 2).</li><li><b>Ракеты:</b> каждая твоя действующая авиабаза раз за ход выпускает ракету по вражескому промышленному комплексу или базе на расстоянии до 4 полей (урон D6), не через нейтральные территории.</li><li><b>Десантники:</b> до 2 пехоты с каждой территории с действующей авиабазой прыгают на расстояние до 3 полей во вражескую территорию, которую также атакуют твои сухопутные войска. Зенитки стреляют по ним как по самолётам.</li><li><b>Повышенное заводское производство:</b> крупные промышленные комплексы размещают до 12, малые – до 4 единиц. Ремонт: 2 единицы урона за 1 IPC.</li><li><b>Военные облигации:</b> дополнительно D6 IPC при сборе дохода.</li><li><b>Улучшенная мотопехота:</b> мотопехота атакует на 2 в паре с танком или артиллерией и идёт блицем даже без танка.</li></ol>
+          <p><b>Таблица 2 – Воздух и море</b></p><ol class="std"><li><b>Сверхподлодки:</b> подводные лодки атакуют на 3.</li><li><b>Реактивные истребители:</b> истребители атакуют на 4; при бомбардировках сопровождение и перехватчики попадают на 1–2.</li><li><b>Улучшенные верфи:</b> линкор 17, авианосец 13, крейсер 9, эсминец 7, транспорт 6, подлодка 5 IPC.</li><li><b>Радар:</b> твои зенитки и ПВО сооружений попадают на 1–2.</li><li><b>Дальняя авиация:</b> все самолёты получают +1 поле дальности.</li><li><b>Тяжёлые бомбардировщики:</b> стратегические бомбардировщики бросают 2 кубика в атаках и бомбардировках; засчитывается лучший.</li></ol>
+        </article>
+
+        <article class="chap" id="h-sieg">
+          <span class="mono">Глава 10</span>
+          <h3>Победа</h3>
+          <p>Условие победы должно выполняться <b>целый раунд</b>: тот, кто его выполнил, должен непрерывно удерживать его до конца того же хода в следующем раунде. Игра проверяет это после каждого хода и сообщает в военном журнале, когда сторона достигает условия или теряет его.</p>
+          <div class="vc">
+            <div><h4>Города победы в Европе</h4><p>11 городов – Оси нужно 8 из них.</p><ul><li>Washington</li><li>Ottawa</li><li>London</li><li>Paris</li><li>Berlin</li><li>Рим</li><li>Варшава</li><li>Leningrad</li><li>Москва</li><li>Stalingrad</li><li>Каир</li></ul></div>
+            <div><h4>Города победы на Тихом океане</h4><p>8 городов – Оси нужно 6 из них.</p><ul><li>San Francisco</li><li>Калькутта</li><li>Shanghai</li><li>Гонконг</li><li>Токио</li><li>Manila</li><li>Honolulu</li><li>Sydney</li></ul></div>
+          </div>
+          <div class="box"><b class="l" style="color:var(--brass3)">Ось побеждает …</b><p>… с <b>8 городами победы в Европе</b> или <b>6 на Тихом океане</b> – и хотя бы одной своей столицей (Берлин, Рим или Токио).</p></div>
+          <div class="box"><b class="l" style="color:var(--brass3)">Союзники побеждают …</b><p>… если удерживают <b>Берлин, Рим и Токио</b> и одновременно владеют хотя бы одной своей столицей – Вашингтоном, Лондоном, Парижем или Москвой.</p></div>
+        </article>
+
+        <article class="chap" id="h-speichern">
+          <span class="mono">Глава 11</span>
+          <h3>Сохранения и аккаунт</h3>
+          <ul class="std">
+            <li><b>Автосохранение:</b> при каждой смене ходящей державы и каждые несколько минут – на сервере, а не только в браузере. Войдя на другом устройстве, ты продолжишь ровно с того же места.</li>
+            <li><b>5 слотов сохранения</b> на аккаунт: «Меню → Сохранённые игры …», при желании со своим названием. Загрузка и удаление на всякий случай переспрашивают.</li>
+            <li><b>Экспорт/импорт:</b> в меню игру можно скопировать как текст и вставить обратно – удобно как резервная копия.</li>
+            <li><b>Новая версия:</b> когда игру улучшают, вверху появляется уведомление. Перед перезагрузкой твоя игра сохраняется.</li>
+            <li><b>Смена пароля и выход:</b> внизу меню или здесь, на главной странице.</li><li><b>Язык:</b> игра следует языку браузера; в меню можно выбрать один из семи языков.</li>
+          </ul>
+          <h4>Несколько игроков на одном устройстве</h4>
+          <p>В новой игре отметь несколько держав как «Человек». Когда ход переходит к другой державе-человеку, появляется экран передачи: передай устройство, нажми «Готов» и играй дальше.</p>
+          <h4>Онлайн-партии</h4>
+          <ul class="std">
+            <li><b>Создать:</b> «Меню → Онлайн-партии … → Новая онлайн-партия». Дай партии название и реши для каждой державы: ты, компьютер или другой игрок (его имя пользователя здесь в игре). Любой может вести несколько держав – например, с «Сразу целую сторону» один игрок берёт Ось, а другой всех Союзников.</li>
+            <li><b>Открытая или закрытая:</b> вместо имён пользователей можно отметить державы как «Свободное место». Все вошедшие игроки видят <b>открытую</b> партию в «Открытых партиях» и могут занять свободное место; для <b>закрытой</b> партии (🔒) нужен пароль, который ты задаёшь и сообщаешь. «Все свободные державы Союзников» или «Все свободные державы Оси» занимает сразу целую сторону. В комнате ожидания видно, кто присоединился, можно убирать игроков и менять пароль. «Начать игру» запускает партию – после этого свободными державами до конца играет компьютер, присоединиться позже нельзя. Когда все места заняты, партия начинается сама.</li>
+            <li><b>Игра по переписке:</b> каждый ходит, когда у него есть время. Сервер хранит состояние. В стартовом окне «Твои онлайн-партии» показывают все твои партии: чей ход и сколько осталось до того, как управление возьмёт ИИ. Зелёная точка показывает, кто сейчас онлайн.</li>
+            <li><b>Уведомления:</b> включи их в «Онлайн-партиях» (или кнопкой 🔔 на нижней панели). Тогда устройство сообщит тебе, как только наступит твой ход, – даже когда игра закрыта. Нажатие на уведомление открывает партию. На iPhone и iPad это работает, если добавить Global 1940 в Safari через «Поделиться → На экран „Домой“» и открывать его оттуда. Когда игра открыта, звучит сигнал и мигает заголовок вкладки.</li>
+            <li><b>Правило 24 часов:</b> тот, чей ход, и кто 24 часа не ходит, заменяется ИИ – для всех своих держав. Остальные игроки получают уведомление, чтобы ИИ мог ходить дальше. Когда ты снова открываешь партию (или нажимаешь «Вернуть своё место»), место возвращается к тебе; если ИИ как раз ходит за тебя, ты снова играешь сам со следующего хода. В последние 12 часов нижняя панель показывает, сколько времени у тебя осталось.</li>
+            <li><b>Вживую:</b> если несколько игроков одновременно находятся в партии, они видят ходы других на карте через несколько секунд. Панель внизу слева показывает, кто сейчас ходит.</li>
+            <li><b>Компьютерные державы</b> ходят на устройстве того, кто ходил перед ними. Если это застряло (например, окно закрыли), вскоре появляется «Выполнить ходы ИИ здесь»; тот, кто откроет партию после долгой паузы, автоматически запустит ИИ дальше.</li>
+            <li><b>Оборона:</b> если кто-то атакует твои войска, пока у тебя открыта партия, решаешь ты: потери, взлёт по тревоге, перехватчики, погружение и камикадзе. Окно появляется на твоём устройстве; атакующий видит «Ждём …» и может кнопкой «Не ждать» поручить решение ИИ; через 3 минуты без ответа ИИ решает тоже.</li>
+            <li><b>Когда меня нет в сети:</b> в «Меню» ты задаёшь для своего аккаунта, как за тебя решать, пока ты офлайн: взлёт по тревоге (ИИ, всегда, только для спасения морской зоны, никогда), потери (ИИ, сначала самые дешёвые, сохранять силу, беречь самолёты), погружение подлодок, перехватчики и камикадзе. В военном журнале тогда пишется, например, «Потери по настройкам игрока Anna (офлайн)».</li>
+            <li><b>Что произошло?</b> Когда ты возвращаешься после ходов других, игра подытоживает, кто что захватил, купил и выиграл. С «Воспроизвести на карте» каждое перемещение видно стрелкой, шаг за шагом. В любое время через 📜 на нижней панели.</li>
+            <li><b>Сообщения:</b> кнопкой 💬 на панели ты пишешь другим игрокам короткие фразы, например «мой ход только завтра вечером». Кто не держит партию открытой, получает их как уведомление.</li>
+            <li>Удалить партию может только её создатель. Онлайн-партии недоступны аккаунтам с защитой детей в семейном тарифе.</li>
+          </ul>
+        </article>
+
+        <article class="chap faq" id="h-fragen">
+          <span class="mono">Глава 12</span>
+          <h3>Частые вопросы</h3>
+          <details><summary>Не получается перетащить единицу на территорию – почему?</summary><p>Цель слишком далеко, единица уже ходила, путь ведёт через закрытый пролив или ты не воюешь с владельцем. Допустимые цели подсвечиваются при перетаскивании.</p></details>
+          <details><summary>Мои самолёты исчезли после атаки.</summary><p>Самолёты, которые после боя уже не могут добраться до места посадки, разбиваются. Планируй обратный путь при атаке или подведи поближе авианосец.</p></details>
+          <details><summary>Почему у меня нет дохода?</summary><p>Твоя столица занята. Только когда её освободят, ты снова сможешь покупать и получать доход.</p></details>
+          <details><summary>Сколько длится игра?</summary><p>Полный раунд с одной стороной, которой управляют люди, занимает около 15–30 минут. Партия до развязки обычно растягивается на несколько вечеров – благодаря сохранению на сервере это не проблема.</p></details>
+          <details><summary>Можно ли настроить силу компьютера?</summary><p>Да: в стартовом окне (и при создании онлайн-партии) в пункте «Сложность». <b>Легко</b>: ИИ упускает часть возможностей и атакует даже с плохими шансами. <b>Нормально</b>: обычный ИИ. <b>Сложно</b>: ИИ атакует только с явным превосходством и поэтому теряет меньше войск – в тестовых партиях заметно сильнее «Нормально», особенно за Ось. Доход и кубики на всех уровнях следуют правилам; уровень действует только на державы, которыми играет компьютер.</p></details>
+          <details><summary>Есть ли практическое введение?</summary><p>Да: «🎓 Обучение» в стартовом окне или в «Меню → 🎓 Обучение». Четыре учебные партии с подсказками на настоящей карте – <b>Основы</b>, <b>Море и воздух</b>, <b>Продвинутые правила</b> и <b>Онлайн-партии</b>. Облачко шаг за шагом показывает, что делать, и идёт дальше, как только ты это сделал; «Сделать за меня» поможет, если застрянешь. Твоя собственная игра не меняется.</p></details>
+          <details><summary>ИИ ходит слишком быстро или слишком медленно.</summary><p>Выбери медленно, обычно, быстро или мгновенно в «Меню → Скорость ИИ».</p></details>
+          <details><summary>Мне трудно различать цвета держав (дальтонизм).</summary><p>С «Меню → Помощь при дальтонизме» каждая фигура получает национальную эмблему своей страны и цветную подставку – державы Оси с чёрной каймой, Союзники с белой. Настройка действует только на твоём устройстве; у соперников в онлайн-партиях остаётся обычный вид.</p></details>
+          <details><summary>Насколько игра следует настольной?</summary><p>Правила и начальная расстановка следуют 2-му изданию Global 1940; карта – собственная карта мира с делением по образцу оригинала. Исследования и разработки (в настольной игре – дополнительное правило) включены всегда. Среди упрощений: Великобритания играет как одна держава (доход и цели Европы и Тихого океана объединены).</p></details>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="login" id="anmelden">
+  <div class="wrap grid">
+    <div>
+      <span class="kicker mono">Присоединяйся</span>
+      <h2 class="sec">К штабному столу</h2>
+      <p class="intro" style="margin-bottom:0;color:rgba(243,238,224,.72)">Global 1940 работает прямо в браузере – без установки, на любом компьютере с актуальным Chrome, Edge, Firefox или Safari.</p>
+      <ol class="steps">
+        <li><div><b>Получить доступ</b><span>Имя пользователя и начальный пароль ты получишь от ведущего игры – или используешь свой аккаунт Tonisteiner Spiele.</span></div></li>
+        <li><div><b>Войти</b><span>При первом входе ты задаёшь собственный пароль.</span></div></li>
+        <li><div><b>Играть</b><span>Начни новую игру или продолжи – твои сохранения лежат на сервере и доступны на любом устройстве.</span></div></li>
+      </ol>
+      <p class="acct">Уже вошёл в <a href="https://spiele.tonisteiner.com/">Tonisteiner Spiele</a> и Global 1940 есть в твоей подписке? Тогда можно сразу перейти <a href="/spiel">в игру</a> без повторного входа.</p>
+    </div>
+    <div class="card" id="lcard">
+      <form id="lform" novalidate>
+        <h3>Вход</h3>
+        <p class="sub">Твой аккаунт ведёт прямо в игру.</p>
+        <label class="field">Имя пользователя<input id="lu" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+        <label class="field">Пароль<span class="pw"><input id="lp" name="password" type="password" autocomplete="current-password" required><button type="button" class="eye" data-for="lp" aria-label="Показать пароль" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
+        <p class="err" id="lerr" role="alert"></p>
+        <button class="btn red" type="submit" id="lbtn">Войти и играть</button>
+        <p class="small">Ещё нет аккаунта? Их выдаёт ведущий игры.</p>
+      </form>
+
+      <div class="who">
+        <h3>Привет, <span id="wname"></span></h3>
+        <p class="sub">Ты вошёл в аккаунт.</p>
+        <div class="row"><a class="btn red" href="/spiel">Перейти к игре</a></div>
+        <div class="row" style="margin-top:10px"><button class="btn ghost" type="button" id="topw">Сменить пароль</button><a class="btn ghost" href="/verwaltung" id="tadm" hidden>Управление</a><button class="btn ghost" type="button" id="lout">Выйти</button></div>
+      </div>
+
+      <form class="pwc" id="pform" novalidate>
+        <h3>Задать пароль</h3>
+        <p class="note" id="pnote" hidden>Ты входишь впервые (или твой пароль был сброшен). Задай, пожалуйста, собственный пароль.</p>
+        <label class="field">Текущий пароль<span class="pw"><input id="po" type="password" autocomplete="current-password" required><button type="button" class="eye" data-for="po" aria-label="Показать пароль" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
+        <label class="field">Новый пароль <span style="font-weight:500;color:var(--mu)">(не менее 8 символов)</span><span class="pw"><input id="pn" type="password" autocomplete="new-password" minlength="8" required><button type="button" class="eye" data-for="pn" aria-label="Показать пароль" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
+        <label class="field">Повтори новый пароль<input id="pn2" type="password" autocomplete="new-password" required></label>
+        <p class="err" id="perr" role="alert"></p>
+        <div class="row"><button class="btn red" type="submit" id="pbtn">Сохранить пароль</button><button class="btn ghost" type="button" id="pcancel">Отмена</button></div>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+
+<dialog id="ldlg" aria-label="Вход"><button type="button" class="dx" id="ldx" aria-label="Закрыть">×</button><div id="lslot"></div></dialog>
+
+<footer>
+  <div class="wrap">
+    <span class="brand"><span class="seal">40</span>GLOBAL <b>1940</b></span>
+    <span>Стратегическая игра в браузере · <a href="#handbuch">Руководство</a> · <a href="https://spiele.tonisteiner.com/">Tonisteiner Spiele</a> · <a href="/?lang=de" hreflang="de">Deutsch</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const card=$('#lcard');let me=null;
+  async function api(path,opt){
+    opt=opt||{};
+    const r=await fetch(path,{method:opt.method||'GET',credentials:'same-origin',headers:opt.body?{'Content-Type':'application/json'}:{},body:opt.body?JSON.stringify(opt.body):undefined});
+    let j={};try{j=await r.json()}catch(_){}
+    const TR={'Benutzername oder Passwort falsch.':'Неверное имя пользователя или пароль.','Zu viele Versuche – bitte 10 Minuten warten.':'Слишком много попыток – подожди 10 минут.','Dieser Zugang ist gesperrt.':'Этот аккаунт заблокирован.','Das bisherige Passwort stimmt nicht.':'Текущий пароль неверен.','Das neue Passwort braucht mindestens 8 Zeichen.':'Новый пароль должен содержать не менее 8 символов.','Bitte ein anderes Passwort als bisher wählen.':'Выбери пароль, отличный от текущего.','Bitte anmelden.':'Пожалуйста, войди.','Bitte zuerst ein eigenes Passwort festlegen.':'Сначала задай собственный пароль.'};
+    if(!r.ok){const e=new Error(TR[j.error]||j.error||'Сервер игры сейчас недоступен.');e.status=r.status;throw e}
+    return j;
+  }
+  function show(u,pw){
+    me=u;$('#wname').textContent=u.display||u.username;$('#tadm').hidden=!u.admin;
+    card.classList.add('in');card.classList.toggle('pwmode',!!(u.mustChange||pw));
+    $('#pnote').hidden=!u.mustChange;$('#pcancel').hidden=!!u.mustChange;
+  }
+  const q=new URLSearchParams(location.search);
+  if(q.has('anmelden')||q.has('passwort'))setTimeout(()=>document.getElementById('anmelden').scrollIntoView(),50);
+  api('/api/me').then(j=>{if(j&&j.user){show(j.user,q.has('passwort'));if(q.has('passwort'))$('#po').focus()}}).catch(()=>{if(q.has('anmelden'))$('#lu').focus()});
+  document.querySelectorAll('.eye').forEach(b=>b.addEventListener('click',()=>{const i=document.getElementById(b.dataset.for),on=i.type==='password';i.type=on?'text':'password';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Скрыть пароль':'Показать пароль')}));
+  $('#lform').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const u=$('#lu').value.trim(),p=$('#lp').value,err=$('#lerr');
+    if(!u||!p){err.textContent='Введи имя пользователя и пароль.';return}
+    err.textContent='';$('#lbtn').disabled=true;$('#lbtn').textContent='Вход …';
+    try{const j=await api('/api/login',{method:'POST',body:{username:u,password:p}});
+      if(j.user.mustChange){show(j.user);$('#po').value=p;$('#pn').focus()}else location.href='/spiel'}
+    catch(x){err.textContent=x.status===404||x.status===405?'Сервер игры сейчас недоступен.':x.message}
+    $('#lbtn').disabled=false;$('#lbtn').textContent='Войти и играть';
+  });
+  $('#topw').addEventListener('click',()=>{card.classList.add('pwmode');$('#po').focus()});
+  $('#pcancel').addEventListener('click',()=>{card.classList.remove('pwmode');$('#perr').textContent=''});
+  $('#pform').addEventListener('submit',async e=>{
+    e.preventDefault();const err=$('#perr');const o=$('#po').value,n=$('#pn').value,n2=$('#pn2').value;
+    if(n.length<8){err.textContent='Новый пароль должен содержать не менее 8 символов.';return}
+    if(n!==n2){err.textContent='Два новых пароля не совпадают.';return}
+    err.textContent='';$('#pbtn').disabled=true;
+    try{await api('/api/password',{method:'POST',body:{old:o,new:n}});me.mustChange=false;
+      ['#po','#pn','#pn2'].forEach(s=>$(s).value='');card.classList.remove('pwmode');
+      $('.who .sub').innerHTML='<span class="ok">Пароль сохранён.</span> Приятной игры!';$('#pnote').hidden=true;$('#pcancel').hidden=false;
+      history.replaceState(null,'',location.pathname+'#anmelden')}
+    catch(x){err.textContent=x.message}
+    $('#pbtn').disabled=false;
+  });
+
+  /* „Jetzt spielen“ / „Anmelden“: Anmeldung im Fenster wie bei Die Erben; angemeldet direkt „Weiter zum Spiel“ */
+  const dlg=$('#ldlg'),home=card.parentNode,next=card.nextSibling;
+  function openLogin(){if(!dlg||!dlg.showModal)return false;$('#lslot').appendChild(card);dlg.showModal();
+    setTimeout(()=>{const f=card.classList.contains('pwmode')?$('#po'):card.classList.contains('in')?card.querySelector('.who .btn'):$('#lu');if(f)f.focus()},60);return true}
+  dlg.addEventListener('close',()=>{home.insertBefore(card,next)});
+  $('#ldx').addEventListener('click',()=>dlg.close());
+  dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+  document.querySelectorAll('[data-login]').forEach(a=>a.addEventListener('click',e=>{if(openLogin())e.preventDefault()}));
+  if(q.has('anmelden')&&!q.has('passwort'))api('/api/me').catch(()=>null).then(()=>openLogin()); // vom Spiel hierher geschickt: gleich das Anmeldefenster
+  $('#lout').addEventListener('click',async()=>{try{await api('/api/logout',{method:'POST',body:{}})}catch(_){}location.href='/ru/'});
+})();
+</script>
+<script>
+// Inhaltsverzeichnis des Handbuchs: aktuelles Kapitel markieren
+(function(){const links=[...document.querySelectorAll('.toc a[href^="#h-"]')];if(!links.length||!('IntersectionObserver' in window))return;
+  const map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
+  const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){links.forEach(a=>a.classList.remove('on'));const a=map.get(e.target.id);if(a)a.classList.add('on');}},{rootMargin:'-30% 0px -60% 0px'});
+  document.querySelectorAll('.chap').forEach(c=>io.observe(c));})();
+</script>
+</body>
+</html>

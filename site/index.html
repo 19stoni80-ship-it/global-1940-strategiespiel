@@ -8,10 +8,16 @@
 <meta name="theme-color" content="#101512">
 <link rel="alternate" hreflang="de" href="https://global-1940.tonisteiner.com/">
 <link rel="alternate" hreflang="en" href="https://global-1940.tonisteiner.com/en/">
-<script>/* Sprache: gespeicherte Wahl oder Browsersprache; nicht-deutsche Browser bekommen die englische Seite */
+<link rel="alternate" hreflang="es" href="https://global-1940.tonisteiner.com/es/">
+<link rel="alternate" hreflang="it" href="https://global-1940.tonisteiner.com/it/">
+<link rel="alternate" hreflang="pt" href="https://global-1940.tonisteiner.com/pt/">
+<link rel="alternate" hreflang="ru" href="https://global-1940.tonisteiner.com/ru/">
+<link rel="alternate" hreflang="zh" href="https://global-1940.tonisteiner.com/zh/">
+<script>/* Sprache: gespeicherte Wahl oder Browsersprache; andere Sprachen bekommen ihre eigene Seite, unbekannte die englische */
 (function(){var q=new URLSearchParams(location.search),l=null;try{if(q.get('lang'))localStorage.setItem('g40-lang',q.get('lang'));l=localStorage.getItem('g40-lang')}catch(e){}
-if(!l){var n=((navigator.languages&&navigator.languages[0])||navigator.language||'de').slice(0,2).toLowerCase();l=n==='de'?'de':'en'}
-if(l==='en'){q.delete('lang');var r=q.toString();location.replace('/en/'+(r?'?'+r:'')+location.hash)}})();</script>
+var S=['en','es','it','pt','ru','zh'];
+if(!l){var n=((navigator.languages&&navigator.languages[0])||navigator.language||'de').slice(0,2).toLowerCase();l=n==='de'||S.indexOf(n)>=0?n:'en'}
+if(S.indexOf(l)>=0){q.delete('lang');var r=q.toString();location.replace('/'+l+'/'+(r?'?'+r:'')+location.hash)}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
@@ -53,6 +59,10 @@ h1,h2,h3,h4{font-family:var(--disp);line-height:1.02;margin:0;letter-spacing:.00
 .top nav{margin-left:auto;display:flex;align-items:center;gap:4px}
 .top nav a:not(.btn){text-decoration:none;font-weight:600;font-size:15.5px;padding:8px 12px;border-radius:8px;color:rgba(243,238,224,.82)}
 .top nav a:not(.btn):hover{color:#fff;background:rgba(255,255,255,.07)}
+.langsel{font:600 15px/1 inherit;font-family:inherit;color:rgba(243,238,224,.85);background:transparent;border:1px solid rgba(243,238,224,.22);border-radius:8px;padding:7px 8px;margin:0 6px;cursor:pointer}
+.langsel option{color:#111;background:#f3eee0}
+.langwrap{position:relative;display:inline-flex}.langcode{display:none}
+@media (max-width:600px){.langcode{display:inline-block;white-space:nowrap;font:700 13px/1 var(--mono);color:rgba(243,238,224,.85);border:1px solid rgba(243,238,224,.22);border-radius:8px;padding:9px 8px;margin:0 6px 0 0}.langsel{position:absolute;inset:0;width:100%;opacity:0;margin:0}}
 .top .btn{padding:9px 18px;font-size:15px;margin-left:8px}
 
 /* Hero */
@@ -325,7 +335,7 @@ footer a{color:rgba(243,238,224,.8)}
       <a href="#spiel">Das Spiel</a>
       <a href="#maechte">Mächte</a>
       <a href="#handbuch">Handbuch</a>
-      <a href="/en/?lang=en" hreflang="en" lang="en" title="English">EN</a>
+      <span class="langwrap"><span class="langcode" aria-hidden="true">DE ▾</span><select class="langsel" aria-label="Sprache · Language" onchange="location.href=this.value"><option value="/?lang=de" selected>Deutsch</option><option value="/en/?lang=en">English</option><option value="/es/?lang=es">Español</option><option value="/it/?lang=it">Italiano</option><option value="/pt/?lang=pt">Português</option><option value="/ru/?lang=ru">Русский</option><option value="/zh/?lang=zh">中文</option></select></span>
       <a class="btn red" href="#anmelden" data-login>Anmelden</a>
     </nav>
   </div>

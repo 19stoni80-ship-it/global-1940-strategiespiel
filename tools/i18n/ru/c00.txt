@@ -1,0 +1,84 @@
+0	 (на борту)
+1	 (при каждой смене державы и каждые несколько минут на сервере)
+2	 (повреждён)
+3	 (сначала истребители, затем тактические бомбардировщики)
+4	 ({0} урона)
+5	 ({0} урона{1})
+6	 ({0}, {1} урона)
+7	<span class="nhit">после нападения больше не нейтральна</span>
+8	<span class="stat" style="font-size:16px">· ИИ ходит …</span>
+9	<span class="stat">на борту</span>
+10	<span class="stat">повреждён</span>
+11	 истребители
+12	 урона
+13	 такт. бомбардировщики
+14	 попадания
+15	 поднять по тревоге
+16	 из
+17	 загружено.
+18	 удалено.
+19	 сохранено.
+20	 ходит
+21	 с артиллерией
+22	 с поддержкой
+23	 сам
+24	 и артиллерия (Бирманская дорога открыта)
+25	 из
+26	 · <b>ходит</b>
+27	 · победа
+28	 · выбыла
+29	 · завершена
+30	 · непроходимо
+31	 · {0} · {1} IPC
+32	 – <b>твой ход</b>
+33	 – ИИ ходит на этом устройстве
+34	 – ИИ ходит на устройстве партнёра
+35	 – ты смотришь в прямом эфире
+36	 – нажми, чтобы переключить
+37	 – поражён обстрелом побережья, ещё отвечает огнём
+38	 (морской бой не запланирован)
+39	 +1 к движению кораблей в соседних морских зонах; ремонтирует линкоры и авианосцы.
+40	 +1 к дальности самолётов, взлетающих отсюда.
+41	, не работает
+42	. Остальным управляет компьютер.
+43	<a class="btn" href="/verwaltung">Управление</a>
+44	<b class="ok">Прорыв!</b>
+45	<b class="ok">твой ход</b>
+46	<b>Ты можешь атаковать {0} в боевом передвижении.</b> Последствия перечислены ниже.
+47	<b>Ты можешь занять {0}:</b> введи туда наземную единицу в небоевом передвижении. Тогда территория (+{1} IPC за раунд) и её армия ({2}) твои.
+48	<b>Если атака удалась</b> (выжила хотя бы одна наземная единица): территория переходит к атакующему и приносит ему +{0} IPC за раунд. Нейтральной она больше никогда не станет.
+49	<b>Если атака провалилась:</b> уцелевшие единицы остаются на месте и больше не двигаются. Территория переходит к противоположной стороне атакующего, но ни к одной державе. Держава этой стороны может занять её без боя вместе с уцелевшими, введя наземную единицу. После этого над ней может летать любой.
+50	<b>Сразу:</b> {0} присоединяется к противоположной стороне атакующего. <b>Кроме того, все остальные {1} строго нейтральных стран становятся сторонниками противоположной стороны</b> – враги атакующего могут занять их вместе с армиями без боя.
+51	<b>Сразу:</b> {0} присоединяется к {1}. Другие нейтральные территории не затронуты.
+52	<br><span style="color:#f5e98a">допустимая цель</span>
+53	<button class="fall{0}" data-fb="*all" aria-pressed="{1}">{2}Показать все атаки</button>
+54	<button class="fbtn" data-fb="*open">⚔ {0} {1=:атака|атаки} ▾</button>
+55	<button class="fclose" data-fb="*close">Закрыть ▴</button>
+56	<button class="fx" data-act="ret1" data-t="{0}|{1}" aria-label="вернуть одну единицу: {2}">−1</button><button class="fx" data-act="retall" data-t="{3}|{4}">все</button>
+57	<button class="pri" data-bact="round" {0}>🎲 Бросить раунд</button>{1}{2}<button data-bact="all" {3}>Сражаться до конца</button>{4}<button data-bact="close" {5}>Позже</button>
+58	<button class="pri" data-bact="round" {0}>💣 Сбросить бомбы</button>{1}<button data-bact="close" {2}>Позже</button>
+59	<button class="pri" data-sv="load" data-n="0">Точно загрузить?</button>
+60	<button class="warn" data-act="war" data-t="{0}">Объявить войну: {1}</button>
+61	<button data-bact="nosbr" {0}>Вместо этого атаковать войска</button>
+62	<button data-bact="skip">Пропустить ⏭</button>
+63	<button data-bact="skipb" {0} title="Здесь только вражеские подводные лодки и транспорты – атаковать их не обязательно">Не атаковать</button>
+64	<button data-bact="subm" {0}>Погрузить подлодки</button>
+65	<button data-mact="online">Онлайн-партии …</button>
+66	<button data-mact="resume">Продолжить сохранённую игру</button>
+67	<button data-nb="stay">✓ Остаться здесь</button>
+68	<button data-ob="ai">Выполнить ходы ИИ здесь</button>
+69	<button data-on="del" data-id="{0}">Удалить</button>
+70	<button data-on="leave">Покинуть онлайн-партию</button>
+71	<button data-sv="load" data-n="0">Загрузить</button>
+72	<button type="button" class="pwc" data-pw="{0}" style="--c:{1}">{2}<span class="pwt"><b>{3}</b><small>{4} IPC · {5}</small></span><span class="pwa"></span></button>
+73	<div class="acct"><span>Вход выполнен как <b>{0}</b></span><span class="btns" style="margin:0"><a class="btn" href="/?passwort=1">Сменить пароль</a>{1}<button data-mact="logout">Выйти</button></span></div>
+74	<div class="bcap"><div><span>Размещение на заводах</span><b class="{0}">{1} / {2}</b></div><span class="bbar"><i style="width:{3}%"></i></span></div>
+75	<div class="bhead"><h2>Покупка · {0}</h2><p class="hint">{1}</p></div>⏎  <div class="bwrap"><div class="blist"><div class="bcol">{2}{3}</div><div class="bcol">{4}</div></div>⏎  <aside class="bside"><span class="blbl">Военная казна</span>⏎    <div class="bkasse"><div class="bring {5}" style="--p:{6}%"><div><b>{7}</b><small>IPC осталось</small></div></div>⏎      <dl><div><dt>Доступно</dt><dd>{8} IPC</dd></div><div><dt>Потрачено</dt><dd>{9} IPC</dd></div><div class="rest"><dt>Остаток</dt><dd class="{10}">{11} IPC</dd></div></dl></div>⏎    {12}⏎    <div class="border"><span class="blbl">Заказ</span>⏎      {13}⏎      <div class="bsum"><span>Итого</span><b>{14} IPC</b></div></div>⏎    {15}⏎    <button class="pri bgo" data-bb="confirm">Подтвердить покупку →</button>⏎    <div class="bbtn2"><button data-bb="reset">Сбросить</button><button data-bb="close">Позже</button></div>⏎  </aside></div>
+76	<div class="bline"><i style="background:{0}"></i><span>{1}</span><b>{2} IPC</b></div>
+77	<div class="brow {0} {1}">⏎      <span class="bpic {2}" data-bb="{3}" data-t="{4}" title="Добавить: {5}">{6}<button class="qbtn" data-info="{7}" data-o="{8}" aria-label="Сведения: {9}">?</button></span>⏎      <span class="bname"><b>{10}</b><small>{11}</small>{12}</span>⏎      <b class="bcost">{13} IPC</b>⏎      <span class="bctl"><button data-bb="{14}" data-t="{15}" {16} aria-label="{17}: меньше">−</button><span class="num">{18}</span><button data-bb="{19}" data-t="{20}" {21} aria-label="{22}: больше">+</button></span></div>
+78	<div class="brow"><span class="bname"><b>Кубики исследований</b><small>{0} × 5 = {1} IPC</small></span><span class="bctl"><button data-bb="res-" {2} aria-label="меньше">−</button><span class="num">{3}</span><button data-bb="res+" {4} aria-label="больше">+</button></span><button class="pri" data-bb="research" {5}>Бросить</button></div>
+79	<div class="brow"><span class="bname"><b>{0}</b><small>{1} урона · 1 IPC за единицу, оплата сразу</small></span><button data-bb="repair" data-t="{2}">Ремонт</button></div>
+80	<div class="btns" style="align-items:center"><label class="hint" style="margin:0;display:flex;gap:6px;align-items:center;flex:1"><input type="checkbox" id="incHide"> больше не показывать</label><button class="pri" data-inact="ok">Далее</button></div>
+81	<div class="btns"><button class="pri" data-mact="close">Закрыть</button></div>
+82	<div class="btns"><button class="warn" data-act="retbattle" data-t="{0}">Отменить атаку</button></div>
+83	<div class="btns"><button data-act="autobattles">Провести все автоматически</button></div>

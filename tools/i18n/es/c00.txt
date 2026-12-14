@@ -1,0 +1,84 @@
+0	 (a bordo)
+1	 (en cada cambio de potencia y cada pocos minutos en el servidor)
+2	 (dañado)
+3	 (primero cazas, luego bombarderos tácticos)
+4	 ({0} de daño)
+5	 ({0} de daño{1})
+6	 ({0}, {1} de daño)
+7	<span class="nhit">ya no es neutral tras un ataque</span>
+8	<span class="stat" style="font-size:16px">· la IA mueve …</span>
+9	<span class="stat">a bordo</span>
+10	<span class="stat">dañado</span>
+11	 cazas
+12	 de daño
+13	 bomb. tácticos
+14	 impactos
+15	 despegar de emergencia
+16	 de
+17	 cargado.
+18	 eliminado.
+19	 guardado.
+20	 juega
+21	 con artillería
+22	 con apoyo
+23	 tú mismo
+24	 y artillería (carretera de Birmania abierta)
+25	 de
+26	 · <b>juega</b>
+27	 · victoria
+28	 · eliminado
+29	 · terminada
+30	 · infranqueable
+31	 · {0} · {1} IPC
+32	 – <b>te toca</b>
+33	 – la IA mueve en este dispositivo
+34	 – la IA mueve en el dispositivo de tu compañero
+35	 – estás mirando en directo
+36	 – haz clic para cambiar
+37	 – alcanzado por el bombardeo costero, aún devuelve el fuego
+38	 (no hay batalla naval prevista)
+39	 +1 de movimiento para barcos en zonas marítimas adyacentes; repara acorazados y portaaviones.
+40	 +1 de alcance para aviones que despegan aquí.
+41	, fuera de servicio
+42	. El ordenador juega el resto.
+43	<a class="btn" href="/verwaltung">Administración</a>
+44	<b class="ok">¡Avance!</b>
+45	<b class="ok">te toca</b>
+46	<b>Puedes atacar {0} en el movimiento de combate.</b> Las consecuencias figuran abajo.
+47	<b>Puedes tomar {0}:</b> mueve una unidad terrestre allí durante el movimiento sin combate. Entonces el territorio (+{1} IPC por ronda) y su ejército ({2}) son tuyos.
+48	<b>Si el ataque tiene éxito</b> (sobrevive al menos una unidad terrestre): el territorio pasa al atacante y le da +{0} IPC por ronda. Nunca vuelve a ser neutral.
+49	<b>Si el ataque fracasa:</b> las unidades supervivientes se quedan y nunca se mueven. El territorio pasa entonces al bando contrario del atacante, pero a ninguna potencia. Una potencia de ese bando puede tomarlo sin combate, supervivientes incluidos, con una unidad terrestre. Después cualquiera puede sobrevolarlo.
+50	<b>De inmediato:</b> {0} se une al bando contrario del atacante. <b>Además, los {1} demás neutrales estrictos pasan a favor del bando contrario</b>: los enemigos del atacante pueden tomarlos sin combate con sus ejércitos.
+51	<b>De inmediato:</b> {0} se une a {1}. Los demás territorios neutrales no se ven afectados.
+52	<br><span style="color:#f5e98a">objetivo válido</span>
+53	<button class="fall{0}" data-fb="*all" aria-pressed="{1}">{2}Mostrar todos los ataques</button>
+54	<button class="fbtn" data-fb="*open">⚔ {0} ataque{1|s} ▾</button>
+55	<button class="fclose" data-fb="*close">Cerrar ▴</button>
+56	<button class="fx" data-act="ret1" data-t="{0}|{1}" aria-label="devolver un {2}">−1</button><button class="fx" data-act="retall" data-t="{3}|{4}">todos</button>
+57	<button class="pri" data-bact="round" {0}>🎲 Tirar ronda</button>{1}{2}<button data-bact="all" {3}>Luchar hasta el final</button>{4}<button data-bact="close" {5}>Más tarde</button>
+58	<button class="pri" data-bact="round" {0}>💣 Lanzar bombas</button>{1}<button data-bact="close" {2}>Más tarde</button>
+59	<button class="pri" data-sv="load" data-n="0">¿Cargar de verdad?</button>
+60	<button class="warn" data-act="war" data-t="{0}">Declarar la guerra: {1}</button>
+61	<button data-bact="nosbr" {0}>Atacar a las tropas en su lugar</button>
+62	<button data-bact="skip">Saltar ⏭</button>
+63	<button data-bact="skipb" {0} title="Aquí solo hay submarinos y transportes enemigos: no tienes que atacarlos">No atacar</button>
+64	<button data-bact="subm" {0}>Sumergir submarinos</button>
+65	<button data-mact="online">Partidas en línea …</button>
+66	<button data-mact="resume">Continuar partida guardada</button>
+67	<button data-nb="stay">✓ Quedarse aquí</button>
+68	<button data-ob="ai">Ejecutar aquí los movimientos de la IA</button>
+69	<button data-on="del" data-id="{0}">Borrar</button>
+70	<button data-on="leave">Abandonar la partida en línea</button>
+71	<button data-sv="load" data-n="0">Cargar</button>
+72	<button type="button" class="pwc" data-pw="{0}" style="--c:{1}">{2}<span class="pwt"><b>{3}</b><small>{4} IPC · {5}</small></span><span class="pwa"></span></button>
+73	<div class="acct"><span>Sesión iniciada como <b>{0}</b></span><span class="btns" style="margin:0"><a class="btn" href="/?passwort=1">Cambiar contraseña</a>{1}<button data-mact="logout">Cerrar sesión</button></span></div>
+74	<div class="bcap"><div><span>Desplegar en fábricas</span><b class="{0}">{1} / {2}</b></div><span class="bbar"><i style="width:{3}%"></i></span></div>
+75	<div class="bhead"><h2>Compra · {0}</h2><p class="hint">{1}</p></div>⏎  <div class="bwrap"><div class="blist"><div class="bcol">{2}{3}</div><div class="bcol">{4}</div></div>⏎  <aside class="bside"><span class="blbl">Tesoro de guerra</span>⏎    <div class="bkasse"><div class="bring {5}" style="--p:{6}%"><div><b>{7}</b><small>IPC restantes</small></div></div>⏎      <dl><div><dt>Disponible</dt><dd>{8} IPC</dd></div><div><dt>Gastado</dt><dd>{9} IPC</dd></div><div class="rest"><dt>Resto</dt><dd class="{10}">{11} IPC</dd></div></dl></div>⏎    {12}⏎    <div class="border"><span class="blbl">Pedido</span>⏎      {13}⏎      <div class="bsum"><span>Total</span><b>{14} IPC</b></div></div>⏎    {15}⏎    <button class="pri bgo" data-bb="confirm">Confirmar compra →</button>⏎    <div class="bbtn2"><button data-bb="reset">Restablecer</button><button data-bb="close">Más tarde</button></div>⏎  </aside></div>
+76	<div class="bline"><i style="background:{0}"></i><span>{1}</span><b>{2} IPC</b></div>
+77	<div class="brow {0} {1}">⏎      <span class="bpic {2}" data-bb="{3}" data-t="{4}" title="Añadir {5}">{6}<button class="qbtn" data-info="{7}" data-o="{8}" aria-label="Información sobre {9}">?</button></span>⏎      <span class="bname"><b>{10}</b><small>{11}</small>{12}</span>⏎      <b class="bcost">{13} IPC</b>⏎      <span class="bctl"><button data-bb="{14}" data-t="{15}" {16} aria-label="{17}: uno menos">−</button><span class="num">{18}</span><button data-bb="{19}" data-t="{20}" {21} aria-label="{22}: uno más">+</button></span></div>
+78	<div class="brow"><span class="bname"><b>Dados de investigación</b><small>{0} × 5 = {1} IPC</small></span><span class="bctl"><button data-bb="res-" {2} aria-label="menos">−</button><span class="num">{3}</span><button data-bb="res+" {4} aria-label="más">+</button></span><button class="pri" data-bb="research" {5}>Tirar</button></div>
+79	<div class="brow"><span class="bname"><b>{0}</b><small>{1} de daño · 1 IPC por punto, se paga de inmediato</small></span><button data-bb="repair" data-t="{2}">Reparar</button></div>
+80	<div class="btns" style="align-items:center"><label class="hint" style="margin:0;display:flex;gap:6px;align-items:center;flex:1"><input type="checkbox" id="incHide"> no volver a mostrar</label><button class="pri" data-inact="ok">Continuar</button></div>
+81	<div class="btns"><button class="pri" data-mact="close">Cerrar</button></div>
+82	<div class="btns"><button class="warn" data-act="retbattle" data-t="{0}">Cancelar ataque</button></div>
+83	<div class="btns"><button data-act="autobattles">Resolver todo automáticamente</button></div>

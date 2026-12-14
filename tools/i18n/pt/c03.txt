@@ -1,0 +1,48 @@
+136	<h2>Nova partida online</h2>{0}⏎   <p><label>Nome da partida <input id="onName" maxlength="40" value="{1}" placeholder="ex. Guerra em família 1940" style="width:240px"></label></p>⏎   <p class="hint">Informe os outros jogadores pelo nome de usuário (com o qual entram aqui). As potências livres são jogadas pelo computador – as jogadas dele rodam no dispositivo de quem jogou antes.</p>⏎   <table class="setup">{2}</table>⏎   <div class="btns"><button data-on="back">Voltar</button><button class="pri" data-on="create">Criar partida</button></div>
+137	<h2>Partidas online</h2><p class="hint">Jogo a distância: cada um joga quando tem tempo – o servidor guarda a partida e mostra de quem é a vez. Se vários jogadores estiverem online ao mesmo tempo, eles veem as jogadas ao vivo.</p>⏎   {0}⏎   <div class="btns"><button class="pri" data-on="new">Nova partida online</button>{1}<button data-mact="menu">Voltar</button></div>
+138	<h2>Partidas online</h2><p class="hint">Carregando …</p>
+139	<h2>Partidas online</h2><p>As partidas online só estão disponíveis quando você joga conectado em global-1940.tonisteiner.com.</p><div class="btns"><button class="pri" data-mact="menu">Voltar</button></div>
+140	<h2>Partidas online</h2><p>{0}</p><div class="btns"><button class="pri" data-mact="menu">Voltar</button></div>
+141	<h2>Ataque de foguetes a partir de {0}</h2><p>Neste turno a base aérea pode disparar um foguete contra uma instalação inimiga a até 4 casas de distância (D6 de dano).</p>⏎   <p><select id="rockSel" style="width:100%;padding:6px">{1}</select></p>⏎   <div class="btns"><button data-ract="no">Não disparar</button><button class="pri" data-ract="fire">Disparar</button></div>
+142	<h2>Transferir jogo</h2><p class="hint">Copie o texto para continuar o jogo em outro dispositivo, ou cole um jogo salvo.</p><textarea id="ioText">{0}</textarea><div class="btns"><button data-mact="copy">Copiar</button><button data-mact="import">Carregar jogo colado</button><button data-mact="close">Fechar</button></div>
+143	<h2>Jogos salvos</h2><p class="hint">Até {0} jogos salvos {1}. Além disso, o jogo salva automaticamente{2}. Ao carregar, o progresso desde o último salvamento é descartado.</p>⏎  <table class="setup slots">{3}⏎  {4}</table>⏎  <p style="margin:8px 0 0">Nome ao salvar: <input id="svLabel" maxlength="40" placeholder="ex. Eixo rodada {5}" style="width:220px"></p>⏎  <div class="btns"><button class="pri" data-mact="close">Voltar ao jogo</button><button data-mact="menu">Menu</button></div>
+144	<h2>{0} por {1}</h2>⏎   <p class="hint">{2}{3} · Acerto se o dado ≤ valor de combate. {4}</p>⏎   <div class="arena">⏎     <div><div class="bfield {5}"><h4>Atacante {6}</h4><div class="bunits">{7}</div></div></div>⏎     <div class="vs">⚔</div>⏎     <div><div class="bfield {8}"><h4>Defensor {9}</h4><div class="bunits">{10}</div></div>{11}</div>⏎   </div>⏎   {12}⏎   {13}⏎   {14}{15}{16}⏎   {17}⏎   <details style="margin-top:8px"><summary class="hint" style="cursor:pointer">Registro do combate</summary><div class="blog">{18}</div></details>⏎   <div class="btns">{19}<span class="dspd" role="group" aria-label="Velocidade dos dados">Dados:{20}</span></div>
+145	<h2>{0}</h2><p>{1} Após {2} rodadas.</p><div class="btns"><button class="pri" data-mact="cont">Continuar jogando</button><button data-mact="setup">Novo jogo</button></div>
+146	<h2>⚠ O inimigo pode intervir</h2><p class="hint">Em {0} dos seus ataques ainda podem entrar unidades inimigas.</p>⏎   <div class="ivlist">{1}</div>⏎   {2}⏎   <div class="btns"><button data-iact="check">Verificar de novo</button><button class="pri" data-iact="go">Atacar mesmo assim</button></div>
+147	<h3 style="margin-top:10px;font-size:16px">Mover unidades</h3>
+148	<h5>Ataque de {0}</h5>
+149	<h5>Para {0} (aliado)</h5>
+150	<h5>Situação</h5>
+151	<p class="bwarn">Mais unidades do que vagas de mobilização!</p>
+152	<p class="doomhint">Marcado em vermelho: atingido pelo bombardeio costeiro – ainda rola nesta rodada e é removido depois.</p>
+153	<p class="hint" style="color:#ffb08f">{0} aviões sem local de pouso válido: {1} – eles caem no fim do turno.</p>
+154	<p class="hint" style="margin:0 0 6px">Restrição: {0}</p>
+155	<p class="hint" style="margin:0">Nada selecionado ainda.</p>
+156	<p class="hint" style="margin:4px 0 0">A pesquisa já foi feita neste turno.</p>
+157	<p class="hint" style="margin:6px 0">Ainda não há eventos nesta rodada.</p>
+158	<p class="hint">Tudo mobilizado. “Encerrar turno” recolhe a renda.</p>
+159	<p class="hint">Uma base aérea envia seus aviões para uma única zona marítima – eles não podem intervir em todo lugar ao mesmo tempo.</p>
+160	<p class="hint">Renda prevista: {0} + {1} de objetivos nacionais{2}.</p>
+161	<p class="hint">Em guerra com: {0}</p></div>
+162	<p class="hint">Nenhuma batalha.</p>
+163	<p class="hint">{0} unidade(s) selecionada(s) – {1}</p>
+164	<p class="hint">✪ Capital · ★ Cidade de vitória · ■ Complexo industrial (▌■ maior) · ✈ Base aérea · ⚓ Base naval (na água junto à costa; vermelho = danificada, riscada = fora de operação, esmaecida = recém-conquistada) · Imagens das unidades com o número embaixo (* = a bordo de um transporte) · borda tracejada: território neutro</p>
+165	<p class="nfoot">Aviões não podem sobrevoar territórios neutros. Não é preciso declarar guerra a eles – eles são simplesmente atacados.</p>
+166	<p class="nme"><b>Pacto de defesa mútua com a União Soviética:</b> {0}</p>
+167	<p>Você ainda não tem partidas online.</p>
+168	<span class="fbt">Ataques planejados</span>
+169	<span class="hint" style="margin:0">nenhum ainda</span>
+170	<span class="hint">{0} ataca – a IA rola os dados.</span>
+171	<span class="jnow">joga</span>
+172	<span class="nbt"><span class="lng">Ainda não movidas: </span><b>{0}<span class="lng"> unidade{1|s}</span></b><span class="lng"> em <b>{2} território{3|s}</b></span><span class="tshort"> pendentes</span></span><button data-nb="prev" aria-label="Unidade anterior">◀</button><button class="pri" data-nb="next">Próxima<span class="lng"> unidade</span> ▶</button>{4}<span class="nbk">Tecla N</span>
+173	<span class="onl-dot"></span><span><b>{0}</b> · Rodada {1} · joga: <b>{2}</b> ({3}){4}</span>{5}<button data-ob="list">Partidas</button>
+174	<span class="stat" title="Unidades embarcadas ou desembarcadas só via “Desfazer”">Desfazer</span>
+175	<span class="stat">batalhas navais primeiro</span>
+176	<span class="stat">— vazio —</span>
+177	<span style="color:#3a3428">— sem unidades —</span>
+178	<span><b>Uma nova versão de Global 1940 está online.</b> Seu jogo é salvo antes de recarregar.</span><button class="pri" type="button">Recarregar agora</button><button type="button">Depois</button>
+179	<span>nenhum avanço</span>
+180	<table class="utab" style="margin:6px 0"><tr><td>Ataque</td><td><b>{0}</b></td></tr><tr><td>Defesa</td><td><b>{1}</b></td></tr><tr><td>Movimento</td><td><b>{2}</b></td></tr><tr><td>Custo</td><td><b>{3} IPC</b></td></tr>{4}</table>
+181	<table class="utab" style="margin:6px 0"><tr><td>Custo</td><td><b>{0} IPC</b></td></tr></table>
+182	<tr><td><b>Auto</b></td><td>{0}</td><td>{1}</td></tr>
+183	<tr><td><b>{0}</b><br><small>{1}</small></td><td>Rodada {2}<br><small>{3}</small></td><td><small>{4}</small></td><td><button class="{5}" data-on="open" data-id="{6}">Abrir</button>{7}</td></tr>

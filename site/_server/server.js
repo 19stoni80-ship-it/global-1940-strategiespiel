@@ -234,7 +234,7 @@ async function api(req, res, url) {
     const b = await readBody(req);
     if (b.off) { push.unsubscribe(u.id, b.endpoint); return send(res, 200, { ok: true }); }
     if (!push.subscribe(u.id, b.sub, b.lang)) return send(res, 400, { error: 'Ungültiges Push-Abo' });
-    if (b.test) push.toUser(u.id, b.lang === 'en' ? { title: 'Global 1940', body: 'Notifications are on – you will be told when it is your turn.', tag: 'g40-test', url: '/spiel' } : { title: 'Global 1940', body: 'Benachrichtigungen sind an – du erfährst, wenn du am Zug bist.', tag: 'g40-test', url: '/spiel' });
+    if (b.test) push.toUser(u.id, lang => ({ title: 'Global 1940', body: ptx('test', lang), tag: 'g40-test', url: '/spiel' }));
     return send(res, 200, { ok: true });
   }
   if (p.startsWith('/api/games') || p === '/api/lobby') return games(req, res, url, u);
@@ -300,7 +300,24 @@ const seatsOf = g => { try { return JSON.parse(g.seats); } catch { return {}; } 
 const awayOf = g => { try { return JSON.parse(g.away || '{}'); } catch { return {}; } };
 const inGame = (g, u) => Object.values(seatsOf(g)).includes(u.id) || Object.values(awayOf(g)).some(a => a.u === u.id);
 const PNAME = { de: { G: 'Deutschland', R: 'Sowjetunion', J: 'Japan', U: 'USA', C: 'China', B: 'Großbritannien', I: 'Italien', A: 'ANZAC', F: 'Frankreich' },
-  en: { G: 'Germany', R: 'Soviet Union', J: 'Japan', U: 'USA', C: 'China', B: 'United Kingdom', I: 'Italy', A: 'ANZAC', F: 'France' } };
+  en: { G: 'Germany', R: 'Soviet Union', J: 'Japan', U: 'USA', C: 'China', B: 'United Kingdom', I: 'Italy', A: 'ANZAC', F: 'France' },
+  es: { G: 'Alemania', R: 'Unión Soviética', J: 'Japón', U: 'EE. UU.', C: 'China', B: 'Reino Unido', I: 'Italia', A: 'ANZAC', F: 'Francia' },
+  it: { G: 'Germania', R: 'Unione Sovietica', J: 'Giappone', U: 'USA', C: 'Cina', B: 'Regno Unito', I: 'Italia', A: 'ANZAC', F: 'Francia' },
+  pt: { G: 'Alemanha', R: 'União Soviética', J: 'Japão', U: 'EUA', C: 'China', B: 'Reino Unido', I: 'Itália', A: 'ANZAC', F: 'França' },
+  ru: { G: 'Германия', R: 'Советский Союз', J: 'Япония', U: 'США', C: 'Китай', B: 'Великобритания', I: 'Италия', A: 'АНЗАК', F: 'Франция' },
+  zh: { G: '德国', R: '苏联', J: '日本', U: '美国', C: '中国', B: '英国', I: '意大利', A: '澳新', F: '法国' } };
+// Benachrichtigungstexte je Sprache (Platzhalter {p} Macht, {g} Partie, {r} Runde, {w} Spieler, {n} Name)
+const PUSH_T = {
+  test: { de: 'Benachrichtigungen sind an – du erfährst, wenn du am Zug bist.', en: 'Notifications are on – you will be told when it is your turn.', es: 'Las notificaciones están activadas: te avisaremos cuando te toque.', it: 'Le notifiche sono attive: ti avviseremo quando tocca a te.', pt: 'As notificações estão ativadas – você será avisado quando for sua vez.', ru: 'Уведомления включены – ты узнаешь, когда наступит твой ход.', zh: '通知已开启——轮到你时会提醒你。' },
+  turnT: { de: 'Global 1940 – du bist am Zug', en: 'Global 1940 – your turn', es: 'Global 1940 – te toca', it: 'Global 1940 – tocca a te', pt: 'Global 1940 – sua vez', ru: 'Global 1940 – твой ход', zh: 'Global 1940 – 轮到你了' },
+  turnB: { de: '{p} ist in „{g}“ dran (Runde {r}).', en: '{p} is up in “{g}” (round {r}).', es: 'Le toca a {p} en «{g}» (ronda {r}).', it: 'Tocca a {p} in «{g}» (round {r}).', pt: 'É a vez de {p} em “{g}” (rodada {r}).', ru: 'Ходит {p} в «{g}» (раунд {r}).', zh: '在“{g}”中轮到{p}了（第 {r} 回合）。' },
+  aiT: { de: 'Global 1940 – die KI hat übernommen', en: 'Global 1940 – the AI took over', es: 'Global 1940 – la IA ha tomado el control', it: 'Global 1940 – l’IA ha preso il controllo', pt: 'Global 1940 – a IA assumiu', ru: 'Global 1940 – управление взял ИИ', zh: 'Global 1940 – AI 已接管' },
+  aiB: { de: 'Du hast in „{g}“ 24 Stunden nicht gezogen. Die KI spielt jetzt für dich – öffne die Partie, um deinen Platz zurückzubekommen.', en: 'You did not move for 24 hours in “{g}”. The AI now plays for you – open the game to take your place back.', es: 'No has movido en 24 horas en «{g}». Ahora la IA juega por ti: abre la partida para recuperar tu puesto.', it: 'Non hai mosso per 24 ore in «{g}». Ora l’IA gioca per te: apri la partita per riprendere il tuo posto.', pt: 'Você não jogou por 24 horas em “{g}”. A IA agora joga por você – abra a partida para retomar seu lugar.', ru: 'Ты 24 часа не ходил в «{g}». Теперь за тебя играет ИИ – открой партию, чтобы вернуть своё место.', zh: '你在“{g}”中 24 小时没有行动。现在由 AI 替你操作——打开对局即可收回座位。' },
+  awayB: { de: '{w} hat in „{g}“ 24 Stunden nicht gezogen – jetzt spielt die KI für {w}. Öffne die Partie, damit die KI ziehen kann (Runde {r}).', en: '{w} did not move for 24 hours in “{g}” – the AI plays for them now. Open the game so the AI can move (round {r}).', es: '{w} no ha movido en 24 horas en «{g}»: ahora la IA juega por {w}. Abre la partida para que la IA pueda mover (ronda {r}).', it: '{w} non ha mosso per 24 ore in «{g}»: ora l’IA gioca per {w}. Apri la partita perché l’IA possa muovere (round {r}).', pt: '{w} não jogou por 24 horas em “{g}” – agora a IA joga por {w}. Abra a partida para que a IA possa jogar (rodada {r}).', ru: '{w} 24 часа не ходил(а) в «{g}» – теперь за игрока {w} играет ИИ. Открой партию, чтобы ИИ мог ходить (раунд {r}).', zh: '{w}在“{g}”中 24 小时没有行动——现在由 AI 替{w}操作。请打开对局，让 AI 可以行动（第 {r} 回合）。' },
+  msgT: { de: 'Global 1940 – Nachricht von {n}', en: 'Global 1940 – message from {n}', es: 'Global 1940 – mensaje de {n}', it: 'Global 1940 – messaggio da {n}', pt: 'Global 1940 – mensagem de {n}', ru: 'Global 1940 – сообщение от {n}', zh: 'Global 1940 – 来自{n}的消息' },
+};
+const ptx = (k, lang, v = {}) => (PUSH_T[k][lang] || PUSH_T[k].en).replace(/\{(\w)\}/g, (m, x) => v[x] != null ? v[x] : m);
+const pname = (lang, p) => (PNAME[lang] || PNAME.en)[p];
 // Neuer Zug? Dann Zeit merken und den Spieler benachrichtigen, der jetzt dran ist (wenn er die Partie nicht gerade offen hat)
 function turnCheck(id, actor) {
   const g = db.prepare('SELECT * FROM games WHERE id=?').get(id);
@@ -310,9 +327,7 @@ function turnCheck(id, actor) {
   db.prepare('UPDATE games SET turn_key=?, turn_at=? WHERE id=?').run(key, now(), id);
   if (typeof s !== 'number' || s === actor || onlineOf(id).includes(s)) return;
   const prev = String(g.turn_key || '').split(':'); if (prev[2] === String(s) && prev[0] === String(round)) return; // dieselbe Person zieht schon (mehrere Mächte hintereinander)
-  push.toUser(s, lang => lang === 'en'
-    ? { title: 'Global 1940 – your turn', body: `${PNAME.en[g.cur]} is up in “${g.name}” (round ${round}).`, tag: 'g40-' + id, url: '/spiel?partie=' + id }
-    : { title: 'Global 1940 – du bist am Zug', body: `${PNAME.de[g.cur]} ist in „${g.name}“ dran (Runde ${round}).`, tag: 'g40-' + id, url: '/spiel?partie=' + id });
+  push.toUser(s, lang => ({ title: ptx('turnT', lang), body: ptx('turnB', lang, { p: pname(lang, g.cur), g: g.name, r: round }), tag: 'g40-' + id, url: '/spiel?partie=' + id }));
 }
 // Plätze eines zurückgekehrten Spielers wieder übernehmen (nicht mitten im Zug, den gerade die KI für ihn macht)
 function restoreAway(id, uid) {
@@ -341,14 +356,10 @@ function awaySweep() {
     notify(g.id, { seats: true, cur: g.cur, away: s }); turnCheck(g.id, null);
     const who = nameOf(s).display, round = metaOut(g.meta).round || 1;
     console.log(`Partie ${g.id}: ${who} seit 24 h nicht gezogen – die KI übernimmt`);
-    push.toUser(s, lang => lang === 'en'
-      ? { title: 'Global 1940 – the AI took over', body: `You did not move for 24 hours in “${g.name}”. The AI now plays for you – open the game to take your place back.`, tag: 'g40-' + g.id, url: '/spiel?partie=' + g.id }
-      : { title: 'Global 1940 – die KI hat übernommen', body: `Du hast in „${g.name}“ 24 Stunden nicht gezogen. Die KI spielt jetzt für dich – öffne die Partie, um deinen Platz zurückzubekommen.`, tag: 'g40-' + g.id, url: '/spiel?partie=' + g.id });
+    push.toUser(s, lang => ({ title: ptx('aiT', lang), body: ptx('aiB', lang, { g: g.name }), tag: 'g40-' + g.id, url: '/spiel?partie=' + g.id }));
     const on = onlineOf(g.id);
     for (const o of new Set(Object.values(seats).filter(v => typeof v === 'number' && v !== s && !on.includes(v))))
-      push.toUser(o, lang => lang === 'en'
-        ? { title: 'Global 1940', body: `${who} did not move for 24 hours in “${g.name}” – the AI plays for them now. Open the game so the AI can move (round ${round}).`, tag: 'g40-' + g.id, url: '/spiel?partie=' + g.id }
-        : { title: 'Global 1940', body: `${who} hat in „${g.name}“ 24 Stunden nicht gezogen – jetzt spielt die KI für ${who}. Öffne die Partie, damit die KI ziehen kann (Runde ${round}).`, tag: 'g40-' + g.id, url: '/spiel?partie=' + g.id });
+      push.toUser(o, lang => ({ title: 'Global 1940', body: ptx('awayB', lang, { w: who, g: g.name, r: round }), tag: 'g40-' + g.id, url: '/spiel?partie=' + g.id }));
   }
 }
 setInterval(() => { try { awaySweep(); } catch (e) { console.error(e); } }, +process.env.AWAY_SWEEP_MS || 5 * 60e3).unref();
@@ -500,7 +511,7 @@ async function games(req, res, url, u) {
     notify(id, { msg });
     const on = onlineOf(id), seats = seatsOf(g);
     for (const o of new Set([...Object.values(seats), ...Object.values(awayOf(g)).map(a => a.u)].filter(v => typeof v === 'number' && v !== u.id && !on.includes(v))))
-      push.toUser(o, lang => ({ title: (lang === 'en' ? 'Global 1940 – message from ' : 'Global 1940 – Nachricht von ') + msg.name, body: `„${g.name}“: ${text}`, tag: 'g40-msg-' + id, url: '/spiel?partie=' + id }));
+      push.toUser(o, lang => ({ title: ptx('msgT', lang, { n: msg.name }), body: `„${g.name}“: ${text}`, tag: 'g40-msg-' + id, url: '/spiel?partie=' + id }));
     return send(res, 200, msg);
   }
   if (gm[3] === 'answer' && m === 'POST') {
@@ -561,7 +572,7 @@ function serveStatic(req, res, url) {
   let rel = decodeURIComponent(url.pathname);
   if (rel === '/' || rel === '') rel = '/index.html';
   if (rel === '/spiel') rel = '/spiel.html';
-  if (rel === '/en' || rel === '/en/') rel = '/en/index.html';
+  { const m = /^\/(en|es|it|pt|ru|zh)\/?$/.exec(rel); if (m) rel = '/' + m[1] + '/index.html'; } // Startseite je Sprache
   if (rel === '/verwaltung') rel = '/verwaltung.html';
   const need = PROTECTED[rel];
   if (need) {
@@ -581,7 +592,7 @@ function serveStatic(req, res, url) {
     if (cache.has(key)) { res.writeHead(200, h); return res.end(req.method === 'HEAD' ? undefined : cache.get(key)); }
     fs.readFile(f, (e2, buf) => {
       if (e2) { res.writeHead(404, SEC); return res.end('Nicht gefunden'); }
-      if (rel === '/spiel.html' || rel === '/index.html' || rel === '/en/index.html') buf = konto.inject(buf); // Spielzeit und Jugendschutz
+      if (rel === '/spiel.html' || /^\/((en|es|it|pt|ru|zh)\/)?index\.html$/.test(rel)) buf = konto.inject(buf); // Spielzeit und Jugendschutz
       const out = gz ? require('node:zlib').gzipSync(buf, { level: 6 }) : buf;
       if (out.length < 20e6) cache.set(key, out);
       res.writeHead(200, h); res.end(req.method === 'HEAD' ? undefined : out);

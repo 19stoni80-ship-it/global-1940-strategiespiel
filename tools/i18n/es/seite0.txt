@@ -1,0 +1,109 @@
+1	<title>Global 1940 – Estrategia de la Segunda Guerra Mundial en el navegador · con manual</title>
+2	content="Global 1940: estrategia por turnos de la Segunda Guerra Mundial en el navegador. Nueve potencias, un mapa del mundo, batallas con dados a la vista. Con un manual completo."
+5	content:"ACCESO"
+8	aria-label="Menú principal"
+9	<a href="#spiel">El juego</a>
+10	<a href="#maechte">Potencias</a>
+11	<a href="#handbuch">Manual</a>⏎
+12	<a class="btn red" href="#anmelden" data-login>Iniciar sesión</a>
+13	Informe de situación · Primavera de 1940
+14	<p class="lead">La Segunda Guerra Mundial como estrategia por turnos: Europa y el Pacífico en un único mapa del mundo. Diriges una o varias de las nueve potencias, compras tropas, mueves ejércitos y flotas por tierra y mar y decides cada batalla con los dados.</p>
+15	data-login>Jugar ahora</a>
+16	<a class="btn line" href="#handbuch">Leer el manual</a>
+17	<span>Potencias</span>
+18	<span>Territorios terrestres</span>
+19	<span>Zonas marítimas</span>
+20	<span>Unidades</span>
+21	global-1940 · Pacífico
+22	<span class="kicker mono">El juego</span>
+23	<h2 class="sec">Una ronda, cuatro tiempos</h2>
+24	<p class="intro">Las potencias mueven una tras otra. Un turno sigue siempre el mismo ritmo: se aprende rápido, pero ofrece infinitas formas de usar tus fuerzas.</p>
+25	<h3>Comprar</h3><p>Gasta tus IPC en infantería, tanques, aviones, barcos o nuevas fábricas.</p>
+26	<h3>Atacar</h3><p>Arrastra unidades a territorio enemigo y envía flotas a zonas marítimas enemigas.</p>
+27	<h3>Tirar</h3><p>Las batallas se libran ronda a ronda con dados a la vista. Tú eliges tus bajas.</p>
+28	<h3>Desplegar</h3><p>Las tropas nuevas aparecen en tus complejos industriales. Después se cuentan tus ingresos.</p>
+29	<span class="kicker mono">El mapa</span>
+30	<h3>El mundo entero sobre la mesa</h3>
+31	<p>De Alaska a Australia, nítido en cualquier nivel de zoom. Cada territorio muestra sus unidades como imágenes con el número debajo.</p>
+32	<li>La rueda del ratón hace zoom; el botón derecho desplaza el mapa</li>
+33	<li>Haz clic en una unidad y arrástrala a un objetivo: los objetivos válidos se iluminan</li>
+34	<li>Cada movimiento puede deshacerse hasta que termina la fase</li>
+35	alt="Europa occidental con imágenes de unidades en Francia y Alemania"
+36	<span class="kicker mono">Compras</span>
+37	<h3>Cada unidad con imagen y valores</h3>
+38	<p>La ventana de compra lo muestra todo de un vistazo: coste, ataque, defensa y movimiento. Un clic en el signo de interrogación explica la unidad.</p>
+39	<li>Catorce unidades en tierra, mar y aire</li>
+40	<li>Construye complejos industriales, bases aéreas y bases navales</li>
+41	<li>Repara fábricas dañadas</li>
+42	alt="Ventana de compra con todas las unidades en imágenes"
+43	<span class="kicker mono">La batalla</span>
+44	<h3>Los dados ruedan a la vista</h3>
+45	<p>Cada batalla tiene su propia ventana: el atacante a la izquierda, el defensor a la derecha y los dados en medio. Los impactos se iluminan.</p>
+46	<li>Elige tú las bajas o deja que se elijan automáticamente</li>
+47	<li>Sigue luchando o retírate tras cada ronda</li>
+48	<li>Con bombardeo costero, fuego antiaéreo y ataques sorpresa de submarinos</li>
+49	alt="Ventana de batalla con dados y selección de bajas"
+50	<span class="kicker mono">Las potencias</span>
+51	<h2 class="sec">El Eje contra los Aliados</h2>
+52	<p class="intro">Juega un bando, una sola potencia o las nueve. Varias personas pueden turnarse en el mismo dispositivo o jugar en línea entre sí; la IA dirige el resto de potencias. O mira cómo la IA hace la guerra contra sí misma.</p>
+53	<h3>Eje <small>3 potencias</small></h3>
+54	<h3>Aliados <small>6 potencias</small></h3>
+55	 IPC al inicio · Capital
+56	 IPC al inicio · sin capital
+57	<b>Alemania</b>
+58	<b>Italia</b>
+59	<b>Unión Soviética</b>
+60	<b>Reino Unido</b>
+61	<b>Francia</b>
+62	Capital Tokio
+63	Capital Roma
+64	Capital Moscú
+65	alt="Mapa del mundo con todas las potencias en sus colores"
+66	Situación inicial · Primavera de 1940
+67	<span class="mono" style="color:#d8b25a">Manual</span>
+68	<p>Estrategia de la Segunda Guerra Mundial en el navegador. Todo lo que necesitas para jugar: controles, secuencia del turno, unidades, combate, política y victoria.</p>
+69	<span class="kicker mono">Manual</span>
+70	<h2 class="sec">Todo para la mesa de mapas</h2>
+71	<p class="intro">De los primeros cinco minutos a los detalles de la guerra naval. También encontrarás un resumen en el juego, en «Menú → Reglas».</p>
+73	Manual en PDF</a>
+74	aria-label="Contenido del manual"
+75	<span class="mono">Contenido</span>
+76	<span>01</span>Inicio rápido
+77	<span>02</span>Controles
+78	<span>03</span>Secuencia del turno
+79	<span>04</span>Unidades
+80	<span>05</span>Fábricas y bases
+81	<span>06</span>Movimiento y transporte
+82	<span>07</span>Combate
+83	<span>08</span>Política y guerra
+84	<span>09</span>Ingresos y objetivos
+85	<span>10</span>Victoria
+86	<span>11</span>Partidas guardadas y cuenta
+87	<span>12</span>Preguntas frecuentes
+88	download>Descargar PDF</a>
+89	<span class="mono">Capítulo
+90	<h3>Inicio rápido</h3>
+91	<p>Tu primera batalla en cinco minutos:</p>
+92	<li><b>Iniciar sesión</b><span>Inicia sesión con tu cuenta en esta página y elige «Continuar al juego».</span></li>
+93	<li><b>Elegir bando</b><span>En la ventana «Nueva partida» elige p. ej. «Juego con el Eje», o fija humano o IA para cada potencia.</span></li>
+94	<li><b>Comprar</b><span>Elige unidades en la ventana de compra y pulsa «Confirmar compra». Tu dinero (IPC) aparece arriba, junto a tu potencia.</span></li>
+95	<li><b>Atacar</b><span>Haz clic en una unidad, elige cuántas y arrástralas a un territorio enemigo. Luego «Continuar» a la fase de combate.</span></li>
+96	<li><b>Tirar</b><span>Abre la batalla y pulsa «Tirar ronda»: sigue luchando o retírate tras cada ronda.</span></li>
+97	<li><b>Terminar</b><span>Reubica tropas, despliega unidades nuevas, cobra ingresos. Luego le toca a la siguiente potencia.</span></li>
+98	<b class="l">Consejo para empezar</b><p>Juega con el Eje y Alemania: la Wehrmacht empieza con fuertes fuerzas blindadas justo en la frontera francesa. Un ataque a Francia en la ronda 1 es la apertura clásica.</p>
+99	alt="Ventana de nueva partida con la elección de humano o IA para cada potencia"
+100	<h3>Controles</h3>
+101	<tr><th style="width:38%">Acción</th><th>Cómo</th></tr>
+102	<tr><td><b>Zoom</b></td><td>Rueda del ratón o los botones <kbd>+</kbd> / <kbd>−</kbd> arriba a la derecha</td></tr>
+103	<tr><td><b>Desplazar el mapa</b></td><td>Mantén pulsado el <kbd>botón derecho</kbd> y arrastra</td></tr>
+104	<tr><td><b>Ver un territorio</b></td><td>Haz clic en el territorio: propietario, valor y todas las unidades aparecen a la derecha</td></tr>
+105	<tr><td><b>Seleccionar unidades</b></td><td>Haz clic en una imagen de unidad; elige el número en el panel lateral con <kbd>+</kbd> <kbd>−</kbd> o «todos»</td></tr>
+106	<tr><td><b>Mover unidades</b></td><td>Mantén pulsada una imagen de unidad con el <kbd>botón izquierdo</kbd> y arrástrala al objetivo. Solo se mueve el tipo arrastrado</td></tr>
+107	<tr><td><b>Quitar la selección</b></td><td><kbd>Esc</kbd> o un clic derecho corto</td></tr>
+108	<tr><td><b>Deshacer un movimiento</b></td><td>«Deshacer» arriba o <kbd>Ctrl</kbd> + <kbd>Z</kbd>; «Deshacer todo» reinicia toda la fase</td></tr>
+109	<tr><td><b>Información de la unidad</b></td><td>Haz clic en el <kbd>?</kbd> junto a la unidad</td></tr>
+110	<tr><td><b>Menú</b></td><td>«Menú» arriba a la derecha: partidas guardadas, reglas, tutorial, velocidad de la IA, retirar bajas, «Cuando no estoy conectado», humano/IA por potencia, cerrar sesión</td></tr>
+111	<b class="l">Bueno saberlo</b><p>Si arrastras unidades a una zona marítima con un transporte propio, se embarca exactamente una unidad por cada arrastre; así puedes formar cargas como «infantería + tanque» con precisión.</p>
+112	<h3>Secuencia del turno</h3>
+113	<p>Las potencias mueven siempre en este orden: <b>Alemania, Unión Soviética, Japón, EE. UU., China, Reino Unido, Italia, ANZAC, Francia</b>. Cuando han movido las nueve, empieza una nueva ronda. Cada turno tiene seis fases:</p>
+334	<dialog id="ldlg" aria-label="Iniciar sesión">

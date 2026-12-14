@@ -1,0 +1,78 @@
+114	<li><i>1</i><b>Compra y reparación</b><span>Compra unidades e instalaciones, investiga, repara instalaciones dañadas (1 IPC por punto de daño). Pagas de inmediato; las unidades se colocan en la fase 5.</span></li>
+115	<li><i>2</i><b>Movimiento de combate</b><span>Todos los movimientos que llevan a un combate: a territorios y zonas marítimas enemigas, desembarcos, bombardeos. Aquí también declaras la guerra.</span></li>
+116	<li><i>3</i><b>Combate</b><span>Primero los bombardeos contra fábricas y bases, luego las batallas navales, luego las terrestres. Cada batalla se tira por separado.</span></li>
+117	<li><i>4</i><b>Movimiento sin combate</b><span>Mueve las tropas que aún no se han movido y aterriza los aviones con seguridad: en territorio propio o aliado o en un portaaviones.</span></li>
+118	<li><i>5</i><b>Despliegue</b><span>Las unidades compradas aparecen en tus complejos industriales: el mayor hasta 10, el menor hasta 3 unidades, menos el daño. Los barcos van a una zona marítima adyacente; los cazas y bombarderos tácticos nuevos pueden ir directamente a un portaaviones allí. <b>China</b> no tiene fábricas: coloca hasta 3 unidades en cada uno de sus territorios chinos.</span></li>
+119	<li><i>6</i><b>Cobrar ingresos</b><span>El valor de todos tus territorios más los objetivos nacionales cumplidos, menos las pérdidas por ataques enemigos a convoyes.</span></li>
+120	<h3>Unidades</h3>⏎          <p>Cada unidad tira un dado de seis caras. Impacta si el resultado es <b>igual o menor</b> que su valor de combate: el valor de ataque al atacar, el de defensa al defender.</p>
+121	<h3 class="ugrp">Tierra</h3>
+122	<h3 class="ugrp">Aire</h3>
+123	<h3 class="ugrp">Mar</h3>
+124	<dt>Coste</dt>
+125	<dt>Ataque</dt>
+126	<dt title="Defensa">Defensa</dt>
+127	<dt>Mov.</dt>
+128	<span class="tag">2 impactos</span>
+129	alt="Infantería"
+130	<h4>Infantería </h4>
+131	<p>La columna vertebral de todo frente. Ataca con 2 junto a la artillería.</p>
+132	alt="Artillería"
+133	<h4>Artillería </h4>
+134	<p>Sube una infantería o infantería mecanizada a ataque 2.</p>
+135	alt="Infantería mecanizada"
+136	<h4>Infantería mec. </h4>
+137	<p>Se mueve dos casillas. Hace guerra relámpago con tanques a través de territorios enemigos vacíos: una infantería mecanizada por tanque.</p>
+138	alt="Tanque"
+139	<h4>Tanque </h4>
+140	<p>Fuerte en ataque y defensa. Puede seguir avanzando a través de un territorio enemigo vacío (guerra relámpago).</p>
+141	alt="Antiaéreo"
+142	<h4>Antiaéreo </h4>
+143	<p>Nunca ataca. Dispara hasta 3 veces contra aviones atacantes en la primera ronda de combate: impacto con 1.</p>
+144	alt="Caza"
+145	<h4>Caza </h4>
+146	<p>El mejor defensor en el aire. También aterriza en portaaviones. Con un destructor propio presente puede alcanzar submarinos.</p>
+147	alt="Bombardero táctico"
+148	<h4>Bomb. táctico </h4>
+149	<p>Ataca con 4 cuando combate junto a un caza o un tanque. Cabe en portaaviones.</p>
+150	alt="Bombardero estratégico"
+151	<h4>Bomb. estratégico </h4>
+152	<p>El mayor alcance. Puede bombardear complejos industriales y bases (D6+2 de daño).</p>
+153	alt="Transporte"
+154	<h4>Transporte </h4>
+155	<p>Lleva 2 unidades por mar, como máximo una que no sea infantería. Indefenso si está solo.</p>
+156	alt="Submarino"
+157	<h4>Submarino </h4>
+158	<p>Ataque sorpresa mientras el enemigo no tenga destructor. No puede alcanzar aviones. Perturba convoyes.</p>
+159	alt="Destructor"
+160	<h4>Destructor </h4>
+161	<p>Anula el ataque sorpresa de los submarinos enemigos y los hace vulnerables a los aviones.</p>
+162	alt="Crucero"
+163	<h4>Crucero </h4>
+164	<p>Bombardea la costa una vez en los desembarcos (impacta hasta 3).</p>
+165	alt="Portaaviones"
+166	<h4>Portaaviones <span
+167	<p>Lleva 2 cazas o bombarderos tácticos. Aguanta 2 impactos.</p>
+168	alt="Acorazado"
+169	<h4>Acorazado <span
+170	<p>El barco más fuerte. Aguanta 2 impactos y bombardea la costa en los desembarcos (impacta hasta 4).</p>
+171	<h3>Fábricas y bases</h3>
+172	<p>Las instalaciones se compran en la fase 1 como las unidades y se colocan en la fase 5 en un territorio tuyo que no hayas conquistado en este turno. Una base naval necesita costa.</p>
+173	<tr><th>Instalación</th><th style="text-align:right">IPC</th><th>Efecto</th></tr>
+174	<tr><td><b>Complejo industrial menor</b></td><td class="num">12</td><td>En un territorio propio o conquistado con valor de al menos 2 IPC que controles desde el inicio del turno (no en islas pequeñas). Despliega hasta 3 unidades por ronda, a partir de la ronda siguiente.</td></tr>
+175	<tr><td><b>Complejo industrial mayor</b></td><td class="num">30</td><td>Solo en tu territorio nacional original, en un territorio de al menos 3 IPC (no en islas pequeñas). Despliega hasta 10 unidades por ronda, a partir de la ronda siguiente.</td></tr>
+176	<tr><td><b>Ampliar a CI mayor</b></td><td class="num">20</td><td>Convierte un complejo industrial menor en mayor, en tu territorio nacional, con valor de 3 IPC o más. Producción completa desde la ronda siguiente.</td></tr>
+177	<tr><td><b>Base aérea</b></td><td class="num">15</td><td>Los aviones que despegan de aquí vuelan una casilla más. Los cazas y bombarderos tácticos pueden despegar de emergencia desde aquí.</td></tr>
+178	<tr><td><b>Base naval</b></td><td class="num">15</td><td>Los barcos que salen de aquí se mueven una casilla más. Los buques capitales dañados se reparan junto a ella.</td></tr>
+179	<b class="l">Atención</b><p>Los bombarderos estratégicos enemigos pueden dañar tus complejos industriales. Cada punto de daño reduce el número de unidades que pueden desplegarse allí. La reparación cuesta 1 IPC por punto.</p>
+180	<b class="l">Instalaciones conquistadas</b><p>Quien conquista un territorio se queda con su complejo industrial, base aérea y base naval. Un <b>complejo industrial mayor pasa a ser menor para siempre</b>, incluso tras la liberación; ampliarlo cuesta de nuevo 20 IPC. Una fábrica conquistada solo puede desplegar a partir de tu siguiente turno, y las bases conquistadas solo entonces dan alcance y reparaciones. Los complejos industriales conquistados por China o liberados en suelo chino se desmantelan.</p>
+181	<h3>Movimiento y transporte</h3>
+182	<h4>En tierra</h4>
+183	<li>Las unidades terrestres se mueven tantas casillas como permite su valor de movimiento. El combate termina el movimiento.</li>
+184	<li><b>Guerra relámpago:</b> los tanques, y una infantería mecanizada por cada tanque que avance con ella, pueden seguir a través de un territorio enemigo <i>vacío</i> y conquistarlo de paso. Arrástralos directamente al objetivo (con caminos de igual longitud, el juego elige el que pasa por el territorio enemigo vacío) o por etapas: primero al territorio vacío, que se conquista de inmediato, y luego más allá.</li>
+185	<li><b>Ataques previstos:</b> cada combate muestra en el mapa una insignia redonda con la probabilidad de victoria (verde bien, naranja arriesgado, rojo mal). La barra de arriba lista todos los ataques. Un clic en una insignia o entrada muestra las flechas de ese combate y los detalles a la derecha. «Mostrar todos los ataques» enseña todas las flechas a la vez. Los desembarcos previstos se cancelan con «↩ Cancelar desembarco».</li>
+186	<li><b>Después del movimiento de combate:</b> las unidades que se movieron o lucharon en el movimiento de combate no pueden moverse en el movimiento sin combate. La excepción son los aviones: tienen que aterrizar.</li>
+187	<h4>En el aire</h4>
+188	<li>El valor de movimiento cubre el vuelo de ida <i>y</i> de vuelta. Al atacar debe quedar movimiento suficiente para que el avión alcance después un lugar de aterrizaje; el juego no permite otros ataques.</li>
+189	<li>Los aviones aterrizan en territorios propios o aliados que no se hayan conquistado en este turno, o en un portaaviones (2 plazas; los bombarderos estratégicos solo en tierra).</li>
+190	<li>Una base aérea amplía en 1 el alcance de los aviones que despegan.</li>
+191	<li><b>Aterrizar en un portaaviones:</b> cazas y bombarderos tácticos pueden usar todos sus puntos de movimiento menos uno para atacar si después uno de tus portaaviones puede estar en una zona marítima adyacente: uno que ya esté allí, uno que se mueva allí en el movimiento sin combate o uno comprado en este turno y desplegado allí. Si ese portaaviones se hunde o simplemente es alcanzado en combate y no hay otro lugar de aterrizaje al alcance, los aviones se estrellan.</li>

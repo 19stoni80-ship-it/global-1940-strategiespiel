@@ -1,0 +1,3 @@
+1242	Difficoltà {0}: {1} IPC per {2} (IA)
+1243	Difficoltà: {0}
+1244	Difficoltà {0}

@@ -1,0 +1,105 @@
+0	O básico
+1	Mapa e controles, comprar, atacar, combate e baixas, movimento sem combate, mobilização, renda.
+2	Bem-vindo ao Global 1940
+3	Neste capítulo você joga um turno como a <b>Alemanha</b>. Você conhece o mapa, compra tropas, ataca e mobiliza novas unidades.<br><br>Um turno tem sempre as mesmas fases: <b>Compra → Movimento de combate → Batalhas → Movimento sem combate → Mobilização → Renda</b>.<br><br>Esta partida de treino não é salva – o seu próprio jogo continua igual.
+4	O mapa
+5	Use a roda do mouse (ou dois dedos) para dar zoom; segure o botão direito do mouse (ou arraste com um dedo) para mover o mapa.<br><br><b>Agora clique na Alemanha.</b>
+6	Territórios e unidades
+7	À direita você vê agora tudo sobre a Alemanha: dono, valor em IPC (renda), fábrica e bases e todas as unidades que estão lá.<br><br>O número ao lado de um nome no mapa é o valor do território. O número embaixo de uma peça diz quantas há.
+8	As potências
+9	No topo estão as nove potências na ordem dos turnos. A que está jogando aparece destacada. Embaixo: cofre e renda em IPC.<br><br>Eixo: Alemanha, Japão, Itália. Aliados: União Soviética, EUA, China, Reino Unido, ANZAC, França.
+10	Compra
+11	Todo turno começa com a compra. A Alemanha tem 30 IPC.<br><br><b>Compre um tanque e duas infantarias</b> (clique na imagem ou em “+”).
+12	Confirmar a compra
+13	Muito bem! As novas unidades só chegam ao mapa no fim do turno – na fase de “Mobilização”.<br><br><b>Clique em “Confirmar compra”.</b>
+14	Movimento de combate: tanque
+15	Agora é hora de atacar. A Alemanha está em guerra com a União Soviética (neste exercício).<br><br><b>Arraste o tanque da Polônia para o Leste da Polônia</b>: clique na imagem do tanque na Polônia e arraste-a até o Leste da Polônia segurando o botão. Os destinos permitidos se acendem.
+16	Movimento de combate: infantaria
+17	Mais tropas aumentam a chance de vitória. <b>Arraste também uma infantaria da Polônia para o Leste da Polônia.</b><br><br>A barra “Ataques planejados” no topo mostra a chance de vitória de cada ataque.
+18	Encerrar o movimento de combate
+19	Todos os ataques estão planejados. <b>Clique em “Encerrar movimento de combate” no topo.</b><br><br>Se um aviso disser que o inimigo pode intervir, escolha “Atacar mesmo assim”.
+20	Travar a batalha
+21	Todas as batalhas estão listadas à direita. <b>Clique em “Resolver” para o Leste da Polônia</b> e depois em <b>“Rolar rodada”</b> na janela de batalha.<br><br>Cada unidade rola uma vez: um resultado <b>igual ou menor que seu valor de combate</b> é um acerto (a infantaria ataca com 1, os tanques com 3).
+22	Baixas
+23	Muito bem! Quem sofre acertos escolhe quais unidades perder – normalmente as mais baratas. Em “Menu → Remover baixas” você pode deixar o jogo fazer isso automaticamente.<br><br>Um território conquistado é seu – a renda dele conta a partir da próxima coleta.<br><br>Feche a janela de batalha e <b>clique em “Continuar para o movimento sem combate” no topo.</b>
+24	Movimento sem combate
+25	Agora você move tropas para territórios seus ou aliados – sem combate. Unidades que já atacaram ficam paradas.<br><br><b>Arraste uma infantaria da Alemanha para a Polônia</b> para reforçar a frente.
+26	Encerrar o movimento
+27	<b>Clique em “Encerrar movimento” no topo.</b> Depois você mobiliza as unidades compradas.
+28	Mobilizar unidades
+29	Novas unidades aparecem em territórios com uma <b>fábrica</b> própria (complexo industrial, ■). A Alemanha tem uma.<br><br>À direita: clique em “Colocar” ao lado de uma unidade e depois na <b>Alemanha</b>. <b>Mobilize as três unidades.</b>
+30	Encerrar turno e renda
+31	<b>Clique em “Encerrar turno”.</b> Então você recebe sua renda: o valor de todos os seus territórios mais bônus por <b>objetivos nacionais</b> cumpridos. Com ela você compra no próximo turno.
+32	Pronto!
+33	Isso foi um turno inteiro. Depois as outras potências jogam – numa partida de verdade, a IA ou os outros jogadores fazem isso.<br><br>Objetivo do jogo: o Eixo vence com 8 cidades de vitória na Europa ou 6 no Pacífico, os Aliados com Berlim, Roma e Tóquio – cada condição mantida por uma rodada inteira.
+34	Mar e ar
+35	Embarcar transportes, desembarques anfíbios, aviões e locais de pouso, porta-aviões, submarinos.
+36	Guerra no mar
+37	Você joga com o <b>Japão</b> e ataca as <b>Filipinas</b> – do outro lado do mar.<br><br>Um <b>transporte</b> leva duas unidades terrestres, no máximo uma delas que não seja infantaria (p. ex. infantaria + tanque).
+38	Embarcar no transporte
+39	<b>Arraste uma infantaria do Japão para o Mar da China Oriental</b> – um transporte espera lá. A unidade embarca e é marcada com “*”.
+40	Adicionar um tanque
+41	<b>Arraste também o tanque do Japão para o Mar da China Oriental.</b>
+42	Mover o transporte
+43	Transportes e navios se movem 2 casas (3 a partir de uma base naval). <b>Arraste o transporte carregado do Mar da China Oriental para o Mar da China Meridional</b> – a carga vai junto.
+44	Desembarque anfíbio
+45	Agora o desembarque: <b>arraste as unidades do transporte (imagem com “*”) para as Filipinas.</b><br><br>Tropas desembarcadas não podem recuar – lutam até o fim.
+46	Apoio aéreo
+47	Aviões atacam onde conseguem chegar – <b>mas precisam poder pousar depois</b>: num território que era seu no início do turno ou num porta-aviões. O jogo só mostra alvos dos quais o voo de volta é possível.<br><br><b>Arraste um caça do porta-aviões no Mar da China Meridional para as Filipinas.</b>
+48	Batalha
+49	<b>Encerre o movimento de combate</b> (no topo) e <b>trave a batalha</b> – com “Resolver” ou “Resolver tudo automaticamente” à direita.
+50	Para o movimento sem combate
+51	<b>Clique em “Continuar para o movimento sem combate” no topo.</b>
+52	Pouso
+53	O caça precisa pousar agora. As Filipinas conquistadas não contam (conquistadas nesta rodada).<br><br><b>Arraste o caça de volta para o Mar da China Meridional</b> – para o porta-aviões. Um porta-aviões leva <b>dois</b> aviões. Um porta-aviões danificado (dois acertos) não pode lançar nem receber aviões.
+54	Submarinos e destróieres
+55	No Mar das Filipinas há um submarino e um destróier americanos.<br><br><b>Submarinos</b> atacam primeiro de surpresa (os acertos são removidos na hora), podem submergir e não podem atirar em aviões. Aviões só acertam submarinos se houver um <b>destróier</b> próprio na batalha – o destróier também anula o ataque surpresa.
+56	Agora você sabe mover tropas pelo mar, desembarcá-las e usar aviões com segurança.<br><br>Dica: navios numa zona marítima com navios inimigos lutam primeiro – só depois as tropas podem desembarcar.
+57	Avançado
+58	Pesquisa, objetivos nacionais, neutros e declarações de guerra, bombardeio estratégico, decolagem de emergência.
+59	Regras avançadas
+60	Você joga de novo com a <b>Alemanha</b>, desta vez em guerra com o Reino Unido. Aqui você aprende as regras que podem decidir uma partida.
+61	Pesquisa e desenvolvimento
+62	No menu de compra você compra <b>dados de pesquisa</b> (5 IPC cada). Cada 6 rolado é um avanço: você escolhe uma tabela (Terra e produção ou Ar e mar) e rola por uma tecnologia – p. ex. foguetes, paraquedistas, caças a jato ou bombardeiros pesados. Vale imediatamente.
+63	Objetivos nacionais
+64	Cada potência tem <b>objetivos nacionais</b> – p. ex. manter certos territórios ou manter rotas marítimas livres. Objetivos cumpridos dão IPC extras na renda. O resumo após cada turno mostra quais estão cumpridos e o que ainda falta.
+65	Países neutros
+66	<b>Clique na Suécia.</b> Territórios marcados com “i” são neutros.
+67	Neutros e declarações de guerra
+68	<b>Neutros estritos</b> podem ser atacados – mas então todos os outros neutros estritos se tornam hostis. <b>Neutros amigáveis</b> se juntam a um lado quando as tropas dele entram.<br><br>Atacar uma potência com a qual você ainda não está em guerra declara guerra a ela. Algumas potências (p. ex. os EUA) só podem atacar a partir de certa rodada.
+69	Bombardeio estratégico
+70	Bombardeiros estratégicos podem bombardear <b>fábricas e bases</b>. O dano reduz quantas unidades podem ser mobilizadas ali e precisa ser reparado pagando.<br><br><b>Arraste um bombardeiro estratégico da Alemanha para o Reino Unido.</b>
+71	Lançar as bombas
+72	<b>Encerre o movimento de combate</b> (“Atacar mesmo assim” se houver aviso) e <b>resolva o ataque ao Reino Unido</b>: “Lançar bombas”.<br><br>Primeiro dispara a antiaérea, depois caças britânicos podem interceptar. Cada bombardeiro que passa causa uma rolagem de dado de dano.
+73	Decolagem de emergência
+74	Se você atacar navios numa zona marítima ao lado de uma <b>base aérea</b> inimiga, o defensor pode fazer <b>decolar em emergência</b> de lá até três caças ou bombardeiros táticos para ajudar na defesa. O jogo avisa antes (“O inimigo pode intervir”).<br><br>Os <b>kamikaze</b> (Japão) e os <b>interceptadores</b> em bombardeios também são intervenções desse tipo.
+75	Agora você conhece as regras avançadas mais importantes. Todos os detalhes estão no manual (“Menu → Regras”).
+76	Partidas online
+77	Criar uma partida ou entrar, partidas públicas e privadas, defesa, notificações, regra das 24 horas.
+78	Jogar contra pessoas
+79	Com uma conta você pode jogar contra outras pessoas – ao mesmo tempo (ao vivo) ou numa <b>partida a distância</b> em que cada um joga quando tem tempo. O servidor guarda o estado da partida.
+80	Abrir partidas online
+81	<b>Clique em “Menu” no canto superior direito</b> e depois em <b>“Partidas online”</b>.
+82	Criar uma partida ou entrar
+83	Aqui você vê suas partidas e as <b>partidas abertas</b> de outros jogadores.<br><br>Ao criar uma, você escolhe: <b>pública</b> (qualquer pessoa conectada pode entrar) ou <b>privada</b> (só com a senha definida por você). Para cada potência você decide: você, outro jogador, livre ou IA. Um jogador também pode assumir <b>várias potências</b> – p. ex. o Eixo inteiro.<br><br>Ao iniciar, a IA ocupa todos os lugares ainda livres.
+84	Defesa e dados
+85	Se você for atacado e estiver online, <b>você</b> decide como defensor – baixas, decolagem de emergência, submersão. Os dois jogadores veem os dados ao vivo. Se você não estiver online, a IA decide por você.<br><br>Em “Menu → Remover baixas” você pode fazer suas baixas serem removidas automaticamente.
+86	Notificações
+87	Ative as <b>notificações</b> em “Partidas online” (ou com 🔔 na barra inferior). Seu dispositivo avisa assim que for sua vez – mesmo com o jogo fechado. No iPhone e iPad: primeiro adicione a página via “Compartilhar → Adicionar à Tela de Início”.
+88	Regra das 24 horas
+89	Quem está na vez e não faz nada por <b>24 horas</b> é substituído pela IA para que a partida continue. Quando você abre a partida de novo (ou toca em “Retomar meu lugar”), recupera seu lugar.
+90	Divirta-se com os outros jogadores! Dica: com daltonismo, “Menu → Ajuda para daltônicos” ajuda – vale só para o seu dispositivo.
+91	Capítulo concluído!
+92	Próximo capítulo:
+93	Todos os capítulos
+94	Voltar ao meu jogo
+95	Passo
+96	Concluir capítulo
+97	Avançar
+98	Fazer este passo por mim
+99	Faça por mim
+100	Encerrar tutorial
+101	Tutorial
+102	Partidas de treino guiadas no mapa real. O seu próprio jogo não muda – você volta a ele depois.
+103	Iniciar
+104	Voltar

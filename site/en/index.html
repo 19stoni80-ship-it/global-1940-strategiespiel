@@ -8,6 +8,11 @@
 <meta name="theme-color" content="#101512">
 <link rel="alternate" hreflang="de" href="https://global-1940.tonisteiner.com/">
 <link rel="alternate" hreflang="en" href="https://global-1940.tonisteiner.com/en/">
+<link rel="alternate" hreflang="es" href="https://global-1940.tonisteiner.com/es/">
+<link rel="alternate" hreflang="it" href="https://global-1940.tonisteiner.com/it/">
+<link rel="alternate" hreflang="pt" href="https://global-1940.tonisteiner.com/pt/">
+<link rel="alternate" hreflang="ru" href="https://global-1940.tonisteiner.com/ru/">
+<link rel="alternate" hreflang="zh" href="https://global-1940.tonisteiner.com/zh/">
 <script>/* Language: remember an explicit choice */
 (function(){var q=new URLSearchParams(location.search),l=null;try{if(q.get('lang'))localStorage.setItem('g40-lang',q.get('lang'));l=localStorage.getItem('g40-lang')}catch(e){}
 })();</script>
@@ -52,6 +57,10 @@ h1,h2,h3,h4{font-family:var(--disp);line-height:1.02;margin:0;letter-spacing:.00
 .top nav{margin-left:auto;display:flex;align-items:center;gap:4px}
 .top nav a:not(.btn){text-decoration:none;font-weight:600;font-size:15.5px;padding:8px 12px;border-radius:8px;color:rgba(243,238,224,.82)}
 .top nav a:not(.btn):hover{color:#fff;background:rgba(255,255,255,.07)}
+.langsel{font:600 15px/1 inherit;font-family:inherit;color:rgba(243,238,224,.85);background:transparent;border:1px solid rgba(243,238,224,.22);border-radius:8px;padding:7px 8px;margin:0 6px;cursor:pointer}
+.langsel option{color:#111;background:#f3eee0}
+.langwrap{position:relative;display:inline-flex}.langcode{display:none}
+@media (max-width:600px){.langcode{display:inline-block;white-space:nowrap;font:700 13px/1 var(--mono);color:rgba(243,238,224,.85);border:1px solid rgba(243,238,224,.22);border-radius:8px;padding:9px 8px;margin:0 6px 0 0}.langsel{position:absolute;inset:0;width:100%;opacity:0;margin:0}}
 .top .btn{padding:9px 18px;font-size:15px;margin-left:8px}
 
 /* Hero */
@@ -324,7 +333,7 @@ footer a{color:rgba(243,238,224,.8)}
       <a href="#spiel">The Game</a>
       <a href="#maechte">Powers</a>
       <a href="#handbuch">Manual</a>
-      <a href="/?lang=de" hreflang="de" lang="de" title="Deutsch">DE</a>
+      <span class="langwrap"><span class="langcode" aria-hidden="true">EN ▾</span><select class="langsel" aria-label="Sprache · Language" onchange="location.href=this.value"><option value="/?lang=de">Deutsch</option><option value="/en/?lang=en" selected>English</option><option value="/es/?lang=es">Español</option><option value="/it/?lang=it">Italiano</option><option value="/pt/?lang=pt">Português</option><option value="/ru/?lang=ru">Русский</option><option value="/zh/?lang=zh">中文</option></select></span>
       <a class="btn red" href="#anmelden" data-login>Sign in</a>
     </nav>
   </div>
@@ -841,7 +850,7 @@ footer a{color:rgba(243,238,224,.8)}
             <li><b>5 save slots</b> per account: “Menu → Saved games …”, optionally with your own label. Loading and deleting ask again to be safe.</li>
             <li><b>Export/import:</b> in the menu a game can be copied as text and pasted back – handy as a backup.</li>
             <li><b>New version:</b> when the game is improved, a notice appears at the top. Your game is saved before reloading.</li>
-            <li><b>Change password and sign out:</b> at the bottom of the menu or here on the home page.</li><li><b>Language:</b> the game follows your browser language; you can switch between German and English in the menu.</li>
+            <li><b>Change password and sign out:</b> at the bottom of the menu or here on the home page.</li><li><b>Language:</b> the game follows your browser language; you can switch between seven languages in the menu.</li>
           </ul>
           <h4>Several players on one device</h4>
           <p>In a new game, set several powers to “Human”. When the turn passes to another human power, a handover screen appears: pass the device on, press “Ready”, keep playing.</p>

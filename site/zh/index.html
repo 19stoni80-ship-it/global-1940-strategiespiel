@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Global 1940 – 浏览器里的二战策略游戏 · 附手册</title>
+<meta name="description" content="Global 1940：在浏览器中进行的二战回合制策略游戏。九个国家，一张世界地图，骰子公开的战斗。附完整手册。">
+<meta name="theme-color" content="#101512">
+<link rel="alternate" hreflang="de" href="https://global-1940.tonisteiner.com/">
+<link rel="alternate" hreflang="en" href="https://global-1940.tonisteiner.com/en/">
+<link rel="alternate" hreflang="es" href="https://global-1940.tonisteiner.com/es/">
+<link rel="alternate" hreflang="it" href="https://global-1940.tonisteiner.com/it/">
+<link rel="alternate" hreflang="pt" href="https://global-1940.tonisteiner.com/pt/">
+<link rel="alternate" hreflang="ru" href="https://global-1940.tonisteiner.com/ru/">
+<link rel="alternate" hreflang="zh" href="https://global-1940.tonisteiner.com/zh/">
+<script>/* Language: remember an explicit choice */
+(function(){var q=new URLSearchParams(location.search),l=null;try{if(q.get('lang'))localStorage.setItem('g40-lang',q.get('lang'));l=localStorage.getItem('g40-lang')}catch(e){}
+})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#0f1411; --night2:#161d18; --panel:#1c241f; --line:#2c372f;
+  --brass:#d8b25a; --brass2:#b8923a; --brass3:#8a6a1f;
+  --paper:#f3eee0; --paper2:#e9e2cf; --ink:#1f241f; --mu:#5e6356; --ln:#d6ceb6;
+  --red:#a8321f; --olive:#5d6b3a;
+  --disp:"Saira Condensed","Fira Sans Extra Condensed","Arial Narrow",sans-serif;
+  --sans:Barlow,"Fira Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono","DejaVu Sans Mono",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;font:400 18px/1.6 var(--sans);color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit}
+h1,h2,h3,h4{font-family:var(--disp);line-height:1.02;margin:0;letter-spacing:.005em}
+.wrap{max-width:1220px;margin:0 auto;padding:0 28px}
+.mono{font-family:var(--mono);font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;padding:13px 22px;font:700 16px/1.2 var(--sans);text-decoration:none;cursor:pointer;border:1.5px solid transparent;background:#fff;color:var(--ink);transition:transform .15s,filter .15s,background .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn[disabled]{opacity:.6;cursor:default;transform:none}
+.btn.red{background:linear-gradient(180deg,#e7c470,var(--brass2));color:#1d1a10;border-color:#a8842e;box-shadow:0 8px 22px rgba(216,178,90,.28)}
+.btn.red:hover{filter:brightness(1.06)}
+.btn.line{background:transparent;color:#f3eee0;border-color:rgba(243,238,224,.4)}
+.btn.line:hover{border-color:#f3eee0;background:rgba(255,255,255,.06)}
+.btn.ghost{background:#fff;border-color:var(--ln)}
+.btn.ghost:hover{border-color:#a69c80}
+.btn svg{flex:none}
+
+/* Kopfleiste */
+.top{position:sticky;top:0;z-index:50;background:rgba(15,20,17,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(216,178,90,.18);color:#f3eee0}
+.top .wrap{display:flex;align-items:center;gap:22px;height:64px}
+.brand{font:800 26px/1 var(--disp);letter-spacing:.04em;text-decoration:none;color:#f3eee0;white-space:nowrap;display:flex;align-items:center;gap:10px}
+.brand b{color:var(--brass)}
+.brand .seal{width:30px;height:30px;border-radius:50%;border:2px solid var(--brass);display:grid;place-items:center;font:700 11px/1 var(--mono);color:var(--brass)}
+.top nav{margin-left:auto;display:flex;align-items:center;gap:4px}
+.top nav a:not(.btn){text-decoration:none;font-weight:600;font-size:15.5px;padding:8px 12px;border-radius:8px;color:rgba(243,238,224,.82)}
+.top nav a:not(.btn):hover{color:#fff;background:rgba(255,255,255,.07)}
+.langsel{font:600 15px/1 inherit;font-family:inherit;color:rgba(243,238,224,.85);background:transparent;border:1px solid rgba(243,238,224,.22);border-radius:8px;padding:7px 8px;margin:0 6px;cursor:pointer}
+.langsel option{color:#111;background:#f3eee0}
+.langwrap{position:relative;display:inline-flex}.langcode{display:none}
+@media (max-width:600px){.langcode{display:inline-block;white-space:nowrap;font:700 13px/1 var(--mono);color:rgba(243,238,224,.85);border:1px solid rgba(243,238,224,.22);border-radius:8px;padding:9px 8px;margin:0 6px 0 0}.langsel{position:absolute;inset:0;width:100%;opacity:0;margin:0}}
+.top .btn{padding:9px 18px;font-size:15px;margin-left:8px}
+
+/* Hero */
+.hero{position:relative;color:#f3eee0;background:var(--night);overflow:hidden;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;background:url(../img/zh/welt.jpg) 30% 40%/cover;opacity:.42;z-index:-2;filter:saturate(.85) contrast(1.05)}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:
+  linear-gradient(90deg,rgba(15,20,17,.97) 0%,rgba(15,20,17,.86) 38%,rgba(15,20,17,.35) 70%,rgba(15,20,17,.6) 100%),
+  linear-gradient(180deg,rgba(15,20,17,0) 60%,var(--night) 100%),
+  repeating-linear-gradient(0deg,rgba(216,178,90,.05) 0 1px,transparent 1px 80px),
+  repeating-linear-gradient(90deg,rgba(216,178,90,.05) 0 1px,transparent 1px 80px)}
+.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;padding-top:86px;padding-bottom:96px}
+.stamp{display:inline-flex;align-items:center;gap:10px;color:var(--brass);border:1.5px solid rgba(216,178,90,.55);border-radius:6px;padding:7px 12px}
+.hero h1{font-size:clamp(68px,10vw,148px);font-weight:800;text-transform:uppercase;letter-spacing:-.01em;margin:22px 0 4px;line-height:.86}
+.hero h1 span{display:block;color:var(--brass);font-size:.62em;letter-spacing:.06em}
+.hero .lead{font-size:21px;line-height:1.55;max-width:34em;color:rgba(243,238,224,.86);margin:22px 0 32px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.hero .stats{display:grid;grid-template-columns:repeat(4,auto);gap:30px;justify-content:start;margin-top:46px;padding-top:24px;border-top:1px solid rgba(216,178,90,.22)}
+.stats b{display:block;font:800 44px/1 var(--disp);color:#fff}
+.stats span{font:500 12.5px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:rgba(243,238,224,.62)}
+.hero .shotframe{position:relative;transform:perspective(1400px) rotateY(-9deg) rotateX(3deg);transform-origin:left center}
+.shotframe{border-radius:14px;overflow:hidden;border:1px solid rgba(216,178,90,.35);box-shadow:0 40px 80px -30px rgba(0,0,0,.85),0 0 0 8px rgba(255,255,255,.03)}
+.shotframe .bar{display:flex;gap:6px;align-items:center;padding:9px 12px;background:#1b221d;border-bottom:1px solid rgba(255,255,255,.06)}
+.shotframe .bar i{width:10px;height:10px;border-radius:50%;background:#3b463e}
+.shotframe .bar span{margin-left:10px;font:500 12px/1 var(--mono);color:rgba(243,238,224,.5)}
+
+/* Abschnitte */
+section{padding:104px 0}
+.kicker{display:block;color:var(--brass3);margin-bottom:14px}
+.dark .kicker{color:var(--brass)}
+h2.sec{font-size:clamp(38px,5.4vw,72px);overflow-wrap:break-word;hyphens:auto;text-transform:uppercase;font-weight:800;margin-bottom:18px}
+.intro{font-size:20px;max-width:44em;color:var(--mu);margin:0 0 54px}
+.dark{background:var(--night);color:#f3eee0}
+.dark .intro{color:rgba(243,238,224,.72)}
+
+/* Ablauf in vier Takten */
+.beats{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--ln);border-radius:16px;overflow:hidden;background:#fbf8f0}
+.beat{padding:28px 26px 30px;border-right:1px solid var(--ln);position:relative}
+.beat:last-child{border-right:0}
+.beat .n{font:800 64px/1 var(--disp);color:var(--paper2);position:absolute;right:18px;top:12px}
+.beat h3{font-size:28px;text-transform:uppercase;margin:0 0 10px;position:relative}
+.beat p{margin:0;color:var(--mu);font-size:16.5px;position:relative}
+.beat svg{color:var(--brass3);margin-bottom:16px;position:relative}
+
+/* Features */
+.feat{display:grid;grid-template-columns:.85fr 1.15fr;gap:56px;align-items:center;margin-top:90px}
+.feat.flip{grid-template-columns:1.15fr .85fr}
+.feat.flip .txt{order:2}
+.feat h3{font-size:clamp(34px,5vw,44px);text-transform:uppercase;font-weight:800;margin-bottom:14px}
+.feat p{color:var(--mu);margin:0 0 18px}
+.feat ul{list-style:none;padding:0;margin:0}
+.feat li{position:relative;padding:9px 0 9px 32px;border-top:1px dashed var(--ln);font-weight:500}
+.feat li::before{content:"";position:absolute;left:4px;top:17px;width:12px;height:12px;border:2px solid var(--brass2);transform:rotate(45deg)}
+.feat .shotframe{border-color:var(--ln);box-shadow:0 30px 60px -30px rgba(31,36,31,.55)}
+
+/* Mächte */
+.sides{display:grid;grid-template-columns:1fr 1.6fr;gap:22px}
+.side{border:1px solid var(--line);border-radius:16px;padding:26px 26px 22px;background:linear-gradient(180deg,#19211c,#131915)}
+.side h3{font-size:34px;text-transform:uppercase;display:flex;justify-content:space-between;align-items:baseline;margin-bottom:18px}
+.side h3 small{font:500 12px/1 var(--mono);letter-spacing:.12em;color:rgba(243,238,224,.5)}
+.side ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.side.al ul{grid-template-columns:1fr 1fr}
+.side li{display:flex;align-items:center;gap:14px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.03);border-left:4px solid var(--c)}
+.side li img{width:40px;height:40px;flex:none}
+.side li b{display:block;font-size:18px;line-height:1.2}
+.side li small{color:rgba(243,238,224,.6);font-size:14px}
+.wide{margin:26px 0 0;border-radius:16px;overflow:hidden;border:1px solid var(--line);position:relative}
+.wide figcaption{position:absolute;left:16px;bottom:14px;background:rgba(15,20,17,.82);border:1px solid rgba(216,178,90,.3);border-radius:8px;padding:8px 12px;color:rgba(243,238,224,.85)}
+
+/* Handbuch */
+.manual{background:var(--paper);position:relative}
+.manual::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(31,36,31,.035) 0 1px,transparent 1px 32px)}
+.mhead{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap;margin-bottom:46px;position:relative}
+.mhead .intro{margin:0}
+.chapters{min-width:0}
+.mgrid{display:grid;grid-template-columns:250px minmax(0,1fr);gap:56px;align-items:start;position:relative}
+.toc{position:sticky;top:90px;border-left:2px solid var(--ln);padding-left:0}
+.toc .mono{display:block;padding:0 0 12px 18px;color:var(--mu)}
+.toc a{display:flex;gap:10px;text-decoration:none;padding:6px 10px 6px 16px;margin-left:-2px;border-left:2px solid transparent;font-weight:600;font-size:15.5px;color:var(--mu);line-height:1.35}
+.toc a span{font:500 12px/1.9 var(--mono);color:#a69c80;min-width:20px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--ink);border-left-color:var(--brass2)}
+.toc a.on span{color:var(--brass3)}
+.toc .pdf{margin:22px 0 0 16px;font-size:15px;padding:10px 14px}
+.chap{padding:0 0 60px;margin:0 0 60px;border-bottom:1px solid var(--ln)}
+.chap:last-child{border-bottom:0;margin-bottom:0}
+.chap>.mono{display:block;color:var(--brass3);margin-bottom:8px}
+.chap h3{font-size:clamp(34px,8vw,46px);overflow-wrap:break-word;hyphens:auto;text-transform:uppercase;font-weight:800;margin:0 0 18px}
+.chap h3.ugrp{font-size:22px;letter-spacing:.06em;margin:34px 0 14px;color:var(--mu)}
+.chap h4{font-size:24px;text-transform:uppercase;margin:30px 0 10px}
+.chap p{margin:0 0 14px;max-width:46em}
+.chap ul.std{margin:0 0 14px;padding-left:22px;max-width:46em}
+.chap ul.std li{margin:4px 0}
+.box{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:20px 22px;margin:18px 0}
+.box.tip{border-left:5px solid var(--olive)}
+.box.warn{border-left:5px solid var(--red)}
+.box b.l{display:block;font:500 12.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--olive);margin-bottom:8px}
+.box.warn b.l{color:var(--red)}
+.box p:last-child{margin-bottom:0}
+
+.quick{counter-reset:q;list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.quick li{counter-increment:q;background:#fff;border:1px solid var(--ln);border-radius:14px;padding:18px 20px 18px 66px;position:relative}
+.quick li::before{content:counter(q);position:absolute;left:18px;top:16px;width:34px;height:34px;border-radius:50%;background:var(--night);color:var(--brass);display:grid;place-items:center;font:800 20px/1 var(--disp)}
+.quick b{display:block;font-size:18px;margin-bottom:2px}
+.quick span{color:var(--mu);font-size:16px}
+
+table{border-collapse:collapse;width:100%}
+.tbl{background:#fff;border:1px solid var(--ln);border-radius:14px;overflow:hidden;margin:16px 0}
+.tbl table{font-size:16px}
+.tbl th{font:500 12px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;text-align:left;color:var(--mu);background:#f8f4e8;padding:12px 14px;border-bottom:1px solid var(--ln)}
+.tbl td{padding:12px 14px;border-bottom:1px solid #ece5d2;vertical-align:top}
+.tbl tr:last-child td{border-bottom:0}
+.tbl .num{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+kbd{display:inline-block;font:600 13px/1 var(--mono);padding:5px 8px;border-radius:6px;border:1px solid #c9c0a6;border-bottom-width:3px;background:#fffdf6;white-space:nowrap}
+
+.phases{list-style:none;margin:20px 0;padding:0;position:relative}
+.phases::before{content:"";position:absolute;left:23px;top:10px;bottom:10px;width:2px;background:repeating-linear-gradient(180deg,var(--brass2) 0 6px,transparent 6px 12px)}
+.phases li{position:relative;padding:4px 0 22px 70px}
+.phases li i{position:absolute;left:0;top:0;width:48px;height:48px;border-radius:12px;background:var(--night);color:var(--brass);display:grid;place-items:center;font:800 22px/1 var(--disp);font-style:normal;box-shadow:0 0 0 5px var(--paper)}
+.phases li>b{display:block;font:800 26px/1.1 var(--disp);text-transform:uppercase;padding-top:2px}
+.phases span{display:block;color:var(--mu);max-width:44em}
+
+.units{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.unit{display:grid;grid-template-columns:128px minmax(0,1fr);gap:4px 16px;background:#fff;border:1px solid var(--ln);border-radius:14px;padding:16px;break-inside:avoid}
+.uimg{background:radial-gradient(ellipse at 50% 70%,#efe8d4,#fbf8f0 70%);border-radius:10px;display:grid;place-items:center;padding:8px;aspect-ratio:5/3}
+.unit h4{margin:0 0 8px;font-size:23px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tag{font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;background:var(--night);color:var(--brass);padding:5px 7px;border-radius:5px}
+.ustat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 10px}
+.ustat div{background:#faf6ea;border:1px solid #ece4cd;border-radius:8px;padding:6px 8px}
+.ustat dt{font:500 9.5px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--mu);margin-bottom:4px}
+.ustat dd{margin:0;display:flex;align-items:baseline;gap:4px;flex-wrap:wrap;font-size:13px;color:var(--mu)}
+.ustat dd .pips{flex-basis:100%;margin-top:3px}
+.ustat dd b{font:800 20px/1 var(--disp)}
+.pips{display:inline-flex;gap:2px}
+.pips i{width:5px;height:10px;border-radius:2px;background:#e8e1cc}
+.pips i.on{background:var(--brass2)}
+.unit p{margin:0;font-size:15px;color:var(--mu);grid-column:1/-1}
+
+.dice{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin:16px 0}
+.die{width:54px;height:54px;border-radius:11px;background:#fff;border:1.5px solid #cfc6ac;box-shadow:0 3px 0 #cfc6ac;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:8px;gap:2px}
+.die i{width:9px;height:9px;border-radius:50%;background:var(--ink);place-self:center}
+.die.hit{border-color:var(--olive);box-shadow:0 3px 0 var(--olive),0 0 0 4px rgba(93,107,58,.18)}
+.die.hit i{background:var(--olive)}
+.dice small{color:var(--mu);font-size:15px;max-width:28em}
+
+.pchip{display:inline-flex;align-items:center;gap:8px;font-weight:700;white-space:nowrap}
+.pchip img{width:24px;height:24px}
+ul.obj{margin:0;padding-left:18px;font-size:15px;color:var(--mu)}
+ul.obj li{margin:2px 0}
+
+.vc{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+.vc>div{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:18px 20px}
+.vc h4{margin:0 0 4px}
+.vc p{font-size:15px;color:var(--mu);margin:0 0 10px}
+.vc ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.vc li{font-weight:600;font-size:15px;background:#f6f1e2;border:1px solid #e4dcc4;border-radius:999px;padding:3px 11px}
+.faq details{background:#fff;border:1px solid var(--ln);border-radius:12px;margin:10px 0;padding:0 18px}
+.faq summary{cursor:pointer;font-weight:700;padding:14px 0;list-style:none;display:flex;justify-content:space-between;gap:16px}
+.faq summary::after{content:"+";font:800 24px/1 var(--disp);color:var(--brass3)}
+.faq details[open] summary::after{content:"–"}
+.faq details p{margin:0 0 16px;color:var(--mu)}
+
+/* Anmeldung */
+.login{background:linear-gradient(180deg,var(--night) 0,var(--night2) 100%);color:#f3eee0}
+.login .grid{display:grid;grid-template-columns:1fr minmax(0,470px);gap:64px;align-items:start}
+.steps{list-style:none;padding:0;margin:34px 0 0;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:18px;padding:18px 0;border-top:1px solid var(--line)}
+.steps li::before{content:counter(s,decimal-leading-zero);font:800 34px/1 var(--disp);color:var(--brass);min-width:48px}
+.steps b{display:block;font-size:19px}
+.steps span{color:rgba(243,238,224,.68)}
+.acct{margin-top:26px;padding:16px 18px;border:1px dashed rgba(216,178,90,.4);border-radius:12px;color:rgba(243,238,224,.8);font-size:16px}
+.acct a{color:var(--brass);font-weight:700}
+.card{background:#fbf8f0;color:var(--ink);border:1px solid var(--ln);border-radius:18px;padding:34px;box-shadow:0 40px 80px -30px rgba(0,0,0,.7);position:relative}
+.card::before{content:"访问";position:absolute;top:18px;right:20px;font:500 11px/1 var(--mono);letter-spacing:.2em;color:var(--brass3);border:1px solid var(--brass2);padding:5px 8px;border-radius:4px;transform:rotate(3deg)}
+.card h3{font-size:38px;text-transform:uppercase;margin:0 0 6px}
+.card .sub{color:var(--mu);margin:0 0 22px}
+.field{display:block;font-weight:600;font-size:15px;margin-bottom:16px}
+.field input{display:block;width:100%;margin-top:6px;font:500 17px/1.3 var(--sans);padding:12px 14px;border:1.5px solid var(--ln);border-radius:10px;background:#fff;color:var(--ink)}
+.field input:focus{border-color:var(--ink);outline:none}
+.pw{position:relative;display:block}
+.pw input{padding-right:50px}
+.pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);margin-top:3px;border:0;background:none;cursor:pointer;padding:8px;color:var(--mu)}
+.err{color:#b3261e;font-weight:600;min-height:1.6em;margin:0 0 10px}
+.ok{color:var(--olive);font-weight:600}
+.card .btn{width:100%}
+.card .row{display:flex;gap:10px;flex-wrap:wrap}
+.card .row .btn{flex:1 1 170px;width:auto;white-space:nowrap}
+.small{font-size:14.5px;color:var(--mu);margin:18px 0 0}
+dialog#ldlg{border:0;padding:0;background:transparent;width:min(460px,calc(100vw - 32px));max-width:none;max-height:calc(100vh - 32px);overflow:auto}
+dialog#ldlg::backdrop{background:rgba(7,9,13,.66);backdrop-filter:blur(3px)}
+dialog#ldlg[open]{animation:lin .22s ease-out}@keyframes lin{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){dialog#ldlg[open]{animation:none}}
+[hidden]{display:none!important}
+dialog#ldlg .card{margin:0;position:relative}
+dialog#ldlg .card::before{display:none}
+.dx{position:absolute;top:14px;right:14px;z-index:2;width:40px;height:40px;border-radius:50%;border:1px solid var(--ln);background:#fff;color:#111;font:400 26px/1 sans-serif;cursor:pointer}
+.dx:hover{background:#f3f3f3}.dx:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.who,.pwc{display:none}
+.card.in #lform{display:none}.card.in .who{display:block}
+.card.pwmode .who,.card.pwmode #lform{display:none}.card.pwmode .pwc{display:block}
+.who p{margin:0 0 18px;font-size:18px}
+.note{background:#fff7e0;border:1px solid #f0d58a;border-radius:10px;padding:12px 14px;font-size:15px;margin:0 0 18px}
+
+footer{background:#0b0f0c;color:rgba(243,238,224,.6);padding:34px 0;font-size:15px}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+footer a{color:rgba(243,238,224,.8)}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+
+@media (max-width:1040px){
+  .hero .wrap{grid-template-columns:1fr;padding-top:60px}
+  .hero .shotframe{transform:none}
+  .beats{grid-template-columns:1fr 1fr}.beat:nth-child(2){border-right:0}.beat:nth-child(-n+2){border-bottom:1px solid var(--ln)}
+  .feat,.feat.flip{grid-template-columns:1fr;gap:28px}.feat.flip .txt{order:0}
+  .sides{grid-template-columns:1fr}
+  .mgrid{grid-template-columns:minmax(0,1fr)}.toc{display:none}
+  .units{grid-template-columns:1fr}
+  .login .grid{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  body{font-size:17px}.wrap{padding:0 18px}section{padding:72px 0}
+  .top nav a:not(.btn){display:none}
+  .top .wrap{gap:10px}.brand{font-size:22px}.brand .seal{width:26px;height:26px}.top .btn{margin-left:0;padding:8px 14px}
+  .hero .stats{grid-template-columns:repeat(2,auto)}
+  .beats{grid-template-columns:1fr}.beat{border-right:0;border-bottom:1px solid var(--ln)}
+  .quick,.vc,.side.al ul{grid-template-columns:1fr}
+  .unit{grid-template-columns:1fr}.uimg{max-width:240px}
+  .tbl{overflow-x:auto}.tbl table{min-width:560px}
+  .card{padding:24px}
+  .phases li>b{font-size:21px;overflow-wrap:anywhere}
+  .phases li{padding-left:62px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+
+/* Print: manual only (auch Grundlage für das PDF) */
+.pcover{display:none}
+@media print{
+  @page{size:A4;margin:16mm 14mm 18mm}
+  body{background:#fff;font-size:10.5pt;line-height:1.5}
+  .top,.hero,#spiel,#maechte,#anmelden,footer,.toc,.mhead .btn,.mhead .cta{display:none!important}
+  .manual{padding:0;background:#fff}.manual::before{display:none}
+  .wrap{max-width:none;padding:0}
+  .mgrid{display:block}
+  .pcover{display:flex;flex-direction:column;justify-content:space-between;height:258mm;page-break-after:always;background:#0f1411;color:#f3eee0;margin:-16mm -14mm 0;padding:30mm 22mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pcover h1{font:800 64pt/0.9 var(--disp);text-transform:uppercase}
+  .pcover h1 span{display:block;color:#d8b25a;font-size:.55em;letter-spacing:.08em;margin-top:6pt}
+  .pcover p{font-size:13pt;color:rgba(243,238,224,.8);max-width:30em}
+  .pcover img{border-radius:8pt;border:1pt solid rgba(216,178,90,.4)}
+  .mhead{margin-bottom:10mm}
+  h2.sec{font-size:34pt}
+  .chap{page-break-before:always;border:0;padding:0;margin:0}
+  .chap:first-child{page-break-before:auto}
+  .chap figure.shotframe{display:none}
+  .chap h3{font-size:30pt}
+  .unit,.box,.tbl tr,.quick li,.phases li,.vc>div,.faq details{break-inside:avoid}
+  .units{grid-template-columns:1fr 1fr;gap:8pt}
+  .unit{grid-template-columns:90pt 1fr;padding:9pt}
+  .unit p{font-size:9pt}.unit h4{font-size:15pt}
+  .quick{grid-template-columns:1fr 1fr}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact;box-shadow:none!important}
+  .faq details{display:block}.faq summary::after{display:none}
+  a{text-decoration:none}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/zh/"><span class="seal">40</span>GLOBAL <b>1940</b></a>
+    <nav aria-label="主菜单">
+      <a href="#spiel">游戏</a>
+      <a href="#maechte">国家</a>
+      <a href="#handbuch">手册</a>
+      <span class="langwrap"><span class="langcode" aria-hidden="true">ZH ▾</span><select class="langsel" aria-label="Sprache · Language" onchange="location.href=this.value"><option value="/?lang=de">Deutsch</option><option value="/en/?lang=en">English</option><option value="/es/?lang=es">Español</option><option value="/it/?lang=it">Italiano</option><option value="/pt/?lang=pt">Português</option><option value="/ru/?lang=ru">Русский</option><option value="/zh/?lang=zh" selected>中文</option></select></span>
+      <a class="btn red" href="#anmelden" data-login>登录</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero" aria-label="Global 1940">
+  <div class="wrap">
+    <div>
+      <span class="stamp mono"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg>形势简报 · 1940 年春</span>
+      <h1>Global<span>1940</span></h1>
+      <p class="lead">回合制策略再现第二次世界大战——欧洲和太平洋都在同一张世界地图上。你指挥九个国家中的一个或多个，购买部队，在陆地和海洋上调动军队和舰队，并用骰子决定每一场战斗。</p>
+      <div class="cta">
+        <a class="btn red" href="#anmelden" data-login>立即开玩</a>
+        <a class="btn line" href="#handbuch">阅读手册</a>
+      </div>
+      <div class="stats">
+        <div><b>9</b><span>国家</span></div>
+        <div><b>192</b><span>陆地领土</span></div>
+        <div><b>86</b><span>海区</span></div>
+        <div><b>14</b><span>单位</span></div>
+      </div>
+    </div>
+    <div class="shotframe" aria-hidden="true">
+      <div class="bar"><i></i><i></i><i></i><span>global-1940 · 太平洋</span></div>
+      <img src="../img/zh/pazifik.jpg" alt="" width="1600" height="1000">
+    </div>
+  </div>
+</section>
+
+<section id="spiel">
+  <div class="wrap">
+    <span class="kicker mono">游戏</span>
+    <h2 class="sec">一个回合，四个节拍</h2>
+    <p class="intro">各国依次行动。每个回合都遵循同样的节奏——上手很快，但运用兵力的方式无穷无尽。</p>
+    <div class="beats">
+      <div class="beat"><span class="n">01</span><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.2a1 1 0 0 0 1 .8h9.7a1 1 0 0 0 1-.8L21 7H6"/></svg><h3>购买</h3><p>把 IPC 花在步兵、坦克、飞机、舰船或新工厂上。</p></div>
+      <div class="beat"><span class="n">02</span><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12h13M12 5l7 7-7 7"/></svg><h3>进攻</h3><p>把单位拖入敌方领土，派舰队进入敌方海区。</p></div>
+      <div class="beat"><span class="n">03</span><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg><h3>掷骰</h3><p>战斗一轮一轮地进行，骰子公开可见。伤亡由你自己选择。</p></div>
+      <div class="beat"><span class="n">04</span><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 21V9l6 4V9l6 4V5h6v16z"/></svg><h3>部署</h3><p>新部队出现在你的工业综合体。然后计算收入。</p></div>
+    </div>
+
+    <div class="feat">
+      <div class="txt">
+        <span class="kicker mono">地图</span>
+        <h3>整个世界尽在桌上</h3>
+        <p>从阿拉斯加到澳大利亚，任何缩放级别都清晰锐利。每块领土都以图片显示其单位，下方标有数量。</p>
+        <ul>
+          <li>鼠标滚轮缩放，鼠标右键拖动地图</li>
+          <li>点击单位并拖到目标上——有效目标会亮起</li>
+          <li>在阶段结束前，每一步移动都可以撤销</li>
+        </ul>
+      </div>
+      <div class="shotframe"><img src="../img/zh/europa.jpg" alt="西欧，法国和德国有单位图片" width="1600" height="1000" loading="lazy"></div>
+    </div>
+
+    <div class="feat flip">
+      <div class="txt">
+        <span class="kicker mono">购买</span>
+        <h3>每个单位都有图片和数值</h3>
+        <p>购买窗口一目了然：费用、攻击、防御和移动。点击问号即可查看单位说明。</p>
+        <ul>
+          <li>陆海空共十四种单位</li>
+          <li>建造工业综合体、空军基地和海军基地</li>
+          <li>修复受损的工厂</li>
+        </ul>
+      </div>
+      <div class="shotframe"><img src="../img/zh/kauf.jpg" alt="以图片显示所有单位的购买窗口" width="1600" height="1000" loading="lazy"></div>
+    </div>
+
+    <div class="feat">
+      <div class="txt">
+        <span class="kicker mono">战斗</span>
+        <h3>骰子在众目睽睽下滚动</h3>
+        <p>每场战斗都有自己的窗口：左边是进攻方，右边是防守方，中间是骰子。命中会亮起。</p>
+        <ul>
+          <li>自己选择伤亡，或让游戏自动选择</li>
+          <li>每轮之后继续战斗或撤退</li>
+          <li>包括岸轰、防空火力和潜艇突袭</li>
+        </ul>
+      </div>
+      <div class="shotframe"><img src="../img/zh/schlacht.jpg" alt="带有骰子和伤亡选择的战斗窗口" width="1600" height="1000" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<section class="dark" id="maechte">
+  <div class="wrap">
+    <span class="kicker mono">国家</span>
+    <h2 class="sec">轴心国对同盟国</h2>
+    <p class="intro">选择一个阵营、一个国家或全部九个国家。几个人可以在同一台设备上轮流，或在线互相对战；其余国家由 AI 指挥。也可以观看 AI 自己打仗。</p>
+    <div class="sides">
+      <div class="side"><h3>轴心国 <small>3 个国家</small></h3><ul><li style="--c:#5d615f"><img src="../img/maechte/G.png" alt="" width="40" height="40"><span><b>德国</b><small>30 IPC 起始 · 首都 Berlin</small></span></li><li style="--c:#d4962a"><img src="../img/maechte/J.png" alt="" width="40" height="40"><span><b>Japan</b><small>26 IPC 起始 · 首都 东京</small></span></li><li style="--c:#7a5634"><img src="../img/maechte/I.png" alt="" width="40" height="40"><span><b>意大利</b><small>10 IPC 起始 · 首都 罗马</small></span></li></ul></div>
+      <div class="side al"><h3>同盟国 <small>6 个国家</small></h3><ul><li style="--c:#9e2f2a"><img src="../img/maechte/R.png" alt="" width="40" height="40"><span><b>苏联</b><small>37 IPC 起始 · 首都 莫斯科</small></span></li><li style="--c:#5b7a37"><img src="../img/maechte/U.png" alt="" width="40" height="40"><span><b>USA</b><small>52 IPC 起始 · 首都 Washington</small></span></li><li style="--c:#8c9440"><img src="../img/maechte/C.png" alt="" width="40" height="40"><span><b>China</b><small>12 IPC 起始 · 没有首都</small></span></li><li style="--c:#b8925a"><img src="../img/maechte/B.png" alt="" width="40" height="40"><span><b>英国</b><small>45 IPC 起始 · 首都 London</small></span></li><li style="--c:#4f7d8c"><img src="../img/maechte/A.png" alt="" width="40" height="40"><span><b>ANZAC</b><small>10 IPC 起始 · 首都 Sydney</small></span></li><li style="--c:#3b67ad"><img src="../img/maechte/F.png" alt="" width="40" height="40"><span><b>法国</b><small>19 IPC 起始 · 首都 Paris</small></span></li></ul></div>
+    </div>
+    <figure class="wide" style="margin-bottom:0"><img src="../img/zh/welt.jpg" alt="以各国颜色显示的世界地图" width="1230" height="640" loading="lazy"><figcaption class="mono">开局形势 · 1940 年春</figcaption></figure>
+  </div>
+</section>
+
+<section class="manual" id="handbuch">
+  <div class="wrap">
+    <div class="pcover">
+      <div><span class="mono" style="color:#d8b25a">手册</span><h1>Global<span>1940</span></h1><p>浏览器里的二战策略游戏。游戏所需的一切：操作、回合流程、单位、战斗、政治和胜利。</p></div>
+      <img src="../img/zh/welt.jpg" alt="">
+      <p class="mono" style="font-size:9pt">global-1940.tonisteiner.com</p>
+    </div>
+    <div class="mhead">
+      <div>
+        <span class="kicker mono">手册</span>
+        <h2 class="sec">地图桌上的一切</h2>
+        <p class="intro">从最初的五分钟到海战的细节。游戏中“菜单 → 规则”里也有简要说明。</p>
+      </div>
+      <div class="cta"><a class="btn ghost" href="../handbuch/Global-1940-Manual-zh.pdf" download><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>PDF 版手册</a></div>
+    </div>
+
+    <div class="mgrid">
+      <nav class="toc" aria-label="手册目录">
+        <span class="mono">目录</span>
+        <a href="#h-start"><span>01</span>快速入门</a>
+        <a href="#h-bedienung"><span>02</span>操作</a>
+        <a href="#h-zug"><span>03</span>回合流程</a>
+        <a href="#h-einheiten"><span>04</span>单位</a>
+        <a href="#h-bauten"><span>05</span>工厂与基地</a>
+        <a href="#h-bewegung"><span>06</span>移动与运输</a>
+        <a href="#h-kampf"><span>07</span>战斗</a>
+        <a href="#h-politik"><span>08</span>政治与战争</a>
+        <a href="#h-einkommen"><span>09</span>收入与目标</a>
+        <a href="#h-sieg"><span>10</span>胜利</a>
+        <a href="#h-speichern"><span>11</span>存档与账户</a>
+        <a href="#h-fragen"><span>12</span>常见问题</a>
+        <a class="btn ghost pdf" href="../handbuch/Global-1940-Manual-zh.pdf" download>下载 PDF</a>
+      </nav>
+
+      <div class="chapters">
+        <article class="chap" id="h-start">
+          <span class="mono">章节 01</span>
+          <h3>快速入门</h3>
+          <p>五分钟内打响你的第一场战斗：</p>
+          <ol class="quick">
+            <li><b>登录</b><span>在本页用你的账户登录，然后选择“继续游戏”。</span></li>
+            <li><b>选择阵营</b><span>在“新游戏”窗口中选择例如“我玩轴心国”——或为每个国家设置人类或 AI。</span></li>
+            <li><b>购物</b><span>在购买窗口选择单位并点击“确认购买”。你的资金（IPC）显示在顶部你的国家旁边。</span></li>
+            <li><b>进攻</b><span>点击一个单位，选择数量，拖到敌方领土上。然后点“继续”进入战斗阶段。</span></li>
+            <li><b>掷骰</b><span>打开战斗，点“掷一轮”——每轮之后继续战斗或撤退。</span></li>
+            <li><b>收尾</b><span>调动部队，部署新单位，收取收入。然后轮到下一个国家。</span></li>
+          </ol>
+          <div class="box tip"><b class="l">新手提示</b><p>用德国玩轴心国：国防军开局就在法国边境拥有强大的装甲部队。第 1 回合进攻法国是经典开局。</p></div>
+          <div class="box"><b class="l">游戏新功能</b><p>难度<b>困难</b>：AI 只在占优时进攻 · 点击单位即可查看<b>射程</b> · <b>发生了什么？</b>可回放对手的行动 · 给其他玩家发送<b>消息</b> · 预设<b>“当我不在线时”</b> · 战斗中的询问可收起，并可“在地图上显示” · 未购买或未移动就点“继续”时会有确认提示。</p></div>
+          <figure class="shotframe" style="margin:24px 0 0;border-color:var(--ln)"><img src="../img/zh/start.jpg" alt="新游戏窗口，可为每个国家选择人类或 AI" width="1600" height="1000" loading="lazy"></figure>
+        </article>
+
+        <article class="chap" id="h-bedienung">
+          <span class="mono">章节 02</span>
+          <h3>操作</h3>
+          <div class="tbl"><table>
+            <tr><th style="width:38%">动作</th><th>方法</th></tr>
+            <tr><td><b>缩放</b></td><td>鼠标滚轮或右上角的 <kbd>+</kbd> / <kbd>−</kbd> 按钮</td></tr>
+            <tr><td><b>移动地图</b></td><td>按住<kbd>鼠标右键</kbd>拖动</td></tr>
+            <tr><td><b>查看领土</b></td><td>点击领土——所有者、价值和所有单位显示在右侧</td></tr>
+            <tr><td><b>选择单位</b></td><td>点击单位图片；在侧边栏用 <kbd>+</kbd> <kbd>−</kbd> 或“全部”选择数量</td></tr>
+            <tr><td><b>移动单位</b></td><td>用<kbd>鼠标左键</kbd>按住单位图片并拖到目标上。只移动被拖动的那类单位</td></tr>
+            <tr><td><b>查看射程</b></td><td>点击一个单位：<b>绿色</b> = 可到达，<b>红色</b> = 进攻目标，绿色虚线 = 仅在非作战移动中，<b>✈</b> = 射程内的降落点。也可以点击敌方单位——这样就能看到对手能走多远</td></tr>
+            <tr><td><b>战斗中的询问</b></td><td>在紧急起飞、伤亡、潜艇和神风特攻时，使用“📍 在地图上显示”或“▾ 收起”——相关区域会在地图上亮起，其余部分变暗</td></tr>
+            <tr><td><b>无操作就继续</b></td><td>如果你没有购买或没有任何移动就点击“继续”，游戏会问“你确定吗？”</td></tr>
+            <tr><td><b>取消选择</b></td><td><kbd>Esc</kbd> 或短按右键</td></tr>
+            <tr><td><b>撤回移动</b></td><td>顶部的“撤销”或 <kbd>Ctrl</kbd> + <kbd>Z</kbd>；“全部撤销”重置整个阶段</td></tr>
+            <tr><td><b>单位信息</b></td><td>点击单位旁的 <kbd>?</kbd></td></tr>
+            <tr><td><b>菜单</b></td><td>右上角的“菜单”：存档、规则、教程、AI 速度、移除伤亡、“当我不在线时”、各国家的人类/AI 设置、退出登录</td></tr>
+          </table></div>
+          <div class="box tip"><b class="l">小贴士</b><p>把单位拖到有己方运输船的海区时，每拖放一次正好装载一个单位——这样你可以精确组合“步兵 + 坦克”之类的装载。</p></div>
+        </article>
+
+        <article class="chap" id="h-zug">
+          <span class="mono">章节 03</span>
+          <h3>回合流程</h3>
+          <p>各国总是按以下顺序行动：<b>德国、苏联、日本、美国、中国、英国、意大利、澳新、法国</b>。九国都行动完毕后，开始新的回合。每个回合分为六个阶段：</p>
+          <ol class="phases">
+            <li><i>1</i><b>购买与修复</b><span>购买单位和设施、研发、修复受损设施（每点损伤 1 IPC）。立即付款；单位在第 5 阶段部署。</span></li>
+            <li><i>2</i><b>作战移动</b><span>所有会引发战斗的移动：进入敌方领土和海区、两栖登陆、轰炸。宣战也在这里进行。</span></li>
+            <li><i>3</i><b>战斗</b><span>先是对工厂和基地的轰炸，然后是海战，最后是陆战。每场战斗分别掷骰。</span></li>
+            <li><i>4</i><b>非作战移动</b><span>移动尚未移动过的部队，并让飞机安全降落——降落在己方或盟友领土或航空母舰上。</span></li>
+            <li><i>5</i><b>部署</b><span>购买的单位出现在你的工业综合体：大型最多 10 个，小型最多 3 个，各自减去损伤。舰船进入相邻海区，新的战斗机和战术轰炸机可以直接放到那里的航空母舰上。<b>中国</b>没有工厂：它在自己的每块中国领土上最多部署 3 个单位。</span></li>
+            <li><i>6</i><b>收取收入</b><span>你所有领土的价值加上已达成的国家目标，减去敌方破袭船队造成的损失。</span></li>
+          </ol>
+        </article>
+
+        <article class="chap" id="h-einheiten">
+          <span class="mono">章节 04</span>
+          <h3>单位</h3>
+          <p>每个单位掷一个六面骰。点数<b>小于或等于</b>其战斗值即为命中——进攻时用攻击值，防守时用防御值。</p>
+          <h3 class="ugrp">陆地</h3><div class="units"><article class="unit">
+  <div class="uimg"><img src="../img/einheiten/inf.png" alt="步兵" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>步兵 </h4>
+    <dl class="ustat">
+      <div><dt>费用</dt><dd><b>3</b> IPC</dd></div>
+      <div><dt>攻击</dt><dd><b>1</b><span class="pips"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="防御">防御</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>移动</dt><dd><b>1</b><span class="pips"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>每条战线的中坚力量。与炮兵一起时攻击为 2。</p>
+  </div>
+</article>
+<article class="unit">
+  <div class="uimg"><img src="../img/einheiten/art.png" alt="炮兵" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>炮兵 </h4>
+    <dl class="ustat">
+      <div><dt>费用</dt><dd><b>4</b> IPC</dd></div>
+      <div><dt>攻击</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="防御">防御</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>移动</dt><dd><b>1</b><span class="pips"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>使一个步兵或机械化步兵的攻击提升到 2。</p>
+  </div>
+</article>
+<article class="unit">
+  <div class="uimg"><img src="../img/einheiten/mech.png" alt="机械化步兵" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>机械化步兵 </h4>
+    <dl class="ustat">
+      <div><dt>费用</dt><dd><b>4</b> IPC</dd></div>
+      <div><dt>攻击</dt><dd><b>1</b><span class="pips"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="防御">防御</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>移动</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>移动两格。与坦克一起闪击穿过空的敌方领土——每辆坦克带一个机械化步兵。</p>
+  </div>
+</article>
+<article class="unit">
+  <div class="uimg"><img src="../img/einheiten/arm.png" alt="坦克" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>坦克 </h4>
+    <dl class="ustat">
+      <div><dt>费用</dt><dd><b>6</b> IPC</dd></div>
+      <div><dt>攻击</dt><dd><b>3</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="防御">防御</dt><dd><b>3</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>移动</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>攻防俱强。可以穿过一块空的敌方领土继续前进（闪击）。</p>
+  </div>
+</article>
+<article class="unit">
+  <div class="uimg"><img src="../img/einheiten/aaa.png" alt="防空炮" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>防空炮 </h4>
+    <dl class="ustat">
+      <div><dt>费用</dt><dd><b>5</b> IPC</dd></div>
+      <div><dt>攻击</dt><dd><b>0</b><span class="pips"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="防御">防御</dt><dd><b>0</b><span class="pips"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>移动</dt><dd><b>1</b><span class="pips"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>从不进攻。在第一轮战斗中最多向来袭飞机射击 3 次——掷 1 命中。</p>
+  </div>
+</article></div>
+<h3 class="ugrp">空中</h3><div class="units"><article class="unit">
+  <div class="uimg"><img src="../img/einheiten/ftr.png" alt="战斗机" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>战斗机 </h4>
+    <dl class="ustat">
+      <div><dt>费用</dt><dd><b>10</b> IPC</dd></div>
+      <div><dt>攻击</dt><dd><b>3</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="防御">防御</dt><dd><b>4</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>移动</dt><dd><b>4</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>空中最好的防守者。也能降落在航空母舰上。有己方驱逐舰在场时可以命中潜艇。</p>
+  </div>
+</article>
+<article class="unit">
+  <div class="uimg"><img src="../img/einheiten/tac.png" alt="战术轰炸机" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>战术轰炸机 </h4>
+    <dl class="ustat">
+      <div><dt>费用</dt><dd><b>11</b> IPC</dd></div>
+      <div><dt>攻击</dt><dd><b>3</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="防御">防御</dt><dd><b>3</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>移动</dt><dd><b>4</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>有战斗机或坦克一同作战时攻击为 4。可以搭载在航空母舰上。</p>
+  </div>
+</article>
+<article class="unit">
+  <div class="uimg"><img src="../img/einheiten/bmb.png" alt="战略轰炸机" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>战略轰炸机 </h4>
+    <dl class="ustat">
+      <div><dt>费用</dt><dd><b>12</b> IPC</dd></div>
+      <div><dt>攻击</dt><dd><b>4</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="防御">防御</dt><dd><b>1</b><span class="pips"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>移动</dt><dd><b>6</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></dd></div>
+    </dl>
+    <p>航程最远。可以轰炸工业综合体和基地（D6+2 点损伤）。</p>
+  </div>
+</article></div>
+<h3 class="ugrp">海上</h3><div class="units"><article class="unit">
+  <div class="uimg"><img src="../img/einheiten/tr.png" alt="运输船" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>运输船 </h4>
+    <dl class="ustat">
+      <div><dt>费用</dt><dd><b>7</b> IPC</dd></div>
+      <div><dt>攻击</dt><dd><b>0</b><span class="pips"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="防御">防御</dt><dd><b>0</b><span class="pips"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>移动</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>跨海运送 2 个单位——其中最多一个不是步兵。单独时毫无防御能力。</p>
+  </div>
+</article>
+<article class="unit">
+  <div class="uimg"><img src="../img/einheiten/sub.png" alt="潜艇" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>潜艇 </h4>
+    <dl class="ustat">
+      <div><dt>费用</dt><dd><b>6</b> IPC</dd></div>
+      <div><dt>攻击</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="防御">防御</dt><dd><b>1</b><span class="pips"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>移动</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>只要敌方没有驱逐舰就能突袭。不能命中飞机。破袭船队。</p>
+  </div>
+</article>
+<article class="unit">
+  <div class="uimg"><img src="../img/einheiten/dd.png" alt="驱逐舰" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>驱逐舰 </h4>
+    <dl class="ustat">
+      <div><dt>费用</dt><dd><b>8</b> IPC</dd></div>
+      <div><dt>攻击</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="防御">防御</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>移动</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>取消敌方潜艇的突袭，并使它们能被飞机命中。</p>
+  </div>
+</article>
+<article class="unit">
+  <div class="uimg"><img src="../img/einheiten/ca.png" alt="巡洋舰" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>巡洋舰 </h4>
+    <dl class="ustat">
+      <div><dt>费用</dt><dd><b>12</b> IPC</dd></div>
+      <div><dt>攻击</dt><dd><b>3</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="防御">防御</dt><dd><b>3</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>移动</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>两栖登陆时对岸轰击一次（掷 3 及以下命中）。</p>
+  </div>
+</article>
+<article class="unit">
+  <div class="uimg"><img src="../img/einheiten/cv.png" alt="航空母舰" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>航空母舰 <span class="tag">2 次命中</span></h4>
+    <dl class="ustat">
+      <div><dt>费用</dt><dd><b>16</b> IPC</dd></div>
+      <div><dt>攻击</dt><dd><b>0</b><span class="pips"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="防御">防御</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>移动</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>搭载 2 架战斗机或战术轰炸机。可承受 2 次命中。</p>
+  </div>
+</article>
+<article class="unit">
+  <div class="uimg"><img src="../img/einheiten/bb.png" alt="战列舰" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>战列舰 <span class="tag">2 次命中</span></h4>
+    <dl class="ustat">
+      <div><dt>费用</dt><dd><b>20</b> IPC</dd></div>
+      <div><dt>攻击</dt><dd><b>4</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="防御">防御</dt><dd><b>4</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>移动</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>最强的舰船。可承受 2 次命中，两栖登陆时进行岸轰（掷 4 及以下命中）。</p>
+  </div>
+</article></div>
+        </article>
+
+        <article class="chap" id="h-bauten">
+          <span class="mono">章节 05</span>
+          <h3>工厂与基地</h3>
+          <p>设施在第 1 阶段像单位一样购买，在第 5 阶段部署到本回合之前就属于你的领土上。海军基地需要海岸。</p>
+          <div class="tbl"><table>
+            <tr><th>设施</th><th style="text-align:right">IPC</th><th>效果</th></tr>
+            <tr><td><b>小型工业综合体</b></td><td class="num">12</td><td>建在价值至少 2 IPC、从回合开始时就由你控制的己方或占领领土上（不能建在小岛上）。每回合最多部署 3 个单位——从下一回合起。</td></tr>
+<tr><td><b>大型工业综合体</b></td><td class="num">30</td><td>只能建在你原本的本土、价值至少 3 IPC 的领土上（不能建在小岛上）。每回合最多部署 10 个单位——从下一回合起。</td></tr>
+<tr><td><b>升级为大型工业</b></td><td class="num">20</td><td>把小型工业综合体升级为大型——限本土、价值 3 IPC 及以上的领土。从下一回合起全力生产。</td></tr>
+<tr><td><b>空军基地</b></td><td class="num">15</td><td>从这里起飞的飞机多飞一格。战斗机和战术轰炸机可以从这里紧急起飞。</td></tr>
+<tr><td><b>海军基地</b></td><td class="num">15</td><td>从这里出发的舰船多移动一格。受损的主力舰在其旁边修复。</td></tr>
+          </table></div>
+          <div class="box warn"><b class="l">注意</b><p>敌方战略轰炸机可以损伤你的工业综合体。每点损伤都会减少那里能部署的单位数量。修复费用为每点 1 IPC。</p></div>
+          <div class="box"><b class="l">占领的设施</b><p>占领一块领土的人会接管那里的工业综合体、空军基地和海军基地。<b>大型工业综合体会永久降为小型</b>——即使被解放也一样；再次升级需要 20 IPC。占领的工厂要从你的下一个回合起才能部署，占领的基地也要到那时才提供航程和修复。被中国占领或在中国领土上解放的工业综合体会被拆除。</p></div>
+        </article>
+
+        <article class="chap" id="h-bewegung">
+          <span class="mono">章节 06</span>
+          <h3>移动与运输</h3>
+          <h4>陆地上</h4>
+          <ul class="std">
+            <li>陆军单位移动的格数不超过其移动值。战斗会结束移动。</li>
+            <li><b>闪击：</b>坦克——以及每辆坦克带上的一个随行机械化步兵——可以穿过一块<i>空的</i>敌方领土继续前进，并顺路占领它。可以直接把它们拖到目标上（路径长度相同时，游戏会选穿过空敌方领土的那条），也可以分段：先进入空领土——它会立即被占领——然后再继续前进。</li>
+            <li><b>计划中的进攻：</b>每场交战都会在地图上显示一个带胜率的圆形徽章（绿色好，橙色有风险，红色差）。顶部的栏列出所有进攻。点击徽章或条目会显示该交战的箭头，详情在右侧。“显示所有进攻”会同时显示所有箭头。计划中的登陆可用“↩ 取消登陆”取消。</li>
+            <li><b>作战移动之后：</b>在作战移动中移动或战斗过的单位，不能在非作战移动中移动。飞机例外：它们必须降落。</li>
+                      </ul>
+          <h4>空中</h4>
+          <ul class="std">
+            <li>移动值包括去程<i>和</i>返程。进攻时必须留有足够的移动力，让飞机之后能到达降落点——游戏不允许其他进攻。</li>
+            <li>飞机降落在本回合未被占领的己方或盟友领土上，或航空母舰上（2 个位置；战略轰炸机只能降落在陆地上）。</li>
+            <li>空军基地使起飞飞机的航程增加 1。</li>
+            <li><b>降落在航空母舰上：</b>如果之后你的一艘航空母舰能位于相邻海区——已经在那里的、在非作战移动中开过去的，或本回合购买并部署在那里的——战斗机和战术轰炸机可以用掉除一点外的全部移动力去进攻。如果那艘航空母舰被击沉，甚至只是在战斗中被命中，且航程内没有其他降落点，飞机就会坠毁。</li>
+          </ul>
+          <h4>海上</h4>
+          <ul class="std">
+            <li>舰船移动 2 个海区，从海军基地出发为 3 个。敌方战舰会阻止移动。</li>
+            <li><b>运河和海峡</b>——直布罗陀、苏伊士、巴拿马、丹麦海峡和博斯普鲁斯——只有在你方控制相邻陆地领土时才开放。</li>
+            <li><b>运输船</b>搭载 2 个单位，其中最多一个不是步兵：2 个步兵，或步兵加炮兵、坦克、机械化步兵或防空炮。盟国部队也可以搭乘：他们在自己的回合登船，运输船在船主的回合移动，他们再在自己的回合下船。</li>
+            <li>装载和卸载不消耗移动力，但已上岸的单位不能在随后的战斗中撤退。不过飞机和经陆路进攻的部队可以撤退——登陆的部队随后独自继续战斗。</li>
+          </ul>
+        </article>
+
+        <article class="chap" id="h-kampf">
+          <span class="mono">章节 07</span>
+          <h3>战斗</h3>
+          <p>敌对单位在领土或海区相遇时就会发生战斗。战斗按战斗轮进行：</p>
+          <ol class="std">
+            <li><b>首先：</b>防空炮向来袭飞机射击，登陆时战列舰和巡洋舰对岸轰击一次，潜艇发动突袭。</li>
+            <li><b>进攻方掷骰：</b>每个单位一次，点数 ≤ 攻击值即命中。</li>
+            <li><b>防守方掷骰：</b>用防御值同样处理——刚被命中的单位仍可还击。</li>
+            <li><b>选择伤亡：</b>每方移除与所受命中数相同的己方单位。在“菜单 → 移除伤亡”中（或直接在战斗窗口中）设置每次<b>自己选择</b>，还是由游戏自动移除：<b>最便宜的优先</b>、<b>保持战斗力</b>（最强的单位留下，与 AI 相同）或<b>保护飞机</b>（飞机最后）。能承受两次命中的舰船总是先吸收损伤，运输船最后，进攻时尽量保留最后一个陆军单位，以便占领领土。该设置也适用于在线对局。</li>
+            <li><b>继续或撤退：</b>进攻方决定再掷一轮还是撤退。进攻的飞机也可以从海战中撤退，即使只剩下它们。</li>
+          </ol>
+          <div class="dice" aria-label="示例：坦克以 3 进攻">
+            <div class="die hit"><i style="grid-area:2/2"></i></div>
+            <div class="die hit"><i style="grid-area:1/1"></i><i style="grid-area:3/3"></i></div>
+            <div class="die hit"><i style="grid-area:1/1"></i><i style="grid-area:2/2"></i><i style="grid-area:3/3"></i></div>
+            <div class="die"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></div>
+            <small>示例：坦克以 <b>3</b> 进攻。掷出 1、2 或 3 为命中；4 及以上则落空。</small>
+          </div>
+          <h4>特殊规则</h4>
+          <ul class="std">
+            <li><b>炮兵</b>使一个步兵或机械化步兵的攻击从 1 提升到 2。</li>
+            <li><b>战术轰炸机</b>在有战斗机或坦克一同作战时攻击为 4。</li>
+            <li><b>潜艇</b>在敌方没有驱逐舰时先开火且不受还击。它们不能命中飞机，而飞机只有在友方驱逐舰在场时才能命中它们。没有敌方驱逐舰时，潜艇可以在每轮前<b>下潜</b>：毫发无损地离开战斗，留在海区中。</li>
+            <li><b>战列舰和航空母舰</b>可承受两次命中。受损舰船在己方海军基地旁的海区中修复。受损的航空母舰上任何飞机都不能起降。</li>
+            <li><b>运输船</b>在战斗中不计入。如果失去保护，就会被击沉。</li>
+            <li><b>只有潜艇和运输船：</b>如果一个海区中只有敌方潜艇和运输船，你不必攻击它们（“不攻击”）。仍然可以从那里登陆。</li>
+            <li><b>轰炸：</b>如果只有飞机进攻有设施的领土，就是一次轰炸（你也可以改为攻击部队）。战略轰炸机攻击工业综合体或基地（D6+2 点损伤），战术轰炸机只攻击基地（D6）。先进行一轮空战：护航机和轰炸机掷 1 命中，防守方截击机掷 2 命中——防守方决定派多少架战斗机起飞。然后设施防空向每架轰炸机射击（掷 1 命中）。基地最多承受 6 点损伤，3 点起停止运作——直到修复（每点 1 IPC）。</li>
+            <li><b>紧急起飞：</b>如果敌人在某个海区发动进攻——用舰船或从那里登陆——最多 3 架战斗机或战术轰炸机可以从相邻的运作中空军基地起飞协助防守。之后它们返回。</li>
+            <li><b>神风特攻：</b>日本在本土海域（日本海、黄海和东海、硫磺岛和马里亚纳附近海域、菲律宾海）拥有 6 枚神风特攻标记。如果敌人在那里进攻，每枚标记可在战斗前命中一艘自选战舰（掷 1–2）。用过的标记即消耗。</li>
+          </ul>
+          <div class="box tip"><b class="l">自己选择伤亡</b><p>作为人类玩家——防守时也一样——由你决定哪些单位阵亡。通常先牺牲最便宜的步兵，保护昂贵的坦克和飞机。使用“自动选择”则由游戏替你挑选。</p></div>
+          <h4>占领</h4>
+          <p>如果进攻方赢得陆战且至少剩下一个陆军单位，该领土就归其所有。占领一国<b>首都</b>即夺取该国的全部资金——只要一个国家没有首都，就既不能购买也不能获得收入。如果盟国解放了一块领土，它将归还原主——但前提是原主的首都未被占领（对英国而言，伦敦负责欧洲和非洲，加尔各答负责亚洲和太平洋）。否则由解放者保留，直到首都被解放；届时所有这些领土一并归还。</p>
+        </article>
+
+        <article class="chap" id="h-politik">
+          <span class="mono">章节 08</span>
+          <h3>政治与战争</h3>
+          <p>1940 年时，并不是所有国家都已彼此交战。游戏开始时：</p>
+          <ul class="std">
+            <li>德国和意大利与英国、澳新和法国作战。</li>
+            <li>日本与中国交战。</li>
+            <li><b>美国</b>保持中立，直到遭到攻击、日本攻击英国或澳新——最迟到第 4 回合开始。</li>
+            <li><b>苏联</b>从第 4 回合起才可以向德国和意大利宣战。而轴心国随时都可以进攻。</li>
+            <li>与任何国家都不处于战争状态的国家不得进入其他国家的领土。</li>
+          </ul>
+          <p>在作战移动中用侧边栏的按钮宣战。</p>
+          <p><b>中立领土</b>在地图上有虚线边界，名称旁有一个 <b>i 按钮</b>——它显示该领土的全部信息以及进攻的后果。中立领土分三种：</p>
+          <ul>
+            <li><b>亲同盟国</b>（南斯拉夫、希腊、波斯、波斯西北部、巴西、爱尔兰）和<b>亲轴心国</b>（保加利亚、芬兰、暹罗）：友好的一方不得攻击它们，但可以在非作战移动中派一支陆军单位进入——之后该领土、其收入和全部军队都归它所有。只有处于战争状态的国家才能这样做；中国永远不能。如果敌对阵营进攻，该领土会立即加入友好阵营。</li>
+            <li><b>严格中立国</b>（其余所有，例如西班牙、瑞典、瑞士、土耳其）：任何处于战争状态的国家都可以进攻——但之后<b>其余所有严格中立国</b>都会成为敌对阵营的朋友，敌对阵营可以不战而接管它们及其军队。</li>
+            <li><b>蒙古</b>（严格中立，订有共同防御条约）：如果日本进攻与蒙古或阿穆尔接壤的苏联领土，蒙古将在日本战斗阶段结束时带着军队加入苏联。但如果苏联进攻朝鲜、满洲或与蒙古接壤的日本领土，蒙古将永久保持中立。</li>
+            <li>如果进攻<b>成功</b>，该领土归进攻方。如果<b>失败</b>，幸存单位原地不动；该领土随后归进攻方的敌对阵营，敌对阵营可以不战而接管。</li>
+            <li>中立领土不得穿越或飞越（受攻击后才可以）。你无需向它们宣战。</li>
+          </ul>
+        </article>
+
+        <article class="chap" id="h-einkommen">
+          <span class="mono">章节 09</span>
+          <h3>收入与国家目标</h3>
+          <p>每块领土都有以 IPC（工业生产证书）计的价值。回合结束时你获得所有领土价值之和，加上已达成国家目标的奖励。位于你领土旁船队海区中的敌方潜艇和战舰会夺走你的收入。随后会有一个窗口准确显示该国因何获得这些点数。</p>
+          <div class="tbl"><table>
+            <tr><th>国家</th><th>阵营</th><th>首都</th><th style="text-align:right">起始 IPC</th><th style="text-align:right">领土</th><th>国家目标（每回合奖励）</th></tr>
+            <tr><td><span class="pchip" style="--c:#5d615f"><img src="../img/maechte/G.png" alt="" width="24" height="24">德国</span></td><td>轴心国</td><td>柏林</td><td class="num">30</td><td class="num">29</td><td><ul class="obj"><li>与苏联保持和平期间 +5（贸易）</li><li>东线开战后：列宁格勒、斯大林格勒、莫斯科各 +5，高加索 +5</li><li>+5 斯堪的纳维亚（挪威和丹麦，瑞典未加入同盟国）</li><li>+2 伊拉克石油</li></ul></td></tr>
+<tr><td><span class="pchip" style="--c:#9e2f2a"><img src="../img/maechte/R.png" alt="" width="24" height="24">苏联</span></td><td>同盟国</td><td>莫斯科</td><td class="num">37</td><td class="num">43</td><td><ul class="obj"><li>与轴心国交战时：+5 通往阿尔汉格尔斯克的船队（巴伦支海畅通）</li><li>每块原属德国或意大利的领土（也包括芬兰、保加利亚）在苏联手中 +3</li></ul></td></tr>
+<tr><td><span class="pchip" style="--c:#d4962a"><img src="../img/maechte/J.png" alt="" width="24" height="24">日本</span></td><td>轴心国</td><td>东京</td><td class="num">26</td><td class="num">21</td><td><ul class="obj"><li>与美国保持和平期间 +10（贸易）</li><li>与美国或英国交战时：印度、新南威尔士、夏威夷各 +5</li><li>+5 荷属东印度（苏门答腊、爪哇、婆罗洲、苏拉威西）</li></ul></td></tr>
+<tr><td><span class="pchip" style="--c:#5b7a37"><img src="../img/maechte/U.png" alt="" width="24" height="24">美国</span></td><td>同盟国</td><td>Washington</td><td class="num">52</td><td class="num">50</td><td><ul class="obj"><li>交战时：整个北美在己方手中 +10</li><li>+5 菲律宾（与日本交战时）</li><li>+5 己方陆军在法国（与德国交战时）</li></ul></td></tr>
+<tr><td><span class="pchip" style="--c:#8c9440"><img src="../img/maechte/C.png" alt="" width="24" height="24">中国</span></td><td>同盟国</td><td>无</td><td class="num">12</td><td class="num">17</td><td><ul class="obj"><li>+6 滇缅公路开放</li></ul></td></tr>
+<tr><td><span class="pchip" style="--c:#b8925a"><img src="../img/maechte/B.png" alt="" width="24" height="24">英国</span></td><td>同盟国</td><td>London</td><td class="num">45</td><td class="num">62</td><td><ul class="obj"><li>+5 欧洲和非洲的所有英国领土都在同盟国手中</li><li>+5 广东和马来亚（与日本交战时）</li></ul></td></tr>
+<tr><td><span class="pchip" style="--c:#7a5634"><img src="../img/maechte/I.png" alt="" width="24" height="24">意大利</span></td><td>轴心国</td><td>罗马</td><td class="num">10</td><td class="num">13</td><td><ul class="obj"><li>+5 我们的海（地中海内没有同盟国水面战舰）</li><li>+5 至少拥有直布罗陀、法国南部、希腊、埃及中的三个</li><li>+5 整个北非</li><li>+2 中东石油（伊拉克和波斯）</li></ul></td></tr>
+<tr><td><span class="pchip" style="--c:#4f7d8c"><img src="../img/maechte/A.png" alt="" width="24" height="24">澳新</span></td><td>同盟国</td><td>Sydney</td><td class="num">10</td><td class="num">11</td><td><ul class="obj"><li>+5 保有马来亚（与日本交战时）</li><li>+5 外围防御圈（荷属新几内亚、新几内亚、新不列颠、所罗门群岛）</li></ul></td></tr>
+<tr><td><span class="pchip" style="--c:#3b67ad"><img src="../img/maechte/F.png" alt="" width="24" height="24">法国</span></td><td>同盟国</td><td>Paris</td><td class="num">19</td><td class="num">20</td><td><ul class="obj"><li>无；巴黎被解放时，法国一次性获得 4 个步兵</li></ul></td></tr>
+          </table></div>
+          <p style="font-size:15px;color:var(--mu)">“领土”是游戏开始时所有领土的价值。英国在欧洲和太平洋使用统一的金库。</p>
+          <h4>研发</h4>
+          <p>在购买阶段开始时，你可以在购买窗口中购买研发骰子，每个 5 IPC，每回合一次。只要至少一个骰子掷出 6，就取得突破：你从两张表中选一张，掷骰决定获得的技术（重复的重掷）。立即生效。没有掷出 6 则 IPC 作废。中国不进行研发。电脑对手从第 2 回合起偶尔进行研发。</p>
+          <p><b>表 1 – 陆地与生产</b></p><ol class="std"><li><b>改良炮兵：</b>每个炮兵最多支援 2 个步兵或机械化步兵（攻击 2）。</li><li><b>火箭：</b>你每个运作中的空军基地每回合向最远 4 格内的敌方工业综合体或基地发射一枚火箭（D6 点损伤），不能穿越中立领土。</li><li><b>伞兵：</b>每块拥有运作中空军基地的领土最多有 2 个步兵空降到 3 格内的敌方领土，前提是你的陆军也在进攻该领土。防空炮像对飞机一样向他们射击。</li><li><b>提升工厂产能：</b>大型工业综合体最多部署 12 个单位，小型最多 4 个。修复：1 IPC 修复 2 点损伤。</li><li><b>战争债券：</b>收取收入时额外获得 D6 IPC。</li><li><b>改良机械化步兵：</b>机械化步兵与坦克或炮兵配合时攻击为 2，即使没有坦克也能闪击。</li></ol>
+          <p><b>表 2 – 空中与海上</b></p><ol class="std"><li><b>超级潜艇：</b>潜艇攻击为 3。</li><li><b>喷气式战斗机：</b>战斗机攻击为 4；轰炸中护航机和截击机掷 1–2 命中。</li><li><b>改良造船厂：</b>战列舰 17、航空母舰 13、巡洋舰 9、驱逐舰 7、运输船 6、潜艇 5 IPC。</li><li><b>雷达：</b>你的防空炮和设施防空掷 1–2 命中。</li><li><b>远程飞机：</b>所有飞机航程额外 +1 格。</li><li><b>重型轰炸机：</b>战略轰炸机在进攻和轰炸中掷 2 个骰子，取较好的一个。</li></ol>
+        </article>
+
+        <article class="chap" id="h-sieg">
+          <span class="mono">章节 10</span>
+          <h3>胜利</h3>
+          <p>胜利条件必须保持<b>整整一个回合</b>：满足条件的一方必须一直保持到下一回合同一行动方的回合结束。游戏在每个回合后检查，并在战争日志中报告某方达成或失去条件。</p>
+          <div class="vc">
+            <div><h4>欧洲胜利城市</h4><p>共 11 座——轴心国需要其中 8 座。</p><ul><li>Washington</li><li>Ottawa</li><li>London</li><li>Paris</li><li>Berlin</li><li>罗马</li><li>华沙</li><li>Leningrad</li><li>莫斯科</li><li>Stalingrad</li><li>开罗</li></ul></div>
+            <div><h4>太平洋胜利城市</h4><p>共 8 座——轴心国需要其中 6 座。</p><ul><li>San Francisco</li><li>加尔各答</li><li>Shanghai</li><li>香港</li><li>东京</li><li>Manila</li><li>Honolulu</li><li>Sydney</li></ul></div>
+          </div>
+          <div class="box"><b class="l" style="color:var(--brass3)">轴心国获胜 …</b><p>… 拥有<b>欧洲 8 座胜利城市</b>或<b>太平洋 6 座</b>——并至少保有一座自己的首都（柏林、罗马或东京）。</p></div>
+          <div class="box"><b class="l" style="color:var(--brass3)">同盟国获胜 …</b><p>… 控制<b>柏林、罗马和东京</b>，同时至少拥有一座自己的首都——华盛顿、伦敦、巴黎或莫斯科。</p></div>
+        </article>
+
+        <article class="chap" id="h-speichern">
+          <span class="mono">章节 11</span>
+          <h3>存档与账户</h3>
+          <ul class="std">
+            <li><b>自动保存：</b>每次轮换行动国家时以及每隔几分钟——保存在服务器上，而不仅是浏览器里。在另一台设备上登录后，你可以准确地从上次离开的地方继续。</li>
+            <li>每个账户 <b>5 个存档位</b>：“菜单 → 已保存的游戏 …”，可以自定名称。读取和删除时会再次确认以防误操作。</li>
+            <li><b>导出/导入：</b>可以在菜单中把游戏复制为文本，再粘贴回来——方便备份。</li>
+            <li><b>新版本：</b>游戏改进后，顶部会出现提示。重新加载前会保存你的游戏。</li>
+            <li><b>修改密码和退出登录：</b>在菜单底部或本主页上。</li><li><b>语言：</b>游戏跟随浏览器语言；你可以在菜单中切换七种语言。</li>
+          </ul>
+          <h4>同一设备上的多名玩家</h4>
+          <p>在新游戏中把多个国家设为“人类”。轮到另一个人类国家时，会出现交接画面：把设备交给下一位，点击“准备好了”，继续游戏。</p>
+          <h4>在线对局</h4>
+          <ul class="std">
+            <li><b>创建：</b>“菜单 → 在线对局 … → 新建在线对局”。给对局起个名字，并为每个国家决定：你、电脑或其他玩家（他在本游戏中的用户名）。任何人都可以指挥多个国家——例如用“一次设置整个阵营”，一位玩家指挥轴心国，另一位指挥所有同盟国。</li>
+            <li><b>公开或私人：</b>除了填写用户名，你也可以把国家设为“空闲座位”。所有已登录的玩家都能在“公开对局”中看到<b>公开</b>对局并占用空闲座位；<b>私人</b>对局（🔒）则需要你设置并提供的密码。“所有空闲的同盟国”或“所有空闲的轴心国”可一次占用整个阵营。在等候室里你可以看到谁已加入，可以移除玩家并修改密码。“开始游戏”即开始对局——之后电脑会操控空闲国家直到结束，不能再加入。所有座位都被占满时，对局会自动开始。</li>
+            <li><b>异步对局：</b>每个人有空时行动。服务器保存状态。在开始窗口中，“你的在线对局”列出你的所有对局：轮到谁，以及距 AI 接管还有多久。绿点表示谁此刻在线。</li>
+            <li><b>通知：</b>在“在线对局”中（或通过底部栏的 🔔）开启通知。一轮到你，设备就会提醒你——即使游戏已关闭。点击通知即可打开对局。在 iPhone 和 iPad 上，需要先在 Safari 中通过“分享 → 添加到主屏幕”添加 Global 1940 并从那里打开。游戏打开时你会听到提示音，标签页标题会闪烁。</li>
+            <li><b>24 小时规则：</b>轮到行动却 24 小时没有行动的人将由 AI 代替——包括他的所有国家。其他玩家会收到通知，以便 AI 继续行动。当你再次打开对局（或点击“收回我的座位”）时，你会拿回座位；如果 AI 此刻正替你行动，你从下一个回合起重新亲自操作。在最后 12 小时内，底部栏会显示你还剩多少时间。</li>
+            <li><b>实时：</b>如果几位玩家同时在对局中，他们会在几秒内在地图上看到其他人的行动。左下角的栏显示谁正在行动。</li>
+            <li><b>电脑操控的国家</b>在上一位行动者的设备上行动。如果卡住了（例如窗口已关闭），不久就会出现“在此执行 AI 行动”；在较长停顿后打开对局的人会让 AI 自动继续。</li>
+            <li><b>防守：</b>如果有人在你打开对局时攻击你的部队，由你亲自决定：伤亡、紧急起飞、截击机、下潜和神风特攻。窗口出现在你的设备上；进攻方会看到“正在等待 …”，可以用“不等了”让 AI 决定；3 分钟没有回应时 AI 也会决定。</li>
+            <li><b>当我不在线时：</b>在“菜单”中为你的账户设置离线时如何替你决定——紧急起飞（AI、总是、仅为保住海区、从不）、伤亡（AI、最便宜的优先、保持战斗力、保护飞机）、潜艇下潜、截击机和神风特攻。战争日志中随后会显示例如“伤亡按 Anna 的预设（离线）”。</li>
+            <li><b>发生了什么？</b>在其他人行动后回来时，游戏会汇总谁占领、购买和赢得了什么。用“在地图上回放”可以把每次移动作为箭头一步步观看。随时可通过底部栏的 📜 打开。</li>
+            <li><b>消息：</b>用栏中的 💬 给其他玩家写简短的话，例如“明晚才轮到我”。没有打开对局的人会收到通知。</li>
+            <li>只有对局创建者才能删除对局。家庭套餐中开启青少年保护的账户无法进行在线对局。</li>
+          </ul>
+        </article>
+
+        <article class="chap faq" id="h-fragen">
+          <span class="mono">章节 12</span>
+          <h3>常见问题</h3>
+          <details><summary>我无法把单位拖到某块领土上——为什么？</summary><p>目标太远、单位已经移动过、路线经过关闭的海峡，或者你没有与其所有者交战。拖动时有效目标会亮起。</p></details>
+          <details><summary>进攻之后我的飞机不见了。</summary><p>战斗后无法再到达降落点的飞机会坠毁。进攻时就要规划好返航，或者把航空母舰开近一些。</p></details>
+          <details><summary>为什么我没有任何收入？</summary><p>你的首都被占领了。只有首都被解放后，你才能再次购买和收取收入。</p></details>
+          <details><summary>一局游戏要多长时间？</summary><p>一个由人类指挥一方的完整回合大约需要 15 到 30 分钟。一局打到分出胜负通常要持续好几个晚上——有服务器存档就没问题。</p></details>
+          <details><summary>我能设置电脑的强度吗？</summary><p>可以：在开始窗口（以及创建在线对局时）的“难度”中设置。<b>简单</b>：AI 会错失一些机会，也会在胜算低时进攻。<b>普通</b>：通常的 AI。<b>困难</b>：AI 只在明显占优时进攻，因此损失更少部队——在测试对局中明显强于“普通”，尤其是作为轴心国。在所有难度下收入和骰子都遵循规则；难度只影响电脑操控的国家。</p></details>
+          <details><summary>有动手实践的入门教程吗？</summary><p>有：开始窗口中的“🎓 教程”或“菜单 → 🎓 教程”。在真实地图上进行四场有引导的练习对局——<b>基础</b>、<b>海上与空中</b>、<b>进阶</b>和<b>在线对局</b>。对话气泡会一步步告诉你该做什么，你完成后就继续；卡住时“替我完成”能帮你。你自己的游戏保持不变。</p></details>
+          <details><summary>AI 走得太快或太慢。</summary><p>在“菜单 → AI 速度”中选择慢、正常、快或即时。</p></details>
+          <details><summary>我很难分辨各国的颜色（色盲）。</summary><p>使用“菜单 → 色弱辅助”后，每个棋子都会带上所属国家的国徽和彩色底座——轴心国为黑边，同盟国为白边。该设置只作用于你的设备；在线对局中的对手保持正常视图。</p></details>
+          <details><summary>游戏与桌游有多接近？</summary><p>规则和开局布置遵循 Global 1940 第二版；地图是自制的世界地图，领土划分参照原版。研发（桌游中的可选规则）始终包含在内。简化之处包括：英国作为一个国家进行游戏（欧洲和太平洋的收入与目标合并）。</p></details>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="login" id="anmelden">
+  <div class="wrap grid">
+    <div>
+      <span class="kicker mono">加入</span>
+      <h2 class="sec">来到地图桌前</h2>
+      <p class="intro" style="margin-bottom:0;color:rgba(243,238,224,.72)">Global 1940 直接在浏览器中运行——无需安装，任何装有最新版 Chrome、Edge、Firefox 或 Safari 的电脑都可以。</p>
+      <ol class="steps">
+        <li><div><b>获取账户</b><span>你的用户名和初始密码由游戏管理员提供——或者使用你的 Tonisteiner Spiele 账户。</span></div></li>
+        <li><div><b>登录</b><span>第一次登录时设置你自己的密码。</span></div></li>
+        <li><div><b>开玩</b><span>开始新游戏或继续——你的存档保存在服务器上，在每台设备上都可用。</span></div></li>
+      </ol>
+      <p class="acct">已经在 <a href="https://spiele.tonisteiner.com/">Tonisteiner Spiele</a> 登录，并且订阅中包含 Global 1940？那么无需再次登录，即可直接<a href="/spiel">进入游戏</a>。</p>
+    </div>
+    <div class="card" id="lcard">
+      <form id="lform" novalidate>
+        <h3>登录</h3>
+        <p class="sub">你的账户会直接带你进入游戏。</p>
+        <label class="field">用户名<input id="lu" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+        <label class="field">密码<span class="pw"><input id="lp" name="password" type="password" autocomplete="current-password" required><button type="button" class="eye" data-for="lp" aria-label="显示密码" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
+        <p class="err" id="lerr" role="alert"></p>
+        <button class="btn red" type="submit" id="lbtn">登录并开玩</button>
+        <p class="small">还没有账户？由游戏管理员分发。</p>
+      </form>
+
+      <div class="who">
+        <h3>你好，<span id="wname"></span></h3>
+        <p class="sub">你已登录。</p>
+        <div class="row"><a class="btn red" href="/spiel">继续游戏</a></div>
+        <div class="row" style="margin-top:10px"><button class="btn ghost" type="button" id="topw">修改密码</button><a class="btn ghost" href="/verwaltung" id="tadm" hidden>管理</a><button class="btn ghost" type="button" id="lout">退出登录</button></div>
+      </div>
+
+      <form class="pwc" id="pform" novalidate>
+        <h3>设置密码</h3>
+        <p class="note" id="pnote" hidden>你是第一次登录（或者密码已被重置）。请现在设置你自己的密码。</p>
+        <label class="field">当前密码<span class="pw"><input id="po" type="password" autocomplete="current-password" required><button type="button" class="eye" data-for="po" aria-label="显示密码" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
+        <label class="field">新密码 <span style="font-weight:500;color:var(--mu)">（至少 8 个字符）</span><span class="pw"><input id="pn" type="password" autocomplete="new-password" minlength="8" required><button type="button" class="eye" data-for="pn" aria-label="显示密码" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
+        <label class="field">再次输入新密码<input id="pn2" type="password" autocomplete="new-password" required></label>
+        <p class="err" id="perr" role="alert"></p>
+        <div class="row"><button class="btn red" type="submit" id="pbtn">保存密码</button><button class="btn ghost" type="button" id="pcancel">取消</button></div>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+
+<dialog id="ldlg" aria-label="登录"><button type="button" class="dx" id="ldx" aria-label="关闭">×</button><div id="lslot"></div></dialog>
+
+<footer>
+  <div class="wrap">
+    <span class="brand"><span class="seal">40</span>GLOBAL <b>1940</b></span>
+    <span>浏览器策略游戏 · <a href="#handbuch">手册</a> · <a href="https://spiele.tonisteiner.com/">Tonisteiner Spiele</a> · <a href="/?lang=de" hreflang="de">Deutsch</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const card=$('#lcard');let me=null;
+  async function api(path,opt){
+    opt=opt||{};
+    const r=await fetch(path,{method:opt.method||'GET',credentials:'same-origin',headers:opt.body?{'Content-Type':'application/json'}:{},body:opt.body?JSON.stringify(opt.body):undefined});
+    let j={};try{j=await r.json()}catch(_){}
+    const TR={'Benutzername oder Passwort falsch.':'用户名或密码错误。','Zu viele Versuche – bitte 10 Minuten warten.':'尝试次数过多——请等待 10 分钟。','Dieser Zugang ist gesperrt.':'此账户已被锁定。','Das bisherige Passwort stimmt nicht.':'当前密码不正确。','Das neue Passwort braucht mindestens 8 Zeichen.':'新密码至少需要 8 个字符。','Bitte ein anderes Passwort als bisher wählen.':'请选择与当前不同的密码。','Bitte anmelden.':'请登录。','Bitte zuerst ein eigenes Passwort festlegen.':'请先设置你自己的密码。'};
+    if(!r.ok){const e=new Error(TR[j.error]||j.error||'目前无法连接游戏服务器。');e.status=r.status;throw e}
+    return j;
+  }
+  function show(u,pw){
+    me=u;$('#wname').textContent=u.display||u.username;$('#tadm').hidden=!u.admin;
+    card.classList.add('in');card.classList.toggle('pwmode',!!(u.mustChange||pw));
+    $('#pnote').hidden=!u.mustChange;$('#pcancel').hidden=!!u.mustChange;
+  }
+  const q=new URLSearchParams(location.search);
+  if(q.has('anmelden')||q.has('passwort'))setTimeout(()=>document.getElementById('anmelden').scrollIntoView(),50);
+  api('/api/me').then(j=>{if(j&&j.user){show(j.user,q.has('passwort'));if(q.has('passwort'))$('#po').focus()}}).catch(()=>{if(q.has('anmelden'))$('#lu').focus()});
+  document.querySelectorAll('.eye').forEach(b=>b.addEventListener('click',()=>{const i=document.getElementById(b.dataset.for),on=i.type==='password';i.type=on?'text':'password';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'隐藏密码':'显示密码')}));
+  $('#lform').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const u=$('#lu').value.trim(),p=$('#lp').value,err=$('#lerr');
+    if(!u||!p){err.textContent='请输入用户名和密码。';return}
+    err.textContent='';$('#lbtn').disabled=true;$('#lbtn').textContent='正在登录 …';
+    try{const j=await api('/api/login',{method:'POST',body:{username:u,password:p}});
+      if(j.user.mustChange){show(j.user);$('#po').value=p;$('#pn').focus()}else location.href='/spiel'}
+    catch(x){err.textContent=x.status===404||x.status===405?'目前无法连接游戏服务器。':x.message}
+    $('#lbtn').disabled=false;$('#lbtn').textContent='登录并开玩';
+  });
+  $('#topw').addEventListener('click',()=>{card.classList.add('pwmode');$('#po').focus()});
+  $('#pcancel').addEventListener('click',()=>{card.classList.remove('pwmode');$('#perr').textContent=''});
+  $('#pform').addEventListener('submit',async e=>{
+    e.preventDefault();const err=$('#perr');const o=$('#po').value,n=$('#pn').value,n2=$('#pn2').value;
+    if(n.length<8){err.textContent='新密码至少需要 8 个字符。';return}
+    if(n!==n2){err.textContent='两次输入的新密码不一致。';return}
+    err.textContent='';$('#pbtn').disabled=true;
+    try{await api('/api/password',{method:'POST',body:{old:o,new:n}});me.mustChange=false;
+      ['#po','#pn','#pn2'].forEach(s=>$(s).value='');card.classList.remove('pwmode');
+      $('.who .sub').innerHTML='<span class="ok">密码已保存。</span>祝你玩得开心！';$('#pnote').hidden=true;$('#pcancel').hidden=false;
+      history.replaceState(null,'',location.pathname+'#anmelden')}
+    catch(x){err.textContent=x.message}
+    $('#pbtn').disabled=false;
+  });
+
+  /* „Jetzt spielen“ / „Anmelden“: Anmeldung im Fenster wie bei Die Erben; angemeldet direkt „Weiter zum Spiel“ */
+  const dlg=$('#ldlg'),home=card.parentNode,next=card.nextSibling;
+  function openLogin(){if(!dlg||!dlg.showModal)return false;$('#lslot').appendChild(card);dlg.showModal();
+    setTimeout(()=>{const f=card.classList.contains('pwmode')?$('#po'):card.classList.contains('in')?card.querySelector('.who .btn'):$('#lu');if(f)f.focus()},60);return true}
+  dlg.addEventListener('close',()=>{home.insertBefore(card,next)});
+  $('#ldx').addEventListener('click',()=>dlg.close());
+  dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+  document.querySelectorAll('[data-login]').forEach(a=>a.addEventListener('click',e=>{if(openLogin())e.preventDefault()}));
+  if(q.has('anmelden')&&!q.has('passwort'))api('/api/me').catch(()=>null).then(()=>openLogin()); // vom Spiel hierher geschickt: gleich das Anmeldefenster
+  $('#lout').addEventListener('click',async()=>{try{await api('/api/logout',{method:'POST',body:{}})}catch(_){}location.href='/zh/'});
+})();
+</script>
+<script>
+// Inhaltsverzeichnis des Handbuchs: aktuelles Kapitel markieren
+(function(){const links=[...document.querySelectorAll('.toc a[href^="#h-"]')];if(!links.length||!('IntersectionObserver' in window))return;
+  const map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
+  const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){links.forEach(a=>a.classList.remove('on'));const a=map.get(e.target.id);if(a)a.classList.add('on');}},{rootMargin:'-30% 0px -60% 0px'});
+  document.querySelectorAll('.chap').forEach(c=>io.observe(c));})();
+</script>
+</body>
+</html>

@@ -1,0 +1,197 @@
+387	gli Alleati
+388	l'Asse
+389	gli Alleati
+390	disabled title="Risolvi prima le battaglie navali"
+391	un colpo su ogni bombardiere, colpisce con 1
+392	clicca su un bersaglio evidenziato in giallo.
+393	maggiore
+394	ha combattuto
+395	si è mossa nel movimento di combattimento
+396	in questo browser
+397	3 ciascuno
+398	ogni potenza in guerra
+399	nessun bersaglio valido.
+400	nessun esercito
+401	nessun aereo (colpi dei sottomarini)
+402	nessun sottomarino (colpi di aerei senza cacciatorpediniere)
+403	minore → maggiore
+404	solo aerei
+405	nessuna capitale
+406	già lì
+407	originariamente {0}
+408	troppo costoso
+409	{0} <span><span class="tlong">Round </span><span class="tshort">R</span><b>{1}</b></span> <span>· <span class="tlong">{2}</span><span class="tshort">{3}</span></span> <span class="stat" style="font-size:16px">· {4} IPC<span class="tshort"> +{5}</span></span>
+410	{0} unità riportate a {2}
+411	{0} aerei senza punto di atterraggio: clicca di nuovo per confermare
+412	{0} CI · {1}/{2}
+413	{0} CI{1}
+414	In {1} ci sono {0} caccia. Gli intercettori combattono un round contro bombardieri e scorte (colpo con 2, gli attaccanti con 1). Quelli che non decollano restano fuori.
+415	Fai decollare {0}
+416	{0} attacca {1}!
+417	{0} è stata eliminata
+418	{0} non è ancora in guerra e non può né attaccare né prendere {1}.
+419	{0} è stato attaccato e ora appartiene a {1}, ma ancora a nessuna potenza. Nessuno riceve le entrate.
+420	{0} {1=kann:può|possono} attaccare di nuovo, senza ulteriori conseguenze.
+421	{0}: nessun movimento rimasto
+422	Presa: sposta lì un'unità terrestre nel movimento non di combattimento (solo potenze in guerra, mai la Cina). Il territorio (+{0} IPC) e l'esercito ({1}) passano allora a quella potenza; le unità si muovono dal suo round successivo.
+423	Attacco a sorpresa e immersione se il nemico non ha cacciatorpediniere. Non può colpire aerei. Disturba i convogli (2 dadi).
+424	Sovrascrivere?
+425	↩ Annulla sbarco
+426	↩ tutti indietro
+427	● Tocca a te – Global 1940
+428	Fanteria
+429	Fant
+430	Artiglieria
+431	Art
+432	Fanteria mecc.
+433	Mecc
+434	Carro armato
+435	Caccia
+436	Cacc
+437	Bomb. strategico
+438	Trasporto
+439	Cacciatorpediniere
+440	CT
+441	Incrociatore
+442	Portaerei
+443	Corazzata
+444	Complesso industriale minore
+445	Complesso industriale maggiore
+446	Potenzia a CI maggiore
+447	Germania
+448	Unione Sovietica
+449	Giappone
+450	Cina
+451	Regno Unito
+452	Italia
+453	Francia
+454	Neutrale
+455	Acquisto e riparazione
+456	Movimento di combattimento
+457	Combattimenti
+458	Movimento non di combattimento
+459	Schieramento nuove unità
+460	Artiglieria migliorata
+461	Ogni artiglieria supporta fino a 2 fanterie o fanterie meccanizzate (attacco 2).
+462	Razzi
+463	Ognuna delle tue basi aeree operative può lanciare un razzo per turno contro un complesso industriale o una base nemica fino a 4 caselle di distanza (D6 danni), non attraverso territori neutrali.
+464	Paracadutisti
+465	Fino a 2 fanterie per territorio con una base aerea operativa possono lanciarsi fino a 3 caselle in un territorio nemico attaccato anche da unità terrestri. La contraerea spara loro come agli aerei.
+466	Produzione industriale aumentata
+467	I complessi industriali maggiori schierano fino a 12 unità, quelli minori fino a 4. Riparazione: 2 punti di danno per 1 IPC.
+468	Buoni di guerra
+469	Un D6 di IPC in più quando incassi le entrate.
+470	Fanteria meccanizzata migliorata
+471	La fanteria meccanizzata attacca con 2 se affiancata a un carro o all'artiglieria e può fare blitz senza carro.
+472	I sottomarini attaccano con 3.
+473	Caccia a reazione
+474	I caccia attaccano con 4. Nei bombardamenti scorte e intercettori colpiscono con 1–2.
+475	Cantieri navali migliorati
+476	Navi più economiche: corazzata 17, portaerei 13, incrociatore 9, cacciatorpediniere 7, trasporto 6, sottomarino 5.
+477	Radar
+478	La tua contraerea e quella delle strutture colpiscono con 1–2.
+479	Aerei a lungo raggio
+480	Tutti gli aerei guadagnano 1 casella di raggio in più.
+481	Bombardieri pesanti
+482	I bombardieri strategici tirano 2 dadi negli attacchi e nei bombardamenti; conta il migliore.
+483	USA in guerra: i complessi industriali in {0} diventano gratis complessi industriali maggiori
+484	{0} dichiara guerra a {1}!
+485	Territorio neutrale: possibile solo quando sei in guerra
+486	Territorio neutrale amichevole: non attaccarlo, prendilo nel movimento non di combattimento
+487	Territorio neutrale: può essere attaccato solo nel movimento di combattimento
+488	{0} viene attaccato e si unisce a {1}
+489	Attacco a un neutrale stretto: altri {0} territori neutrali diventano favorevoli a {1} ({2})
+490	{0} prende {1}{2} (+{3} IPC)
+491	 con {0} unità
+492	Il Giappone attacca {0}: la Mongolia si unirà all'Unione Sovietica alla fine della fase di combattimento
+493	L'Unione Sovietica attacca {0}: la Mongolia resta neutrale per sempre
+494	Patto di difesa reciproca: la Mongolia si unisce all'Unione Sovietica
+495	Non è una tua unità
+496	Può sbarcare solo in un territorio adiacente
+497	Bloccato
+498	La Cina non può andare lì
+499	Nel movimento di combattimento solo per attaccare (sbarco)
+500	Non nel movimento non di combattimento
+501	La contraerea non attacca
+502	Un trasporto sbarca in un solo territorio
+503	Ha combattuto in questo round: non può più muoversi
+504	Si è mossa nel movimento di combattimento: non può più muoversi
+505	Troppo lontano
+506	Nessun movimento rimasto
+507	Navi nemiche nella zona
+508	La Cina non può imbarcarsi sui trasporti
+509	Nessun trasporto libero
+510	La contraerea si muove solo nel movimento non di combattimento
+511	Il trasporto ha già sbarcato
+512	Non raggiungibile
+513	Nel movimento di combattimento solo in territori nemici
+514	Gli aerei attaccano solo nemici (i bombardieri anche CI)
+515	Nessun punto di atterraggio a portata per il volo di ritorno
+516	Nessun punto di atterraggio valido
+517	fa blitz solo insieme a un carro ciascuna
+518	Capacità di trasporto insufficiente
+519	{0} conquista la capitale {1} e si prende {2} IPC!
+520	Complesso industriale di {0} in {1} distrutto (la Cina non usa industria)
+521	Il complesso industriale maggiore in {0} viene declassato a minore
+522	{0} liberato: restituito a {1}: {2}
+523	Parigi liberata: la Francia riceve 4 fanterie (12 IPC) in Francia
+524	travolto
+525	 (liberato per {0})
+526	{0} in {1} riparato
+527	{0} aerei in {1} sono bloccati su una portaerei danneggiata
+528	Ricerca: {0} dadi ({1} IPC) – {2}{3}
+529	 – Svolta!
+530	 – nessuna svolta
+531	{0} sviluppa {1} (tabella {2}, tiro {3}): {4}
+532	{0}: {1} danni riparati ({2} IPC)
+533	IPC insufficienti
+534	Acquisto ({0} IPC):
+535	Complesso industriale
+536	I paracadutisti rientrano: nessun attacco terrestre sul bersaglio
+537	Razzo da {0} su {1} in {2}: tiro {3} – {4} danni (ora {5}/{6})
+538	{0} da {1}
+539	fino a {0} {1} in decollo d'emergenza ({2})
+540	aerei
+541	fino a {0} attacchi kamikaze contro le tue navi da guerra (al Giappone restano {1} gettoni)
+542	Sbarco
+543	{0} intercettori nel territorio
+544	Decollo d'emergenza: {0} aerei da {1} difendono {2}
+545	Nessuna battaglia in questo turno.
+546	{0} atterra in {1} dopo il decollo d'emergenza
+547	{0} non trova un punto di atterraggio dopo il decollo ed è perso
+548	Fuoco contraereo: {0} colpi, {1} aerei abbattuti
+549	Bombardamento costiero
+550	Bombardamento costiero: tiri {0} → {1} colpi
+551	Bombardamento costiero: le unità colpite rispondono ancora al fuoco in questo round
+552	Attacco a sorpresa
+553	Attacco a sorpresa dei sottomarini
+554	Attacco a sorpresa dei sottomarini: attaccante {0}, difensore {1} colpi
+555	Colpi dell'attaccante
+556	Colpi del difensore
+557	L'attaccante tira [{0}] → {1} colpi
+558	Il difensore tira [{0}] → {1} colpi
+559	Trasporti indifesi affondati
+560	Kamikaze: {0} attacchi, {1} colpi (restano {2} gettoni)
+561	{0}: sottomarini/trasporti nemici non attaccati
+562	{0} è affondato con il trasporto
+563	{0} non è riuscito a sbarcare (zona di mare contesa)
+564	Intercettori
+565	Combattimento aereo: {0} attaccanti contro {1} intercettori – {2} : {3} colpi
+566	Contraerea della struttura: {0} di {1} bombardieri abbattuti
+567	Danni da bombardamento (+2)
+568	{0} in {1}: {2} danni (ora {3}/{4})
+569	 – fuori servizio
+570	Bombardamento su {0} concluso
+571	{0} di {1} caccia intercettano
+572	Perdite dell'attaccante: {0} · Difensore: {1}
+573	 · danneggiati: {0}
+574	— Round {0} —
+575	Vittoria in {0}
+576	Attacco su {0} fallito
+577	{0}: difensori distrutti, ma nessuna unità terrestre per occupare
+578	Stallo in {0}
+579	Battaglia navale {0} vinta
+580	Battaglia navale {0} persa
+581	Battaglia navale {0}: impossibile continuare a combattere
+582	{0} ripiega in {1}
+583	{0} perso senza punto di atterraggio

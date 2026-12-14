@@ -1,0 +1,60 @@
+985	<p class="hint" style="margin:0 0 4px">Clique numa potência livre para entrar. 🔒 = privada, senha necessária.</p><table class="setup slots">{0}</table>
+986	<p class="hint">Não há nenhuma partida aberta no momento.</p>
+987	privada
+988	pública
+989	<i>livre</i>
+990	Computador (IA)
+991	<button data-on="leaveseat" data-id="{0}" data-p="{1}">Deixar o lugar</button>
+992	<button data-on="kick" data-id="{0}" data-p="{1}">Remover</button>
+993	<h2 data-waitroom="{0}">Sala de espera – {1} {2}</h2>⏎   <p class="hint">{3} {4}</p>⏎   <table class="setup">{5}</table>⏎   {6}⏎   <div class="btns"><button data-on="back">Voltar</button>{7}</div>
+994	Partida privada: os jogadores a encontram em “Partidas online → Partidas abertas” e precisam da senha que você lhes der.
+995	Partida pública: todos os jogadores conectados a veem em “Partidas online → Partidas abertas” e podem ocupar um lugar livre.
+996	Assim que você iniciar, o computador joga com as potências livres até o fim; não é possível entrar depois.
+997	A partida começa quando o criador a inicia.
+998	<p style="margin:8px 0 0">Nova senha: <input type="password" id="onPwNew" maxlength="64" style="width:160px"> <button data-on="setpw" data-id="{0}">Alterar</button></p>
+999	<button data-on="del" data-id="{0}">Excluir</button><button class="pri" data-on="start" data-id="{1}">Iniciar jogo</button>
+1000	<tr><td>{0} <b>{1}</b></td><td><select data-onp="{2}"><option value="me" {3}>Eu</option><option value="ai" {4}>Computador (IA)</option><option value="mate" {5}>Outro jogador …</option>{6}</select>⏎     {7}</td></tr>
+1001	<option value="open" {0}>Lugar livre</option>
+1002	Nome de usuário
+1003	<label style="margin-left:10px">Senha <input type="password" id="onPw" maxlength="64" value="{0}" style="width:150px"></label>
+1004	<p class="hint">Outros jogadores podem ocupar as potências definidas como “Lugar livre” em “Partidas abertas” até você iniciar o jogo. Depois disso o computador joga com elas.</p>
+1005	A senha da partida precisa de pelo menos 4 caracteres.
+1006	Defina pelo menos uma potência como “Lugar livre” para que outros possam entrar.
+1007	Você joga com {0} em “{1}”
+1008	Senha alterada
+1009	A senha da partida precisa ter de 4 a 64 caracteres.
+1010	Lugares livres só existem em partidas públicas ou privadas.
+1011	A partida já começou – só era possível entrar antes.
+1012	Este lugar não está mais livre.
+1013	A senha da partida está errada.
+1014	Só o criador da partida pode iniciá-la.
+1015	Este não é o seu lugar.
+1016	Só o criador da partida pode remover jogadores.
+1017	Como criador você não pode sair da partida – mas pode excluí-la.
+1018	Só o criador da partida pode alterar a senha.
+1019	Esta partida não tem senha.
+1020	A partida ainda não começou.
+1021	Todas as potências livres do Eixo
+1022	Todas as potências aliadas livres
+1023	<br><small>Você já está jogando – <button data-on="wait" data-id="{0}">Sala de espera</button></small>
+1024	<button data-on="join" data-id="{0}" data-p="{1}">Ocupar</button>
+1025	<tr><td><b>{0}</b> <small>({1})</small></td><td><select data-onside="{2}"><option value="" {3}>misto</option><option value="me" {4}>Eu</option><option value="ai" {5}>Computador (IA)</option><option value="mate" {6}>Outro jogador …</option>{7}</select>⏎    {8}</td></tr>
+1026	<h2>Nova partida online</h2>{0}⏎   <p><label>Nome da partida <input id="onName" maxlength="40" value="{1}" placeholder="ex. Guerra em família 1940" style="width:240px"></label></p>⏎   <p><label>Tipo <select id="onVis"><option value="direct" {2}>Só os jogadores indicados</option><option value="public" {3}>Pública – qualquer um pode entrar</option><option value="private" {4}>Privada – entrar com senha</option></select></label>⏎   {5}</p>⏎   {6}⏎   <p class="hint">Informe os outros jogadores pelo nome de usuário (com o qual entram aqui). As potências livres são jogadas pelo computador – as jogadas dele rodam no dispositivo de quem jogou antes.</p>⏎   <p class="hint" style="margin:6px 0 2px">Um lado inteiro de uma vez:</p>⏎   <table class="setup">{7}</table>⏎   <p class="hint" style="margin:8px 0 2px">Ou cada potência separadamente:</p>⏎   <table class="setup">{8}</table>⏎   <div class="btns"><button data-on="back">Voltar</button><button class="pri" data-on="create">Criar partida</button></div>
+1027	<tr><td><b>{0}</b> {1}<br><small>de {2}</small></td>⏎    <td>{3}</td>⏎    <td>{4}{5}</td></tr>
+1028	<h2 data-waitroom="{0}">Sala de espera – {1} {2}</h2>⏎   <p class="hint">{3} {4}</p>⏎   <table class="setup">{5}</table>⏎   {6}⏎   {7}⏎   <div class="btns"><button data-on="back">Voltar</button>{8}</div>
+1029	Aguardando {0} (decolagem de emergência) …
+1030	Aguardando a decisão de {0} …
+1031	{0} não respondeu – a IA decide.
+1032	{0} não está mais online – a IA decide.
+1033	Sua decisão é necessária!
+1034	● Sua decisão é necessária – Global 1940
+1035	Esta pergunta não está mais aberta.
+1036	Esta pergunta é para outra pessoa.
+1037	Jogador desconhecido
+1038	<h2>{0} por {1}</h2>⏎   <p class="hint">{2}{3} · Acerto se o dado ≤ valor de combate. {4}</p>⏎   <div class="arena">⏎     <div><div class="bfield {5}"><h4>Atacante {6}</h4><div class="bunits">{7}</div></div></div>⏎     <div class="vs">⚔</div>⏎     <div><div class="bfield {8}"><h4>Defensor {9}</h4><div class="bunits">{10}</div></div>{11}</div>⏎   </div>⏎   {12}⏎   {13}⏎   {14}{15}{16}⏎   {17}⏎   <details style="margin-top:8px"><summary class="hint" style="cursor:pointer">Registro do combate</summary><div class="blog">{18}</div></details>⏎   {19}⏎   <div class="btns">{20}<span class="dspd" role="group" aria-label="Velocidade dos dados">Dados:{21}</span></div>
+1039	<span class="hint">{0} está atacando – você está assistindo ao vivo.</span><button data-bact="close">Fechar</button>
+1040	{0} ataca {1} – você está assistindo ao vivo
+1041	menor
+1042	<h2>{0} por {1}</h2>⏎   <p class="hint">{2}{3} · Acerto se o dado ≤ valor de combate. {4}</p>⏎   <div class="arena">⏎     <div><div class="bfield {5}"><h4>Atacante {6}</h4><div class="bunits">{7}</div></div></div>⏎     <div class="vs">⚔</div>⏎     <div><div class="bfield {8}"><h4>Defensor {9}</h4><div class="bunits">{10}</div></div>{11}</div>⏎   </div>⏎   {12}⏎   {13}⏎   {14}{15}{16}⏎   {17}⏎   <details style="margin-top:8px"><summary class="hint" style="cursor:pointer">Registro do combate</summary><div class="blog">{18}</div></details>⏎   {19}⏎   <div class="btns">{20}<span class="dspd">{21} {22}</span><span class="dspd" role="group" aria-label="Velocidade dos dados">Dados:{23}</span></div>
+1043	<h2>Menu</h2>⏎   <div class="btns"><button data-mact="close" class="pri">Continuar</button><button data-mact="setup">Novo jogo</button><button data-mact="help">Regras</button><button data-mact="slots">Jogos salvos …</button><button data-mact="online">Partidas online …</button><button data-mact="io">Exportar/importar jogo</button></div>⏎   <p style="margin-top:14px">{0} {1} <small class="hint">{2}</small></p>⏎   <p>Velocidade da IA: <select id="speed"><option value="700">lenta</option><option value="350">normal</option><option value="80">rápida</option><option value="0">instantânea</option></select></p>⏎   <p class="hint">{3}</p>⏎   <h3 style="margin:10px 0 4px">Jogadores</h3><table class="setup">{4}</table>{5}
+1044	<span class="onl-dot"></span><span><b>{0}</b> · Rodada {1} · vez de: <b>{2}</b> ({3}){4}{5}{6}{7}</span>{8}{9}{10}<button data-ob="list">Partidas</button>

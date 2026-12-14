@@ -1,0 +1,33 @@
+317	<label class="field">用户名<input
+318	<label class="field">密码<span
+319	aria-label="显示密码"
+320	id="lbtn">登录并开玩</button>
+321	<p class="small">还没有账户？由游戏管理员分发。</p>
+322	<h3>你好，<span id="wname"></span></h3>⏎        <p class="sub">你已登录。</p>
+323	href="/spiel">继续游戏</a>
+324	id="topw">修改密码</button>
+325	id="tadm" hidden>管理</a>
+326	id="lout">退出登录</button>
+327	<h3>设置密码</h3>
+328	<p class="note" id="pnote" hidden>你是第一次登录（或者密码已被重置）。请现在设置你自己的密码。</p>
+329	<label class="field">当前密码<span
+330	<label class="field">新密码 <span style="font-weight:500;color:var(--mu)">（至少 8 个字符）</span>
+331	<label class="field">再次输入新密码<input
+332	id="pbtn">保存密码</button>
+333	id="pcancel">取消</button>
+335	aria-label="关闭">×</button>
+336	<span>浏览器策略游戏 · <a href="#handbuch">手册</a> · <a href="https://spiele.tonisteiner.com/">Tonisteiner Spiele</a> · <a href="/?lang=de" hreflang="de">Deutsch</a></span>
+337	'目前无法连接游戏服务器。'
+338	'隐藏密码':'显示密码'
+339	'请输入用户名和密码。'
+340	'正在登录 …'
+341	'登录并开玩'
+342	'新密码至少需要 8 个字符。'
+343	'两次输入的新密码不一致。'
+344	'<span class="ok">密码已保存。</span>祝你玩得开心！'
+346	<li>无；巴黎被解放时，法国一次性获得 4 个步兵</li>
+349	const TR={'Benutzername oder Passwort falsch.':'用户名或密码错误。','Zu viele Versuche – bitte 10 Minuten warten.':'尝试次数过多——请等待 10 分钟。','Dieser Zugang ist gesperrt.':'此账户已被锁定。','Das bisherige Passwort stimmt nicht.':'当前密码不正确。','Das neue Passwort braucht mindestens 8 Zeichen.':'新密码至少需要 8 个字符。','Bitte ein anderes Passwort als bisher wählen.':'请选择与当前不同的密码。','Bitte anmelden.':'请登录。','Bitte zuerst ein eigenes Passwort festlegen.':'请先设置你自己的密码。'};⏎    if(!r.ok){const e=new Error(TR[j.error]||j.error||
+357	<tr><td><b>查看射程</b></td><td>点击一个单位：<b>绿色</b> = 可到达，<b>红色</b> = 进攻目标，绿色虚线 = 仅在非作战移动中，<b>✈</b> = 射程内的降落点。也可以点击敌方单位——这样就能看到对手能走多远</td></tr>
+358	<tr><td><b>战斗中的询问</b></td><td>在紧急起飞、伤亡、潜艇和神风特攻时，使用“📍 在地图上显示”或“▾ 收起”——相关区域会在地图上亮起，其余部分变暗</td></tr>
+359	<tr><td><b>无操作就继续</b></td><td>如果你没有购买或没有任何移动就点击“继续”，游戏会问“你确定吗？”</td></tr>
+360	<div class="box"><b class="l">游戏新功能</b><p>难度<b>困难</b>：AI 只在占优时进攻 · 点击单位即可查看<b>射程</b> · <b>发生了什么？</b>可回放对手的行动 · 给其他玩家发送<b>消息</b> · 预设<b>“当我不在线时”</b> · 战斗中的询问可收起，并可“在地图上显示” · 未购买或未移动就点“继续”时会有确认提示。</p></div>

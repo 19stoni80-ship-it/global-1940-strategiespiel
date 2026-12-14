@@ -1,0 +1,84 @@
+0	 （在船上）
+1	 （每次换国家时以及每隔几分钟在服务器上）
+2	 （受损）
+3	 （先战斗机，后战术轰炸机）
+4	 （{0} 点损伤）
+5	 （{0} 点损伤{1}）
+6	 （{0}，{1} 点损伤）
+7	<span class="nhit">遭攻击后不再中立</span>
+8	<span class="stat" style="font-size:16px">· AI 行动中 …</span>
+9	<span class="stat">在船上</span>
+10	<span class="stat">受损</span>
+11	 战斗机
+12	 点损伤
+13	 战术轰炸机
+14	 次命中
+15	 紧急起飞
+16	 来自
+17	 已读取。
+18	 已删除。
+19	 已保存。
+20	 行动中
+21	 配合炮兵
+22	 有支援
+23	 你自己
+24	 和炮兵（滇缅公路开放）
+25	 /
+26	 · <b>行动中</b>
+27	 · 胜利
+28	 · 已出局
+29	 · 已结束
+30	 · 无法通行
+31	 · {0} · {1} IPC
+32	 – <b>轮到你了</b>
+33	 – AI 正在本设备上行动
+34	 – AI 正在你同伴的设备上行动
+35	 – 你正在实时观看
+36	 – 点击切换
+37	 – 被岸轰击中，仍可还击
+38	 （未计划海战）
+39	 相邻海区的舰船移动 +1；修复战列舰和航空母舰。
+40	 从此处起飞的飞机航程 +1。
+41	，停止运作
+42	。其余由电脑操控。
+43	<a class="btn" href="/verwaltung">管理</a>
+44	<b class="ok">突破！</b>
+45	<b class="ok">轮到你了</b>
+46	<b>你可以在作战移动中攻击{0}。</b>后果见下文。
+47	<b>你可以接管{0}：</b>在非作战移动中派一支陆军单位进入。之后该领土（每回合 +{1} IPC）及其军队（{2}）归你所有。
+48	<b>如果进攻成功</b>（至少一支陆军单位存活）：该领土归进攻方所有，每回合带来 +{0} IPC。它再也不会恢复中立。
+49	<b>如果进攻失败：</b>存活的单位原地不动，且再也不会移动。该领土随后归进攻方的敌对阵营，但不属于任何国家。该阵营的国家可以用一支陆军单位不战而接管它，连同存活单位。此后任何人都可以飞越它。
+50	<b>立即：</b>{0}加入进攻方的敌对阵营。<b>此外，其余 {1} 个严格中立国全部倾向敌对阵营</b>——进攻方的敌人随后可以不战而接管它们及其军队。
+51	<b>立即：</b>{0}加入{1}。其他中立领土不受影响。
+52	<br><span style="color:#f5e98a">有效目标</span>
+53	<button class="fall{0}" data-fb="*all" aria-pressed="{1}">{2}显示所有进攻</button>
+54	<button class="fbtn" data-fb="*open">⚔ {0} 次进攻 ▾</button>
+55	<button class="fclose" data-fb="*close">关闭 ▴</button>
+56	<button class="fx" data-act="ret1" data-t="{0}|{1}" aria-label="退回一个{2}">−1</button><button class="fx" data-act="retall" data-t="{3}|{4}">全部</button>
+57	<button class="pri" data-bact="round" {0}>🎲 掷一轮</button>{1}{2}<button data-bact="all" {3}>战斗到底</button>{4}<button data-bact="close" {5}>稍后</button>
+58	<button class="pri" data-bact="round" {0}>💣 投弹</button>{1}<button data-bact="close" {2}>稍后</button>
+59	<button class="pri" data-sv="load" data-n="0">确定读取？</button>
+60	<button class="warn" data-act="war" data-t="{0}">宣战：{1}</button>
+61	<button data-bact="nosbr" {0}>改为攻击部队</button>
+62	<button data-bact="skip">跳过 ⏭</button>
+63	<button data-bact="skipb" {0} title="这里只有敌方潜艇和运输船——你不必攻击它们">不攻击</button>
+64	<button data-bact="subm" {0}>潜艇下潜</button>
+65	<button data-mact="online">在线对局 …</button>
+66	<button data-mact="resume">继续已保存的游戏</button>
+67	<button data-nb="stay">✓ 留在这里</button>
+68	<button data-ob="ai">在此执行 AI 行动</button>
+69	<button data-on="del" data-id="{0}">删除</button>
+70	<button data-on="leave">离开在线对局</button>
+71	<button data-sv="load" data-n="0">读取</button>
+72	<button type="button" class="pwc" data-pw="{0}" style="--c:{1}">{2}<span class="pwt"><b>{3}</b><small>{4} IPC · {5}</small></span><span class="pwa"></span></button>
+73	<div class="acct"><span>已登录为 <b>{0}</b></span><span class="btns" style="margin:0"><a class="btn" href="/?passwort=1">修改密码</a>{1}<button data-mact="logout">退出登录</button></span></div>
+74	<div class="bcap"><div><span>在工厂部署</span><b class="{0}">{1} / {2}</b></div><span class="bbar"><i style="width:{3}%"></i></span></div>
+75	<div class="bhead"><h2>购买 · {0}</h2><p class="hint">{1}</p></div>⏎  <div class="bwrap"><div class="blist"><div class="bcol">{2}{3}</div><div class="bcol">{4}</div></div>⏎  <aside class="bside"><span class="blbl">战争资金</span>⏎    <div class="bkasse"><div class="bring {5}" style="--p:{6}%"><div><b>{7}</b><small>剩余 IPC</small></div></div>⏎      <dl><div><dt>可用</dt><dd>{8} IPC</dd></div><div><dt>已花费</dt><dd>{9} IPC</dd></div><div class="rest"><dt>余额</dt><dd class="{10}">{11} IPC</dd></div></dl></div>⏎    {12}⏎    <div class="border"><span class="blbl">订单</span>⏎      {13}⏎      <div class="bsum"><span>合计</span><b>{14} IPC</b></div></div>⏎    {15}⏎    <button class="pri bgo" data-bb="confirm">确认购买 →</button>⏎    <div class="bbtn2"><button data-bb="reset">重置</button><button data-bb="close">稍后</button></div>⏎  </aside></div>
+76	<div class="bline"><i style="background:{0}"></i><span>{1}</span><b>{2} IPC</b></div>
+77	<div class="brow {0} {1}">⏎      <span class="bpic {2}" data-bb="{3}" data-t="{4}" title="添加{5}">{6}<button class="qbtn" data-info="{7}" data-o="{8}" aria-label="关于{9}的信息">?</button></span>⏎      <span class="bname"><b>{10}</b><small>{11}</small>{12}</span>⏎      <b class="bcost">{13} IPC</b>⏎      <span class="bctl"><button data-bb="{14}" data-t="{15}" {16} aria-label="{17} 减少">−</button><span class="num">{18}</span><button data-bb="{19}" data-t="{20}" {21} aria-label="{22} 增加">+</button></span></div>
+78	<div class="brow"><span class="bname"><b>研发骰子</b><small>{0} × 5 = {1} IPC</small></span><span class="bctl"><button data-bb="res-" {2} aria-label="减少">−</button><span class="num">{3}</span><button data-bb="res+" {4} aria-label="增加">+</button></span><button class="pri" data-bb="research" {5}>掷骰</button></div>
+79	<div class="brow"><span class="bname"><b>{0}</b><small>{1} 点损伤 · 每点 1 IPC，立即支付</small></span><button data-bb="repair" data-t="{2}">修复</button></div>
+80	<div class="btns" style="align-items:center"><label class="hint" style="margin:0;display:flex;gap:6px;align-items:center;flex:1"><input type="checkbox" id="incHide"> 不再显示</label><button class="pri" data-inact="ok">继续</button></div>
+81	<div class="btns"><button class="pri" data-mact="close">关闭</button></div>
+82	<div class="btns"><button class="warn" data-act="retbattle" data-t="{0}">取消进攻</button></div>
+83	<div class="btns"><button data-act="autobattles">全部自动结算</button></div>

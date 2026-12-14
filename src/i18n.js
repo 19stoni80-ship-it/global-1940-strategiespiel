@@ -2,10 +2,14 @@
 // Deutsch ist die Grundsprache. L('…') und L`…` übersetzen Texte der Oberfläche über das Wörterbuch I18N[LANG];
 // Meldungen der Spielregeln (Kriegstagebuch, Schlachtberichte) bleiben im Spielstand deutsch und werden beim Anzeigen
 // über Muster übersetzt (trMsg) – so können Mitspieler in verschiedenen Sprachen dieselbe Partie spielen.
-const LANGS={de:'Deutsch',en:'English'};
-const I18N={};const I18P={};
+const LANGS={de:'Deutsch',en:'English',es:'Español',it:'Italiano',pt:'Português',ru:'Русский',zh:'中文'};
+const LOCALE={de:'de-AT',en:'en-GB',es:'es-ES',it:'it-IT',pt:'pt-BR',ru:'ru-RU',zh:'zh-CN'};
+const I18N={};const I18P={};const I18T={};
+// Weitere Sprachen: Werte in der Reihenfolge von I18K (null = wie Englisch), dazu die Tutorial-Texte (Schlüssel: englischer Text)
+function i18nAdd(l,V,T){if(l!==LANG)return;const d={};I18K.forEach((k,i)=>{if(V[i]!=null)d[k]=V[i];});
+  for(const k in I18N.en)if(d[k]==null)d[k]=I18N.en[k];I18N[l]=d;const p={};for(const k in I18P.en)p[k]=d[k];I18P[l]=p;I18T[l]=T;}
 let LANG=(()=>{try{const v=localStorage.getItem('g40-lang');if(v&&LANGS[v])return v;}catch(e){}
-  const n=((navigator.languages&&navigator.languages[0])||navigator.language||'de').slice(0,2).toLowerCase();return LANGS[n]?n:(n==='de'?'de':'en');})();
+  const n=((navigator.languages&&navigator.languages[0])||navigator.language||'de').slice(0,2).toLowerCase();return LANGS[n]?n:'en';})();
 function setLang(l){try{localStorage.setItem('g40-lang',l);}catch(e){}location.reload();}
 // Platzhalter: {0} Wert · {0|s} 's' wenn der Wert nicht leer ist · {0=sind:are|is} Auswahl nach Wert
 function _fill(t,get){return t.replace(/\{(\d+)(?:=([^:}]*):([^|}]*)\|([^}]*)|\|([^}]*))?\}/g,(m,i,eq,a,b,pl)=>{const x=get(+i);
@@ -48,4 +52,4 @@ function i18nDOM(root){if(LANG==='de')return;const d=I18N[LANG]||{};document.doc
   while((n=w.nextNode())){if(n.parentNode&&n.parentNode.nodeName==='SCRIPT')continue;const t=n.nodeValue,k=t.trim();if(k&&d[k]!=null)n.nodeValue=t.replace(k,d[k]);}
   for(const el of (root||document.body).querySelectorAll('[title],[aria-label],[placeholder]'))for(const a of ['title','aria-label','placeholder']){const v=el.getAttribute(a);if(v&&d[v]!=null)el.setAttribute(a,d[v]);}}
 
-if(typeof document!=='undefined'&&LANG!=='de'){const ld=document.getElementById('loading');if(ld)ld.textContent='Drawing the map …';}
+if(typeof document!=='undefined'&&LANG!=='de'){const ld=document.getElementById('loading');if(ld)ld.textContent={en:'Drawing the map …',es:'Dibujando el mapa …',it:'Disegno della mappa …',pt:'Desenhando o mapa …',ru:'Рисуем карту …',zh:'正在绘制地图 …'}[LANG]||'Drawing the map …';}

@@ -1,0 +1,31 @@
+105	<div class="neu" style="--nc:{0}"><div class="nhead"><span class="ni">i</span><b>{1}</b>{2}</div>⏎    <p class="nmeta">{3}{4} · {5} IPC · 军队：{6}</p><p class="nme">{7}</p>
+106	<div class="ord {0}" data-pw="{1}" title="{2}" style="opacity:{3}"><span class="sw" style="background:{4}"></span><span style="display:flex;align-items:center;gap:5px">{5}<b>{6}</b></span><span>{7} IPC · +{8}</span><span class="stat">{9}</span></div>
+107	<div class="rchart"><b>表 {0} – {1}</b><ol>{2}</ol><button class="pri" data-bb="rchart" data-t="{3}" {4}>在表 {5} 上掷骰</button></div>
+108	<div class="res"><p class="hint" style="margin:0 0 6px">每个研发骰子花费 5 IPC。至少掷出一个 6 即为突破：然后你选择一张表并掷骰获得新技术。每回合一次；失败的骰子作废。</p>⏎    <div class="tlist"><b>你的技术：</b> {0}</div>
+109	<div class="rnew">新技术：<b>{0}</b>（表 {1}，点数 {2}）– {3}</div>
+110	<div class="row"><span class="nm">{0}</span><span class="num">{1}</span><button data-act="place" data-t="{2}" {3}>部署</button></div>
+111	<div class="row"><span class="nm">{0}</span><span class="stat">{1}× · {2} – 原地不动</span></div>
+112	<div class="row"><span class="nm">{0}{1}{2}</span><span class="stat">{3}× · 移动 {4}</span><button data-act="pk-" data-t="{5}">−</button><span class="num">{6}</span><button data-act="pk+" data-t="{7}">+</button><button data-act="pkall" data-t="{8}">全部</button></div>
+113	<div class="rroll">掷出：{0} {1}</div>
+114	<div class="sbrtgt"><p class="hint" style="margin:0 0 4px">选择一个目标。防守方的截击机先与轰炸机和护航机交战，随后设施的防空炮向每架轰炸机射击。</p>{0}{1}</div>
+115	<div class="sec"><h3>部署</h3><p class="hint">选择一种单位，然后点击高亮的领土（Shift+点击：全部）。</p>
+116	<div class="sec"><h3>购买 <small>{0} / {1} IPC</small></h3><p class="hint">{2}</p><div class="btns"><button class="pri" data-act="openbuy">打开购买菜单</button></div></div>
+117	<div class="sec"><h3>作战移动</h3><p class="hint">点击单位图片（或点击领土并选择数量），然后点击一个<b>黄色高亮</b>的目标——或把图片拖到目标上。陆军单位只能进入敌方领土；要装载，选择有己方运输船的海区；要登陆，选择海上的货物并点击敌方沿海领土。</p>
+118	<div class="sec"><h3>购买</h3><p class="hint">首都被占领——{0}无法购买任何东西。</p></div>
+119	<div class="sec"><h3>战斗 <small>已完成 {0} / {1}</small></h3>
+120	<div class="sec"><h3>形势</h3><p class="hint">点击一块领土或一个海区。鼠标滚轮缩放，按住右键拖动地图。点击单位图片即可选中；用左键拖到目标上即可移动。</p>{0}</div>
+121	<div class="sec"><h3>非作战移动</h3><p class="hint">把单位移到己方或盟友领土。在作战移动中移动过或战斗过的单位留在原地——只有飞机可以继续飞行，且必须降落在己方或盟友领土（不能是本回合刚占领的）或航空母舰上。</p>
+122	<div class="sec"><h3>撤销 <small>{0} 步</small></h3><p class="hint">在结束本阶段之前，本阶段的所有移动、装载和部署都可以撤销。</p><div class="btns"><button data-act="undo1">↶ 上一步</button><button class="warn" data-act="undoall">全部撤销</button></div></div>
+123	<div class="sec"><h3>技术</h3>{0}</div>
+124	<div class="sec"><h3>{0} <small>{1}</small></h3><p class="hint">{2} … 你可以点击领土查看。</p></div>
+125	<div class="stat">尚未掷骰。</div>
+126	<div class="suhead"><div><h2>新游戏</h2><p class="hint">点击一个国家由你亲自指挥。再点一次交还给电脑。</p></div>⏎    <div class="sulegend"><span>{0}人类</span><span>{1}电脑</span></div></div>⏎    <div class="btns"><button data-preset="X">我玩轴心国</button><button data-preset="A">我玩同盟国</button><button data-preset="all">所有国家都由我指挥</button><button data-preset="none">只观看</button></div>⏎    <div class="sides"><section class="sidebox"><h3>轴心国 <small id="suX"></small></h3><div class="pwlist">{2}</div></section>⏎    <section class="sidebox"><h3>同盟国 <small id="suA"></small></h3><div class="pwlist two">{3}</div></section></div>⏎    <div class="sufoot"><p id="suSum"></p><div class="btns">{4}<button data-mact="slots">读取游戏 …</button>{5}<button data-mact="help">规则</button><button class="pri" data-mact="start">开始游戏</button></div></div>{6}
+127	<div class="tgtrow"><b>{0}</b> 攻击：{1}</div>
+128	<div class="trow"><span class="lbl">{0}<span>{1}<br><small>≤ {2} 命中</small></span></span><span class="dice">{3}</span><span class="dres">{4}</span></div>
+129	<div style="display:flex;align-items:center;gap:10px;margin-top:8px"><span class="hint" style="margin:0">进攻方胜率 <b>{0} %</b></span><span class="odds" style="flex:1"><i style="width:{1}%"></i></span></div>
+130	<div style="display:flex;align-items:center;gap:8px">{0}<b style="font-size:18px">{1}</b></div><div style="margin-top:6px;font-size:15px">{2} IPC · 收入 +{3}<br>{4}{5}{6}</div>
+131	<h2>紧急起飞 – {0}</h2><p>{1}进攻<b>{2}</b>。最多 {4} 架飞机可以从<b>{3}</b>的空军基地起飞，协助防守该海区{5}。</p>⏎   <p class="stat">待命：{6}{7}{8}。起飞的飞机将不参加{9}的防守，战斗结束后返回原地。</p>⏎   <div class="btns">{10}</div>
+132	<h2>已出局</h2><p>{0}已被消灭——你已没有任何单位和领土。其他国家将在没有你的情况下继续作战。</p><p class="stat">第 {2} 回合。只有一方获胜时游戏才会结束——这可能需要很久。</p><div class="btns"><button class="pri" data-mact="setup">新游戏</button><button data-mact="watch" data-n="1">观看一回合</button><button data-mact="watch" data-n="5">观看五回合</button></div>
+133	<h2>购买 · {0}</h2><p>首都被占领——无法购买任何东西。</p><div class="btns"><button class="pri" data-bb="close">关闭</button></div>
+134	<h2>收入 {0} · 第 {1} 回合</h2>
+135	<h2>菜单</h2>⏎   <div class="btns"><button data-mact="close" class="pri">继续</button><button data-mact="setup">新游戏</button><button data-mact="help">规则</button><button data-mact="slots">已保存的游戏 …</button><button data-mact="online">在线对局 …</button><button data-mact="io">导出/导入游戏</button></div>⏎   <p style="margin-top:14px">AI 速度：<select id="speed"><option value="700">慢</option><option value="350">正常</option><option value="80">快</option><option value="0">即时</option></select></p>⏎   <p class="hint">{0}</p>⏎   <h3 style="margin:10px 0 4px">玩家</h3><table class="setup">{1}</table>{2}

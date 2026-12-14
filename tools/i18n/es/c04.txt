@@ -1,0 +1,203 @@
+184	<tr><td>Puntos de vida</td><td><b>{0}</b></td></tr>
+185	<tr><td>{0} <b>{1}</b></td><td><select data-onp="{2}"><option value="me" {3}>Yo</option><option value="ai" {4}>Ordenador (IA)</option><option value="mate" {5}>Otro jugador …</option></select>⏎     {6}</td></tr>
+186	<tr><td>{0}</td><td><select data-pl="{1}"><option value="human" {2}>Humano</option><option value="ai" {3}>IA</option></select></td></tr>
+187	Sumergirse
+188	Eje
+189	Todas las unidades se han movido o se quedan.
+190	Todas las potencias
+191	El ordenador juega todas las potencias: tú miras.
+192	Despegar todos ({0})
+193	Aliados
+194	Atacante
+195	Tira el atacante
+196	Atacante {0} : {1} Defensor
+197	Ataque
+198	Ataque 4 junto a un caza o un tanque. Puede aterrizar en portaaviones. Puede bombardear bases aéreas y navales (D6 de daño) y defender zonas marítimas con despegue de emergencia.
+199	Un clic en una imagen añade una unidad. En gris = ahora no te alcanza con lo que queda.
+200	Despegue de emergencia
+201	Desplegar
+202	Automático
+203	Partida guardada automáticamente cargada.
+204	Convierte un complejo industrial menor en mayor (solo en territorio nacional propio con valor 3 o más). Producción completa desde la ronda siguiente.
+205	Amistoso, pero {0} aún no está en guerra. Solo puedes tomarlo cuando estés en guerra.
+206	Escoltas y bombarderos impactan con 1, interceptores con 2
+207	Listos
+208	Berlín
+209	Berlín, Roma y Tokio estuvieron en manos aliadas durante una ronda completa.
+210	Movimiento
+211	Terminar movimiento →
+212	Luchar hasta el final
+213	Introduce un nombre de usuario para {0}.
+214	Copia a mano (Ctrl+C)
+215	Guerra relámpago: puede atravesar territorios enemigos vacíos y conquistarlos de paso. Apoya a un bombardero táctico (ataque 4).
+216	Bombas
+217	Bombardeo
+218	Daño por bombardeo
+219	Bombarderos
+220	Bombardero D6+2, bombardero táctico D6
+221	China no puede entrar en territorios neutrales amistosos.
+222	China solo compra infantería{0}; hasta 3 unidades por territorio chino.
+223	Ordenador
+224	El atacante no tiene destructor. Los submarinos sumergidos abandonan la batalla y se quedan ilesos en la zona marítima.
+225	Ahora mismo no se puede contactar con el servidor del juego.
+226	La partida se guarda automáticamente en el servidor (en cada cambio de potencia y cada pocos minutos): puedes continuar en cualquier dispositivo.
+227	La partida se guarda automáticamente en este navegador tras cada fase.
+228	Detalles y deshacer a la derecha
+229	El Eje mantuvo suficientes ciudades de victoria y una de sus capitales durante una ronda completa.
+230	La IA elige sus propias bajas.
+231	La partida se ha borrado.
+232	Mientras tanto la partida ha continuado en otro sitio: cargando el estado actual.
+233	La Unión Soviética atacó Corea o un territorio fronterizo japonés: Mongolia sigue neutral para siempre.
+234	Las unidades restantes ({0}) se quedan y nunca se mueven.
+235	Esta selección no coincide con los impactos.
+236	Luchar esta ronda
+237	¡Te toca!
+238	Diriges las nueve potencias. Varias personas se turnan en el mismo dispositivo.
+239	Diriges:
+240	Tienes que jugar tú al menos una potencia.
+241	No se puede atacar, atravesar ni sobrevolar.
+242	Una potencia {0} que está en guerra toma el territorio con sus unidades en cuanto mueve allí una unidad terrestre en el movimiento sin combate.
+243	Cobrar ingresos
+244	Ingresos +{0} IPC
+245	Instalaciones
+246	Individual
+247	Hecho
+248	Resuelve primero todas las batallas
+249	Elige primero la tabla para el avance
+250	Europa
+251	Antiaéreo
+252	Fuego antiaéreo contra aviones
+253	Antiaérea de la instalación
+254	Aviones +1 de alcance
+255	Ahora los aviones pueden sobrevolar el territorio.
+256	Retirar aviones y tropas terrestres a {0}
+257	Investigación y desarrollo
+258	Disparo libre del defensor: siempre primero
+259	Disparos libres del atacante
+260	Disparos libres del defensor
+261	Territorios ({0})
+262	Las tropas desembarcadas no pueden retirarse y siguen luchando
+263	No es posible junto
+264	Si Japón ataca un territorio soviético fronterizo con Mongolia (o Amur), Mongolia se une a la Unión Soviética con su ejército al final de la fase de combate de Japón. Pero si la Unión Soviética ataca Corea, Manchuria o un territorio japonés fronterizo con Mongolia, Mongolia sigue neutral para siempre.
+265	Mayor
+266	Capital
+267	Capital
+268	Anula el ataque sorpresa de los submarinos y permite a tus aviones alcanzar submarinos.
+269	Sube una infantería o infantería mecanizada a ataque 2.
+270	Aguanta 2 impactos. Bombardeo costero con 4 en los desembarcos.
+271	Aguanta 2 impactos. Lleva 2 cazas o bombarderos tácticos. Mientras está dañado ningún avión puede despegar ni aterrizar en él hasta que se repare en una base naval.
+272	En la ranura
+273	En una partida en línea las potencias se asignan a través de la partida.
+274	Isla
+275	Japón ataca barcos en sus aguas metropolitanas, antes de la batalla
+276	IA contra IA
+277	Juega la IA
+278	Error de la IA:
+279	Kamikaze
+280	Kamikaze sobre {0}
+281	Combate
+282	Terminar movimiento de combate →
+283	Movimiento de combate
+284	Puede aterrizar en portaaviones. Apoya a un bombardero táctico (ataque 4). Solo alcanza submarinos si hay un destructor propio. Escolta e interceptor en bombardeos; despega de emergencia desde una base aérea a una zona marítima adyacente.
+285	Puede atravesar con guerra relámpago territorios enemigos vacíos: una infantería mecanizada por cada tanque que avanza con ella.
+286	Capacidad completa
+287	Compra
+288	Confirmar compra →
+289	Compra {0} IPC
+290	Sin bombardeo: ataque aéreo contra las tropas
+291	No se ha encontrado ninguna partida guardada.
+292	Ninguno
+293	Menor
+294	Menos ▾
+295	Convoy
+296	Copiado
+297	Batallas
+298	Bombardeo costero con 3 en los desembarcos.
+299	Cargar
+300	Tierra y producción
+301	Unidades terrestres
+302	Batalla terrestre
+303	Desembarco desde <b>
+304	Londres
+305	Aire y mar
+306	Combate aéreo
+307	Fuerza aérea
+308	Base aérea
+309	Base aérea · {0}/6
+310	Borrar
+311	Armada
+312	Base naval
+313	Base naval · {0}/6
+314	Mostrar más ▴
+315	Humano
+316	Los jugadores humanos eligen sus propias bajas.
+317	Ataque 2 con apoyo de artillería.
+318	Moscú
+319	No despegar
+320	No hay suficientes IPC
+321	Colonia neerlandesa (gobierno en el exilio, con los Aliados) ·
+322	Aún más ▴
+323	No todo está desplegado: vuelve a hacer clic para renunciar
+324	Aún no hay nada seleccionado.
+325	Atacar solo con aviones no conquista el territorio; las consecuencias se aplican igualmente.
+326	Partida en línea «{0}» creada
+327	Partida en línea «{0}» cargada
+328	París
+329	Partida
+330	Pacífico
+331	Produce hasta 10 unidades por ronda. Solo en territorios propios de origen con valor 3 o más, no en islas pequeñas. Produce desde la ronda siguiente.
+332	Produce hasta 3 unidades por ronda. Solo en territorios con valor 2 o más que controlas desde el inicio del turno, no en islas pequeñas. Produce desde la ronda siguiente.
+333	Reparaciones
+334	Roma
+335	Ronda {0}
+336	Ronda {0} · juega {1} · {2}{3}<br><span class="stat">{4}</span>
+337	Retirarse a {0}
+338	Daño: {0}
+339	Dispara hasta 3 veces contra aviones atacantes en la primera ronda de combate (impacto con 1). No ataca.
+340	Barcos +1 de movimiento, reparación
+341	Cerrar
+342	Rápido
+343	Batalla naval
+344	Victoria del Eje
+345	Victoria aliada
+346	Ciudad de victoria
+347	Instantáneo
+348	Guardar
+349	No se puede guardar.
+350	Ranura
+351	Fin de la partida
+352	Partida
+353	Partida cargada
+354	No se pudo cargar la partida.
+355	Bombardeo estratégico
+356	Bombardeo estratégico contra complejos industriales o bases (D6+2 de daño). Primero combaten los interceptores, luego dispara la antiaérea de la instalación (derribo con 1).
+357	Neutral estricto
+358	Sídney
+359	Bomb. táctico
+360	Tokio
+361	Los transportes solo pueden elegirse cuando todas las demás unidades han sido alcanzadas.
+362	Lleva 2 unidades, al menos una de ellas infantería, también tropas de potencias aliadas. Indefenso; se pierde como última baja.
+363	Impactos: {0}
+364	Partida guardada no válida
+365	Infranqueable
+366	Defensor
+367	Tira el defensor
+368	Defensor: ¿despegar interceptores?
+369	Defensor: ¿sumergir submarinos?
+370	Washington
+371	Continuar
+372	Continuar al movimiento sin combate →
+373	Continuar →
+374	Valor {0} IPC
+375	Guardando …
+376	¿Cargar de verdad?
+377	¿Borrar de verdad?
+378	Terminar turno →
+379	todo el ordenador
+380	juega: {0} ({1})
+381	en el servidor: disponible en cualquier dispositivo donde inicies sesión
+382	desde <b>
+383	hasta 10 unidades por ronda
+384	hasta 3 unidades por ronda
+385	los Aliados
+386	el Eje

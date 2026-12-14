@@ -1,0 +1,38 @@
+192	<h4>No mar</h4>
+193	<li>Navios se movem 2 zonas marítimas, 3 a partir de uma base naval. Navios de guerra inimigos interrompem o movimento.</li>
+194	<li><b>Canais e estreitos</b> – Gibraltar, Suez, Panamá, os estreitos dinamarqueses e o Bósforo – só estão abertos se o seu lado controlar os territórios terrestres adjacentes.</li>
+195	<li><b>Transportes</b> levam 2 unidades, no máximo uma que não seja infantaria: 2 × infantaria, ou infantaria mais artilharia, tanque, infantaria mecanizada ou antiaéreo. Tropas de potências aliadas também podem ir junto: embarcam no próprio turno, o transporte se move no turno do dono e elas desembarcam de novo no próprio turno.</li>
+196	<li>Embarcar e desembarcar não custa movimento, mas uma unidade que desembarcou não pode recuar na batalha seguinte. Aviões e tropas que atacam por terra, porém, podem recuar – as tropas desembarcadas então continuam lutando sozinhas.</li>
+197	<h3>Combate</h3>⏎          <p>Quando unidades inimigas se encontram num território ou zona marítima, acontece uma batalha. Ela é travada em rodadas de combate:</p>
+198	<li><b>Primeiro:</b> a antiaérea dispara contra os aviões atacantes, encouraçados e cruzadores bombardeiam a costa uma vez nos desembarques, os submarinos fazem seu ataque surpresa.</li>
+199	<li><b>O atacante rola:</b> cada unidade uma vez, acerto quando o dado ≤ valor de ataque.</li>
+200	<li><b>O defensor rola:</b> o mesmo com o valor de defesa – unidades que acabaram de ser atingidas ainda revidam.</li>
+201	<li><b>Escolher baixas:</b> cada lado remove tantas unidades próprias quantos acertos recebeu. Em “Menu → Remover baixas” (ou direto na janela de batalha) você define se <b>escolhe você mesmo</b> a cada vez ou se o jogo as remove automaticamente: <b>Mais baratas primeiro</b>, <b>Manter força de combate</b> (as unidades mais fortes ficam, como a IA faz) ou <b>Proteger aviões</b> (aviões por último). Navios que aguentam dois acertos sempre absorvem dano primeiro, transportes vão por último e, ao atacar, a última unidade terrestre fica se possível para que você possa conquistar o território. A configuração também vale em partidas online.</li>
+202	<li><b>Continuar ou recuar:</b> o atacante decide se rola mais uma rodada ou recua. Aviões atacantes também podem recuar de batalhas navais, mesmo que só restem eles.</li>
+203	aria-label="Exemplo: tanque ataca com 3"
+204	<small>Exemplo: um tanque ataca com <b>3</b>. Resultados 1, 2 ou 3 são acertos; a partir de 4 o tiro erra.</small>
+205	<h4>Regras especiais</h4>
+206	<li><b>A artilharia</b> eleva uma infantaria ou infantaria mecanizada de ataque 1 para 2.</li>
+207	<li><b>Bombardeiros táticos</b> atacam com 4 quando um caça ou tanque luta junto.</li>
+208	<li><b>Submarinos</b> atiram primeiro e sem revide enquanto o inimigo não tiver destróier. Não acertam aviões, e aviões só os acertam com um destróier amigo presente. Sem destróier inimigo, os submarinos podem <b>submergir</b> antes de cada rodada: saem da batalha ilesos e ficam na zona marítima.</li>
+209	<li><b>Encouraçados e porta-aviões</b> aguentam dois acertos. Navios danificados são reparados numa zona marítima vizinha a uma base naval própria. Nenhum avião pode decolar de um porta-aviões danificado nem pousar nele.</li>
+210	<li><b>Transportes</b> não contam no combate. Se ficarem sem proteção, são afundados.</li>
+211	<li><b>Só submarinos e transportes:</b> se uma zona marítima tiver apenas submarinos e transportes inimigos, você não precisa atacá-los (“Não atacar”). Um desembarque a partir de lá continua possível.</li>
+212	<li><b>Bombardeios:</b> se só aviões atacam um território com instalações, é um bombardeio (você pode atacar as tropas em vez disso). Bombardeiros estratégicos atingem um complexo industrial ou uma base (D6+2 de dano), os táticos só bases (D6). Primeiro uma rodada de combate aéreo: escoltas e bombardeiros acertam com 1, os interceptadores do defensor com 2 – o defensor decide quantos caças decolam. Depois a antiaérea da instalação dispara contra cada bombardeiro (acerto com 1). Bases sofrem no máximo 6 de dano e ficam fora de operação a partir de 3 – até serem reparadas (1 IPC por ponto).</li>
+213	<li><b>Decolagem de emergência:</b> se o inimigo atacar numa zona marítima – com navios ou com um desembarque a partir dela –, até 3 caças ou bombardeiros táticos podem decolar de uma base aérea operacional adjacente e ajudar na defesa. Depois voltam.</li>
+214	<li><b>Kamikaze:</b> o Japão tem 6 fichas kamikaze para suas águas metropolitanas (Mar do Japão, Mar Amarelo e Mar da China Oriental, águas de Iwo Jima e das Marianas, Mar das Filipinas). Se um inimigo atacar ali, cada ficha pode acertar antes da batalha um navio de guerra à escolha (com 1–2). Fichas usadas são perdidas.</li>
+215	<b class="l">Escolha suas próprias baixas</b><p>Como jogador humano – também como defensor – você decide quais unidades caem. Normalmente se sacrifica primeiro a infantaria mais barata e se protegem tanques e aviões caros. Com “Escolher automaticamente” o jogo escolhe por você.</p>
+216	<h4>Conquista</h4>
+217	<p>Se o atacante vencer uma batalha terrestre com pelo menos uma unidade terrestre restante, o território é dele. Quem conquista uma <b>capital</b> toma todo o dinheiro dessa potência – e enquanto uma potência não tiver capital, não pode comprar nem receber renda. Se uma potência aliada libertar um território, ele volta ao dono original – mas só se a capital desse dono estiver livre (para o Reino Unido, Londres vale para Europa e África, Calcutá para Ásia e Pacífico). Caso contrário, o libertador fica com ele até a capital ser libertada; então todos esses territórios voltam de uma vez.</p>
+218	<h3>Política e guerra</h3>
+219	<p>Em 1940 ainda não estão todos em guerra com todos. No início do jogo:</p>
+220	<li>Alemanha e Itália lutam contra o Reino Unido, ANZAC e França.</li>
+221	<li>O Japão está em guerra com a China.</li>
+222	<li>Os <b>EUA</b> ficam neutros até serem atacados, até o Japão atacar o Reino Unido ou ANZAC – ou no máximo até começar a rodada 4.</li>
+223	<li>A <b>União Soviética</b> só pode declarar guerra à Alemanha e à Itália a partir da rodada 4. O Eixo, por outro lado, pode atacar a qualquer momento.</li>
+224	<li>Uma potência que não está em guerra com ninguém não pode entrar em territórios de outras potências.</li>
+225	<p>A guerra é declarada durante o movimento de combate com o botão no painel lateral.</p>
+226	<p><b>Territórios neutros</b> têm no mapa uma borda tracejada e um <b>botão i</b> ao lado do nome – ele mostra tudo sobre o território e as consequências de um ataque. Há três tipos:</p>
+227	<li><b>Pró-Aliados</b> (Iugoslávia, Grécia, Pérsia, Noroeste da Pérsia, Brasil, Irlanda) e <b>pró-Eixo</b> (Bulgária, Finlândia, Sião): o lado amigo não pode atacá-los, mas pode entrar com uma unidade terrestre durante o movimento sem combate – então o território, sua renda e todo o exército passam a ele. Só potências em guerra podem fazer isso; a China nunca. Se o lado oposto atacar, o território se junta imediatamente ao lado amigo.</li>
+228	<li><b>Neutros estritos</b> (todos os outros, p. ex. Espanha, Suécia, Suíça, Turquia): qualquer potência em guerra pode atacá-los – mas então <b>todos os outros neutros estritos</b> viram amigos do lado oposto, que pode tomá-los com seus exércitos sem combate.</li>
+229	<li><b>Mongólia</b> (neutro estrito, com um pacto de defesa mútua): se o Japão atacar um território soviético que faz fronteira com a Mongólia ou Amur, a Mongólia se junta à União Soviética com seu exército no fim da fase de combate do Japão. Mas se a União Soviética atacar a Coreia, a Manchúria ou um território japonês que faz fronteira com a Mongólia, ela fica neutra para sempre.</li>

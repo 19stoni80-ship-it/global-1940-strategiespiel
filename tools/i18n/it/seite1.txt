@@ -1,0 +1,78 @@
+114	<li><i>1</i><b>Acquisto e riparazione</b><span>Compra unità e strutture, fai ricerca, ripara le strutture danneggiate (1 IPC per punto di danno). Paghi subito; le unità vengono piazzate nella fase 5.</span></li>
+115	<li><i>2</i><b>Movimento di combattimento</b><span>Tutti i movimenti che portano a un combattimento: in territori e zone di mare nemici, sbarchi, bombardamenti. Qui dichiari anche guerra.</span></li>
+116	<li><i>3</i><b>Combattimento</b><span>Prima i bombardamenti su fabbriche e basi, poi le battaglie navali, poi quelle terrestri. Ogni battaglia si tira separatamente.</span></li>
+117	<li><i>4</i><b>Movimento non di combattimento</b><span>Sposta le truppe che non si sono ancora mosse e fai atterrare gli aerei in sicurezza: su territorio proprio o alleato o su una portaerei.</span></li>
+118	<li><i>5</i><b>Schieramento</b><span>Le unità acquistate compaiono nei tuoi complessi industriali: quello maggiore fino a 10, quello minore fino a 3 unità, meno i danni. Le navi vanno in una zona di mare adiacente; i nuovi caccia e bombardieri tattici possono andare direttamente su una portaerei lì. La <b>Cina</b> non ha fabbriche: piazza fino a 3 unità in ciascuno dei suoi territori cinesi.</span></li>
+119	<li><i>6</i><b>Incasso delle entrate</b><span>Il valore di tutti i tuoi territori più gli obiettivi nazionali raggiunti, meno le perdite dovute agli attacchi nemici ai convogli.</span></li>
+120	<h3>Unità</h3>⏎          <p>Ogni unità tira un dado a sei facce. Colpisce se il risultato è <b>uguale o inferiore</b> al suo valore di combattimento: il valore d'attacco quando attacca, quello di difesa quando difende.</p>
+121	<h3 class="ugrp">Terra</h3>
+122	<h3 class="ugrp">Aria</h3>
+123	<h3 class="ugrp">Mare</h3>
+124	<dt>Costo</dt>
+125	<dt>Attacco</dt>
+126	<dt title="Difesa">Difesa</dt>
+127	<dt>Mov.</dt>
+128	<span class="tag">2 colpi</span>
+129	alt="Fanteria"
+130	<h4>Fanteria </h4>
+131	<p>La spina dorsale di ogni fronte. Attacca con 2 insieme all'artiglieria.</p>
+132	alt="Artiglieria"
+133	<h4>Artiglieria </h4>
+134	<p>Porta una fanteria o fanteria meccanizzata ad attacco 2.</p>
+135	alt="Fanteria meccanizzata"
+136	<h4>Fanteria mecc. </h4>
+137	<p>Si muove di due caselle. Fa blitz con i carri attraverso territori nemici vuoti: una fanteria meccanizzata per carro.</p>
+138	alt="Carro armato"
+139	<h4>Carro armato </h4>
+140	<p>Forte in attacco e in difesa. Può proseguire attraverso un territorio nemico vuoto (blitz).</p>
+141	alt="Contraerea"
+142	<h4>Contraerea </h4>
+143	<p>Non attacca mai. Spara fino a 3 volte sugli aerei attaccanti nel primo round di combattimento: colpo con 1.</p>
+144	alt="Caccia"
+145	<h4>Caccia </h4>
+146	<p>Il miglior difensore nell'aria. Atterra anche sulle portaerei. Con un proprio cacciatorpediniere presente può colpire i sottomarini.</p>
+147	alt="Bombardiere tattico"
+148	<h4>Bomb. tattico </h4>
+149	<p>Attacca con 4 quando combatte insieme a un caccia o a un carro. Può stare sulle portaerei.</p>
+150	alt="Bombardiere strategico"
+151	<h4>Bomb. strategico </h4>
+152	<p>Il raggio d'azione più lungo. Può bombardare complessi industriali e basi (D6+2 danni).</p>
+153	alt="Trasporto"
+154	<h4>Trasporto </h4>
+155	<p>Porta 2 unità via mare, al massimo una che non sia fanteria. Indifeso se è da solo.</p>
+156	alt="Sottomarino"
+157	<h4>Sottomarino </h4>
+158	<p>Attacco a sorpresa finché il nemico non ha cacciatorpediniere. Non può colpire aerei. Disturba i convogli.</p>
+159	alt="Cacciatorpediniere"
+160	<h4>Cacciatorpediniere </h4>
+161	<p>Annulla l'attacco a sorpresa dei sottomarini nemici e li rende vulnerabili agli aerei.</p>
+162	alt="Incrociatore"
+163	<h4>Incrociatore </h4>
+164	<p>Bombarda la costa una volta negli sbarchi (colpisce fino a 3).</p>
+165	alt="Portaerei"
+166	<h4>Portaerei <span
+167	<p>Trasporta 2 caccia o bombardieri tattici. Regge 2 colpi.</p>
+168	alt="Corazzata"
+169	<h4>Corazzata <span
+170	<p>La nave più forte. Regge 2 colpi e bombarda la costa negli sbarchi (colpisce fino a 4).</p>
+171	<h3>Fabbriche e basi</h3>
+172	<p>Le strutture si comprano nella fase 1 come le unità e si piazzano nella fase 5 su un tuo territorio che non hai conquistato in questo turno. Una base navale richiede una costa.</p>
+173	<tr><th>Struttura</th><th style="text-align:right">IPC</th><th>Effetto</th></tr>
+174	<tr><td><b>Complesso industriale minore</b></td><td class="num">12</td><td>Su un territorio proprio o conquistato del valore di almeno 2 IPC che controlli dall'inizio del turno (non su piccole isole). Schiera fino a 3 unità per round, dal round successivo.</td></tr>
+175	<tr><td><b>Complesso industriale maggiore</b></td><td class="num">30</td><td>Solo nel tuo territorio nazionale originario, su un territorio del valore di almeno 3 IPC (non su piccole isole). Schiera fino a 10 unità per round, dal round successivo.</td></tr>
+176	<tr><td><b>Potenzia a CI maggiore</b></td><td class="num">20</td><td>Trasforma un complesso industriale minore in maggiore, nel tuo territorio nazionale, con valore di 3 IPC o più. Produzione piena dal round successivo.</td></tr>
+177	<tr><td><b>Base aerea</b></td><td class="num">15</td><td>Gli aerei che decollano da qui volano una casella più lontano. Caccia e bombardieri tattici possono decollare d'emergenza da qui.</td></tr>
+178	<tr><td><b>Base navale</b></td><td class="num">15</td><td>Le navi che partono da qui si muovono di una casella in più. Le navi da battaglia danneggiate vengono riparate accanto a essa.</td></tr>
+179	<b class="l">Attenzione</b><p>I bombardieri strategici nemici possono danneggiare i tuoi complessi industriali. Ogni punto di danno riduce il numero di unità che vi si possono schierare. La riparazione costa 1 IPC per punto.</p>
+180	<b class="l">Strutture conquistate</b><p>Chi conquista un territorio ne prende il complesso industriale, la base aerea e la base navale. Un <b>complesso industriale maggiore diventa minore per sempre</b>, anche dopo la liberazione; potenziarlo costa di nuovo 20 IPC. Una fabbrica conquistata può schierare solo dal tuo turno successivo, e solo allora le basi conquistate danno raggio e riparazioni. I complessi industriali conquistati dalla Cina o liberati su suolo cinese vengono smantellati.</p>
+181	<h3>Movimento e trasporto</h3>
+182	<h4>Via terra</h4>
+183	<li>Le unità terrestri si muovono di tante caselle quante ne consente il loro valore di movimento. Il combattimento termina il movimento.</li>
+184	<li><b>Blitz:</b> i carri armati, e una fanteria meccanizzata per ogni carro che avanza con lei, possono proseguire attraverso un territorio nemico <i>vuoto</i> e conquistarlo strada facendo. Trascinali direttamente sul bersaglio (a parità di lunghezza del percorso il gioco sceglie quello che passa per il territorio nemico vuoto) oppure a tappe: prima nel territorio vuoto, che viene conquistato subito, poi oltre.</li>
+185	<li><b>Attacchi pianificati:</b> ogni scontro mostra sulla mappa un distintivo rotondo con la probabilità di vittoria (verde buona, arancione rischiosa, rossa cattiva). La barra in alto elenca tutti gli attacchi. Un clic su un distintivo o una voce mostra le frecce di quello scontro e i dettagli a destra. «Mostra tutti gli attacchi» mostra tutte le frecce insieme. Gli sbarchi pianificati si annullano con «↩ Annulla sbarco».</li>
+186	<li><b>Dopo il movimento di combattimento:</b> le unità che si sono mosse o hanno combattuto nel movimento di combattimento non possono muoversi nel movimento non di combattimento. Fanno eccezione gli aerei: devono atterrare.</li>
+187	<h4>In aria</h4>
+188	<li>Il valore di movimento copre il volo di andata <i>e</i> di ritorno. Quando si attacca deve restare abbastanza movimento perché l'aereo raggiunga poi un punto di atterraggio; il gioco non consente altri attacchi.</li>
+189	<li>Gli aerei atterrano su territori propri o alleati non conquistati in questo turno, oppure su una portaerei (2 posti; i bombardieri strategici solo a terra).</li>
+190	<li>Una base aerea estende di 1 il raggio degli aerei che decollano.</li>
+191	<li><b>Atterraggio su portaerei:</b> caccia e bombardieri tattici possono usare tutti i punti di movimento tranne uno per attaccare se poi una tua portaerei può trovarsi in una zona di mare adiacente: una già lì, una che vi si sposta nel movimento non di combattimento o una comprata in questo turno e schierata lì. Se quella portaerei viene affondata o anche solo colpita in combattimento e non c'è un altro punto di atterraggio a portata, gli aerei precipitano.</li>

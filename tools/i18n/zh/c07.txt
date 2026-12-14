@@ -1,0 +1,60 @@
+985	<p class="hint" style="margin:0 0 4px">点击一个空闲的国家即可加入。🔒 = 私人，需要密码。</p><table class="setup slots">{0}</table>
+986	<p class="hint">目前没有公开对局。</p>
+987	私人
+988	公开
+989	<i>空闲</i>
+990	电脑（AI）
+991	<button data-on="leaveseat" data-id="{0}" data-p="{1}">离开座位</button>
+992	<button data-on="kick" data-id="{0}" data-p="{1}">移除</button>
+993	<h2 data-waitroom="{0}">等候室 – {1} {2}</h2>⏎   <p class="hint">{3} {4}</p>⏎   <table class="setup">{5}</table>⏎   {6}⏎   <div class="btns"><button data-on="back">返回</button>{7}</div>
+994	私人对局：玩家可在“在线对局 → 公开对局”中找到它，需要你提供的密码。
+995	公开对局：所有已登录的玩家都能在“在线对局 → 公开对局”中看到它，并可占用空闲座位。
+996	一旦开始，电脑会一直操控空闲的国家直到结束；之后无法再加入。
+997	对局在创建者开始后进行。
+998	<p style="margin:8px 0 0">新密码：<input type="password" id="onPwNew" maxlength="64" style="width:160px"> <button data-on="setpw" data-id="{0}">修改</button></p>
+999	<button data-on="del" data-id="{0}">删除</button><button class="pri" data-on="start" data-id="{1}">开始游戏</button>
+1000	<tr><td>{0} <b>{1}</b></td><td><select data-onp="{2}"><option value="me" {3}>我</option><option value="ai" {4}>电脑（AI）</option><option value="mate" {5}>其他玩家 …</option>{6}</select>⏎     {7}</td></tr>
+1001	<option value="open" {0}>空闲座位</option>
+1002	用户名
+1003	<label style="margin-left:10px">密码 <input type="password" id="onPw" maxlength="64" value="{0}" style="width:150px"></label>
+1004	<p class="hint">在你开始游戏之前，其他玩家可以在“公开对局”中占用设为“空闲座位”的国家。之后由电脑操控。</p>
+1005	对局密码至少需要 4 个字符。
+1006	请至少把一个国家设为“空闲座位”，以便他人加入。
+1007	你在“{1}”中扮演{0}
+1008	密码已修改
+1009	对局密码需要 4 到 64 个字符。
+1010	只有公开或私人对局才有空闲座位。
+1011	对局已经开始——只能在开始前加入。
+1012	这个座位已不再空闲。
+1013	对局密码错误。
+1014	只有对局创建者才能开始游戏。
+1015	这不是你的座位。
+1016	只有对局创建者才能移除玩家。
+1017	作为创建者你不能离开对局——你可以删除它。
+1018	只有对局创建者才能修改密码。
+1019	此对局没有密码。
+1020	对局尚未开始。
+1021	所有空闲的轴心国
+1022	所有空闲的同盟国
+1023	<br><small>你已经在玩了 – <button data-on="wait" data-id="{0}">等候室</button></small>
+1024	<button data-on="join" data-id="{0}" data-p="{1}">占用</button>
+1025	<tr><td><b>{0}</b> <small>（{1}）</small></td><td><select data-onside="{2}"><option value="" {3}>混合</option><option value="me" {4}>我</option><option value="ai" {5}>电脑（AI）</option><option value="mate" {6}>其他玩家 …</option>{7}</select>⏎    {8}</td></tr>
+1026	<h2>新建在线对局</h2>{0}⏎   <p><label>对局名称 <input id="onName" maxlength="40" value="{1}" placeholder="例如：家庭大战 1940" style="width:240px"></label></p>⏎   <p><label>类型 <select id="onVis"><option value="direct" {2}>仅限列出的玩家</option><option value="public" {3}>公开——任何人都可加入</option><option value="private" {4}>私人——凭密码加入</option></select></label>⏎   {5}</p>⏎   {6}⏎   <p class="hint">按用户名填写其他玩家（即他们在这里登录用的名字）。空闲的国家由电脑操控——它的行动在上一位行动者的设备上运行。</p>⏎   <p class="hint" style="margin:6px 0 2px">一次设置整个阵营：</p>⏎   <table class="setup">{7}</table>⏎   <p class="hint" style="margin:8px 0 2px">或分别设置每个国家：</p>⏎   <table class="setup">{8}</table>⏎   <div class="btns"><button data-on="back">返回</button><button class="pri" data-on="create">创建对局</button></div>
+1027	<tr><td><b>{0}</b> {1}<br><small>创建者 {2}</small></td>⏎    <td>{3}</td>⏎    <td>{4}{5}</td></tr>
+1028	<h2 data-waitroom="{0}">等候室 – {1} {2}</h2>⏎   <p class="hint">{3} {4}</p>⏎   <table class="setup">{5}</table>⏎   {6}⏎   {7}⏎   <div class="btns"><button data-on="back">返回</button>{8}</div>
+1029	正在等待{0}（紧急起飞）…
+1030	正在等待{0}的决定 …
+1031	{0}没有回应——由 AI 决定。
+1032	{0}已不在线——由 AI 决定。
+1033	需要你做出决定！
+1034	● 需要你做出决定 – Global 1940
+1035	这个问题已不再待定。
+1036	这个问题是给其他人的。
+1037	未知的玩家
+1038	<h2>{0}：{1}</h2>⏎   <p class="hint">{2}{3} · 掷骰 ≤ 战斗值即命中。{4}</p>⏎   <div class="arena">⏎     <div><div class="bfield {5}"><h4>进攻方 {6}</h4><div class="bunits">{7}</div></div></div>⏎     <div class="vs">⚔</div>⏎     <div><div class="bfield {8}"><h4>防守方 {9}</h4><div class="bunits">{10}</div></div>{11}</div>⏎   </div>⏎   {12}⏎   {13}⏎   {14}{15}{16}⏎   {17}⏎   <details style="margin-top:8px"><summary class="hint" style="cursor:pointer">战斗记录</summary><div class="blog">{18}</div></details>⏎   {19}⏎   <div class="btns">{20}<span class="dspd" role="group" aria-label="骰子速度">骰子：{21}</span></div>
+1039	<span class="hint">{0}正在进攻——你正在实时观看。</span><button data-bact="close">关闭</button>
+1040	{0}进攻{1}——你正在实时观看
+1041	小型
+1042	<h2>{0}：{1}</h2>⏎   <p class="hint">{2}{3} · 掷骰 ≤ 战斗值即命中。{4}</p>⏎   <div class="arena">⏎     <div><div class="bfield {5}"><h4>进攻方 {6}</h4><div class="bunits">{7}</div></div></div>⏎     <div class="vs">⚔</div>⏎     <div><div class="bfield {8}"><h4>防守方 {9}</h4><div class="bunits">{10}</div></div>{11}</div>⏎   </div>⏎   {12}⏎   {13}⏎   {14}{15}{16}⏎   {17}⏎   <details style="margin-top:8px"><summary class="hint" style="cursor:pointer">战斗记录</summary><div class="blog">{18}</div></details>⏎   {19}⏎   <div class="btns">{20}<span class="dspd">{21} {22}</span><span class="dspd" role="group" aria-label="骰子速度">骰子：{23}</span></div>
+1043	<h2>菜单</h2>⏎   <div class="btns"><button data-mact="close" class="pri">继续</button><button data-mact="setup">新游戏</button><button data-mact="help">规则</button><button data-mact="slots">已保存的游戏 …</button><button data-mact="online">在线对局 …</button><button data-mact="io">导出/导入游戏</button></div>⏎   <p style="margin-top:14px">{0} {1} <small class="hint">{2}</small></p>⏎   <p>AI 速度：<select id="speed"><option value="700">慢</option><option value="350">正常</option><option value="80">快</option><option value="0">即时</option></select></p>⏎   <p class="hint">{3}</p>⏎   <h3 style="margin:10px 0 4px">玩家</h3><table class="setup">{4}</table>{5}
+1044	<span class="onl-dot"></span><span><b>{0}</b> · 第 {1} 回合 · 行动中：<b>{2}</b>（{3}）{4}{5}{6}{7}</span>{8}{9}{10}<button data-ob="list">对局</button>

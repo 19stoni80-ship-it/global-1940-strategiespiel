@@ -1,0 +1,60 @@
+985	<p class="hint" style="margin:0 0 4px">Нажми на свободную державу, чтобы присоединиться. 🔒 = закрытая, нужен пароль.</p><table class="setup slots">{0}</table>
+986	<p class="hint">Сейчас открытых партий нет.</p>
+987	закрытая
+988	открытая
+989	<i>свободно</i>
+990	Компьютер (ИИ)
+991	<button data-on="leaveseat" data-id="{0}" data-p="{1}">Освободить место</button>
+992	<button data-on="kick" data-id="{0}" data-p="{1}">Убрать</button>
+993	<h2 data-waitroom="{0}">Комната ожидания – {1} {2}</h2>⏎   <p class="hint">{3} {4}</p>⏎   <table class="setup">{5}</table>⏎   {6}⏎   <div class="btns"><button data-on="back">Назад</button>{7}</div>
+994	Закрытая партия: игроки находят её в «Онлайн-партии → Открытые партии», и им нужен пароль, который ты им дашь.
+995	Открытая партия: все вошедшие игроки видят её в «Онлайн-партии → Открытые партии» и могут занять свободное место.
+996	Как только ты начнёшь, свободными державами до конца будет играть компьютер; присоединиться позже нельзя.
+997	Партия начнётся, когда её создатель её запустит.
+998	<p style="margin:8px 0 0">Новый пароль: <input type="password" id="onPwNew" maxlength="64" style="width:160px"> <button data-on="setpw" data-id="{0}">Изменить</button></p>
+999	<button data-on="del" data-id="{0}">Удалить</button><button class="pri" data-on="start" data-id="{1}">Начать игру</button>
+1000	<tr><td>{0} <b>{1}</b></td><td><select data-onp="{2}"><option value="me" {3}>Я</option><option value="ai" {4}>Компьютер (ИИ)</option><option value="mate" {5}>Другой игрок …</option>{6}</select>⏎     {7}</td></tr>
+1001	<option value="open" {0}>Свободное место</option>
+1002	Имя пользователя
+1003	<label style="margin-left:10px">Пароль <input type="password" id="onPw" maxlength="64" value="{0}" style="width:150px"></label>
+1004	<p class="hint">Другие игроки могут занять державы со статусом «Свободное место» в «Открытых партиях», пока ты не начнёшь игру. После этого ими играет компьютер.</p>
+1005	Пароль партии должен содержать не менее 4 символов.
+1006	Отметь хотя бы одну державу как «Свободное место», чтобы другие могли присоединиться.
+1007	Ты играешь за {0} в «{1}»
+1008	Пароль изменён
+1009	Пароль партии должен содержать от 4 до 64 символов.
+1010	Свободные места бывают только в открытых или закрытых партиях.
+1011	Партия уже началась – присоединиться можно было только раньше.
+1012	Это место уже занято.
+1013	Неверный пароль партии.
+1014	Начать партию может только её создатель.
+1015	Это не твоё место.
+1016	Убирать игроков может только создатель партии.
+1017	Как создатель ты не можешь покинуть партию – но можешь её удалить.
+1018	Изменить пароль может только создатель партии.
+1019	У этой партии нет пароля.
+1020	Партия ещё не началась.
+1021	Все свободные державы Оси
+1022	Все свободные державы Союзников
+1023	<br><small>Ты уже играешь – <button data-on="wait" data-id="{0}">Комната ожидания</button></small>
+1024	<button data-on="join" data-id="{0}" data-p="{1}">Занять</button>
+1025	<tr><td><b>{0}</b> <small>({1})</small></td><td><select data-onside="{2}"><option value="" {3}>смешанно</option><option value="me" {4}>Я</option><option value="ai" {5}>Компьютер (ИИ)</option><option value="mate" {6}>Другой игрок …</option>{7}</select>⏎    {8}</td></tr>
+1026	<h2>Новая онлайн-партия</h2>{0}⏎   <p><label>Название партии <input id="onName" maxlength="40" value="{1}" placeholder="напр. Семейная война 1940" style="width:240px"></label></p>⏎   <p><label>Тип <select id="onVis"><option value="direct" {2}>Только указанные игроки</option><option value="public" {3}>Открытая – может войти любой</option><option value="private" {4}>Закрытая – вход по паролю</option></select></label>⏎   {5}</p>⏎   {6}⏎   <p class="hint">Укажи других игроков по имени пользователя (с которым они входят здесь). Свободными державами управляет компьютер – его ходы выполняются на устройстве того, кто ходил перед ним.</p>⏎   <p class="hint" style="margin:6px 0 2px">Сразу целую сторону:</p>⏎   <table class="setup">{7}</table>⏎   <p class="hint" style="margin:8px 0 2px">Или каждую державу отдельно:</p>⏎   <table class="setup">{8}</table>⏎   <div class="btns"><button data-on="back">Назад</button><button class="pri" data-on="create">Создать партию</button></div>
+1027	<tr><td><b>{0}</b> {1}<br><small>создал {2}</small></td>⏎    <td>{3}</td>⏎    <td>{4}{5}</td></tr>
+1028	<h2 data-waitroom="{0}">Комната ожидания – {1} {2}</h2>⏎   <p class="hint">{3} {4}</p>⏎   <table class="setup">{5}</table>⏎   {6}⏎   {7}⏎   <div class="btns"><button data-on="back">Назад</button>{8}</div>
+1029	Ждём {0} (взлёт по тревоге) …
+1030	Ждём решения: {0} …
+1031	{0} не ответил(а) – решает ИИ.
+1032	{0} больше не онлайн – решает ИИ.
+1033	Нужно твоё решение!
+1034	● Нужно твоё решение – Global 1940
+1035	Этот вопрос уже не актуален.
+1036	Этот вопрос для другого игрока.
+1037	Неизвестный игрок
+1038	<h2>{0}: {1}</h2>⏎   <p class="hint">{2}{3} · Попадание, если бросок ≤ боевого значения. {4}</p>⏎   <div class="arena">⏎     <div><div class="bfield {5}"><h4>Атакующий {6}</h4><div class="bunits">{7}</div></div></div>⏎     <div class="vs">⚔</div>⏎     <div><div class="bfield {8}"><h4>Защитник {9}</h4><div class="bunits">{10}</div></div>{11}</div>⏎   </div>⏎   {12}⏎   {13}⏎   {14}{15}{16}⏎   {17}⏎   <details style="margin-top:8px"><summary class="hint" style="cursor:pointer">Журнал боя</summary><div class="blog">{18}</div></details>⏎   {19}⏎   <div class="btns">{20}<span class="dspd" role="group" aria-label="Скорость кубиков">Кубики:{21}</span></div>
+1039	<span class="hint">{0} атакует – ты смотришь в прямом эфире.</span><button data-bact="close">Закрыть</button>
+1040	{0} атакует {1} – ты смотришь в прямом эфире
+1041	малый
+1042	<h2>{0}: {1}</h2>⏎   <p class="hint">{2}{3} · Попадание, если бросок ≤ боевого значения. {4}</p>⏎   <div class="arena">⏎     <div><div class="bfield {5}"><h4>Атакующий {6}</h4><div class="bunits">{7}</div></div></div>⏎     <div class="vs">⚔</div>⏎     <div><div class="bfield {8}"><h4>Защитник {9}</h4><div class="bunits">{10}</div></div>{11}</div>⏎   </div>⏎   {12}⏎   {13}⏎   {14}{15}{16}⏎   {17}⏎   <details style="margin-top:8px"><summary class="hint" style="cursor:pointer">Журнал боя</summary><div class="blog">{18}</div></details>⏎   {19}⏎   <div class="btns">{20}<span class="dspd">{21} {22}</span><span class="dspd" role="group" aria-label="Скорость кубиков">Кубики:{23}</span></div>
+1043	<h2>Меню</h2>⏎   <div class="btns"><button data-mact="close" class="pri">Продолжить</button><button data-mact="setup">Новая игра</button><button data-mact="help">Правила</button><button data-mact="slots">Сохранённые игры …</button><button data-mact="online">Онлайн-партии …</button><button data-mact="io">Экспорт/импорт игры</button></div>⏎   <p style="margin-top:14px">{0} {1} <small class="hint">{2}</small></p>⏎   <p>Скорость ИИ: <select id="speed"><option value="700">медленно</option><option value="350">обычно</option><option value="80">быстро</option><option value="0">мгновенно</option></select></p>⏎   <p class="hint">{3}</p>⏎   <h3 style="margin:10px 0 4px">Игроки</h3><table class="setup">{4}</table>{5}
+1044	<span class="onl-dot"></span><span><b>{0}</b> · Раунд {1} · ходит: <b>{2}</b> ({3}){4}{5}{6}{7}</span>{8}{9}{10}<button data-ob="list">Партии</button>

@@ -1,0 +1,48 @@
+136	<h2>Новая онлайн-партия</h2>{0}⏎   <p><label>Название партии <input id="onName" maxlength="40" value="{1}" placeholder="напр. Семейная война 1940" style="width:240px"></label></p>⏎   <p class="hint">Укажи других игроков по имени пользователя (с которым они входят здесь). Свободными державами управляет компьютер – его ходы выполняются на устройстве того, кто ходил перед ним.</p>⏎   <table class="setup">{2}</table>⏎   <div class="btns"><button data-on="back">Назад</button><button class="pri" data-on="create">Создать партию</button></div>
+137	<h2>Онлайн-партии</h2><p class="hint">Игра по переписке: каждый ходит, когда у него есть время, – сервер хранит партию и показывает, чей ход. Если несколько игроков онлайн одновременно, они видят ходы вживую.</p>⏎   {0}⏎   <div class="btns"><button class="pri" data-on="new">Новая онлайн-партия</button>{1}<button data-mact="menu">Назад</button></div>
+138	<h2>Онлайн-партии</h2><p class="hint">Загрузка …</p>
+139	<h2>Онлайн-партии</h2><p>Онлайн-партии доступны, только если ты играешь, войдя в аккаунт на global-1940.tonisteiner.com.</p><div class="btns"><button class="pri" data-mact="menu">Назад</button></div>
+140	<h2>Онлайн-партии</h2><p>{0}</p><div class="btns"><button class="pri" data-mact="menu">Назад</button></div>
+141	<h2>Ракетный удар из {0}</h2><p>В этот ход авиабаза может выпустить одну ракету по вражескому сооружению на расстоянии до 4 полей (урон D6).</p>⏎   <p><select id="rockSel" style="width:100%;padding:6px">{1}</select></p>⏎   <div class="btns"><button data-ract="no">Не стрелять</button><button class="pri" data-ract="fire">Огонь</button></div>
+142	<h2>Перенос игры</h2><p class="hint">Скопируй текст, чтобы продолжить игру на другом устройстве, или вставь сохранённую игру.</p><textarea id="ioText">{0}</textarea><div class="btns"><button data-mact="copy">Копировать</button><button data-mact="import">Загрузить вставленную игру</button><button data-mact="close">Закрыть</button></div>
+143	<h2>Сохранённые игры</h2><p class="hint">До {0} сохранений {1}. Кроме того, игра сохраняется автоматически{2}. При загрузке прогресс с последнего сохранения теряется.</p>⏎  <table class="setup slots">{3}⏎  {4}</table>⏎  <p style="margin:8px 0 0">Название при сохранении: <input id="svLabel" maxlength="40" placeholder="напр. Ось раунд {5}" style="width:220px"></p>⏎  <div class="btns"><button class="pri" data-mact="close">Назад к игре</button><button data-mact="menu">Меню</button></div>
+144	<h2>{0}: {1}</h2>⏎   <p class="hint">{2}{3} · Попадание, если бросок ≤ боевого значения. {4}</p>⏎   <div class="arena">⏎     <div><div class="bfield {5}"><h4>Атакующий {6}</h4><div class="bunits">{7}</div></div></div>⏎     <div class="vs">⚔</div>⏎     <div><div class="bfield {8}"><h4>Защитник {9}</h4><div class="bunits">{10}</div></div>{11}</div>⏎   </div>⏎   {12}⏎   {13}⏎   {14}{15}{16}⏎   {17}⏎   <details style="margin-top:8px"><summary class="hint" style="cursor:pointer">Журнал боя</summary><div class="blog">{18}</div></details>⏎   <div class="btns">{19}<span class="dspd" role="group" aria-label="Скорость кубиков">Кубики:{20}</span></div>
+145	<h2>{0}</h2><p>{1} Раундов: {2}.</p><div class="btns"><button class="pri" data-mact="cont">Играть дальше</button><button data-mact="setup">Новая игра</button></div>
+146	<h2>⚠ Противник может вмешаться</h2><p class="hint">В {0} из твоих атак ещё могут вмешаться вражеские единицы.</p>⏎   <div class="ivlist">{1}</div>⏎   {2}⏎   <div class="btns"><button data-iact="check">Проверить снова</button><button class="pri" data-iact="go">Всё равно атаковать</button></div>
+147	<h3 style="margin-top:10px;font-size:16px">Перемещение единиц</h3>
+148	<h5>Атака: {0}</h5>
+149	<h5>Для {0} (дружественная)</h5>
+150	<h5>Обстановка</h5>
+151	<p class="bwarn">Единиц больше, чем мест для размещения!</p>
+152	<p class="doomhint">Отмечено красным: поражено обстрелом побережья – ещё бросает в этом раунде и затем удаляется.</p>
+153	<p class="hint" style="color:#ffb08f">Самолётов без допустимого места посадки: {0}: {1} – в конце хода они разобьются.</p>
+154	<p class="hint" style="margin:0 0 6px">Ограничение: {0}</p>
+155	<p class="hint" style="margin:0">Пока ничего не выбрано.</p>
+156	<p class="hint" style="margin:4px 0 0">В этот ход исследование уже проведено.</p>
+157	<p class="hint" style="margin:6px 0">В этом раунде пока нет событий.</p>
+158	<p class="hint">Всё размещено. «Завершить ход» собирает доход.</p>
+159	<p class="hint">Авиабаза отправляет свои самолёты только в одну морскую зону – вмешаться везде сразу они не могут.</p>
+160	<p class="hint">Ожидаемый доход: {0} + {1} от национальных целей{2}.</p>
+161	<p class="hint">В войне с: {0}</p></div>
+162	<p class="hint">Боёв нет.</p>
+163	<p class="hint">Выбрано единиц: {0} – {1}</p>
+164	<p class="hint">✪ Столица · ★ Город победы · ■ Промышленный комплекс (▌■ крупный) · ✈ Авиабаза · ⚓ Военно-морская база (в воде у побережья; красная = повреждена, зачёркнутая = не работает, бледная = только что захвачена) · Изображения единиц с числом под ними (* = на борту транспорта) · пунктирная граница: нейтральная территория</p>
+165	<p class="nfoot">Самолёты не могут пролетать над нейтральными территориями. Объявлять им войну не нужно – на них просто нападают.</p>
+166	<p class="nme"><b>Пакт о взаимной обороне с Советским Союзом:</b> {0}</p>
+167	<p>У тебя пока нет онлайн-партий.</p>
+168	<span class="fbt">Запланированные атаки</span>
+169	<span class="hint" style="margin:0">пока нет</span>
+170	<span class="hint">{0} атакует – бросает ИИ.</span>
+171	<span class="jnow">ходит</span>
+172	<span class="nbt"><span class="lng">Ещё не ходили: </span><b>{0}<span class="lng"> ед.</span></b><span class="lng"> на <b>{2} терр.</b></span><span class="tshort"> осталось</span></span><button data-nb="prev" aria-label="Предыдущая единица">◀</button><button class="pri" data-nb="next">Следующая<span class="lng"> единица</span> ▶</button>{4}<span class="nbk">Клавиша N</span>
+173	<span class="onl-dot"></span><span><b>{0}</b> · Раунд {1} · ходит: <b>{2}</b> ({3}){4}</span>{5}<button data-ob="list">Партии</button>
+174	<span class="stat" title="Погруженные или высаженные единицы – только через «Отмену»">Отмена</span>
+175	<span class="stat">сначала морские бои</span>
+176	<span class="stat">— пусто —</span>
+177	<span style="color:#3a3428">— нет единиц —</span>
+178	<span><b>Вышла новая версия Global 1940.</b> Перед перезагрузкой твоя игра будет сохранена.</span><button class="pri" type="button">Перезагрузить сейчас</button><button type="button">Позже</button>
+179	<span>прорыва нет</span>
+180	<table class="utab" style="margin:6px 0"><tr><td>Атака</td><td><b>{0}</b></td></tr><tr><td>Защита</td><td><b>{1}</b></td></tr><tr><td>Ход</td><td><b>{2}</b></td></tr><tr><td>Цена</td><td><b>{3} IPC</b></td></tr>{4}</table>
+181	<table class="utab" style="margin:6px 0"><tr><td>Цена</td><td><b>{0} IPC</b></td></tr></table>
+182	<tr><td><b>Авто</b></td><td>{0}</td><td>{1}</td></tr>
+183	<tr><td><b>{0}</b><br><small>{1}</small></td><td>Раунд {2}<br><small>{3}</small></td><td><small>{4}</small></td><td><button class="{5}" data-on="open" data-id="{6}">Открыть</button>{7}</td></tr>

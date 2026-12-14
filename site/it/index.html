@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Global 1940 – Strategia della Seconda guerra mondiale nel browser · con manuale</title>
+<meta name="description" content="Global 1940: strategia a turni sulla Seconda guerra mondiale nel browser. Nove potenze, una mappa del mondo, battaglie con dadi in vista. Con un manuale completo.">
+<meta name="theme-color" content="#101512">
+<link rel="alternate" hreflang="de" href="https://global-1940.tonisteiner.com/">
+<link rel="alternate" hreflang="en" href="https://global-1940.tonisteiner.com/en/">
+<link rel="alternate" hreflang="es" href="https://global-1940.tonisteiner.com/es/">
+<link rel="alternate" hreflang="it" href="https://global-1940.tonisteiner.com/it/">
+<link rel="alternate" hreflang="pt" href="https://global-1940.tonisteiner.com/pt/">
+<link rel="alternate" hreflang="ru" href="https://global-1940.tonisteiner.com/ru/">
+<link rel="alternate" hreflang="zh" href="https://global-1940.tonisteiner.com/zh/">
+<script>/* Language: remember an explicit choice */
+(function(){var q=new URLSearchParams(location.search),l=null;try{if(q.get('lang'))localStorage.setItem('g40-lang',q.get('lang'));l=localStorage.getItem('g40-lang')}catch(e){}
+})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#0f1411; --night2:#161d18; --panel:#1c241f; --line:#2c372f;
+  --brass:#d8b25a; --brass2:#b8923a; --brass3:#8a6a1f;
+  --paper:#f3eee0; --paper2:#e9e2cf; --ink:#1f241f; --mu:#5e6356; --ln:#d6ceb6;
+  --red:#a8321f; --olive:#5d6b3a;
+  --disp:"Saira Condensed","Fira Sans Extra Condensed","Arial Narrow",sans-serif;
+  --sans:Barlow,"Fira Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono","DejaVu Sans Mono",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;font:400 18px/1.6 var(--sans);color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit}
+h1,h2,h3,h4{font-family:var(--disp);line-height:1.02;margin:0;letter-spacing:.005em}
+.wrap{max-width:1220px;margin:0 auto;padding:0 28px}
+.mono{font-family:var(--mono);font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;padding:13px 22px;font:700 16px/1.2 var(--sans);text-decoration:none;cursor:pointer;border:1.5px solid transparent;background:#fff;color:var(--ink);transition:transform .15s,filter .15s,background .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn[disabled]{opacity:.6;cursor:default;transform:none}
+.btn.red{background:linear-gradient(180deg,#e7c470,var(--brass2));color:#1d1a10;border-color:#a8842e;box-shadow:0 8px 22px rgba(216,178,90,.28)}
+.btn.red:hover{filter:brightness(1.06)}
+.btn.line{background:transparent;color:#f3eee0;border-color:rgba(243,238,224,.4)}
+.btn.line:hover{border-color:#f3eee0;background:rgba(255,255,255,.06)}
+.btn.ghost{background:#fff;border-color:var(--ln)}
+.btn.ghost:hover{border-color:#a69c80}
+.btn svg{flex:none}
+
+/* Kopfleiste */
+.top{position:sticky;top:0;z-index:50;background:rgba(15,20,17,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(216,178,90,.18);color:#f3eee0}
+.top .wrap{display:flex;align-items:center;gap:22px;height:64px}
+.brand{font:800 26px/1 var(--disp);letter-spacing:.04em;text-decoration:none;color:#f3eee0;white-space:nowrap;display:flex;align-items:center;gap:10px}
+.brand b{color:var(--brass)}
+.brand .seal{width:30px;height:30px;border-radius:50%;border:2px solid var(--brass);display:grid;place-items:center;font:700 11px/1 var(--mono);color:var(--brass)}
+.top nav{margin-left:auto;display:flex;align-items:center;gap:4px}
+.top nav a:not(.btn){text-decoration:none;font-weight:600;font-size:15.5px;padding:8px 12px;border-radius:8px;color:rgba(243,238,224,.82)}
+.top nav a:not(.btn):hover{color:#fff;background:rgba(255,255,255,.07)}
+.langsel{font:600 15px/1 inherit;font-family:inherit;color:rgba(243,238,224,.85);background:transparent;border:1px solid rgba(243,238,224,.22);border-radius:8px;padding:7px 8px;margin:0 6px;cursor:pointer}
+.langsel option{color:#111;background:#f3eee0}
+.langwrap{position:relative;display:inline-flex}.langcode{display:none}
+@media (max-width:600px){.langcode{display:inline-block;white-space:nowrap;font:700 13px/1 var(--mono);color:rgba(243,238,224,.85);border:1px solid rgba(243,238,224,.22);border-radius:8px;padding:9px 8px;margin:0 6px 0 0}.langsel{position:absolute;inset:0;width:100%;opacity:0;margin:0}}
+.top .btn{padding:9px 18px;font-size:15px;margin-left:8px}
+
+/* Hero */
+.hero{position:relative;color:#f3eee0;background:var(--night);overflow:hidden;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;background:url(../img/it/welt.jpg) 30% 40%/cover;opacity:.42;z-index:-2;filter:saturate(.85) contrast(1.05)}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:
+  linear-gradient(90deg,rgba(15,20,17,.97) 0%,rgba(15,20,17,.86) 38%,rgba(15,20,17,.35) 70%,rgba(15,20,17,.6) 100%),
+  linear-gradient(180deg,rgba(15,20,17,0) 60%,var(--night) 100%),
+  repeating-linear-gradient(0deg,rgba(216,178,90,.05) 0 1px,transparent 1px 80px),
+  repeating-linear-gradient(90deg,rgba(216,178,90,.05) 0 1px,transparent 1px 80px)}
+.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;padding-top:86px;padding-bottom:96px}
+.stamp{display:inline-flex;align-items:center;gap:10px;color:var(--brass);border:1.5px solid rgba(216,178,90,.55);border-radius:6px;padding:7px 12px}
+.hero h1{font-size:clamp(68px,10vw,148px);font-weight:800;text-transform:uppercase;letter-spacing:-.01em;margin:22px 0 4px;line-height:.86}
+.hero h1 span{display:block;color:var(--brass);font-size:.62em;letter-spacing:.06em}
+.hero .lead{font-size:21px;line-height:1.55;max-width:34em;color:rgba(243,238,224,.86);margin:22px 0 32px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.hero .stats{display:grid;grid-template-columns:repeat(4,auto);gap:30px;justify-content:start;margin-top:46px;padding-top:24px;border-top:1px solid rgba(216,178,90,.22)}
+.stats b{display:block;font:800 44px/1 var(--disp);color:#fff}
+.stats span{font:500 12.5px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:rgba(243,238,224,.62)}
+.hero .shotframe{position:relative;transform:perspective(1400px) rotateY(-9deg) rotateX(3deg);transform-origin:left center}
+.shotframe{border-radius:14px;overflow:hidden;border:1px solid rgba(216,178,90,.35);box-shadow:0 40px 80px -30px rgba(0,0,0,.85),0 0 0 8px rgba(255,255,255,.03)}
+.shotframe .bar{display:flex;gap:6px;align-items:center;padding:9px 12px;background:#1b221d;border-bottom:1px solid rgba(255,255,255,.06)}
+.shotframe .bar i{width:10px;height:10px;border-radius:50%;background:#3b463e}
+.shotframe .bar span{margin-left:10px;font:500 12px/1 var(--mono);color:rgba(243,238,224,.5)}
+
+/* Abschnitte */
+section{padding:104px 0}
+.kicker{display:block;color:var(--brass3);margin-bottom:14px}
+.dark .kicker{color:var(--brass)}
+h2.sec{font-size:clamp(38px,5.4vw,72px);overflow-wrap:break-word;hyphens:auto;text-transform:uppercase;font-weight:800;margin-bottom:18px}
+.intro{font-size:20px;max-width:44em;color:var(--mu);margin:0 0 54px}
+.dark{background:var(--night);color:#f3eee0}
+.dark .intro{color:rgba(243,238,224,.72)}
+
+/* Ablauf in vier Takten */
+.beats{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--ln);border-radius:16px;overflow:hidden;background:#fbf8f0}
+.beat{padding:28px 26px 30px;border-right:1px solid var(--ln);position:relative}
+.beat:last-child{border-right:0}
+.beat .n{font:800 64px/1 var(--disp);color:var(--paper2);position:absolute;right:18px;top:12px}
+.beat h3{font-size:28px;text-transform:uppercase;margin:0 0 10px;position:relative}
+.beat p{margin:0;color:var(--mu);font-size:16.5px;position:relative}
+.beat svg{color:var(--brass3);margin-bottom:16px;position:relative}
+
+/* Features */
+.feat{display:grid;grid-template-columns:.85fr 1.15fr;gap:56px;align-items:center;margin-top:90px}
+.feat.flip{grid-template-columns:1.15fr .85fr}
+.feat.flip .txt{order:2}
+.feat h3{font-size:clamp(34px,5vw,44px);text-transform:uppercase;font-weight:800;margin-bottom:14px}
+.feat p{color:var(--mu);margin:0 0 18px}
+.feat ul{list-style:none;padding:0;margin:0}
+.feat li{position:relative;padding:9px 0 9px 32px;border-top:1px dashed var(--ln);font-weight:500}
+.feat li::before{content:"";position:absolute;left:4px;top:17px;width:12px;height:12px;border:2px solid var(--brass2);transform:rotate(45deg)}
+.feat .shotframe{border-color:var(--ln);box-shadow:0 30px 60px -30px rgba(31,36,31,.55)}
+
+/* Mächte */
+.sides{display:grid;grid-template-columns:1fr 1.6fr;gap:22px}
+.side{border:1px solid var(--line);border-radius:16px;padding:26px 26px 22px;background:linear-gradient(180deg,#19211c,#131915)}
+.side h3{font-size:34px;text-transform:uppercase;display:flex;justify-content:space-between;align-items:baseline;margin-bottom:18px}
+.side h3 small{font:500 12px/1 var(--mono);letter-spacing:.12em;color:rgba(243,238,224,.5)}
+.side ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.side.al ul{grid-template-columns:1fr 1fr}
+.side li{display:flex;align-items:center;gap:14px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.03);border-left:4px solid var(--c)}
+.side li img{width:40px;height:40px;flex:none}
+.side li b{display:block;font-size:18px;line-height:1.2}
+.side li small{color:rgba(243,238,224,.6);font-size:14px}
+.wide{margin:26px 0 0;border-radius:16px;overflow:hidden;border:1px solid var(--line);position:relative}
+.wide figcaption{position:absolute;left:16px;bottom:14px;background:rgba(15,20,17,.82);border:1px solid rgba(216,178,90,.3);border-radius:8px;padding:8px 12px;color:rgba(243,238,224,.85)}
+
+/* Handbuch */
+.manual{background:var(--paper);position:relative}
+.manual::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(31,36,31,.035) 0 1px,transparent 1px 32px)}
+.mhead{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap;margin-bottom:46px;position:relative}
+.mhead .intro{margin:0}
+.chapters{min-width:0}
+.mgrid{display:grid;grid-template-columns:250px minmax(0,1fr);gap:56px;align-items:start;position:relative}
+.toc{position:sticky;top:90px;border-left:2px solid var(--ln);padding-left:0}
+.toc .mono{display:block;padding:0 0 12px 18px;color:var(--mu)}
+.toc a{display:flex;gap:10px;text-decoration:none;padding:6px 10px 6px 16px;margin-left:-2px;border-left:2px solid transparent;font-weight:600;font-size:15.5px;color:var(--mu);line-height:1.35}
+.toc a span{font:500 12px/1.9 var(--mono);color:#a69c80;min-width:20px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--ink);border-left-color:var(--brass2)}
+.toc a.on span{color:var(--brass3)}
+.toc .pdf{margin:22px 0 0 16px;font-size:15px;padding:10px 14px}
+.chap{padding:0 0 60px;margin:0 0 60px;border-bottom:1px solid var(--ln)}
+.chap:last-child{border-bottom:0;margin-bottom:0}
+.chap>.mono{display:block;color:var(--brass3);margin-bottom:8px}
+.chap h3{font-size:clamp(34px,8vw,46px);overflow-wrap:break-word;hyphens:auto;text-transform:uppercase;font-weight:800;margin:0 0 18px}
+.chap h3.ugrp{font-size:22px;letter-spacing:.06em;margin:34px 0 14px;color:var(--mu)}
+.chap h4{font-size:24px;text-transform:uppercase;margin:30px 0 10px}
+.chap p{margin:0 0 14px;max-width:46em}
+.chap ul.std{margin:0 0 14px;padding-left:22px;max-width:46em}
+.chap ul.std li{margin:4px 0}
+.box{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:20px 22px;margin:18px 0}
+.box.tip{border-left:5px solid var(--olive)}
+.box.warn{border-left:5px solid var(--red)}
+.box b.l{display:block;font:500 12.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--olive);margin-bottom:8px}
+.box.warn b.l{color:var(--red)}
+.box p:last-child{margin-bottom:0}
+
+.quick{counter-reset:q;list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.quick li{counter-increment:q;background:#fff;border:1px solid var(--ln);border-radius:14px;padding:18px 20px 18px 66px;position:relative}
+.quick li::before{content:counter(q);position:absolute;left:18px;top:16px;width:34px;height:34px;border-radius:50%;background:var(--night);color:var(--brass);display:grid;place-items:center;font:800 20px/1 var(--disp)}
+.quick b{display:block;font-size:18px;margin-bottom:2px}
+.quick span{color:var(--mu);font-size:16px}
+
+table{border-collapse:collapse;width:100%}
+.tbl{background:#fff;border:1px solid var(--ln);border-radius:14px;overflow:hidden;margin:16px 0}
+.tbl table{font-size:16px}
+.tbl th{font:500 12px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;text-align:left;color:var(--mu);background:#f8f4e8;padding:12px 14px;border-bottom:1px solid var(--ln)}
+.tbl td{padding:12px 14px;border-bottom:1px solid #ece5d2;vertical-align:top}
+.tbl tr:last-child td{border-bottom:0}
+.tbl .num{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+kbd{display:inline-block;font:600 13px/1 var(--mono);padding:5px 8px;border-radius:6px;border:1px solid #c9c0a6;border-bottom-width:3px;background:#fffdf6;white-space:nowrap}
+
+.phases{list-style:none;margin:20px 0;padding:0;position:relative}
+.phases::before{content:"";position:absolute;left:23px;top:10px;bottom:10px;width:2px;background:repeating-linear-gradient(180deg,var(--brass2) 0 6px,transparent 6px 12px)}
+.phases li{position:relative;padding:4px 0 22px 70px}
+.phases li i{position:absolute;left:0;top:0;width:48px;height:48px;border-radius:12px;background:var(--night);color:var(--brass);display:grid;place-items:center;font:800 22px/1 var(--disp);font-style:normal;box-shadow:0 0 0 5px var(--paper)}
+.phases li>b{display:block;font:800 26px/1.1 var(--disp);text-transform:uppercase;padding-top:2px}
+.phases span{display:block;color:var(--mu);max-width:44em}
+
+.units{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.unit{display:grid;grid-template-columns:128px minmax(0,1fr);gap:4px 16px;background:#fff;border:1px solid var(--ln);border-radius:14px;padding:16px;break-inside:avoid}
+.uimg{background:radial-gradient(ellipse at 50% 70%,#efe8d4,#fbf8f0 70%);border-radius:10px;display:grid;place-items:center;padding:8px;aspect-ratio:5/3}
+.unit h4{margin:0 0 8px;font-size:23px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tag{font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;background:var(--night);color:var(--brass);padding:5px 7px;border-radius:5px}
+.ustat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 10px}
+.ustat div{background:#faf6ea;border:1px solid #ece4cd;border-radius:8px;padding:6px 8px}
+.ustat dt{font:500 9.5px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--mu);margin-bottom:4px}
+.ustat dd{margin:0;display:flex;align-items:baseline;gap:4px;flex-wrap:wrap;font-size:13px;color:var(--mu)}
+.ustat dd .pips{flex-basis:100%;margin-top:3px}
+.ustat dd b{font:800 20px/1 var(--disp)}
+.pips{display:inline-flex;gap:2px}
+.pips i{width:5px;height:10px;border-radius:2px;background:#e8e1cc}
+.pips i.on{background:var(--brass2)}
+.unit p{margin:0;font-size:15px;color:var(--mu);grid-column:1/-1}
+
+.dice{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin:16px 0}
+.die{width:54px;height:54px;border-radius:11px;background:#fff;border:1.5px solid #cfc6ac;box-shadow:0 3px 0 #cfc6ac;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:8px;gap:2px}
+.die i{width:9px;height:9px;border-radius:50%;background:var(--ink);place-self:center}
+.die.hit{border-color:var(--olive);box-shadow:0 3px 0 var(--olive),0 0 0 4px rgba(93,107,58,.18)}
+.die.hit i{background:var(--olive)}
+.dice small{color:var(--mu);font-size:15px;max-width:28em}
+
+.pchip{display:inline-flex;align-items:center;gap:8px;font-weight:700;white-space:nowrap}
+.pchip img{width:24px;height:24px}
+ul.obj{margin:0;padding-left:18px;font-size:15px;color:var(--mu)}
+ul.obj li{margin:2px 0}
+
+.vc{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+.vc>div{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:18px 20px}
+.vc h4{margin:0 0 4px}
+.vc p{font-size:15px;color:var(--mu);margin:0 0 10px}
+.vc ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.vc li{font-weight:600;font-size:15px;background:#f6f1e2;border:1px solid #e4dcc4;border-radius:999px;padding:3px 11px}
+.faq details{background:#fff;border:1px solid var(--ln);border-radius:12px;margin:10px 0;padding:0 18px}
+.faq summary{cursor:pointer;font-weight:700;padding:14px 0;list-style:none;display:flex;justify-content:space-between;gap:16px}
+.faq summary::after{content:"+";font:800 24px/1 var(--disp);color:var(--brass3)}
+.faq details[open] summary::after{content:"–"}
+.faq details p{margin:0 0 16px;color:var(--mu)}
+
+/* Anmeldung */
+.login{background:linear-gradient(180deg,var(--night) 0,var(--night2) 100%);color:#f3eee0}
+.login .grid{display:grid;grid-template-columns:1fr minmax(0,470px);gap:64px;align-items:start}
+.steps{list-style:none;padding:0;margin:34px 0 0;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:18px;padding:18px 0;border-top:1px solid var(--line)}
+.steps li::before{content:counter(s,decimal-leading-zero);font:800 34px/1 var(--disp);color:var(--brass);min-width:48px}
+.steps b{display:block;font-size:19px}
+.steps span{color:rgba(243,238,224,.68)}
+.acct{margin-top:26px;padding:16px 18px;border:1px dashed rgba(216,178,90,.4);border-radius:12px;color:rgba(243,238,224,.8);font-size:16px}
+.acct a{color:var(--brass);font-weight:700}
+.card{background:#fbf8f0;color:var(--ink);border:1px solid var(--ln);border-radius:18px;padding:34px;box-shadow:0 40px 80px -30px rgba(0,0,0,.7);position:relative}
+.card::before{content:"ACCESSO";position:absolute;top:18px;right:20px;font:500 11px/1 var(--mono);letter-spacing:.2em;color:var(--brass3);border:1px solid var(--brass2);padding:5px 8px;border-radius:4px;transform:rotate(3deg)}
+.card h3{font-size:38px;text-transform:uppercase;margin:0 0 6px}
+.card .sub{color:var(--mu);margin:0 0 22px}
+.field{display:block;font-weight:600;font-size:15px;margin-bottom:16px}
+.field input{display:block;width:100%;margin-top:6px;font:500 17px/1.3 var(--sans);padding:12px 14px;border:1.5px solid var(--ln);border-radius:10px;background:#fff;color:var(--ink)}
+.field input:focus{border-color:var(--ink);outline:none}
+.pw{position:relative;display:block}
+.pw input{padding-right:50px}
+.pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);margin-top:3px;border:0;background:none;cursor:pointer;padding:8px;color:var(--mu)}
+.err{color:#b3261e;font-weight:600;min-height:1.6em;margin:0 0 10px}
+.ok{color:var(--olive);font-weight:600}
+.card .btn{width:100%}
+.card .row{display:flex;gap:10px;flex-wrap:wrap}
+.card .row .btn{flex:1 1 170px;width:auto;white-space:nowrap}
+.small{font-size:14.5px;color:var(--mu);margin:18px 0 0}
+dialog#ldlg{border:0;padding:0;background:transparent;width:min(460px,calc(100vw - 32px));max-width:none;max-height:calc(100vh - 32px);overflow:auto}
+dialog#ldlg::backdrop{background:rgba(7,9,13,.66);backdrop-filter:blur(3px)}
+dialog#ldlg[open]{animation:lin .22s ease-out}@keyframes lin{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){dialog#ldlg[open]{animation:none}}
+[hidden]{display:none!important}
+dialog#ldlg .card{margin:0;position:relative}
+dialog#ldlg .card::before{display:none}
+.dx{position:absolute;top:14px;right:14px;z-index:2;width:40px;height:40px;border-radius:50%;border:1px solid var(--ln);background:#fff;color:#111;font:400 26px/1 sans-serif;cursor:pointer}
+.dx:hover{background:#f3f3f3}.dx:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.who,.pwc{display:none}
+.card.in #lform{display:none}.card.in .who{display:block}
+.card.pwmode .who,.card.pwmode #lform{display:none}.card.pwmode .pwc{display:block}
+.who p{margin:0 0 18px;font-size:18px}
+.note{background:#fff7e0;border:1px solid #f0d58a;border-radius:10px;padding:12px 14px;font-size:15px;margin:0 0 18px}
+
+footer{background:#0b0f0c;color:rgba(243,238,224,.6);padding:34px 0;font-size:15px}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+footer a{color:rgba(243,238,224,.8)}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+
+@media (max-width:1040px){
+  .hero .wrap{grid-template-columns:1fr;padding-top:60px}
+  .hero .shotframe{transform:none}
+  .beats{grid-template-columns:1fr 1fr}.beat:nth-child(2){border-right:0}.beat:nth-child(-n+2){border-bottom:1px solid var(--ln)}
+  .feat,.feat.flip{grid-template-columns:1fr;gap:28px}.feat.flip .txt{order:0}
+  .sides{grid-template-columns:1fr}
+  .mgrid{grid-template-columns:minmax(0,1fr)}.toc{display:none}
+  .units{grid-template-columns:1fr}
+  .login .grid{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  body{font-size:17px}.wrap{padding:0 18px}section{padding:72px 0}
+  .top nav a:not(.btn){display:none}
+  .top .wrap{gap:10px}.brand{font-size:22px}.brand .seal{width:26px;height:26px}.top .btn{margin-left:0;padding:8px 14px}
+  .hero .stats{grid-template-columns:repeat(2,auto)}
+  .beats{grid-template-columns:1fr}.beat{border-right:0;border-bottom:1px solid var(--ln)}
+  .quick,.vc,.side.al ul{grid-template-columns:1fr}
+  .unit{grid-template-columns:1fr}.uimg{max-width:240px}
+  .tbl{overflow-x:auto}.tbl table{min-width:560px}
+  .card{padding:24px}
+  .phases li>b{font-size:21px;overflow-wrap:anywhere}
+  .phases li{padding-left:62px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+
+/* Print: manual only (auch Grundlage für das PDF) */
+.pcover{display:none}
+@media print{
+  @page{size:A4;margin:16mm 14mm 18mm}
+  body{background:#fff;font-size:10.5pt;line-height:1.5}
+  .top,.hero,#spiel,#maechte,#anmelden,footer,.toc,.mhead .btn,.mhead .cta{display:none!important}
+  .manual{padding:0;background:#fff}.manual::before{display:none}
+  .wrap{max-width:none;padding:0}
+  .mgrid{display:block}
+  .pcover{display:flex;flex-direction:column;justify-content:space-between;height:258mm;page-break-after:always;background:#0f1411;color:#f3eee0;margin:-16mm -14mm 0;padding:30mm 22mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pcover h1{font:800 64pt/0.9 var(--disp);text-transform:uppercase}
+  .pcover h1 span{display:block;color:#d8b25a;font-size:.55em;letter-spacing:.08em;margin-top:6pt}
+  .pcover p{font-size:13pt;color:rgba(243,238,224,.8);max-width:30em}
+  .pcover img{border-radius:8pt;border:1pt solid rgba(216,178,90,.4)}
+  .mhead{margin-bottom:10mm}
+  h2.sec{font-size:34pt}
+  .chap{page-break-before:always;border:0;padding:0;margin:0}
+  .chap:first-child{page-break-before:auto}
+  .chap figure.shotframe{display:none}
+  .chap h3{font-size:30pt}
+  .unit,.box,.tbl tr,.quick li,.phases li,.vc>div,.faq details{break-inside:avoid}
+  .units{grid-template-columns:1fr 1fr;gap:8pt}
+  .unit{grid-template-columns:90pt 1fr;padding:9pt}
+  .unit p{font-size:9pt}.unit h4{font-size:15pt}
+  .quick{grid-template-columns:1fr 1fr}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact;box-shadow:none!important}
+  .faq details{display:block}.faq summary::after{display:none}
+  a{text-decoration:none}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/it/"><span class="seal">40</span>GLOBAL <b>1940</b></a>
+    <nav aria-label="Menu principale">
+      <a href="#spiel">Il gioco</a>
+      <a href="#maechte">Potenze</a>
+      <a href="#handbuch">Manuale</a>
+      <span class="langwrap"><span class="langcode" aria-hidden="true">IT ▾</span><select class="langsel" aria-label="Sprache · Language" onchange="location.href=this.value"><option value="/?lang=de">Deutsch</option><option value="/en/?lang=en">English</option><option value="/es/?lang=es">Español</option><option value="/it/?lang=it" selected>Italiano</option><option value="/pt/?lang=pt">Português</option><option value="/ru/?lang=ru">Русский</option><option value="/zh/?lang=zh">中文</option></select></span>
+      <a class="btn red" href="#anmelden" data-login>Accedi</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero" aria-label="Global 1940">
+  <div class="wrap">
+    <div>
+      <span class="stamp mono"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg>Rapporto di situazione · Primavera 1940</span>
+      <h1>Global<span>1940</span></h1>
+      <p class="lead">La Seconda guerra mondiale come strategia a turni: Europa e Pacifico su un'unica mappa del mondo. Guidi una o più delle nove potenze, compri truppe, muovi eserciti e flotte per terra e per mare e decidi ogni battaglia con i dadi.</p>
+      <div class="cta">
+        <a class="btn red" href="#anmelden" data-login>Gioca ora</a>
+        <a class="btn line" href="#handbuch">Leggi il manuale</a>
+      </div>
+      <div class="stats">
+        <div><b>9</b><span>Potenze</span></div>
+        <div><b>192</b><span>Territori terrestri</span></div>
+        <div><b>86</b><span>Zone di mare</span></div>
+        <div><b>14</b><span>Unità</span></div>
+      </div>
+    </div>
+    <div class="shotframe" aria-hidden="true">
+      <div class="bar"><i></i><i></i><i></i><span>global-1940 · Pacifico</span></div>
+      <img src="../img/it/pazifik.jpg" alt="" width="1600" height="1000">
+    </div>
+  </div>
+</section>
+
+<section id="spiel">
+  <div class="wrap">
+    <span class="kicker mono">Il gioco</span>
+    <h2 class="sec">Un round, quattro tempi</h2>
+    <p class="intro">Le potenze muovono una dopo l'altra. Un turno segue sempre lo stesso ritmo: si impara in fretta, ma offre infiniti modi di usare le proprie forze.</p>
+    <div class="beats">
+      <div class="beat"><span class="n">01</span><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.2a1 1 0 0 0 1 .8h9.7a1 1 0 0 0 1-.8L21 7H6"/></svg><h3>Comprare</h3><p>Spendi i tuoi IPC in fanteria, carri armati, aerei, navi o nuove fabbriche.</p></div>
+      <div class="beat"><span class="n">02</span><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12h13M12 5l7 7-7 7"/></svg><h3>Attaccare</h3><p>Trascina le unità in territorio nemico, manda le flotte nelle zone di mare nemiche.</p></div>
+      <div class="beat"><span class="n">03</span><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg><h3>Tirare</h3><p>Le battaglie si combattono round per round con dadi in vista. Le perdite le scegli tu.</p></div>
+      <div class="beat"><span class="n">04</span><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 21V9l6 4V9l6 4V5h6v16z"/></svg><h3>Schierare</h3><p>Le nuove truppe compaiono nei tuoi complessi industriali. Poi si contano le entrate.</p></div>
+    </div>
+
+    <div class="feat">
+      <div class="txt">
+        <span class="kicker mono">La mappa</span>
+        <h3>Il mondo intero sul tavolo</h3>
+        <p>Dall'Alaska all'Australia, nitida a ogni livello di zoom. Ogni territorio mostra le sue unità come immagini con il numero sotto.</p>
+        <ul>
+          <li>La rotellina del mouse fa lo zoom, il tasto destro sposta la mappa</li>
+          <li>Clicca su un'unità e trascinala su un bersaglio: i bersagli validi si illuminano</li>
+          <li>Ogni mossa può essere annullata finché la fase non è finita</li>
+        </ul>
+      </div>
+      <div class="shotframe"><img src="../img/it/europa.jpg" alt="Europa occidentale con immagini di unità in Francia e Germania" width="1600" height="1000" loading="lazy"></div>
+    </div>
+
+    <div class="feat flip">
+      <div class="txt">
+        <span class="kicker mono">Acquisti</span>
+        <h3>Ogni unità con immagine e valori</h3>
+        <p>La finestra degli acquisti mostra tutto a colpo d'occhio: costo, attacco, difesa e movimento. Un clic sul punto interrogativo spiega l'unità.</p>
+        <ul>
+          <li>Quattordici unità per terra, mare e aria</li>
+          <li>Costruisci complessi industriali, basi aeree e basi navali</li>
+          <li>Ripara le fabbriche danneggiate</li>
+        </ul>
+      </div>
+      <div class="shotframe"><img src="../img/it/kauf.jpg" alt="Finestra degli acquisti con tutte le unità in immagini" width="1600" height="1000" loading="lazy"></div>
+    </div>
+
+    <div class="feat">
+      <div class="txt">
+        <span class="kicker mono">La battaglia</span>
+        <h3>I dadi rotolano sotto gli occhi di tutti</h3>
+        <p>Ogni battaglia ha la sua finestra: l'attaccante a sinistra, il difensore a destra, i dadi in mezzo. I colpi si illuminano.</p>
+        <ul>
+          <li>Scegli tu le perdite o lascia che vengano scelte automaticamente</li>
+          <li>Continua a combattere o ritirati dopo ogni round</li>
+          <li>Con bombardamento costiero, fuoco contraereo e attacchi a sorpresa dei sottomarini</li>
+        </ul>
+      </div>
+      <div class="shotframe"><img src="../img/it/schlacht.jpg" alt="Finestra di battaglia con dadi e scelta delle perdite" width="1600" height="1000" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<section class="dark" id="maechte">
+  <div class="wrap">
+    <span class="kicker mono">Le potenze</span>
+    <h2 class="sec">Asse contro Alleati</h2>
+    <p class="intro">Gioca una parte, una singola potenza o tutte e nove. Più persone possono alternarsi sullo stesso dispositivo o giocare online l'una contro l'altra; l'IA guida tutte le altre potenze. Oppure guarda l'IA fare la guerra contro se stessa.</p>
+    <div class="sides">
+      <div class="side"><h3>Asse <small>3 potenze</small></h3><ul><li style="--c:#5d615f"><img src="../img/maechte/G.png" alt="" width="40" height="40"><span><b>Germania</b><small>30 IPC all'inizio · Capitale Berlin</small></span></li><li style="--c:#d4962a"><img src="../img/maechte/J.png" alt="" width="40" height="40"><span><b>Japan</b><small>26 IPC all'inizio · Capitale Tokyo</small></span></li><li style="--c:#7a5634"><img src="../img/maechte/I.png" alt="" width="40" height="40"><span><b>Italia</b><small>10 IPC all'inizio · Capitale Roma</small></span></li></ul></div>
+      <div class="side al"><h3>Alleati <small>6 potenze</small></h3><ul><li style="--c:#9e2f2a"><img src="../img/maechte/R.png" alt="" width="40" height="40"><span><b>Unione Sovietica</b><small>37 IPC all'inizio · Capitale Mosca</small></span></li><li style="--c:#5b7a37"><img src="../img/maechte/U.png" alt="" width="40" height="40"><span><b>USA</b><small>52 IPC all'inizio · Capitale Washington</small></span></li><li style="--c:#8c9440"><img src="../img/maechte/C.png" alt="" width="40" height="40"><span><b>China</b><small>12 IPC all'inizio · nessuna capitale</small></span></li><li style="--c:#b8925a"><img src="../img/maechte/B.png" alt="" width="40" height="40"><span><b>Regno Unito</b><small>45 IPC all'inizio · Capitale London</small></span></li><li style="--c:#4f7d8c"><img src="../img/maechte/A.png" alt="" width="40" height="40"><span><b>ANZAC</b><small>10 IPC all'inizio · Capitale Sydney</small></span></li><li style="--c:#3b67ad"><img src="../img/maechte/F.png" alt="" width="40" height="40"><span><b>Francia</b><small>19 IPC all'inizio · Capitale Paris</small></span></li></ul></div>
+    </div>
+    <figure class="wide" style="margin-bottom:0"><img src="../img/it/welt.jpg" alt="Mappa del mondo con tutte le potenze nei loro colori" width="1230" height="640" loading="lazy"><figcaption class="mono">Situazione iniziale · Primavera 1940</figcaption></figure>
+  </div>
+</section>
+
+<section class="manual" id="handbuch">
+  <div class="wrap">
+    <div class="pcover">
+      <div><span class="mono" style="color:#d8b25a">Manuale</span><h1>Global<span>1940</span></h1><p>Strategia della Seconda guerra mondiale nel browser. Tutto quello che serve per giocare: comandi, svolgimento del turno, unità, combattimento, politica e vittoria.</p></div>
+      <img src="../img/it/welt.jpg" alt="">
+      <p class="mono" style="font-size:9pt">global-1940.tonisteiner.com</p>
+    </div>
+    <div class="mhead">
+      <div>
+        <span class="kicker mono">Manuale</span>
+        <h2 class="sec">Tutto per il tavolo delle mappe</h2>
+        <p class="intro">Dai primi cinque minuti ai dettagli della guerra navale. Un riassunto lo trovi anche nel gioco in «Menu → Regole».</p>
+      </div>
+      <div class="cta"><a class="btn ghost" href="../handbuch/Global-1940-Manual-it.pdf" download><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>Manuale in PDF</a></div>
+    </div>
+
+    <div class="mgrid">
+      <nav class="toc" aria-label="Indice del manuale">
+        <span class="mono">Indice</span>
+        <a href="#h-start"><span>01</span>Avvio rapido</a>
+        <a href="#h-bedienung"><span>02</span>Comandi</a>
+        <a href="#h-zug"><span>03</span>Svolgimento del turno</a>
+        <a href="#h-einheiten"><span>04</span>Unità</a>
+        <a href="#h-bauten"><span>05</span>Fabbriche e basi</a>
+        <a href="#h-bewegung"><span>06</span>Movimento e trasporto</a>
+        <a href="#h-kampf"><span>07</span>Combattimento</a>
+        <a href="#h-politik"><span>08</span>Politica e guerra</a>
+        <a href="#h-einkommen"><span>09</span>Entrate e obiettivi</a>
+        <a href="#h-sieg"><span>10</span>Vittoria</a>
+        <a href="#h-speichern"><span>11</span>Salvataggi e account</a>
+        <a href="#h-fragen"><span>12</span>Domande frequenti</a>
+        <a class="btn ghost pdf" href="../handbuch/Global-1940-Manual-it.pdf" download>Scarica il PDF</a>
+      </nav>
+
+      <div class="chapters">
+        <article class="chap" id="h-start">
+          <span class="mono">Capitolo 01</span>
+          <h3>Avvio rapido</h3>
+          <p>La tua prima battaglia in cinque minuti:</p>
+          <ol class="quick">
+            <li><b>Accedi</b><span>Accedi con il tuo account in questa pagina e scegli «Continua al gioco».</span></li>
+            <li><b>Scegli una parte</b><span>Nella finestra «Nuova partita» scegli ad es. «Gioco con l'Asse», oppure imposta umano o IA per ogni potenza.</span></li>
+            <li><b>Fai acquisti</b><span>Scegli le unità nella finestra degli acquisti e premi «Conferma acquisto». Il tuo denaro (IPC) è indicato in alto accanto alla tua potenza.</span></li>
+            <li><b>Attacca</b><span>Clicca su un'unità, scegli quante e trascinale su un territorio nemico. Poi «Continua» alla fase di combattimento.</span></li>
+            <li><b>Tira</b><span>Apri la battaglia, «Tira il round»: continua a combattere o ritirati dopo ogni round.</span></li>
+            <li><b>Concludi</b><span>Ridisloca le truppe, schiera le nuove unità, incassa le entrate. Poi tocca alla potenza successiva.</span></li>
+          </ol>
+          <div class="box tip"><b class="l">Consiglio per iniziare</b><p>Gioca con l'Asse e la Germania: la Wehrmacht parte con forti forze corazzate proprio sul confine francese. Un attacco alla Francia nel round 1 è l'apertura classica.</p></div>
+          <div class="box"><b class="l">Novità nel gioco</b><p>Difficoltà <b>Difficile</b> con un'IA che attacca solo con superiorità · <b>raggio</b> visibile toccando un'unità · <b>Cos'è successo?</b> con la riproduzione delle mosse avversarie · <b>messaggi</b> agli altri giocatori · impostazioni <b>«Quando non sono online»</b> · domande comprimibili durante il combattimento con «Mostra sulla mappa» · domanda di sicurezza su «Continua» senza acquisti né mosse.</p></div>
+          <figure class="shotframe" style="margin:24px 0 0;border-color:var(--ln)"><img src="../img/it/start.jpg" alt="Finestra della nuova partita con la scelta tra umano e IA per ogni potenza" width="1600" height="1000" loading="lazy"></figure>
+        </article>
+
+        <article class="chap" id="h-bedienung">
+          <span class="mono">Capitolo 02</span>
+          <h3>Comandi</h3>
+          <div class="tbl"><table>
+            <tr><th style="width:38%">Azione</th><th>Come</th></tr>
+            <tr><td><b>Zoom</b></td><td>Rotellina del mouse o i pulsanti <kbd>+</kbd> / <kbd>−</kbd> in alto a destra</td></tr>
+            <tr><td><b>Spostare la mappa</b></td><td>Tieni premuto il <kbd>tasto destro</kbd> e trascina</td></tr>
+            <tr><td><b>Osservare un territorio</b></td><td>Clicca sul territorio: proprietario, valore e tutte le unità compaiono a destra</td></tr>
+            <tr><td><b>Selezionare unità</b></td><td>Clicca sull'immagine di un'unità; scegli il numero nel pannello laterale con <kbd>+</kbd> <kbd>−</kbd> o «tutti»</td></tr>
+            <tr><td><b>Muovere unità</b></td><td>Tieni premuta l'immagine di un'unità con il <kbd>tasto sinistro</kbd> e trascinala sul bersaglio. Si muove solo il tipo trascinato</td></tr>
+            <tr><td><b>Vedere il raggio</b></td><td>Tocca un'unità: <b>verde</b> = raggiungibile, <b>rosso</b> = bersaglio d'attacco, verde tratteggiato = solo nel movimento non di combattimento, <b>✈</b> = punto di atterraggio a portata. Puoi toccare anche le unità nemiche: così vedi fin dove arriva l'avversario</td></tr>
+            <tr><td><b>Domande durante il combattimento</b></td><td>Per decollo d'emergenza, perdite, sottomarini e kamikaze usa «📍 Mostra sulla mappa» o «▾ Comprimi»: le zone interessate si illuminano sulla mappa, il resto si oscura</td></tr>
+            <tr><td><b>Continuare senza azioni</b></td><td>Se clicchi su «Continua» senza aver comprato o senza una sola mossa, il gioco chiede «Sei sicuro?»</td></tr>
+            <tr><td><b>Annullare la selezione</b></td><td><kbd>Esc</kbd> o un breve clic destro</td></tr>
+            <tr><td><b>Annullare una mossa</b></td><td>«Annulla» in alto o <kbd>Ctrl</kbd> + <kbd>Z</kbd>; «Annulla tutto» azzera l'intera fase</td></tr>
+            <tr><td><b>Informazioni sull'unità</b></td><td>Clicca sul <kbd>?</kbd> accanto all'unità</td></tr>
+            <tr><td><b>Menu</b></td><td>«Menu» in alto a destra: partite salvate, regole, tutorial, velocità dell'IA, rimozione delle perdite, «Quando non sono online», umano/IA per potenza, esci</td></tr>
+          </table></div>
+          <div class="box tip"><b class="l">Buono a sapersi</b><p>Se trascini unità in una zona di mare con un tuo trasporto, a ogni rilascio si imbarca esattamente un'unità: così puoi comporre con precisione carichi come «fanteria + carro».</p></div>
+        </article>
+
+        <article class="chap" id="h-zug">
+          <span class="mono">Capitolo 03</span>
+          <h3>Svolgimento del turno</h3>
+          <p>Le potenze muovono sempre in quest'ordine: <b>Germania, Unione Sovietica, Giappone, USA, Cina, Regno Unito, Italia, ANZAC, Francia</b>. Quando hanno mosso tutte e nove, inizia un nuovo round. Ogni turno ha sei fasi:</p>
+          <ol class="phases">
+            <li><i>1</i><b>Acquisto e riparazione</b><span>Compra unità e strutture, fai ricerca, ripara le strutture danneggiate (1 IPC per punto di danno). Paghi subito; le unità vengono piazzate nella fase 5.</span></li>
+            <li><i>2</i><b>Movimento di combattimento</b><span>Tutti i movimenti che portano a un combattimento: in territori e zone di mare nemici, sbarchi, bombardamenti. Qui dichiari anche guerra.</span></li>
+            <li><i>3</i><b>Combattimento</b><span>Prima i bombardamenti su fabbriche e basi, poi le battaglie navali, poi quelle terrestri. Ogni battaglia si tira separatamente.</span></li>
+            <li><i>4</i><b>Movimento non di combattimento</b><span>Sposta le truppe che non si sono ancora mosse e fai atterrare gli aerei in sicurezza: su territorio proprio o alleato o su una portaerei.</span></li>
+            <li><i>5</i><b>Schieramento</b><span>Le unità acquistate compaiono nei tuoi complessi industriali: quello maggiore fino a 10, quello minore fino a 3 unità, meno i danni. Le navi vanno in una zona di mare adiacente; i nuovi caccia e bombardieri tattici possono andare direttamente su una portaerei lì. La <b>Cina</b> non ha fabbriche: piazza fino a 3 unità in ciascuno dei suoi territori cinesi.</span></li>
+            <li><i>6</i><b>Incasso delle entrate</b><span>Il valore di tutti i tuoi territori più gli obiettivi nazionali raggiunti, meno le perdite dovute agli attacchi nemici ai convogli.</span></li>
+          </ol>
+        </article>
+
+        <article class="chap" id="h-einheiten">
+          <span class="mono">Capitolo 04</span>
+          <h3>Unità</h3>
+          <p>Ogni unità tira un dado a sei facce. Colpisce se il risultato è <b>uguale o inferiore</b> al suo valore di combattimento: il valore d'attacco quando attacca, quello di difesa quando difende.</p>
+          <h3 class="ugrp">Terra</h3><div class="units"><article class="unit">
+  <div class="uimg"><img src="../img/einheiten/inf.png" alt="Fanteria" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>Fanteria </h4>
+    <dl class="ustat">
+      <div><dt>Costo</dt><dd><b>3</b> IPC</dd></div>
+      <div><dt>Attacco</dt><dd><b>1</b><span class="pips"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="Difesa">Difesa</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>Mov.</dt><dd><b>1</b><span class="pips"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>La spina dorsale di ogni fronte. Attacca con 2 insieme all'artiglieria.</p>
+  </div>
+</article>
+<article class="unit">
+  <div class="uimg"><img src="../img/einheiten/art.png" alt="Artiglieria" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>Artiglieria </h4>
+    <dl class="ustat">
+      <div><dt>Costo</dt><dd><b>4</b> IPC</dd></div>
+      <div><dt>Attacco</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="Difesa">Difesa</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>Mov.</dt><dd><b>1</b><span class="pips"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>Porta una fanteria o fanteria meccanizzata ad attacco 2.</p>
+  </div>
+</article>
+<article class="unit">
+  <div class="uimg"><img src="../img/einheiten/mech.png" alt="Fanteria meccanizzata" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>Fanteria mecc. </h4>
+    <dl class="ustat">
+      <div><dt>Costo</dt><dd><b>4</b> IPC</dd></div>
+      <div><dt>Attacco</dt><dd><b>1</b><span class="pips"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="Difesa">Difesa</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>Mov.</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>Si muove di due caselle. Fa blitz con i carri attraverso territori nemici vuoti: una fanteria meccanizzata per carro.</p>
+  </div>
+</article>
+<article class="unit">
+  <div class="uimg"><img src="../img/einheiten/arm.png" alt="Carro armato" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>Carro armato </h4>
+    <dl class="ustat">
+      <div><dt>Costo</dt><dd><b>6</b> IPC</dd></div>
+      <div><dt>Attacco</dt><dd><b>3</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="Difesa">Difesa</dt><dd><b>3</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>Mov.</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>Forte in attacco e in difesa. Può proseguire attraverso un territorio nemico vuoto (blitz).</p>
+  </div>
+</article>
+<article class="unit">
+  <div class="uimg"><img src="../img/einheiten/aaa.png" alt="Contraerea" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>Contraerea </h4>
+    <dl class="ustat">
+      <div><dt>Costo</dt><dd><b>5</b> IPC</dd></div>
+      <div><dt>Attacco</dt><dd><b>0</b><span class="pips"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="Difesa">Difesa</dt><dd><b>0</b><span class="pips"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>Mov.</dt><dd><b>1</b><span class="pips"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>Non attacca mai. Spara fino a 3 volte sugli aerei attaccanti nel primo round di combattimento: colpo con 1.</p>
+  </div>
+</article></div>
+<h3 class="ugrp">Aria</h3><div class="units"><article class="unit">
+  <div class="uimg"><img src="../img/einheiten/ftr.png" alt="Caccia" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>Caccia </h4>
+    <dl class="ustat">
+      <div><dt>Costo</dt><dd><b>10</b> IPC</dd></div>
+      <div><dt>Attacco</dt><dd><b>3</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="Difesa">Difesa</dt><dd><b>4</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>Mov.</dt><dd><b>4</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>Il miglior difensore nell'aria. Atterra anche sulle portaerei. Con un proprio cacciatorpediniere presente può colpire i sottomarini.</p>
+  </div>
+</article>
+<article class="unit">
+  <div class="uimg"><img src="../img/einheiten/tac.png" alt="Bombardiere tattico" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>Bomb. tattico </h4>
+    <dl class="ustat">
+      <div><dt>Costo</dt><dd><b>11</b> IPC</dd></div>
+      <div><dt>Attacco</dt><dd><b>3</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="Difesa">Difesa</dt><dd><b>3</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>Mov.</dt><dd><b>4</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>Attacca con 4 quando combatte insieme a un caccia o a un carro. Può stare sulle portaerei.</p>
+  </div>
+</article>
+<article class="unit">
+  <div class="uimg"><img src="../img/einheiten/bmb.png" alt="Bombardiere strategico" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>Bomb. strategico </h4>
+    <dl class="ustat">
+      <div><dt>Costo</dt><dd><b>12</b> IPC</dd></div>
+      <div><dt>Attacco</dt><dd><b>4</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="Difesa">Difesa</dt><dd><b>1</b><span class="pips"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>Mov.</dt><dd><b>6</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></dd></div>
+    </dl>
+    <p>Il raggio d'azione più lungo. Può bombardare complessi industriali e basi (D6+2 danni).</p>
+  </div>
+</article></div>
+<h3 class="ugrp">Mare</h3><div class="units"><article class="unit">
+  <div class="uimg"><img src="../img/einheiten/tr.png" alt="Trasporto" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>Trasporto </h4>
+    <dl class="ustat">
+      <div><dt>Costo</dt><dd><b>7</b> IPC</dd></div>
+      <div><dt>Attacco</dt><dd><b>0</b><span class="pips"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="Difesa">Difesa</dt><dd><b>0</b><span class="pips"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>Mov.</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>Porta 2 unità via mare, al massimo una che non sia fanteria. Indifeso se è da solo.</p>
+  </div>
+</article>
+<article class="unit">
+  <div class="uimg"><img src="../img/einheiten/sub.png" alt="Sottomarino" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>Sottomarino </h4>
+    <dl class="ustat">
+      <div><dt>Costo</dt><dd><b>6</b> IPC</dd></div>
+      <div><dt>Attacco</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="Difesa">Difesa</dt><dd><b>1</b><span class="pips"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>Mov.</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>Attacco a sorpresa finché il nemico non ha cacciatorpediniere. Non può colpire aerei. Disturba i convogli.</p>
+  </div>
+</article>
+<article class="unit">
+  <div class="uimg"><img src="../img/einheiten/dd.png" alt="Cacciatorpediniere" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>Cacciatorpediniere </h4>
+    <dl class="ustat">
+      <div><dt>Costo</dt><dd><b>8</b> IPC</dd></div>
+      <div><dt>Attacco</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="Difesa">Difesa</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>Mov.</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>Annulla l'attacco a sorpresa dei sottomarini nemici e li rende vulnerabili agli aerei.</p>
+  </div>
+</article>
+<article class="unit">
+  <div class="uimg"><img src="../img/einheiten/ca.png" alt="Incrociatore" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>Incrociatore </h4>
+    <dl class="ustat">
+      <div><dt>Costo</dt><dd><b>12</b> IPC</dd></div>
+      <div><dt>Attacco</dt><dd><b>3</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="Difesa">Difesa</dt><dd><b>3</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>Mov.</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>Bombarda la costa una volta negli sbarchi (colpisce fino a 3).</p>
+  </div>
+</article>
+<article class="unit">
+  <div class="uimg"><img src="../img/einheiten/cv.png" alt="Portaerei" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>Portaerei <span class="tag">2 colpi</span></h4>
+    <dl class="ustat">
+      <div><dt>Costo</dt><dd><b>16</b> IPC</dd></div>
+      <div><dt>Attacco</dt><dd><b>0</b><span class="pips"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="Difesa">Difesa</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>Mov.</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>Trasporta 2 caccia o bombardieri tattici. Regge 2 colpi.</p>
+  </div>
+</article>
+<article class="unit">
+  <div class="uimg"><img src="../img/einheiten/bb.png" alt="Corazzata" width="320" height="192" loading="lazy"></div>
+  <div class="ubody">
+    <h4>Corazzata <span class="tag">2 colpi</span></h4>
+    <dl class="ustat">
+      <div><dt>Costo</dt><dd><b>20</b> IPC</dd></div>
+      <div><dt>Attacco</dt><dd><b>4</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt title="Difesa">Difesa</dt><dd><b>4</b><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span></dd></div>
+      <div><dt>Mov.</dt><dd><b>2</b><span class="pips"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></dd></div>
+    </dl>
+    <p>La nave più forte. Regge 2 colpi e bombarda la costa negli sbarchi (colpisce fino a 4).</p>
+  </div>
+</article></div>
+        </article>
+
+        <article class="chap" id="h-bauten">
+          <span class="mono">Capitolo 05</span>
+          <h3>Fabbriche e basi</h3>
+          <p>Le strutture si comprano nella fase 1 come le unità e si piazzano nella fase 5 su un tuo territorio che non hai conquistato in questo turno. Una base navale richiede una costa.</p>
+          <div class="tbl"><table>
+            <tr><th>Struttura</th><th style="text-align:right">IPC</th><th>Effetto</th></tr>
+            <tr><td><b>Complesso industriale minore</b></td><td class="num">12</td><td>Su un territorio proprio o conquistato del valore di almeno 2 IPC che controlli dall'inizio del turno (non su piccole isole). Schiera fino a 3 unità per round, dal round successivo.</td></tr>
+<tr><td><b>Complesso industriale maggiore</b></td><td class="num">30</td><td>Solo nel tuo territorio nazionale originario, su un territorio del valore di almeno 3 IPC (non su piccole isole). Schiera fino a 10 unità per round, dal round successivo.</td></tr>
+<tr><td><b>Potenzia a CI maggiore</b></td><td class="num">20</td><td>Trasforma un complesso industriale minore in maggiore, nel tuo territorio nazionale, con valore di 3 IPC o più. Produzione piena dal round successivo.</td></tr>
+<tr><td><b>Base aerea</b></td><td class="num">15</td><td>Gli aerei che decollano da qui volano una casella più lontano. Caccia e bombardieri tattici possono decollare d'emergenza da qui.</td></tr>
+<tr><td><b>Base navale</b></td><td class="num">15</td><td>Le navi che partono da qui si muovono di una casella in più. Le navi da battaglia danneggiate vengono riparate accanto a essa.</td></tr>
+          </table></div>
+          <div class="box warn"><b class="l">Attenzione</b><p>I bombardieri strategici nemici possono danneggiare i tuoi complessi industriali. Ogni punto di danno riduce il numero di unità che vi si possono schierare. La riparazione costa 1 IPC per punto.</p></div>
+          <div class="box"><b class="l">Strutture conquistate</b><p>Chi conquista un territorio ne prende il complesso industriale, la base aerea e la base navale. Un <b>complesso industriale maggiore diventa minore per sempre</b>, anche dopo la liberazione; potenziarlo costa di nuovo 20 IPC. Una fabbrica conquistata può schierare solo dal tuo turno successivo, e solo allora le basi conquistate danno raggio e riparazioni. I complessi industriali conquistati dalla Cina o liberati su suolo cinese vengono smantellati.</p></div>
+        </article>
+
+        <article class="chap" id="h-bewegung">
+          <span class="mono">Capitolo 06</span>
+          <h3>Movimento e trasporto</h3>
+          <h4>Via terra</h4>
+          <ul class="std">
+            <li>Le unità terrestri si muovono di tante caselle quante ne consente il loro valore di movimento. Il combattimento termina il movimento.</li>
+            <li><b>Blitz:</b> i carri armati, e una fanteria meccanizzata per ogni carro che avanza con lei, possono proseguire attraverso un territorio nemico <i>vuoto</i> e conquistarlo strada facendo. Trascinali direttamente sul bersaglio (a parità di lunghezza del percorso il gioco sceglie quello che passa per il territorio nemico vuoto) oppure a tappe: prima nel territorio vuoto, che viene conquistato subito, poi oltre.</li>
+            <li><b>Attacchi pianificati:</b> ogni scontro mostra sulla mappa un distintivo rotondo con la probabilità di vittoria (verde buona, arancione rischiosa, rossa cattiva). La barra in alto elenca tutti gli attacchi. Un clic su un distintivo o una voce mostra le frecce di quello scontro e i dettagli a destra. «Mostra tutti gli attacchi» mostra tutte le frecce insieme. Gli sbarchi pianificati si annullano con «↩ Annulla sbarco».</li>
+            <li><b>Dopo il movimento di combattimento:</b> le unità che si sono mosse o hanno combattuto nel movimento di combattimento non possono muoversi nel movimento non di combattimento. Fanno eccezione gli aerei: devono atterrare.</li>
+                      </ul>
+          <h4>In aria</h4>
+          <ul class="std">
+            <li>Il valore di movimento copre il volo di andata <i>e</i> di ritorno. Quando si attacca deve restare abbastanza movimento perché l'aereo raggiunga poi un punto di atterraggio; il gioco non consente altri attacchi.</li>
+            <li>Gli aerei atterrano su territori propri o alleati non conquistati in questo turno, oppure su una portaerei (2 posti; i bombardieri strategici solo a terra).</li>
+            <li>Una base aerea estende di 1 il raggio degli aerei che decollano.</li>
+            <li><b>Atterraggio su portaerei:</b> caccia e bombardieri tattici possono usare tutti i punti di movimento tranne uno per attaccare se poi una tua portaerei può trovarsi in una zona di mare adiacente: una già lì, una che vi si sposta nel movimento non di combattimento o una comprata in questo turno e schierata lì. Se quella portaerei viene affondata o anche solo colpita in combattimento e non c'è un altro punto di atterraggio a portata, gli aerei precipitano.</li>
+          </ul>
+          <h4>In mare</h4>
+          <ul class="std">
+            <li>Le navi si muovono di 2 zone di mare, 3 da una base navale. Le navi da guerra nemiche fermano il movimento.</li>
+            <li><b>Canali e stretti</b> (Gibilterra, Suez, Panama, gli stretti danesi e il Bosforo) sono aperti solo se la tua parte controlla i territori terrestri adiacenti.</li>
+            <li><b>Trasporti</b>: portano 2 unità, al massimo una che non sia fanteria: 2 × fanteria, oppure fanteria più artiglieria, carro, fanteria meccanizzata o contraerea. Possono viaggiare anche truppe di potenze alleate: si imbarcano nel proprio turno, il trasporto si muove nel turno del suo proprietario e sbarcano di nuovo nel proprio turno.</li>
+            <li>Imbarcare e sbarcare non costa movimento, ma un'unità sbarcata non può ritirarsi nella battaglia che segue. Gli aerei e le truppe che attaccano via terra invece possono ritirarsi; le truppe sbarcate continuano allora a combattere da sole.</li>
+          </ul>
+        </article>
+
+        <article class="chap" id="h-kampf">
+          <span class="mono">Capitolo 07</span>
+          <h3>Combattimento</h3>
+          <p>Quando unità nemiche si incontrano in un territorio o in una zona di mare, avviene una battaglia. Si combatte in round di combattimento:</p>
+          <ol class="std">
+            <li><b>Prima:</b> la contraerea spara sugli aerei attaccanti, corazzate e incrociatori bombardano la costa una volta negli sbarchi, i sottomarini lanciano il loro attacco a sorpresa.</li>
+            <li><b>Tira l'attaccante:</b> ogni unità una volta, colpo se il tiro ≤ valore d'attacco.</li>
+            <li><b>Tira il difensore:</b> lo stesso con il valore di difesa; le unità appena colpite rispondono ancora al fuoco.</li>
+            <li><b>Scegliere le perdite:</b> ogni parte rimuove tante unità proprie quanti colpi ha ricevuto. In «Menu → Rimuovi le perdite» (o direttamente nella finestra di battaglia) stabilisci se le <b>scegli tu</b> ogni volta o se il gioco le rimuove automaticamente: <b>Prima le più economiche</b>, <b>Mantieni la forza di combattimento</b> (restano le unità più forti, come fa l'IA) o <b>Proteggi gli aerei</b> (gli aerei per ultimi). Le navi che reggono due colpi assorbono sempre prima i danni, i trasporti vanno per ultimi e, in attacco, l'ultima unità terrestre resta se possibile, così puoi conquistare il territorio. L'impostazione vale anche nelle partite online.</li>
+            <li><b>Continuare o ritirarsi:</b> l'attaccante decide se tirare un altro round o ritirarsi. Gli aerei attaccanti possono ritirarsi anche dalle battaglie navali, persino se sono rimasti solo loro.</li>
+          </ol>
+          <div class="dice" aria-label="Esempio: un carro attacca con 3">
+            <div class="die hit"><i style="grid-area:2/2"></i></div>
+            <div class="die hit"><i style="grid-area:1/1"></i><i style="grid-area:3/3"></i></div>
+            <div class="die hit"><i style="grid-area:1/1"></i><i style="grid-area:2/2"></i><i style="grid-area:3/3"></i></div>
+            <div class="die"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></div>
+            <small>Esempio: un carro armato attacca con <b>3</b>. I tiri 1, 2 o 3 sono colpi; da 4 in su il colpo va a vuoto.</small>
+          </div>
+          <h4>Regole speciali</h4>
+          <ul class="std">
+            <li><b>L'artiglieria</b> porta una fanteria o fanteria meccanizzata da attacco 1 a 2.</li>
+            <li><b>I bombardieri tattici</b> attaccano con 4 quando combatte con loro un caccia o un carro.</li>
+            <li><b>I sottomarini</b> sparano per primi e senza risposta finché il nemico non ha cacciatorpediniere. Non possono colpire aerei, e gli aerei li colpiscono solo se è presente un cacciatorpediniere amico. Senza cacciatorpediniere nemico i sottomarini possono <b>immergersi</b> prima di ogni round: lasciano la battaglia illesi e restano nella zona di mare.</li>
+            <li><b>Corazzate e portaerei</b> reggono due colpi. Le navi danneggiate vengono riparate in una zona di mare accanto a una propria base navale. Da una portaerei danneggiata nessun aereo può decollare né atterrare.</li>
+            <li><b>I trasporti</b> non contano in combattimento. Se restano senza protezione vengono affondati.</li>
+            <li><b>Solo sottomarini e trasporti:</b> se in una zona di mare ci sono solo sottomarini e trasporti nemici, non sei obbligato ad attaccarli («Non attaccare»). Uno sbarco da lì resta possibile.</li>
+            <li><b>Bombardamenti:</b> se solo aerei attaccano un territorio con strutture, si tratta di un bombardamento (puoi invece attaccare le truppe). I bombardieri strategici colpiscono un complesso industriale o una base (D6+2 danni), quelli tattici solo basi (D6). Prima un round di combattimento aereo: scorte e bombardieri colpiscono con 1, gli intercettori del difensore con 2; il difensore decide quanti caccia far decollare. Poi la contraerea della struttura spara su ogni bombardiere (colpo con 1). Le basi subiscono al massimo 6 danni e da 3 danni sono fuori servizio, finché non vengono riparate (1 IPC per punto).</li>
+            <li><b>Decollo d'emergenza:</b> se il nemico attacca in una zona di mare (con navi o con uno sbarco da lì), fino a 3 caccia o bombardieri tattici possono decollare da una base aerea operativa adiacente e aiutare la difesa. Poi rientrano.</li>
+            <li><b>Kamikaze:</b> il Giappone ha 6 gettoni kamikaze per le sue acque metropolitane (Mar del Giappone, Mar Giallo e Mar Cinese Orientale, acque di Iwo Jima e delle Marianne, Mar delle Filippine). Se un nemico attacca lì, ogni gettone può colpire prima della battaglia una nave da guerra a scelta (con 1–2). I gettoni usati sono persi.</li>
+          </ul>
+          <div class="box tip"><b class="l">Scegli tu le perdite</b><p>Come giocatore umano, anche in difesa, decidi quali unità cadono. Di solito si sacrifica prima la fanteria più economica e si proteggono carri e aerei costosi. Con «Scegli automaticamente» il gioco sceglie per te.</p></div>
+          <h4>Conquista</h4>
+          <p>Se l'attaccante vince una battaglia terrestre e gli resta almeno un'unità terrestre, il territorio è suo. Chi conquista una <b>capitale</b> si prende tutto il denaro di quella potenza, e finché una potenza non ha capitale non può né comprare né incassare. Se una potenza alleata libera un territorio, questo torna al proprietario originario, ma solo se la sua capitale è libera (per il Regno Unito Londra vale per Europa e Africa, Calcutta per Asia e Pacifico). Altrimenti lo tiene il liberatore finché la capitale non viene liberata; allora tutti questi territori tornano insieme.</p>
+        </article>
+
+        <article class="chap" id="h-politik">
+          <span class="mono">Capitolo 08</span>
+          <h3>Politica e guerra</h3>
+          <p>Nel 1940 non tutti sono ancora in guerra con tutti. All'inizio della partita:</p>
+          <ul class="std">
+            <li>Germania e Italia combattono contro Regno Unito, ANZAC e Francia.</li>
+            <li>Il Giappone è in guerra con la Cina.</li>
+            <li>Gli <b>USA</b> restano neutrali finché non vengono attaccati, finché il Giappone non attacca il Regno Unito o l'ANZAC, o al più tardi fino all'inizio del round 4.</li>
+            <li>L'<b>Unione Sovietica</b> può dichiarare guerra a Germania e Italia solo dal round 4. L'Asse invece può attaccare in qualsiasi momento.</li>
+            <li>Una potenza che non è in guerra con nessuno non può entrare nei territori di altre potenze.</li>
+          </ul>
+          <p>La guerra si dichiara durante il movimento di combattimento con il pulsante nel pannello laterale.</p>
+          <p>I <b>territori neutrali</b> hanno sulla mappa un bordo tratteggiato e un <b>pulsante i</b> accanto al nome: mostra tutto sul territorio e le conseguenze di un attacco. Ce ne sono di tre tipi:</p>
+          <ul>
+            <li><b>Filo-alleati</b> (Jugoslavia, Grecia, Persia, Persia nord-occidentale, Brasile, Irlanda) e <b>filo-Asse</b> (Bulgaria, Finlandia, Siam): la parte amica non può attaccarli, ma può entrarvi con un'unità terrestre durante il movimento non di combattimento; allora il territorio, le sue entrate e tutto l'esercito le appartengono. Possono farlo solo le potenze in guerra; la Cina mai. Se attacca la parte avversa, il territorio si unisce subito alla parte amica.</li>
+            <li><b>Neutrali stretti</b> (tutti gli altri, ad es. Spagna, Svezia, Svizzera, Turchia): qualsiasi potenza in guerra può attaccarli, ma allora <b>tutti gli altri neutrali stretti</b> diventano amici della parte avversa, che può prenderli senza combattere insieme ai loro eserciti.</li>
+            <li><b>Mongolia</b> (neutrale stretta, con un patto di difesa reciproca): se il Giappone attacca un territorio sovietico confinante con la Mongolia o l'Amur, la Mongolia si unisce all'Unione Sovietica con il suo esercito alla fine della fase di combattimento del Giappone. Ma se l'Unione Sovietica attacca la Corea, la Manciuria o un territorio giapponese confinante con la Mongolia, resta neutrale per sempre.</li>
+            <li>Se un attacco <b>riesce</b>, il territorio passa all'attaccante. Se <b>fallisce</b>, i superstiti restano fermi; il territorio passa allora alla parte avversa dell'attaccante, che può prenderlo senza combattere.</li>
+            <li>I territori neutrali non si possono attraversare né sorvolare (solo dopo un attacco). Non serve dichiarare loro guerra.</li>
+          </ul>
+        </article>
+
+        <article class="chap" id="h-einkommen">
+          <span class="mono">Capitolo 09</span>
+          <h3>Entrate e obiettivi nazionali</h3>
+          <p>Ogni territorio ha un valore in IPC (certificati di produzione industriale). Alla fine del tuo turno ricevi la somma di tutti i tuoi territori più i bonus per gli obiettivi nazionali raggiunti. Sottomarini e navi da guerra nemici nelle zone di mare dei convogli accanto ai tuoi territori possono sottrarti entrate. Una finestra mostra poi esattamente per cosa la potenza ha ricevuto i suoi punti.</p>
+          <div class="tbl"><table>
+            <tr><th>Potenza</th><th>Parte</th><th>Capitale</th><th style="text-align:right">IPC iniziali</th><th style="text-align:right">Territori</th><th>Obiettivi nazionali (bonus per round)</th></tr>
+            <tr><td><span class="pchip" style="--c:#5d615f"><img src="../img/maechte/G.png" alt="" width="24" height="24">Germania</span></td><td>Asse</td><td>Berlino</td><td class="num">30</td><td class="num">29</td><td><ul class="obj"><li>+5 finché c'è pace con l'Unione Sovietica (commercio)</li><li>dopo l'inizio della guerra a est: +5 ciascuno per Leningrado, Stalingrado, Mosca e +5 per il Caucaso</li><li>+5 Scandinavia (Norvegia e Danimarca, Svezia non alleata)</li><li>+2 petrolio dell'Iraq</li></ul></td></tr>
+<tr><td><span class="pchip" style="--c:#9e2f2a"><img src="../img/maechte/R.png" alt="" width="24" height="24">Unione Sovietica</span></td><td>Alleati</td><td>Mosca</td><td class="num">37</td><td class="num">43</td><td><ul class="obj"><li>in guerra con l'Asse: +5 convoglio per Arcangelo (Mare di Barents libero)</li><li>+3 per ogni territorio originariamente tedesco o italiano (anche Finlandia, Bulgaria) in mano sovietica</li></ul></td></tr>
+<tr><td><span class="pchip" style="--c:#d4962a"><img src="../img/maechte/J.png" alt="" width="24" height="24">Giappone</span></td><td>Asse</td><td>Tokyo</td><td class="num">26</td><td class="num">21</td><td><ul class="obj"><li>+10 finché c'è pace con gli USA (commercio)</li><li>in guerra con gli USA o il Regno Unito: +5 ciascuno per India, Nuovo Galles del Sud, Hawaii</li><li>+5 Indie orientali olandesi (Sumatra, Giava, Borneo, Celebes)</li></ul></td></tr>
+<tr><td><span class="pchip" style="--c:#5b7a37"><img src="../img/maechte/U.png" alt="" width="24" height="24">USA</span></td><td>Alleati</td><td>Washington</td><td class="num">52</td><td class="num">50</td><td><ul class="obj"><li>in guerra: +10 tutto il Nord America in mano propria</li><li>+5 Filippine (in guerra con il Giappone)</li><li>+5 proprie truppe di terra in Francia (in guerra con la Germania)</li></ul></td></tr>
+<tr><td><span class="pchip" style="--c:#8c9440"><img src="../img/maechte/C.png" alt="" width="24" height="24">Cina</span></td><td>Alleati</td><td>nessuna</td><td class="num">12</td><td class="num">17</td><td><ul class="obj"><li>+6 strada della Birmania aperta</li></ul></td></tr>
+<tr><td><span class="pchip" style="--c:#b8925a"><img src="../img/maechte/B.png" alt="" width="24" height="24">Regno Unito</span></td><td>Alleati</td><td>London</td><td class="num">45</td><td class="num">62</td><td><ul class="obj"><li>+5 tutti i territori britannici in Europa e Africa in mano alleata</li><li>+5 Kwangtung e Malesia (in guerra con il Giappone)</li></ul></td></tr>
+<tr><td><span class="pchip" style="--c:#7a5634"><img src="../img/maechte/I.png" alt="" width="24" height="24">Italia</span></td><td>Asse</td><td>Roma</td><td class="num">10</td><td class="num">13</td><td><ul class="obj"><li>+5 Mare Nostrum (nessuna nave da guerra di superficie alleata nel Mediterraneo)</li><li>+5 almeno tre tra Gibilterra, Francia meridionale, Grecia, Egitto</li><li>+5 tutto il Nordafrica</li><li>+2 petrolio del Medio Oriente (Iraq e Persia)</li></ul></td></tr>
+<tr><td><span class="pchip" style="--c:#4f7d8c"><img src="../img/maechte/A.png" alt="" width="24" height="24">ANZAC</span></td><td>Alleati</td><td>Sydney</td><td class="num">10</td><td class="num">11</td><td><ul class="obj"><li>+5 Malesia mantenuta (in guerra con il Giappone)</li><li>+5 perimetro difensivo esterno (Nuova Guinea olandese, Nuova Guinea, Nuova Britannia, Isole Salomone)</li></ul></td></tr>
+<tr><td><span class="pchip" style="--c:#3b67ad"><img src="../img/maechte/F.png" alt="" width="24" height="24">Francia</span></td><td>Alleati</td><td>Paris</td><td class="num">19</td><td class="num">20</td><td><ul class="obj"><li>nessuno; quando Parigi viene liberata, la Francia riceve una volta 4 fanterie</li></ul></td></tr>
+          </table></div>
+          <p style="font-size:15px;color:var(--mu)">«Territori» è il valore di tutti i territori all'inizio della partita. Il Regno Unito gioca con una cassa unica per Europa e Pacifico.</p>
+          <h4>Ricerca e sviluppo</h4>
+          <p>All'inizio della fase di acquisto puoi comprare dadi di ricerca nella finestra degli acquisti, 5 IPC ciascuno, una volta per turno. Se almeno un dado mostra un 6, ottieni una svolta: scegli una delle due tabelle e tiri per la tecnologia che ottieni (i doppioni si ritirano). Ha effetto subito. Senza un 6 gli IPC sono persi. La Cina non fa ricerca. Gli avversari controllati dal computer fanno ricerca di tanto in tanto dal round 2.</p>
+          <p><b>Tabella 1 – Terra e produzione</b></p><ol class="std"><li><b>Artiglieria migliorata:</b> ogni artiglieria supporta fino a 2 fanterie o fanterie meccanizzate (attacco 2).</li><li><b>Razzi:</b> ognuna delle tue basi aeree operative lancia un razzo per turno contro un complesso industriale o una base nemica fino a 4 caselle di distanza (D6 danni), non attraverso territori neutrali.</li><li><b>Paracadutisti:</b> fino a 2 fanterie per territorio con una base aerea operativa si lanciano fino a 3 caselle in un territorio nemico attaccato anche dalle tue truppe di terra. La contraerea spara loro come agli aerei.</li><li><b>Produzione industriale aumentata:</b> i complessi industriali maggiori schierano fino a 12 unità, quelli minori fino a 4. Riparazione: 2 punti di danno per 1 IPC.</li><li><b>Buoni di guerra:</b> un D6 di IPC in più all'incasso delle entrate.</li><li><b>Fanteria meccanizzata migliorata:</b> la fanteria meccanizzata attacca con 2 se affiancata a un carro o all'artiglieria e fa blitz anche senza carro.</li></ol>
+          <p><b>Tabella 2 – Aria e mare</b></p><ol class="std"><li><b>Supersottomarini:</b> i sottomarini attaccano con 3.</li><li><b>Caccia a reazione:</b> i caccia attaccano con 4; nei bombardamenti scorte e intercettori colpiscono con 1–2.</li><li><b>Cantieri navali migliorati:</b> corazzata 17, portaerei 13, incrociatore 9, cacciatorpediniere 7, trasporto 6, sottomarino 5 IPC.</li><li><b>Radar:</b> la tua contraerea e quella delle strutture colpiscono con 1–2.</li><li><b>Aerei a lungo raggio:</b> tutti gli aerei guadagnano 1 casella di raggio in più.</li><li><b>Bombardieri pesanti:</b> i bombardieri strategici tirano 2 dadi negli attacchi e nei bombardamenti; conta il migliore.</li></ol>
+        </article>
+
+        <article class="chap" id="h-sieg">
+          <span class="mono">Capitolo 10</span>
+          <h3>Vittoria</h3>
+          <p>La condizione di vittoria deve valere <b>per un round intero</b>: chi la soddisfa deve mantenerla senza interruzioni fino alla fine dello stesso turno nel round successivo. Il gioco controlla dopo ogni turno e segnala nel diario di guerra quando una parte raggiunge o perde la condizione.</p>
+          <div class="vc">
+            <div><h4>Città della vittoria Europa</h4><p>11 città: all'Asse ne servono 8.</p><ul><li>Washington</li><li>Ottawa</li><li>London</li><li>Paris</li><li>Berlin</li><li>Roma</li><li>Varsavia</li><li>Leningrad</li><li>Mosca</li><li>Stalingrad</li><li>Il Cairo</li></ul></div>
+            <div><h4>Città della vittoria Pacifico</h4><p>8 città: all'Asse ne servono 6.</p><ul><li>San Francisco</li><li>Calcutta</li><li>Shanghai</li><li>Hong Kong</li><li>Tokyo</li><li>Manila</li><li>Honolulu</li><li>Sydney</li></ul></div>
+          </div>
+          <div class="box"><b class="l" style="color:var(--brass3)">L'Asse vince …</b><p>… con <b>8 città della vittoria in Europa</b> o <b>6 nel Pacifico</b>, e almeno una delle sue capitali (Berlino, Roma o Tokyo).</p></div>
+          <div class="box"><b class="l" style="color:var(--brass3)">Gli Alleati vincono …</b><p>… se tengono <b>Berlino, Roma e Tokyo</b> e contemporaneamente possiedono almeno una delle loro capitali: Washington, Londra, Parigi o Mosca.</p></div>
+        </article>
+
+        <article class="chap" id="h-speichern">
+          <span class="mono">Capitolo 11</span>
+          <h3>Salvataggi e account</h3>
+          <ul class="std">
+            <li><b>Salvataggio automatico:</b> a ogni cambio della potenza di turno e ogni pochi minuti, sul server e non solo nel browser. Dopo l'accesso su un altro dispositivo continui esattamente da dove avevi lasciato.</li>
+            <li><b>5 slot di salvataggio</b> per account: «Menu → Partite salvate …», a scelta con un nome tuo. Caricare ed eliminare chiedono conferma per sicurezza.</li>
+            <li><b>Esporta/importa:</b> nel menu una partita può essere copiata come testo e incollata di nuovo, comodo come copia di sicurezza.</li>
+            <li><b>Nuova versione:</b> quando il gioco viene migliorato, compare un avviso in alto. La tua partita viene salvata prima di ricaricare.</li>
+            <li><b>Cambiare password ed uscire:</b> in fondo al menu o qui nella pagina iniziale.</li><li><b>Lingua:</b> il gioco segue la lingua del tuo browser; nel menu puoi scegliere tra sette lingue.</li>
+          </ul>
+          <h4>Più giocatori su un dispositivo</h4>
+          <p>In una nuova partita imposta più potenze su «Umano». Quando il turno passa a un'altra potenza umana compare una schermata di passaggio: passa il dispositivo, premi «Pronto» e continua a giocare.</p>
+          <h4>Partite online</h4>
+          <ul class="std">
+            <li><b>Creare:</b> «Menu → Partite online … → Nuova partita online». Dai un nome alla partita e decidi per ogni potenza: tu, il computer o un altro giocatore (il suo nome utente qui nel gioco). Chiunque può guidare più potenze: con «Un'intera parte in una volta», ad esempio, un giocatore prende l'Asse e un altro tutti gli Alleati.</li>
+            <li><b>Pubblica o privata:</b> invece di inserire nomi utente puoi impostare le potenze su «Posto libero». Tutti i giocatori con accesso vedono una partita <b>pubblica</b> in «Partite aperte» e possono prendere un posto libero; per una partita <b>privata</b> (🔒) serve la password che imposti e comunichi tu. «Tutte le potenze alleate libere» o «Tutte le potenze libere dell'Asse» prende un'intera parte in una volta. Nella sala d'attesa vedi chi si è unito, puoi rimuovere giocatori e cambiare la password. «Inizia la partita» la avvia: il computer gioca poi le potenze libere fino alla fine e non ci si può più unire. Quando tutti i posti sono occupati, la partita parte da sola.</li>
+            <li><b>Partita a distanza:</b> ognuno muove quando ha tempo. Il server conserva lo stato. Nella finestra iniziale «Le tue partite online» mostra tutte le tue partite: a chi tocca e quanto manca prima che subentri l'IA. Un punto verde indica chi è online in questo momento.</li>
+            <li><b>Notifiche:</b> attivale in «Partite online» (o con 🔔 nella barra in basso). Il tuo dispositivo ti avvisa appena tocca a te, anche a gioco chiuso. Toccando la notifica si apre la partita. Su iPhone e iPad funziona se aggiungi Global 1940 in Safari con «Condividi → Aggiungi alla schermata Home» e lo apri da lì. A gioco aperto senti un suono e il titolo della scheda lampeggia.</li>
+            <li><b>Regola delle 24 ore:</b> chi è di turno e non fa mosse per 24 ore viene sostituito dall'IA, per tutte le sue potenze. Gli altri giocatori vengono avvisati, così l'IA può continuare a muovere. Quando riapri la partita (o tocchi «Riprendi il mio posto») riottieni il tuo posto; se in quel momento l'IA sta muovendo per te, torni a giocare tu dal turno successivo. Nelle ultime 12 ore la barra in basso mostra quanto tempo ti resta.</li>
+            <li><b>Dal vivo:</b> se più giocatori sono nella partita contemporaneamente, vedono le mosse degli altri sulla mappa entro pochi secondi. Una barra in basso a sinistra mostra chi sta muovendo.</li>
+            <li><b>Le potenze del computer</b> muovono sul dispositivo di chi ha mosso prima. Se la cosa si blocca (ad esempio perché la finestra è stata chiusa), dopo poco compare «Esegui qui le mosse dell'IA»; chi apre la partita dopo una pausa più lunga fa continuare l'IA automaticamente.</li>
+            <li><b>Difesa:</b> se qualcuno attacca le tue truppe mentre hai la partita aperta, decidi tu: perdite, decollo d'emergenza, intercettori, immersione e kamikaze. La finestra compare sul tuo dispositivo; l'attaccante vede «In attesa di …» e con «Non aspettare» può far decidere l'IA; dopo 3 minuti senza risposta decide comunque l'IA.</li>
+            <li><b>Quando non sono online:</b> in «Menu» stabilisci per il tuo account come si decide per te mentre sei offline: decollo d'emergenza (IA, sempre, solo per salvare la zona di mare, mai), perdite (IA, prima le più economiche, mantieni la forza, proteggi gli aerei), immersione dei sottomarini, intercettori e kamikaze. Nel diario di guerra compare poi ad es. «Perdite secondo le impostazioni di Anna (offline)».</li>
+            <li><b>Cos'è successo?</b> Quando torni dopo i turni degli altri, il gioco riassume chi ha conquistato, comprato e vinto cosa. Con «Riproduci sulla mappa» vedi ogni mossa come una freccia, passo dopo passo. In qualsiasi momento con 📜 nella barra in basso.</li>
+            <li><b>Messaggi:</b> con 💬 nella barra scrivi brevi frasi agli altri giocatori, ad esempio «tocca a me solo domani sera». Chi non ha la partita aperta le riceve come notifica.</li>
+            <li>Solo il creatore di una partita può eliminarla. Le partite online sono bloccate per gli account con tutela dei minori nel piano famiglia.</li>
+          </ul>
+        </article>
+
+        <article class="chap faq" id="h-fragen">
+          <span class="mono">Capitolo 12</span>
+          <h3>Domande frequenti</h3>
+          <details><summary>Non riesco a trascinare un'unità su un territorio: perché?</summary><p>Il bersaglio è troppo lontano, l'unità si è già mossa, il percorso passa per uno stretto chiuso oppure non sei in guerra con il proprietario. I bersagli validi si illuminano durante il trascinamento.</p></details>
+          <details><summary>I miei aerei sono spariti dopo l'attacco.</summary><p>Gli aerei che dopo il combattimento non possono più raggiungere un punto di atterraggio precipitano. Pianifica il ritorno quando attacchi, oppure avvicina una portaerei.</p></details>
+          <details><summary>Perché non ricevo entrate?</summary><p>La tua capitale è occupata. Solo quando viene liberata puoi di nuovo comprare e incassare.</p></details>
+          <details><summary>Quanto dura una partita?</summary><p>Un round completo con una parte guidata da umani dura circa da 15 a 30 minuti. Una partita fino alla decisione di solito si estende su più serate, nessun problema grazie al salvataggio sul server.</p></details>
+          <details><summary>Posso regolare la forza del computer?</summary><p>Sì: nella finestra iniziale (e quando crei una partita online) in «Difficoltà». <b>Facile</b>: l'IA si lascia sfuggire alcune occasioni e attacca anche con scarse probabilità. <b>Normale</b>: l'IA abituale. <b>Difficile</b>: l'IA attacca solo con netta superiorità e perde quindi meno truppe; nelle partite di prova è sensibilmente più forte di «Normale», soprattutto con l'Asse. Entrate e dadi seguono le regole a ogni livello; il livello vale solo per le potenze giocate dal computer.</p></details>
+          <details><summary>C'è un'introduzione pratica?</summary><p>Sì: «🎓 Tutorial» nella finestra iniziale o in «Menu → 🎓 Tutorial». Quattro partite di prova guidate sulla mappa vera: <b>Le basi</b>, <b>Mare e aria</b>, <b>Avanzato</b> e <b>Partite online</b>. Un fumetto mostra passo per passo cosa fare e prosegue appena l'hai fatto; «Fallo per me» aiuta se ti blocchi. La tua partita resta invariata.</p></details>
+          <details><summary>L'IA muove troppo veloce o troppo lenta per me.</summary><p>Scegli tra lenta, normale, veloce e istantanea in «Menu → Velocità dell'IA».</p></details>
+          <details><summary>Faccio fatica a distinguere i colori delle potenze (daltonismo).</summary><p>Con «Menu → Aiuto per daltonici» ogni pedina riceve l'emblema nazionale del suo paese e una base colorata: le potenze dell'Asse con bordo nero, gli Alleati con bordo bianco. L'impostazione vale solo per il tuo dispositivo; i tuoi avversari nelle partite online mantengono la vista normale.</p></details>
+          <details><summary>Quanto segue il gioco da tavolo?</summary><p>Regole e schieramento iniziale seguono la 2ª edizione di Global 1940; la mappa è una mappa del mondo propria con una suddivisione ispirata all'originale. Ricerca e sviluppo (regola opzionale nel gioco da tavolo) è sempre inclusa. Tra le semplificazioni: il Regno Unito gioca come un'unica potenza (entrate e obiettivi di Europa e Pacifico insieme).</p></details>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="login" id="anmelden">
+  <div class="wrap grid">
+    <div>
+      <span class="kicker mono">Partecipa</span>
+      <h2 class="sec">Al tavolo delle mappe</h2>
+      <p class="intro" style="margin-bottom:0;color:rgba(243,238,224,.72)">Global 1940 funziona direttamente nel browser, senza installazione, su qualsiasi computer con un Chrome, Edge, Firefox o Safari aggiornato.</p>
+      <ol class="steps">
+        <li><div><b>Ottieni l'accesso</b><span>Nome utente e password iniziale te li dà il game master, oppure usi il tuo account Tonisteiner Spiele.</span></div></li>
+        <li><div><b>Accedi</b><span>La prima volta imposti la tua password.</span></div></li>
+        <li><div><b>Gioca</b><span>Inizia una nuova partita o continua: le tue partite salvate sono sul server e disponibili su ogni dispositivo.</span></div></li>
+      </ol>
+      <p class="acct">Hai già effettuato l'accesso su <a href="https://spiele.tonisteiner.com/">Tonisteiner Spiele</a> e hai Global 1940 nel tuo abbonamento? Allora puoi andare direttamente <a href="/spiel">al gioco</a> senza accedere di nuovo.</p>
+    </div>
+    <div class="card" id="lcard">
+      <form id="lform" novalidate>
+        <h3>Accedi</h3>
+        <p class="sub">Il tuo account ti porta direttamente al gioco.</p>
+        <label class="field">Nome utente<input id="lu" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+        <label class="field">Password<span class="pw"><input id="lp" name="password" type="password" autocomplete="current-password" required><button type="button" class="eye" data-for="lp" aria-label="Mostra la password" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
+        <p class="err" id="lerr" role="alert"></p>
+        <button class="btn red" type="submit" id="lbtn">Accedi e gioca</button>
+        <p class="small">Non hai ancora un account? Li distribuisce il game master.</p>
+      </form>
+
+      <div class="who">
+        <h3>Ciao, <span id="wname"></span></h3>
+        <p class="sub">Hai effettuato l'accesso.</p>
+        <div class="row"><a class="btn red" href="/spiel">Continua al gioco</a></div>
+        <div class="row" style="margin-top:10px"><button class="btn ghost" type="button" id="topw">Cambia password</button><a class="btn ghost" href="/verwaltung" id="tadm" hidden>Amministrazione</a><button class="btn ghost" type="button" id="lout">Esci</button></div>
+      </div>
+
+      <form class="pwc" id="pform" novalidate>
+        <h3>Imposta la password</h3>
+        <p class="note" id="pnote" hidden>Accedi per la prima volta (o la tua password è stata reimpostata). Imposta ora la tua password.</p>
+        <label class="field">Password attuale<span class="pw"><input id="po" type="password" autocomplete="current-password" required><button type="button" class="eye" data-for="po" aria-label="Mostra la password" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
+        <label class="field">Nuova password <span style="font-weight:500;color:var(--mu)">(almeno 8 caratteri)</span><span class="pw"><input id="pn" type="password" autocomplete="new-password" minlength="8" required><button type="button" class="eye" data-for="pn" aria-label="Mostra la password" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
+        <label class="field">Ripeti la nuova password<input id="pn2" type="password" autocomplete="new-password" required></label>
+        <p class="err" id="perr" role="alert"></p>
+        <div class="row"><button class="btn red" type="submit" id="pbtn">Salva la password</button><button class="btn ghost" type="button" id="pcancel">Annulla</button></div>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+
+<dialog id="ldlg" aria-label="Accedi"><button type="button" class="dx" id="ldx" aria-label="Chiudi">×</button><div id="lslot"></div></dialog>
+
+<footer>
+  <div class="wrap">
+    <span class="brand"><span class="seal">40</span>GLOBAL <b>1940</b></span>
+    <span>Gioco di strategia nel browser · <a href="#handbuch">Manuale</a> · <a href="https://spiele.tonisteiner.com/">Tonisteiner Spiele</a> · <a href="/?lang=de" hreflang="de">Deutsch</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const card=$('#lcard');let me=null;
+  async function api(path,opt){
+    opt=opt||{};
+    const r=await fetch(path,{method:opt.method||'GET',credentials:'same-origin',headers:opt.body?{'Content-Type':'application/json'}:{},body:opt.body?JSON.stringify(opt.body):undefined});
+    let j={};try{j=await r.json()}catch(_){}
+    const TR={'Benutzername oder Passwort falsch.':'Nome utente o password errati.','Zu viele Versuche – bitte 10 Minuten warten.':'Troppi tentativi: attendi 10 minuti.','Dieser Zugang ist gesperrt.':'Questo account è bloccato.','Das bisherige Passwort stimmt nicht.':'La password attuale non è corretta.','Das neue Passwort braucht mindestens 8 Zeichen.':'La nuova password deve avere almeno 8 caratteri.','Bitte ein anderes Passwort als bisher wählen.':'Scegli una password diversa da quella attuale.','Bitte anmelden.':'Accedi, per favore.','Bitte zuerst ein eigenes Passwort festlegen.':'Imposta prima la tua password.'};
+    if(!r.ok){const e=new Error(TR[j.error]||j.error||'Al momento il server di gioco non è raggiungibile.');e.status=r.status;throw e}
+    return j;
+  }
+  function show(u,pw){
+    me=u;$('#wname').textContent=u.display||u.username;$('#tadm').hidden=!u.admin;
+    card.classList.add('in');card.classList.toggle('pwmode',!!(u.mustChange||pw));
+    $('#pnote').hidden=!u.mustChange;$('#pcancel').hidden=!!u.mustChange;
+  }
+  const q=new URLSearchParams(location.search);
+  if(q.has('anmelden')||q.has('passwort'))setTimeout(()=>document.getElementById('anmelden').scrollIntoView(),50);
+  api('/api/me').then(j=>{if(j&&j.user){show(j.user,q.has('passwort'));if(q.has('passwort'))$('#po').focus()}}).catch(()=>{if(q.has('anmelden'))$('#lu').focus()});
+  document.querySelectorAll('.eye').forEach(b=>b.addEventListener('click',()=>{const i=document.getElementById(b.dataset.for),on=i.type==='password';i.type=on?'text':'password';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Nascondi la password':'Mostra la password')}));
+  $('#lform').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const u=$('#lu').value.trim(),p=$('#lp').value,err=$('#lerr');
+    if(!u||!p){err.textContent='Inserisci nome utente e password.';return}
+    err.textContent='';$('#lbtn').disabled=true;$('#lbtn').textContent='Accesso in corso …';
+    try{const j=await api('/api/login',{method:'POST',body:{username:u,password:p}});
+      if(j.user.mustChange){show(j.user);$('#po').value=p;$('#pn').focus()}else location.href='/spiel'}
+    catch(x){err.textContent=x.status===404||x.status===405?'Al momento il server di gioco non è raggiungibile.':x.message}
+    $('#lbtn').disabled=false;$('#lbtn').textContent='Accedi e gioca';
+  });
+  $('#topw').addEventListener('click',()=>{card.classList.add('pwmode');$('#po').focus()});
+  $('#pcancel').addEventListener('click',()=>{card.classList.remove('pwmode');$('#perr').textContent=''});
+  $('#pform').addEventListener('submit',async e=>{
+    e.preventDefault();const err=$('#perr');const o=$('#po').value,n=$('#pn').value,n2=$('#pn2').value;
+    if(n.length<8){err.textContent='La nuova password deve avere almeno 8 caratteri.';return}
+    if(n!==n2){err.textContent='Le due nuove password non coincidono.';return}
+    err.textContent='';$('#pbtn').disabled=true;
+    try{await api('/api/password',{method:'POST',body:{old:o,new:n}});me.mustChange=false;
+      ['#po','#pn','#pn2'].forEach(s=>$(s).value='');card.classList.remove('pwmode');
+      $('.who .sub').innerHTML='<span class="ok">Password salvata.</span> Buon divertimento!';$('#pnote').hidden=true;$('#pcancel').hidden=false;
+      history.replaceState(null,'',location.pathname+'#anmelden')}
+    catch(x){err.textContent=x.message}
+    $('#pbtn').disabled=false;
+  });
+
+  /* „Jetzt spielen“ / „Anmelden“: Anmeldung im Fenster wie bei Die Erben; angemeldet direkt „Weiter zum Spiel“ */
+  const dlg=$('#ldlg'),home=card.parentNode,next=card.nextSibling;
+  function openLogin(){if(!dlg||!dlg.showModal)return false;$('#lslot').appendChild(card);dlg.showModal();
+    setTimeout(()=>{const f=card.classList.contains('pwmode')?$('#po'):card.classList.contains('in')?card.querySelector('.who .btn'):$('#lu');if(f)f.focus()},60);return true}
+  dlg.addEventListener('close',()=>{home.insertBefore(card,next)});
+  $('#ldx').addEventListener('click',()=>dlg.close());
+  dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+  document.querySelectorAll('[data-login]').forEach(a=>a.addEventListener('click',e=>{if(openLogin())e.preventDefault()}));
+  if(q.has('anmelden')&&!q.has('passwort'))api('/api/me').catch(()=>null).then(()=>openLogin()); // vom Spiel hierher geschickt: gleich das Anmeldefenster
+  $('#lout').addEventListener('click',async()=>{try{await api('/api/logout',{method:'POST',body:{}})}catch(_){}location.href='/it/'});
+})();
+</script>
+<script>
+// Inhaltsverzeichnis des Handbuchs: aktuelles Kapitel markieren
+(function(){const links=[...document.querySelectorAll('.toc a[href^="#h-"]')];if(!links.length||!('IntersectionObserver' in window))return;
+  const map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
+  const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){links.forEach(a=>a.classList.remove('on'));const a=map.get(e.target.id);if(a)a.classList.add('on');}},{rootMargin:'-30% 0px -60% 0px'});
+  document.querySelectorAll('.chap').forEach(c=>io.observe(c));})();
+</script>
+</body>
+</html>

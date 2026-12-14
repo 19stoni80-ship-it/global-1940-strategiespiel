@@ -99,8 +99,8 @@ function msgMarkRead(){const l=(ONL.msgs||[]).slice(-1)[0];if(l)try{localStorage
 async function msgLoad(){if(!ONL.g)return;try{const j=await srvApi('/api/games/'+ONL.g.id+'/msgs');ONL.msgs=j.msgs||[];onlBar();if($('msgpanel'))msgRender();}catch(e){}}
 function msgRecv(m){if(!ONL.msgs)ONL.msgs=[];if(ONL.msgs.some(x=>x.id===m.id))return;ONL.msgs.push(m);
   if($('msgpanel')){msgRender();msgMarkRead();}else if(m.uid!==meId())toast(`💬 ${m.name}: ${m.text}`);onlBar();}
-function msgTime(t){const d=new Date(t),n=new Date();const hm=d.toLocaleTimeString(LANG==='en'?'en-GB':'de-AT',{hour:'2-digit',minute:'2-digit'});
-  return d.toDateString()===n.toDateString()?hm:d.toLocaleDateString(LANG==='en'?'en-GB':'de-AT',{day:'numeric',month:'numeric'})+' '+hm;}
+function msgTime(t){const d=new Date(t),n=new Date();const hm=d.toLocaleTimeString(LOCALE[LANG],{hour:'2-digit',minute:'2-digit'});
+  return d.toDateString()===n.toDateString()?hm:d.toLocaleDateString(LOCALE[LANG],{day:'numeric',month:'numeric'})+' '+hm;}
 function msgRender(){const p=$('msgpanel');if(!p)return;const l=p.querySelector('.msglist');
   l.innerHTML=(ONL.msgs||[]).length?(ONL.msgs.map(m=>`<div class="msg${m.uid===meId()?' me':''}"><div class="mh"><b>${esc(m.uid===meId()?L('du'):m.name)}</b> <small>${msgTime(m.at)}</small></div><div class="mt">${esc(m.text)}</div></div>`).join('')):`<p class="hint">${L('Noch keine Nachrichten. Schreib deinen Mitspielern einen kurzen Satz – sie bekommen ihn auch als Benachrichtigung.')}</p>`;
   l.scrollTop=l.scrollHeight;}

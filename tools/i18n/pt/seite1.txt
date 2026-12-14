@@ -1,0 +1,78 @@
+114	<li><i>1</i><b>Compra e reparo</b><span>Compre unidades e instalações, pesquise, repare instalações danificadas (1 IPC por ponto de dano). Você paga na hora; as unidades são colocadas na fase 5.</span></li>
+115	<li><i>2</i><b>Movimento de combate</b><span>Todos os movimentos que levam a combate: para territórios e zonas marítimas inimigas, desembarques anfíbios, bombardeios. É aqui também que você declara guerra.</span></li>
+116	<li><i>3</i><b>Combate</b><span>Primeiro bombardeios contra fábricas e bases, depois batalhas navais, depois batalhas terrestres. Cada batalha é rolada separadamente.</span></li>
+117	<li><i>4</i><b>Movimento sem combate</b><span>Mova as tropas que ainda não se moveram e pouse os aviões com segurança – em território seu ou aliado ou num porta-aviões.</span></li>
+118	<li><i>5</i><b>Mobilização</b><span>As unidades compradas aparecem nos seus complexos industriais: o maior até 10, o menor até 3 unidades, cada um menos o dano. Navios vão para uma zona marítima adjacente; novos caças e bombardeiros táticos podem ir direto para um porta-aviões ali. A <b>China</b> não tem fábricas: coloca até 3 unidades em cada um de seus territórios chineses.</span></li>
+119	<li><i>6</i><b>Receber renda</b><span>O valor de todos os seus territórios mais os objetivos nacionais cumpridos, menos as perdas por ataques inimigos a comboios.</span></li>
+120	<h3>Unidades</h3>⏎          <p>Cada unidade rola um dado de seis faces. Acerta se o resultado for <b>igual ou menor</b> que seu valor de combate – o valor de ataque ao atacar, o de defesa ao defender.</p>
+121	<h3 class="ugrp">Terra</h3>
+122	<h3 class="ugrp">Ar</h3>
+123	<h3 class="ugrp">Mar</h3>
+124	<dt>Custo</dt>
+125	<dt>Ataque</dt>
+126	<dt title="Defesa">Defesa</dt>
+127	<dt>Mov.</dt>
+128	<span class="tag">2 acertos</span>
+129	alt="Infantaria"
+130	<h4>Infantaria </h4>
+131	<p>A espinha dorsal de toda frente. Ataca com 2 junto com a artilharia.</p>
+132	alt="Artilharia"
+133	<h4>Artilharia </h4>
+134	<p>Eleva uma infantaria ou infantaria mecanizada a ataque 2.</p>
+135	alt="Infantaria mecanizada"
+136	<h4>Infantaria mec. </h4>
+137	<p>Move-se duas casas. Faz blitz com tanques através de territórios inimigos vazios – uma infantaria mecanizada por tanque.</p>
+138	alt="Tanque"
+139	<h4>Tanque </h4>
+140	<p>Forte no ataque e na defesa. Pode seguir através de um território inimigo vazio (blitz).</p>
+141	alt="Antiaéreo"
+142	<h4>Antiaéreo </h4>
+143	<p>Nunca ataca. Dispara até 3 vezes contra aviões atacantes na primeira rodada de combate – acerto com 1.</p>
+144	alt="Caça"
+145	<h4>Caça </h4>
+146	<p>O melhor defensor no ar. Também pousa em porta-aviões. Com um destróier próprio presente pode acertar submarinos.</p>
+147	alt="Bombardeiro tático"
+148	<h4>Bomb. tático </h4>
+149	<p>Ataca com 4 quando um caça ou tanque luta junto. Cabe em porta-aviões.</p>
+150	alt="Bombardeiro estratégico"
+151	<h4>Bomb. estratégico </h4>
+152	<p>O maior alcance. Pode bombardear complexos industriais e bases (D6+2 de dano).</p>
+153	alt="Transporte"
+154	<h4>Transporte </h4>
+155	<p>Leva 2 unidades pelo mar – no máximo uma que não seja infantaria. Indefeso quando sozinho.</p>
+156	alt="Submarino"
+157	<h4>Submarino </h4>
+158	<p>Ataque surpresa enquanto o inimigo não tiver destróier. Não acerta aviões. Perturba comboios.</p>
+159	alt="Destróier"
+160	<h4>Destróier </h4>
+161	<p>Anula o ataque surpresa dos submarinos inimigos e os torna vulneráveis a aviões.</p>
+162	alt="Cruzador"
+163	<h4>Cruzador </h4>
+164	<p>Bombardeia a costa uma vez em desembarques anfíbios (acerta até 3).</p>
+165	alt="Porta-aviões"
+166	<h4>Porta-aviões <span
+167	<p>Leva 2 caças ou bombardeiros táticos. Aguenta 2 acertos.</p>
+168	alt="Encouraçado"
+169	<h4>Encouraçado <span
+170	<p>O navio mais forte. Aguenta 2 acertos e bombardeia a costa em desembarques anfíbios (acerta até 4).</p>
+171	<h3>Fábricas e bases</h3>
+172	<p>As instalações são compradas na fase 1 como as unidades e colocadas na fase 5 num território seu que você não conquistou neste turno. Uma base naval precisa de costa.</p>
+173	<tr><th>Instalação</th><th style="text-align:right">IPC</th><th>Efeito</th></tr>
+174	<tr><td><b>Complexo industrial menor</b></td><td class="num">12</td><td>Num território próprio ou conquistado com valor de pelo menos 2 IPC que você controla desde o início do turno (não em ilhas pequenas). Mobiliza até 3 unidades por rodada – a partir da rodada seguinte.</td></tr>
+175	<tr><td><b>Complexo industrial maior</b></td><td class="num">30</td><td>Só no seu território nacional original, num território de pelo menos 3 IPC (não em ilhas pequenas). Mobiliza até 10 unidades por rodada – a partir da rodada seguinte.</td></tr>
+176	<tr><td><b>Ampliar para CI maior</b></td><td class="num">20</td><td>Transforma um complexo industrial menor em maior – no seu território nacional, com valor de 3 IPC ou mais. Produção plena a partir da rodada seguinte.</td></tr>
+177	<tr><td><b>Base aérea</b></td><td class="num">15</td><td>Aviões que decolam daqui voam uma casa a mais. Caças e bombardeiros táticos podem decolar em emergência daqui.</td></tr>
+178	<tr><td><b>Base naval</b></td><td class="num">15</td><td>Navios que partem daqui se movem uma casa a mais. Navios capitais danificados são reparados ao lado dela.</td></tr>
+179	<b class="l">Cuidado</b><p>Bombardeiros estratégicos inimigos podem danificar seus complexos industriais. Cada ponto de dano reduz o número de unidades que podem ser mobilizadas ali. O reparo custa 1 IPC por ponto.</p>
+180	<b class="l">Instalações conquistadas</b><p>Quem conquista um território assume seu complexo industrial, base aérea e base naval. Um <b>complexo industrial maior vira menor para sempre</b> – mesmo após a libertação; ampliá-lo custa de novo 20 IPC. Uma fábrica conquistada só pode mobilizar a partir do seu próximo turno, e só então as bases conquistadas dão alcance e reparos. Complexos industriais conquistados pela China ou libertados em solo chinês são demolidos.</p>
+181	<h3>Movimento e transporte</h3>
+182	<h4>Em terra</h4>
+183	<li>Unidades terrestres se movem tantas casas quanto o seu valor de movimento permite. O combate encerra o movimento.</li>
+184	<li><b>Blitz:</b> tanques – e uma infantaria mecanizada para cada tanque que avança junto – podem seguir através de um território inimigo <i>vazio</i> e conquistá-lo no caminho. Arraste-os direto até o alvo (com caminhos de mesmo comprimento, o jogo escolhe o que passa pelo território inimigo vazio) ou em etapas: primeiro para o território vazio – que é conquistado na hora – e depois adiante.</li>
+185	<li><b>Ataques planejados:</b> cada combate mostra no mapa um selo redondo com a chance de vitória (verde boa, laranja arriscada, vermelho ruim). A barra no topo lista todos os ataques. Clicar num selo ou numa entrada mostra as setas desse combate e os detalhes à direita. “Mostrar todos os ataques” exibe todas as setas de uma vez. Desembarques planejados podem ser cancelados com “↩ Cancelar desembarque”.</li>
+186	<li><b>Depois do movimento de combate:</b> unidades que se moveram ou lutaram no movimento de combate não podem se mover no movimento sem combate. A exceção são os aviões: eles precisam pousar.</li>
+187	<h4>No ar</h4>
+188	<li>O valor de movimento cobre o voo de ida <i>e</i> de volta. Ao atacar, deve sobrar movimento suficiente para o avião chegar depois a um local de pouso – o jogo não permite outros ataques.</li>
+189	<li>Aviões pousam em territórios seus ou aliados que não foram conquistados neste turno, ou num porta-aviões (2 vagas; bombardeiros estratégicos só em terra).</li>
+190	<li>Uma base aérea aumenta em 1 o alcance dos aviões que decolam.</li>
+191	<li><b>Pouso em porta-aviões:</b> caças e bombardeiros táticos podem usar todos os pontos de movimento menos um para atacar se depois um porta-aviões seu puder estar numa zona marítima adjacente – um que já esteja lá, um que se mova para lá no movimento sem combate ou um comprado neste turno e mobilizado lá. Se esse porta-aviões for afundado ou mesmo só atingido em combate e não houver outro local de pouso ao alcance, os aviões caem.</li>

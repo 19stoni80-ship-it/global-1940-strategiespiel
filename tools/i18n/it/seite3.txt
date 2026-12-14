@@ -1,0 +1,61 @@
+230	<li>Se un attacco <b>riesce</b>, il territorio passa all'attaccante. Se <b>fallisce</b>, i superstiti restano fermi; il territorio passa allora alla parte avversa dell'attaccante, che può prenderlo senza combattere.</li>
+231	<li>I territori neutrali non si possono attraversare né sorvolare (solo dopo un attacco). Non serve dichiarare loro guerra.</li>
+232	<h3>Entrate e obiettivi nazionali</h3>
+233	<p>Ogni territorio ha un valore in IPC (certificati di produzione industriale). Alla fine del tuo turno ricevi la somma di tutti i tuoi territori più i bonus per gli obiettivi nazionali raggiunti. Sottomarini e navi da guerra nemici nelle zone di mare dei convogli accanto ai tuoi territori possono sottrarti entrate. Una finestra mostra poi esattamente per cosa la potenza ha ricevuto i suoi punti.</p>
+234	<tr><th>Potenza</th><th>Parte</th><th>Capitale</th><th style="text-align:right">IPC iniziali</th><th style="text-align:right">Territori</th><th>Obiettivi nazionali (bonus per round)</th></tr>
+235	alt="" width="24" height="24">Germania</span></td><td>Asse</td><td>Berlino</td>
+236	<li>+5 finché c'è pace con l'Unione Sovietica (commercio)</li><li>dopo l'inizio della guerra a est: +5 ciascuno per Leningrado, Stalingrado, Mosca e +5 per il Caucaso</li><li>+5 Scandinavia (Norvegia e Danimarca, Svezia non alleata)</li><li>+2 petrolio dell'Iraq</li>
+237	alt="" width="24" height="24">Unione Sovietica</span></td><td>Alleati</td><td>Mosca</td>
+238	<li>in guerra con l'Asse: +5 convoglio per Arcangelo (Mare di Barents libero)</li><li>+3 per ogni territorio originariamente tedesco o italiano (anche Finlandia, Bulgaria) in mano sovietica</li>
+239	alt="" width="24" height="24">Giappone</span></td><td>Asse</td><td>Tokyo</td>
+240	<li>+10 finché c'è pace con gli USA (commercio)</li><li>in guerra con gli USA o il Regno Unito: +5 ciascuno per India, Nuovo Galles del Sud, Hawaii</li><li>+5 Indie orientali olandesi (Sumatra, Giava, Borneo, Celebes)</li>
+241	alt="" width="24" height="24">USA</span></td><td>Alleati</td>
+242	<li>in guerra: +10 tutto il Nord America in mano propria</li><li>+5 Filippine (in guerra con il Giappone)</li><li>+5 proprie truppe di terra in Francia (in guerra con la Germania)</li>
+243	alt="" width="24" height="24">Cina</span></td><td>Alleati</td><td>nessuna</td>
+244	<li>+6 strada della Birmania aperta</li>
+245	alt="" width="24" height="24">Regno Unito</span></td><td>Alleati</td>
+246	<li>+5 tutti i territori britannici in Europa e Africa in mano alleata</li><li>+5 Kwangtung e Malesia (in guerra con il Giappone)</li>
+247	alt="" width="24" height="24">Italia</span></td><td>Asse</td><td>Roma</td>
+248	<li>+5 Mare Nostrum (nessuna nave da guerra di superficie alleata nel Mediterraneo)</li><li>+5 almeno tre tra Gibilterra, Francia meridionale, Grecia, Egitto</li><li>+5 tutto il Nordafrica</li><li>+2 petrolio del Medio Oriente (Iraq e Persia)</li>
+249	alt="" width="24" height="24">ANZAC</span></td><td>Alleati</td>
+250	<li>+5 Malesia mantenuta (in guerra con il Giappone)</li><li>+5 perimetro difensivo esterno (Nuova Guinea olandese, Nuova Guinea, Nuova Britannia, Isole Salomone)</li>
+251	alt="" width="24" height="24">Francia</span></td><td>Alleati</td>
+252	<p style="font-size:15px;color:var(--mu)">«Territori» è il valore di tutti i territori all'inizio della partita. Il Regno Unito gioca con una cassa unica per Europa e Pacifico.</p>
+253	<h4>Ricerca e sviluppo</h4>
+254	<p>All'inizio della fase di acquisto puoi comprare dadi di ricerca nella finestra degli acquisti, 5 IPC ciascuno, una volta per turno. Se almeno un dado mostra un 6, ottieni una svolta: scegli una delle due tabelle e tiri per la tecnologia che ottieni (i doppioni si ritirano). Ha effetto subito. Senza un 6 gli IPC sono persi. La Cina non fa ricerca. Gli avversari controllati dal computer fanno ricerca di tanto in tanto dal round 2.</p>
+255	<p><b>Tabella 1 – Terra e produzione</b></p>
+256	<li><b>Artiglieria migliorata:</b> ogni artiglieria supporta fino a 2 fanterie o fanterie meccanizzate (attacco 2).</li>
+257	<li><b>Razzi:</b> ognuna delle tue basi aeree operative lancia un razzo per turno contro un complesso industriale o una base nemica fino a 4 caselle di distanza (D6 danni), non attraverso territori neutrali.</li>
+258	<li><b>Paracadutisti:</b> fino a 2 fanterie per territorio con una base aerea operativa si lanciano fino a 3 caselle in un territorio nemico attaccato anche dalle tue truppe di terra. La contraerea spara loro come agli aerei.</li>
+259	<li><b>Produzione industriale aumentata:</b> i complessi industriali maggiori schierano fino a 12 unità, quelli minori fino a 4. Riparazione: 2 punti di danno per 1 IPC.</li>
+260	<li><b>Buoni di guerra:</b> un D6 di IPC in più all'incasso delle entrate.</li>
+261	<li><b>Fanteria meccanizzata migliorata:</b> la fanteria meccanizzata attacca con 2 se affiancata a un carro o all'artiglieria e fa blitz anche senza carro.</li>
+262	<p><b>Tabella 2 – Aria e mare</b></p>
+263	<li><b>Supersottomarini:</b> i sottomarini attaccano con 3.</li>
+264	<li><b>Caccia a reazione:</b> i caccia attaccano con 4; nei bombardamenti scorte e intercettori colpiscono con 1–2.</li>
+265	<li><b>Cantieri navali migliorati:</b> corazzata 17, portaerei 13, incrociatore 9, cacciatorpediniere 7, trasporto 6, sottomarino 5 IPC.</li>
+266	<li><b>Radar:</b> la tua contraerea e quella delle strutture colpiscono con 1–2.</li>
+267	<li><b>Aerei a lungo raggio:</b> tutti gli aerei guadagnano 1 casella di raggio in più.</li>
+268	<li><b>Bombardieri pesanti:</b> i bombardieri strategici tirano 2 dadi negli attacchi e nei bombardamenti; conta il migliore.</li>
+269	<h3>Vittoria</h3>
+270	<p>La condizione di vittoria deve valere <b>per un round intero</b>: chi la soddisfa deve mantenerla senza interruzioni fino alla fine dello stesso turno nel round successivo. Il gioco controlla dopo ogni turno e segnala nel diario di guerra quando una parte raggiunge o perde la condizione.</p>
+271	<h4>Città della vittoria Europa</h4><p>11 città: all'Asse ne servono 8.</p>
+272	<li>Roma</li><li>Varsavia</li>
+273	<li>Mosca</li>
+274	<li>Il Cairo</li>
+275	<h4>Città della vittoria Pacifico</h4><p>8 città: all'Asse ne servono 6.</p>
+276	<li>Calcutta</li>
+277	<li>Hong Kong</li>
+278	<li>Tokyo</li>
+279	L'Asse vince …</b><p>… con <b>8 città della vittoria in Europa</b> o <b>6 nel Pacifico</b>, e almeno una delle sue capitali (Berlino, Roma o Tokyo).</p>
+280	Gli Alleati vincono …</b><p>… se tengono <b>Berlino, Roma e Tokyo</b> e contemporaneamente possiedono almeno una delle loro capitali: Washington, Londra, Parigi o Mosca.</p>
+281	<h3>Salvataggi e account</h3>
+282	<li><b>Salvataggio automatico:</b> a ogni cambio della potenza di turno e ogni pochi minuti, sul server e non solo nel browser. Dopo l'accesso su un altro dispositivo continui esattamente da dove avevi lasciato.</li>
+283	<li><b>5 slot di salvataggio</b> per account: «Menu → Partite salvate …», a scelta con un nome tuo. Caricare ed eliminare chiedono conferma per sicurezza.</li>
+284	<li><b>Esporta/importa:</b> nel menu una partita può essere copiata come testo e incollata di nuovo, comodo come copia di sicurezza.</li>
+285	<li><b>Nuova versione:</b> quando il gioco viene migliorato, compare un avviso in alto. La tua partita viene salvata prima di ricaricare.</li>
+286	<li><b>Cambiare password ed uscire:</b> in fondo al menu o qui nella pagina iniziale.</li><li><b>Lingua:</b> il gioco segue la lingua del tuo browser; nel menu puoi scegliere tra sette lingue.</li>
+287	<h4>Più giocatori su un dispositivo</h4>
+288	<p>In una nuova partita imposta più potenze su «Umano». Quando il turno passa a un'altra potenza umana compare una schermata di passaggio: passa il dispositivo, premi «Pronto» e continua a giocare.</p>
+289	<h4>Partite online</h4>
+290	<li><b>Creare:</b> «Menu → Partite online … → Nuova partita online». Dai un nome alla partita e decidi per ogni potenza: tu, il computer o un altro giocatore (il suo nome utente qui nel gioco). Chiunque può guidare più potenze: con «Un'intera parte in una volta», ad esempio, un giocatore prende l'Asse e un altro tutti gli Alleati.</li>

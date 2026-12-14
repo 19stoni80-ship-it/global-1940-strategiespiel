@@ -1,0 +1,48 @@
+136	<h2>新建在线对局</h2>{0}⏎   <p><label>对局名称 <input id="onName" maxlength="40" value="{1}" placeholder="例如：家庭大战 1940" style="width:240px"></label></p>⏎   <p class="hint">按用户名填写其他玩家（即他们在这里登录用的名字）。空闲的国家由电脑操控——它的行动在上一位行动者的设备上运行。</p>⏎   <table class="setup">{2}</table>⏎   <div class="btns"><button data-on="back">返回</button><button class="pri" data-on="create">创建对局</button></div>
+137	<h2>在线对局</h2><p class="hint">异步对战：每个人有空时行动——服务器保存对局并显示轮到谁。如果几位玩家同时在线，他们会实时看到行动。</p>⏎   {0}⏎   <div class="btns"><button class="pri" data-on="new">新建在线对局</button>{1}<button data-mact="menu">返回</button></div>
+138	<h2>在线对局</h2><p class="hint">加载中 …</p>
+139	<h2>在线对局</h2><p>只有在 global-1940.tonisteiner.com 登录后才能进行在线对局。</p><div class="btns"><button class="pri" data-mact="menu">返回</button></div>
+140	<h2>在线对局</h2><p>{0}</p><div class="btns"><button class="pri" data-mact="menu">返回</button></div>
+141	<h2>从{0}发动火箭攻击</h2><p>本回合空军基地可以向最远 4 格内的一处敌方设施发射一枚火箭（D6 点损伤）。</p>⏎   <p><select id="rockSel" style="width:100%;padding:6px">{1}</select></p>⏎   <div class="btns"><button data-ract="no">不发射</button><button class="pri" data-ract="fire">发射</button></div>
+142	<h2>转移游戏</h2><p class="hint">复制这段文本即可在另一台设备上继续游戏，或粘贴一个已保存的游戏。</p><textarea id="ioText">{0}</textarea><div class="btns"><button data-mact="copy">复制</button><button data-mact="import">读取粘贴的游戏</button><button data-mact="close">关闭</button></div>
+143	<h2>已保存的游戏</h2><p class="hint">最多 {0} 个存档 {1}。此外游戏会自动保存{2}。读取会丢弃上次保存后的进度。</p>⏎  <table class="setup slots">{3}⏎  {4}</table>⏎  <p style="margin:8px 0 0">保存时的名称：<input id="svLabel" maxlength="40" placeholder="例如：轴心国 第 {5} 回合" style="width:220px"></p>⏎  <div class="btns"><button class="pri" data-mact="close">回到游戏</button><button data-mact="menu">菜单</button></div>
+144	<h2>{0}：{1}</h2>⏎   <p class="hint">{2}{3} · 掷骰 ≤ 战斗值即命中。{4}</p>⏎   <div class="arena">⏎     <div><div class="bfield {5}"><h4>进攻方 {6}</h4><div class="bunits">{7}</div></div></div>⏎     <div class="vs">⚔</div>⏎     <div><div class="bfield {8}"><h4>防守方 {9}</h4><div class="bunits">{10}</div></div>{11}</div>⏎   </div>⏎   {12}⏎   {13}⏎   {14}{15}{16}⏎   {17}⏎   <details style="margin-top:8px"><summary class="hint" style="cursor:pointer">战斗记录</summary><div class="blog">{18}</div></details>⏎   <div class="btns">{19}<span class="dspd" role="group" aria-label="骰子速度">骰子：{20}</span></div>
+145	<h2>{0}</h2><p>{1} 共 {2} 回合。</p><div class="btns"><button class="pri" data-mact="cont">继续游戏</button><button data-mact="setup">新游戏</button></div>
+146	<h2>⚠ 敌人可能介入</h2><p class="hint">在你的 {0} 次进攻中，敌方单位仍可能加入。</p>⏎   <div class="ivlist">{1}</div>⏎   {2}⏎   <div class="btns"><button data-iact="check">重新检查</button><button class="pri" data-iact="go">仍然进攻</button></div>
+147	<h3 style="margin-top:10px;font-size:16px">移动单位</h3>
+148	<h5>{0}的进攻</h5>
+149	<h5>属于{0}（友方）</h5>
+150	<h5>形势</h5>
+151	<p class="bwarn">单位多于部署名额！</p>
+152	<p class="doomhint">红色标记：被岸轰击中——本轮仍会掷骰，之后被移除。</p>
+153	<p class="hint" style="color:#ffb08f">{0} 架飞机没有有效降落点：{1}——它们将在回合结束时坠毁。</p>
+154	<p class="hint" style="margin:0 0 6px">限制：{0}</p>
+155	<p class="hint" style="margin:0">尚未选择任何东西。</p>
+156	<p class="hint" style="margin:4px 0 0">本回合已经进行过研发。</p>
+157	<p class="hint" style="margin:6px 0">本回合尚无事件。</p>
+158	<p class="hint">全部已部署。“结束回合”将收取收入。</p>
+159	<p class="hint">一个空军基地只能把飞机派往一个海区——它们不能同时到处介入。</p>
+160	<p class="hint">预计收入：{0} + 国家目标 {1}{2}。</p>
+161	<p class="hint">交战对象：{0}</p></div>
+162	<p class="hint">没有战斗。</p>
+163	<p class="hint">已选择 {0} 个单位——{1}</p>
+164	<p class="hint">✪ 首都 · ★ 胜利城市 · ■ 工业综合体（▌■ 大型）· ✈ 空军基地 · ⚓ 海军基地（在海岸外的水中；红色 = 受损，划线 = 停止运作，淡色 = 刚被占领）· 单位图片下方为数量（* = 在运输船上）· 虚线边界：中立领土</p>
+165	<p class="nfoot">飞机不得飞越中立领土。你无需向它们宣战——直接进攻即可。</p>
+166	<p class="nme"><b>与苏联的共同防御条约：</b>{0}</p>
+167	<p>你还没有在线对局。</p>
+168	<span class="fbt">计划中的进攻</span>
+169	<span class="hint" style="margin:0">暂无</span>
+170	<span class="hint">{0}进攻——由 AI 掷骰。</span>
+171	<span class="jnow">行动中</span>
+172	<span class="nbt"><span class="lng">尚未移动：</span><b>{0}<span class="lng"> 个单位</span></b><span class="lng">，分布在 <b>{2} 块领土</b></span><span class="tshort"> 待动</span></span><button data-nb="prev" aria-label="上一个单位">◀</button><button class="pri" data-nb="next">下一个<span class="lng">单位</span> ▶</button>{4}<span class="nbk">按键 N</span>
+173	<span class="onl-dot"></span><span><b>{0}</b> · 第 {1} 回合 · 行动中：<b>{2}</b>（{3}）{4}</span>{5}<button data-ob="list">对局</button>
+174	<span class="stat" title="已装载或已登陆的单位只能通过“撤销”退回">撤销</span>
+175	<span class="stat">先进行海战</span>
+176	<span class="stat">— 空 —</span>
+177	<span style="color:#3a3428">— 没有单位 —</span>
+178	<span><b>Global 1940 有新版本上线了。</b>重新加载前会保存你的游戏。</span><button class="pri" type="button">立即重新加载</button><button type="button">稍后</button>
+179	<span>没有突破</span>
+180	<table class="utab" style="margin:6px 0"><tr><td>攻击</td><td><b>{0}</b></td></tr><tr><td>防御</td><td><b>{1}</b></td></tr><tr><td>移动</td><td><b>{2}</b></td></tr><tr><td>费用</td><td><b>{3} IPC</b></td></tr>{4}</table>
+181	<table class="utab" style="margin:6px 0"><tr><td>费用</td><td><b>{0} IPC</b></td></tr></table>
+182	<tr><td><b>自动</b></td><td>{0}</td><td>{1}</td></tr>
+183	<tr><td><b>{0}</b><br><small>{1}</small></td><td>第 {2} 回合<br><small>{3}</small></td><td><small>{4}</small></td><td><button class="{5}" data-on="open" data-id="{6}">打开</button>{7}</td></tr>

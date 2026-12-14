@@ -1534,7 +1534,7 @@ async function slotWrite(n,label){const s=saveStr(),m=slotMeta(label);if(SRV.on)
   try{localStorage.setItem(slotLS(n),s);localStorage.setItem(slotLSM(n),JSON.stringify(m));return true;}catch(e){return false;}}
 async function slotReadData(n){if(SRV.on){const j=await srvApi('/api/slots/'+n);return await ungz64(j.data);}return localStorage.getItem(slotLS(n));}
 async function slotDelete(n){if(SRV.on){try{await srvApi('/api/slots/'+n,{method:'DELETE'});}catch(e){toast(e.message);}return;}try{localStorage.removeItem(slotLS(n));localStorage.removeItem(slotLSM(n));}catch(e){}}
-function fmtAt(t){if(!t)return '';const d=new Date(t);return d.toLocaleDateString('de-AT',{day:'2-digit',month:'2-digit',year:'numeric'})+' '+d.toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'});}
+function fmtAt(t){if(!t)return '';const d=new Date(t);return d.toLocaleDateString(LOCALE[LANG],{day:'2-digit',month:'2-digit',year:'numeric'})+' '+d.toLocaleTimeString(LOCALE[LANG],{hour:'2-digit',minute:'2-digit'});}
 function metaLine(m){return m?L`Runde ${m.round} · ${esc(m.power||'')} am Zug · ${esc(m.side||'')}${m.winner?L(' · beendet'):''}<br><span class="stat">${fmtAt(m.at)}</span>`:L('<span class="stat">— leer —</span>');}
 async function showSlots(){UI.svc='';UI.svm=await slotsRead();renderSlots();}
 function renderSlots(){const m=$('menubox');$('mMenu').classList.add('on');const ms=UI.svm||[];const cf=UI.svc||'';
@@ -1764,7 +1764,7 @@ function tipHTML(id){const t=T[id];let s=`<b>${esc(t.name)}</b>`;
   const e=Object.entries(c);if(e.length)s+='<br>'+e.map(([k,n])=>`${n} ${esc(k)}`).join(', ');
   if(UI.hi.has(id))s+=L('<br><span style="color:#f5e98a">gültiges Ziel</span>');return s;}
 async function boot(){
-  M=buildMap(DATA,8);initStatic(M,DATA);applyLangNames();i18nDOM();cbApply();if(LANG!=='de')document.title='Global 1940 Strategy Game';V=vectorize(M);V.adjS=M.cells.map(c=>new Set(c.adj.map(id=>M.idx[id])));
+  M=buildMap(DATA,8);initStatic(M,DATA);applyLangNames();i18nDOM();cbApply();if(LANG!=='de')document.title=L('Global 1940 – Strategiespiel');V=vectorize(M);V.adjS=M.cells.map(c=>new Set(c.adj.map(id=>M.idx[id])));
   const b=$('base');baseCtx=b.getContext('2d');$('ov').style.display='none';$('mapwrap').addEventListener('scroll',scheduleDraw);window.addEventListener('resize',scheduleDraw);
   const tst=document.createElement('div');tst.id='toast';tst.style.cssText='pointer-events:none;position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#121614f2;border:1px solid var(--acc);padding:8px 14px;border-radius:8px;z-index:60;display:none;max-width:90vw';document.body.appendChild(tst);
   bind();

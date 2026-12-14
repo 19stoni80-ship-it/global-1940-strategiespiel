@@ -1,0 +1,33 @@
+317	<label class="field">Nome utente<input
+318	<label class="field">Password<span
+319	aria-label="Mostra la password"
+320	id="lbtn">Accedi e gioca</button>
+321	<p class="small">Non hai ancora un account? Li distribuisce il game master.</p>
+322	<h3>Ciao, <span id="wname"></span></h3>⏎        <p class="sub">Hai effettuato l'accesso.</p>
+323	href="/spiel">Continua al gioco</a>
+324	id="topw">Cambia password</button>
+325	id="tadm" hidden>Amministrazione</a>
+326	id="lout">Esci</button>
+327	<h3>Imposta la password</h3>
+328	<p class="note" id="pnote" hidden>Accedi per la prima volta (o la tua password è stata reimpostata). Imposta ora la tua password.</p>
+329	<label class="field">Password attuale<span
+330	<label class="field">Nuova password <span style="font-weight:500;color:var(--mu)">(almeno 8 caratteri)</span>
+331	<label class="field">Ripeti la nuova password<input
+332	id="pbtn">Salva la password</button>
+333	id="pcancel">Annulla</button>
+335	aria-label="Chiudi">×</button>
+336	<span>Gioco di strategia nel browser · <a href="#handbuch">Manuale</a> · <a href="https://spiele.tonisteiner.com/">Tonisteiner Spiele</a> · <a href="/?lang=de" hreflang="de">Deutsch</a></span>
+337	'Al momento il server di gioco non è raggiungibile.'
+338	'Nascondi la password':'Mostra la password'
+339	'Inserisci nome utente e password.'
+340	'Accesso in corso …'
+341	'Accedi e gioca'
+342	'La nuova password deve avere almeno 8 caratteri.'
+343	'Le due nuove password non coincidono.'
+344	'<span class="ok">Password salvata.</span> Buon divertimento!'
+346	<li>nessuno; quando Parigi viene liberata, la Francia riceve una volta 4 fanterie</li>
+349	const TR={'Benutzername oder Passwort falsch.':'Nome utente o password errati.','Zu viele Versuche – bitte 10 Minuten warten.':'Troppi tentativi: attendi 10 minuti.','Dieser Zugang ist gesperrt.':'Questo account è bloccato.','Das bisherige Passwort stimmt nicht.':'La password attuale non è corretta.','Das neue Passwort braucht mindestens 8 Zeichen.':'La nuova password deve avere almeno 8 caratteri.','Bitte ein anderes Passwort als bisher wählen.':'Scegli una password diversa da quella attuale.','Bitte anmelden.':'Accedi, per favore.','Bitte zuerst ein eigenes Passwort festlegen.':'Imposta prima la tua password.'};⏎    if(!r.ok){const e=new Error(TR[j.error]||j.error||
+357	<tr><td><b>Vedere il raggio</b></td><td>Tocca un'unità: <b>verde</b> = raggiungibile, <b>rosso</b> = bersaglio d'attacco, verde tratteggiato = solo nel movimento non di combattimento, <b>✈</b> = punto di atterraggio a portata. Puoi toccare anche le unità nemiche: così vedi fin dove arriva l'avversario</td></tr>
+358	<tr><td><b>Domande durante il combattimento</b></td><td>Per decollo d'emergenza, perdite, sottomarini e kamikaze usa «📍 Mostra sulla mappa» o «▾ Comprimi»: le zone interessate si illuminano sulla mappa, il resto si oscura</td></tr>
+359	<tr><td><b>Continuare senza azioni</b></td><td>Se clicchi su «Continua» senza aver comprato o senza una sola mossa, il gioco chiede «Sei sicuro?»</td></tr>
+360	<div class="box"><b class="l">Novità nel gioco</b><p>Difficoltà <b>Difficile</b> con un'IA che attacca solo con superiorità · <b>raggio</b> visibile toccando un'unità · <b>Cos'è successo?</b> con la riproduzione delle mosse avversarie · <b>messaggi</b> agli altri giocatori · impostazioni <b>«Quando non sono online»</b> · domande comprimibili durante il combattimento con «Mostra sulla mappa» · domanda di sicurezza su «Continua» senza acquisti né mosse.</p></div>

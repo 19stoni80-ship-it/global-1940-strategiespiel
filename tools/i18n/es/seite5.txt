@@ -1,0 +1,33 @@
+317	<label class="field">Nombre de usuario<input
+318	<label class="field">Contraseña<span
+319	aria-label="Mostrar contraseña"
+320	id="lbtn">Iniciar sesión y jugar</button>
+321	<p class="small">¿Aún no tienes cuenta? Las reparte el director de juego.</p>
+322	<h3>Hola, <span id="wname"></span></h3>⏎        <p class="sub">Has iniciado sesión.</p>
+323	href="/spiel">Continuar al juego</a>
+324	id="topw">Cambiar contraseña</button>
+325	id="tadm" hidden>Administración</a>
+326	id="lout">Cerrar sesión</button>
+327	<h3>Fijar contraseña</h3>
+328	<p class="note" id="pnote" hidden>Inicias sesión por primera vez (o se restableció tu contraseña). Fija ahora tu propia contraseña.</p>
+329	<label class="field">Contraseña actual<span
+330	<label class="field">Nueva contraseña <span style="font-weight:500;color:var(--mu)">(al menos 8 caracteres)</span>
+331	<label class="field">Repetir nueva contraseña<input
+332	id="pbtn">Guardar contraseña</button>
+333	id="pcancel">Cancelar</button>
+335	aria-label="Cerrar">×</button>
+336	<span>Juego de estrategia en el navegador · <a href="#handbuch">Manual</a> · <a href="https://spiele.tonisteiner.com/">Tonisteiner Spiele</a> · <a href="/?lang=de" hreflang="de">Deutsch</a></span>
+337	'Ahora mismo no se puede contactar con el servidor del juego.'
+338	'Ocultar contraseña':'Mostrar contraseña'
+339	'Introduce nombre de usuario y contraseña.'
+340	'Iniciando sesión …'
+341	'Iniciar sesión y jugar'
+342	'La nueva contraseña necesita al menos 8 caracteres.'
+343	'Las dos contraseñas nuevas no coinciden.'
+344	'<span class="ok">Contraseña guardada.</span> ¡Que disfrutes del juego!'
+346	<li>ninguno; cuando se libera París, Francia recibe una vez 4 infanterías</li>
+349	const TR={'Benutzername oder Passwort falsch.':'Nombre de usuario o contraseña incorrectos.','Zu viele Versuche – bitte 10 Minuten warten.':'Demasiados intentos: espera 10 minutos.','Dieser Zugang ist gesperrt.':'Esta cuenta está bloqueada.','Das bisherige Passwort stimmt nicht.':'La contraseña actual no es correcta.','Das neue Passwort braucht mindestens 8 Zeichen.':'La nueva contraseña necesita al menos 8 caracteres.','Bitte ein anderes Passwort als bisher wählen.':'Elige una contraseña distinta de la actual.','Bitte anmelden.':'Inicia sesión.','Bitte zuerst ein eigenes Passwort festlegen.':'Fija primero tu propia contraseña.'};⏎    if(!r.ok){const e=new Error(TR[j.error]||j.error||
+357	<tr><td><b>Ver el alcance</b></td><td>Toca una unidad: <b>verde</b> = alcanzable, <b>rojo</b> = objetivo de ataque, verde discontinuo = solo en el movimiento sin combate, <b>✈</b> = lugar de aterrizaje al alcance. También puedes tocar unidades enemigas: así ves hasta dónde llega el rival</td></tr>
+358	<tr><td><b>Preguntas durante el combate</b></td><td>En despegue de emergencia, bajas, submarinos y kamikaze usa «📍 Mostrar en el mapa» o «▾ Plegar»: las zonas afectadas se iluminan en el mapa y el resto se oscurece</td></tr>
+359	<tr><td><b>Continuar sin acción</b></td><td>Si haces clic en «Continuar» sin comprar o sin un solo movimiento, el juego pregunta «¿Estás seguro?»</td></tr>
+360	<div class="box"><b class="l">Novedades en el juego</b><p>Dificultad <b>Difícil</b> con una IA que solo ataca con superioridad · <b>alcance</b> visible al tocar una unidad · <b>¿Qué ha pasado?</b> con reproducción de los movimientos rivales · <b>mensajes</b> a los demás jugadores · configuración <b>«Cuando no estoy conectado»</b> · preguntas plegables durante el combate con «Mostrar en el mapa» · pregunta de seguridad en «Continuar» sin comprar ni mover.</p></div>

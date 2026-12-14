@@ -1,0 +1,109 @@
+1	<title>Global 1940 – Estratégia da Segunda Guerra no navegador · com manual</title>
+2	content="Global 1940: estratégia por turnos da Segunda Guerra Mundial no navegador. Nove potências, um mapa-múndi, batalhas com dados à vista. Com um manual completo."
+5	content:"ACESSO"
+8	aria-label="Menu principal"
+9	<a href="#spiel">O jogo</a>
+10	<a href="#maechte">Potências</a>
+11	<a href="#handbuch">Manual</a>⏎
+12	<a class="btn red" href="#anmelden" data-login>Entrar</a>
+13	Briefing de situação · Primavera de 1940
+14	<p class="lead">A Segunda Guerra Mundial como estratégia por turnos – Europa e Pacífico num único mapa-múndi. Você comanda uma ou mais das nove potências, compra tropas, move exércitos e frotas por terra e mar e decide cada batalha nos dados.</p>
+15	data-login>Jogar agora</a>
+16	<a class="btn line" href="#handbuch">Ler o manual</a>
+17	<span>Potências</span>
+18	<span>Territórios terrestres</span>
+19	<span>Zonas marítimas</span>
+20	<span>Unidades</span>
+21	global-1940 · Pacífico
+22	<span class="kicker mono">O jogo</span>
+23	<h2 class="sec">Uma rodada, quatro tempos</h2>
+24	<p class="intro">As potências jogam uma após a outra. Um turno segue sempre o mesmo ritmo – rápido de aprender, mas com infinitas formas de usar suas forças.</p>
+25	<h3>Comprar</h3><p>Gaste seus IPC em infantaria, tanques, aviões, navios ou novas fábricas.</p>
+26	<h3>Atacar</h3><p>Arraste unidades para território inimigo e envie frotas para zonas marítimas inimigas.</p>
+27	<h3>Rolar</h3><p>As batalhas são travadas rodada a rodada com dados à vista. Você escolhe suas baixas.</p>
+28	<h3>Mobilizar</h3><p>Novas tropas aparecem nos seus complexos industriais. Depois sua renda é contada.</p>
+29	<span class="kicker mono">O mapa</span>
+30	<h3>O mundo inteiro na mesa</h3>
+31	<p>Do Alasca à Austrália, nítido em qualquer nível de zoom. Cada território mostra suas unidades como imagens com o número embaixo.</p>
+32	<li>A roda do mouse dá zoom, o botão direito move o mapa</li>
+33	<li>Clique numa unidade e arraste-a até um alvo – os alvos válidos se acendem</li>
+34	<li>Toda jogada pode ser desfeita até a fase terminar</li>
+35	alt="Europa Ocidental com imagens de unidades na França e na Alemanha"
+36	<span class="kicker mono">Compras</span>
+37	<h3>Cada unidade com imagem e valores</h3>
+38	<p>A janela de compra mostra tudo num relance: custo, ataque, defesa e movimento. Um clique no ponto de interrogação explica a unidade.</p>
+39	<li>Catorze unidades em terra, no mar e no ar</li>
+40	<li>Construa complexos industriais, bases aéreas e bases navais</li>
+41	<li>Repare fábricas danificadas</li>
+42	alt="Janela de compra com todas as unidades em imagens"
+43	<span class="kicker mono">A batalha</span>
+44	<h3>Os dados rolam à vista de todos</h3>
+45	<p>Cada batalha tem sua própria janela: atacante à esquerda, defensor à direita, os dados no meio. Os acertos se acendem.</p>
+46	<li>Escolha as baixas você mesmo ou deixe que sejam escolhidas automaticamente</li>
+47	<li>Continue lutando ou recue após cada rodada</li>
+48	<li>Com bombardeio costeiro, fogo antiaéreo e ataques surpresa de submarinos</li>
+49	alt="Janela de batalha com dados e escolha de baixas"
+50	<span class="kicker mono">As potências</span>
+51	<h2 class="sec">Eixo contra Aliados</h2>
+52	<p class="intro">Jogue com um lado, uma única potência ou com as nove. Várias pessoas podem se revezar no mesmo dispositivo ou jogar online umas contra as outras; a IA comanda todas as outras potências. Ou assista à IA guerreando contra si mesma.</p>
+53	<h3>Eixo <small>3 potências</small></h3>
+54	<h3>Aliados <small>6 potências</small></h3>
+55	 IPC no início · Capital
+56	 IPC no início · sem capital
+57	<b>Alemanha</b>
+58	<b>Itália</b>
+59	<b>União Soviética</b>
+60	<b>Reino Unido</b>
+61	<b>França</b>
+62	Capital Tóquio
+63	Capital Roma
+64	Capital Moscou
+65	alt="Mapa-múndi com todas as potências em suas cores"
+66	Situação inicial · Primavera de 1940
+67	<span class="mono" style="color:#d8b25a">Manual</span>
+68	<p>Estratégia da Segunda Guerra no navegador. Tudo o que você precisa para jogar: controles, sequência do turno, unidades, combate, política e vitória.</p>
+69	<span class="kicker mono">Manual</span>
+70	<h2 class="sec">Tudo para a mesa de mapas</h2>
+71	<p class="intro">Dos primeiros cinco minutos aos detalhes da guerra naval. Um resumo também está no jogo em “Menu → Regras”.</p>
+73	Manual em PDF</a>
+74	aria-label="Sumário do manual"
+75	<span class="mono">Sumário</span>
+76	<span>01</span>Início rápido
+77	<span>02</span>Controles
+78	<span>03</span>Sequência do turno
+79	<span>04</span>Unidades
+80	<span>05</span>Fábricas e bases
+81	<span>06</span>Movimento e transporte
+82	<span>07</span>Combate
+83	<span>08</span>Política e guerra
+84	<span>09</span>Renda e objetivos
+85	<span>10</span>Vitória
+86	<span>11</span>Jogos salvos e conta
+87	<span>12</span>Perguntas frequentes
+88	download>Baixar PDF</a>
+89	<span class="mono">Capítulo
+90	<h3>Início rápido</h3>
+91	<p>Sua primeira batalha em cinco minutos:</p>
+92	<li><b>Entrar</b><span>Entre com sua conta nesta página e escolha “Continuar para o jogo”.</span></li>
+93	<li><b>Escolher um lado</b><span>Na janela “Novo jogo” escolha, por exemplo, “Jogo com o Eixo” – ou defina humano ou IA para cada potência.</span></li>
+94	<li><b>Comprar</b><span>Escolha unidades na janela de compra e clique em “Confirmar compra”. Seu dinheiro (IPC) aparece no topo, ao lado da sua potência.</span></li>
+95	<li><b>Atacar</b><span>Clique numa unidade, escolha quantas e arraste-as para um território inimigo. Depois “Continuar” para a fase de combate.</span></li>
+96	<li><b>Rolar</b><span>Abra a batalha e clique em “Rolar rodada” – continue lutando ou recue após cada rodada.</span></li>
+97	<li><b>Concluir</b><span>Reposicione tropas, mobilize novas unidades, receba a renda. Depois é a vez da próxima potência.</span></li>
+98	<b class="l">Dica para começar</b><p>Jogue com o Eixo e a Alemanha: a Wehrmacht começa com fortes forças blindadas bem na fronteira francesa. Um ataque à França na rodada 1 é a abertura clássica.</p>
+99	alt="Janela de novo jogo com a escolha entre humano e IA para cada potência"
+100	<h3>Controles</h3>
+101	<tr><th style="width:38%">Ação</th><th>Como</th></tr>
+102	<tr><td><b>Zoom</b></td><td>Roda do mouse ou os botões <kbd>+</kbd> / <kbd>−</kbd> no canto superior direito</td></tr>
+103	<tr><td><b>Mover o mapa</b></td><td>Segure o <kbd>botão direito do mouse</kbd> e arraste</td></tr>
+104	<tr><td><b>Ver um território</b></td><td>Clique no território – dono, valor e todas as unidades aparecem à direita</td></tr>
+105	<tr><td><b>Selecionar unidades</b></td><td>Clique na imagem de uma unidade; escolha a quantidade no painel lateral com <kbd>+</kbd> <kbd>−</kbd> ou “todos”</td></tr>
+106	<tr><td><b>Mover unidades</b></td><td>Segure a imagem de uma unidade com o <kbd>botão esquerdo do mouse</kbd> e arraste até o alvo. Só o tipo arrastado é movido</td></tr>
+107	<tr><td><b>Limpar a seleção</b></td><td><kbd>Esc</kbd> ou um clique direito curto</td></tr>
+108	<tr><td><b>Desfazer uma jogada</b></td><td>“Desfazer” no topo ou <kbd>Ctrl</kbd> + <kbd>Z</kbd>; “Desfazer tudo” reinicia a fase inteira</td></tr>
+109	<tr><td><b>Informações da unidade</b></td><td>Clique no <kbd>?</kbd> ao lado da unidade</td></tr>
+110	<tr><td><b>Menu</b></td><td>“Menu” no canto superior direito: jogos salvos, regras, tutorial, velocidade da IA, remover baixas, “Quando eu não estiver online”, humano/IA por potência, sair</td></tr>
+111	<b class="l">Bom saber</b><p>Ao arrastar unidades para uma zona marítima com um transporte seu, exatamente uma unidade é embarcada por arraste – assim você monta cargas como “infantaria + tanque” com precisão.</p>
+112	<h3>Sequência do turno</h3>
+113	<p>As potências jogam sempre nesta ordem: <b>Alemanha, União Soviética, Japão, EUA, China, Reino Unido, Itália, ANZAC, França</b>. Quando as nove tiverem jogado, começa uma nova rodada. Cada turno tem seis fases:</p>
+334	<dialog id="ldlg" aria-label="Entrar">

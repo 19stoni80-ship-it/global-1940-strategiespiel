@@ -82,7 +82,7 @@ module.exports = function (db, { dataDir, subject }) {
       if (!sub || !okEndpoint(sub.endpoint) || !sub.keys || typeof sub.keys.p256dh !== 'string' || typeof sub.keys.auth !== 'string') return false;
       if (unb64u(sub.keys.p256dh).length !== 65 || unb64u(sub.keys.auth).length < 8) return false;
       db.prepare('INSERT INTO push_subs(endpoint,user_id,p256dh,auth,created,lang) VALUES(?,?,?,?,?,?) ON CONFLICT(endpoint) DO UPDATE SET user_id=excluded.user_id, p256dh=excluded.p256dh, auth=excluded.auth, lang=excluded.lang')
-        .run(sub.endpoint, uid, sub.keys.p256dh, sub.keys.auth, Date.now(), lang === 'en' ? 'en' : 'de');
+        .run(sub.endpoint, uid, sub.keys.p256dh, sub.keys.auth, Date.now(), ['en', 'es', 'it', 'pt', 'ru', 'zh'].includes(lang) ? lang : 'de');
       return true;
     },
     unsubscribe(uid, endpoint) { db.prepare('DELETE FROM push_subs WHERE endpoint=? AND user_id=?').run(String(endpoint || ''), uid); },

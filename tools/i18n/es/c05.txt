@@ -1,0 +1,197 @@
+387	los Aliados
+388	el Eje
+389	los Aliados
+390	disabled title="Resuelve primero las batallas navales"
+391	un disparo a cada bombardero, impacto con 1
+392	haz clic en un objetivo resaltado en amarillo.
+393	mayor
+394	ha combatido
+395	se movió en el movimiento de combate
+396	en este navegador
+397	3 cada uno
+398	cualquier potencia en guerra
+399	ningún objetivo válido.
+400	sin ejército
+401	ningún avión (impactos de submarinos)
+402	ningún submarino (impactos de aviones sin destructor)
+403	menor → mayor
+404	solo aviones
+405	sin capital
+406	ya está allí
+407	originalmente {0}
+408	demasiado caro
+409	{0} <span><span class="tlong">Ronda </span><span class="tshort">R</span><b>{1}</b></span> <span>· <span class="tlong">{2}</span><span class="tshort">{3}</span></span> <span class="stat" style="font-size:16px">· {4} IPC<span class="tshort"> +{5}</span></span>
+410	{0} unidad{1|es} devuelta{1|s} a {2}
+411	{0} aviones sin lugar de aterrizaje: haz clic de nuevo para confirmar
+412	{0} CI · {1}/{2}
+413	{0} CI{1}
+414	Hay {0} cazas en {1}. Los interceptores combaten una ronda contra bombarderos y escoltas (impacto con 2, los atacantes con 1). Los que no despegan quedan al margen.
+415	Despegar {0}
+416	¡{0} ataca {1}!
+417	{0} ha sido eliminada
+418	{0} aún no está en guerra y no puede atacar ni tomar {1}.
+419	{0} fue atacado y ahora pertenece a {1}, pero todavía a ninguna potencia. Nadie recibe los ingresos.
+420	{0} {1=kann:puede|pueden} volver a atacar, sin más consecuencias.
+421	{0}: sin movimiento restante
+422	Toma: mueve una unidad terrestre allí en el movimiento sin combate (solo potencias en guerra, nunca China). El territorio (+{0} IPC) y el ejército ({1}) pasan entonces a esa potencia; las unidades se mueven a partir de su siguiente ronda.
+423	Ataque sorpresa e inmersión si el enemigo no tiene destructor. No puede alcanzar aviones. Perturba convoyes (2 dados).
+424	¿Sobrescribir?
+425	↩ Cancelar desembarco
+426	↩ todos de vuelta
+427	● Te toca – Global 1940
+428	Infantería
+429	Inf
+430	Artillería
+431	Art
+432	Infantería mec.
+433	Mec
+434	Tanque
+435	Caza
+436	Caza
+437	Bomb. estratégico
+438	Transporte
+439	Destructor
+440	Dest
+441	Crucero
+442	Portaaviones
+443	Acorazado
+444	Complejo industrial menor
+445	Complejo industrial mayor
+446	Ampliar a CI mayor
+447	Alemania
+448	Unión Soviética
+449	Japón
+450	China
+451	Reino Unido
+452	Italia
+453	Francia
+454	Neutral
+455	Compra y reparación
+456	Movimiento de combate
+457	Combates
+458	Movimiento sin combate
+459	Desplegar unidades nuevas
+460	Artillería mejorada
+461	Cada artillería apoya hasta 2 infanterías o infanterías mecanizadas (ataque 2).
+462	Cohetes
+463	Cada una de tus bases aéreas operativas puede disparar un cohete por turno contra un complejo industrial o base enemigos a hasta 4 casillas (D6 de daño), no a través de territorios neutrales.
+464	Paracaidistas
+465	Hasta 2 infanterías por territorio con base aérea operativa pueden saltar hasta 3 casillas a un territorio enemigo que también atacan unidades terrestres. La antiaérea les dispara como a aviones.
+466	Mayor producción industrial
+467	Los complejos industriales mayores despliegan hasta 12 unidades, los menores hasta 4. Reparación: 2 puntos de daño por 1 IPC.
+468	Bonos de guerra
+469	Un D6 de IPC adicional al cobrar los ingresos.
+470	Infantería mecanizada mejorada
+471	La infantería mecanizada ataca con 2 junto a un tanque o artillería y puede hacer guerra relámpago sin tanque.
+472	Los submarinos atacan con 3.
+473	Cazas a reacción
+474	Los cazas atacan con 4. En bombardeos, escoltas e interceptores impactan con 1–2.
+475	Astilleros mejorados
+476	Barcos más baratos: acorazado 17, portaaviones 13, crucero 9, destructor 7, transporte 6, submarino 5.
+477	Radar
+478	Tu antiaérea y la de tus instalaciones impactan con 1–2.
+479	Aviones de largo alcance
+480	Todos los aviones ganan 1 casilla más de alcance.
+481	Bombarderos pesados
+482	Los bombarderos estratégicos tiran 2 dados en ataques y bombardeos; cuenta el mejor.
+483	EE. UU. en guerra: los complejos industriales de {0} pasan gratis a complejos industriales mayores
+484	¡{0} declara la guerra a {1}!
+485	Territorio neutral: solo es posible cuando estés en guerra
+486	Territorio neutral amistoso: no lo ataques, tómalo en el movimiento sin combate
+487	Territorio neutral: solo puede atacarse en el movimiento de combate
+488	{0} es atacado y se une a {1}
+489	Ataque a un neutral estricto: otros {0} territorios neutrales pasan a favor de {1} ({2})
+490	{0} toma {1}{2} (+{3} IPC)
+491	 con {0} unidad{1|es}
+492	Japón ataca {0}: Mongolia se unirá a la Unión Soviética al final de la fase de combate
+493	La Unión Soviética ataca {0}: Mongolia sigue neutral para siempre
+494	Pacto de defensa mutua: Mongolia se une a la Unión Soviética
+495	No es tu unidad
+496	Solo puede desembarcar en un territorio adyacente
+497	Bloqueado
+498	China no puede ir allí
+499	En el movimiento de combate solo para atacar (desembarco)
+500	No en el movimiento sin combate
+501	La antiaérea no ataca
+502	Un transporte desembarca en un solo territorio
+503	Combatió en esta ronda: ya no puede moverse
+504	Se movió en el movimiento de combate: ya no puede moverse
+505	Demasiado lejos
+506	Sin movimiento restante
+507	Barcos enemigos en la zona
+508	China no puede embarcar en transportes
+509	No hay transporte libre
+510	La antiaérea solo se mueve en el movimiento sin combate
+511	El transporte ya ha desembarcado
+512	Inalcanzable
+513	En el movimiento de combate solo a territorios enemigos
+514	Los aviones solo atacan enemigos (los bombarderos también CI)
+515	Ningún lugar de aterrizaje al alcance para el vuelo de regreso
+516	Ningún lugar de aterrizaje válido
+517	solo hace guerra relámpago junto con un tanque cada una
+518	Capacidad de transporte insuficiente
+519	¡{0} conquista la capital {1} y se apodera de {2} IPC!
+520	Complejo industrial de {0} en {1} destruido (China no usa industria)
+521	El complejo industrial mayor de {0} pasa a ser menor
+522	{0} liberado: devuelto a {1}: {2}
+523	París liberada: Francia recibe 4 infanterías (12 IPC) en Francia
+524	arrollado
+525	 (liberado para {0})
+526	{0} en {1} reparado
+527	{0} aviones en {1} están atrapados en un portaaviones dañado
+528	Investigación: {0} dados ({1} IPC) – {2}{3}
+529	 – ¡Avance!
+530	 – sin avance
+531	{0} desarrolla {1} (tabla {2}, tirada {3}): {4}
+532	{0}: {1} de daño reparado ({2} IPC)
+533	No hay suficientes IPC
+534	Compra ({0} IPC):
+535	Complejo industrial
+536	Los paracaidistas regresan: no hay ataque terrestre contra el objetivo
+537	Cohete desde {0} contra {1} en {2}: tirada {3} – {4} de daño (ahora {5}/{6})
+538	{0} desde {1}
+539	hasta {0} {1} en despegue de emergencia ({2})
+540	aviones
+541	hasta {0} ataques kamikaze contra tus buques de guerra (a Japón le quedan {1} fichas)
+542	Desembarco
+543	{0} interceptores en el territorio
+544	Despegue de emergencia: {0} aviones desde {1} defienden {2}
+545	No hay batallas este turno.
+546	{0} aterriza en {1} tras el despegue de emergencia
+547	{0} no encuentra lugar de aterrizaje tras el despegue y se pierde
+548	Fuego antiaéreo: {0} disparos, {1} aviones derribados
+549	Bombardeo costero
+550	Bombardeo costero: tiradas {0} → {1} impactos
+551	Bombardeo costero: las unidades alcanzadas aún devuelven el fuego en esta ronda
+552	Ataque sorpresa
+553	Ataque sorpresa de submarinos
+554	Ataque sorpresa de submarinos: atacante {0}, defensor {1} impactos
+555	Impactos del atacante
+556	Impactos del defensor
+557	El atacante tira [{0}] → {1} impactos
+558	El defensor tira [{0}] → {1} impactos
+559	Transportes indefensos hundidos
+560	Kamikaze: {0} ataque(s), {1} impactos (quedan {2} fichas)
+561	{0}: submarinos/transportes enemigos no atacados
+562	{0} se hundió con el transporte
+563	{0} no pudo desembarcar (zona marítima disputada)
+564	Interceptores
+565	Combate aéreo: {0} atacantes contra {1} interceptores – {2} : {3} impactos
+566	Antiaérea de la instalación: {0} de {1} bombarderos derribados
+567	Daño por bombardeo (+2)
+568	{0} en {1}: {2} de daño (ahora {3}/{4})
+569	 – fuera de servicio
+570	Bombardeo sobre {0} terminado
+571	{0} de {1} cazas interceptan
+572	Pérdidas del atacante: {0} · Defensor: {1}
+573	 · dañados: {0}
+574	— Ronda {0} —
+575	Victoria en {0}
+576	Ataque a {0} fallido
+577	{0}: defensores destruidos, pero ninguna unidad terrestre para ocupar
+578	Tablas en {0}
+579	Batalla naval {0} ganada
+580	Batalla naval {0} perdida
+581	Batalla naval {0}: no es posible seguir combatiendo
+582	{0} se retira a {1}
+583	{0} perdido sin lugar de aterrizaje
