@@ -1,0 +1,4 @@
+1245	Fácil: a IA já ataca com cerca de 57 % de chance de vitória, deixa passar uma em cada quatro oportunidades e recua cedo – bom para aprender.
+1246	Normal: a IA ataca a partir de cerca de 72 % de chance de vitória (capitais a partir de 60 %), defende sua capital e pesquisa de vez em quando.
+1247	Difícil: a IA só ataca com clara superioridade (a partir de 88 % de chance de vitória, capitais a partir de 76 %) e assim perde menos tropas; os Aliados investem em tropas em vez de pesquisa.
+1248	Renda e dados são iguais em todos os níveis e seguem as regras.

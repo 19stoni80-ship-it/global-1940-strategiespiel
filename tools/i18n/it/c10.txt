@@ -1,0 +1,4 @@
+1245	Facile: l’IA attacca già con circa il 57 % di probabilità di vittoria, si lascia sfuggire un’occasione su quattro e si ritira presto – ideale per imparare.
+1246	Normale: l’IA attacca da circa il 72 % di probabilità di vittoria (capitali dal 60 %), difende la sua capitale e fa ricerca ogni tanto.
+1247	Difficile: l’IA attacca solo con netta superiorità (dall’88 % di probabilità di vittoria, capitali dal 76 %) e così perde meno truppe; gli Alleati investono in truppe invece che in ricerca.
+1248	Entrate e dadi sono uguali a ogni livello e seguono le regole.

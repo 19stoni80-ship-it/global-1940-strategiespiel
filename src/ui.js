@@ -1298,8 +1298,14 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 // Schwierigkeitsgrad (gilt für die Mächte der KI); Auswahl wird auf diesem Gerät gemerkt
 const DIFF_SHOWN=['easy','normal','hard'];
 function curDiff(){try{const v=localStorage.getItem('g40-diff');if(DIFF_SHOWN.includes(v))return v;}catch(e){}return 'normal';}
-function diffSelHTML(id){const c=curDiff();return `<label class="sudiff">${L('Schwierigkeit')} <select id="${id}">${DIFF_SHOWN.map(k=>`<option value="${k}" ${c===k?'selected':''}>${L(DIFF[k].n)}</option>`).join('')}</select> <small class="hint">${L('Leicht: die KI übersieht Gelegenheiten und greift auch bei schlechten Chancen an · Einkommen und Würfel immer nach Regelwerk')}</small></label>`;}
-document.addEventListener('change',e=>{if(e.target&&(e.target.id==='diffSel'||e.target.id==='onDiff')){try{localStorage.setItem('g40-diff',e.target.value);}catch(err){}}});
+function diffSelHTML(id){const c=curDiff();return `<label class="sudiff">${L('Schwierigkeit')} <select id="${id}">${DIFF_SHOWN.map(k=>`<option value="${k}" ${c===k?'selected':''}>${L(DIFF[k].n)}</option>`).join('')}</select> <small class="hint" data-diffinfo>${diffInfo(c)}</small></label>`;}
+// Was die gewählte Stufe bewirkt (Werte aus AIP_EASY / AIP_DEF / AIP_HARD)
+const DIFF_INFO={easy:'Leicht: Die KI greift schon ab etwa 57 % Siegchance an, lässt jede vierte Gelegenheit aus und zieht sich früh zurück – gut zum Lernen.',
+  normal:'Normal: Die KI greift ab etwa 72 % Siegchance an (Hauptstädte ab 60 %), verteidigt ihre Hauptstadt und forscht gelegentlich.',
+  hard:'Schwer: Die KI greift nur mit klarer Übermacht an (ab 88 % Siegchance, Hauptstädte ab 76 %) und verliert so weniger Truppen; die Alliierten stecken ihr Geld in Truppen statt in Forschung.'};
+function diffInfo(k){return L(DIFF_INFO[k]||DIFF_INFO.normal)+' '+L('Einkommen und Würfel sind in allen Stufen gleich und folgen dem Regelwerk.');}
+document.addEventListener('change',e=>{if(e.target&&(e.target.id==='diffSel'||e.target.id==='onDiff')){try{localStorage.setItem('g40-diff',e.target.value);}catch(err){}
+  const h=e.target.parentElement&&e.target.parentElement.querySelector('[data-diffinfo]');if(h)h.textContent=diffInfo(e.target.value);}});
 function applyDiff(){G.diff=curDiff();if(G.diff!=='normal')log(`Schwierigkeit: ${DIFF[G.diff].n}`);}
 // Wie viele Spieler sind gerade online? (zugleich das Lebenszeichen dieses Browsers, jede Minute)
 async function onlineCount(){if(!SRV.on)return;try{const j=await srvApi('/api/online');const el=$('suOnline');if(!el)return;

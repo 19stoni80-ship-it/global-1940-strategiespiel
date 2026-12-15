@@ -206,5 +206,9 @@
  "Du hast in der Nichtkampfbewegung keine Einheit bewegt. Ohne Bewegung weitermachen?": "You haven't moved any unit in non-combat movement. Continue without moving?",
  "Bist du sicher?": "Are you sure?",
  "Ja, weiter": "Yes, continue",
- "Nein, zurück": "No, go back"
+ "Nein, zurück": "No, go back",
+ "Leicht: Die KI greift schon ab etwa 57 % Siegchance an, lässt jede vierte Gelegenheit aus und zieht sich früh zurück – gut zum Lernen.": "Easy: the AI already attacks at about 57 % odds of winning, skips every fourth opportunity and retreats early – good for learning.",
+ "Normal: Die KI greift ab etwa 72 % Siegchance an (Hauptstädte ab 60 %), verteidigt ihre Hauptstadt und forscht gelegentlich.": "Normal: the AI attacks from about 72 % odds of winning (capitals from 60 %), defends its capital and researches now and then.",
+ "Schwer: Die KI greift nur mit klarer Übermacht an (ab 88 % Siegchance, Hauptstädte ab 76 %) und verliert so weniger Truppen; die Alliierten stecken ihr Geld in Truppen statt in Forschung.": "Hard: the AI only attacks with clear superiority (from 88 % odds of winning, capitals from 76 %) and so loses fewer troops; the Allies put their money into troops instead of research.",
+ "Einkommen und Würfel sind in allen Stufen gleich und folgen dem Regelwerk.": "Income and dice are the same at every level and follow the rules."
 }
