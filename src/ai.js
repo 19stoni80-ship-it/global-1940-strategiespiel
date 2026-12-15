@@ -3,7 +3,7 @@
 // AIP_HARD wird durch Self-Play-Training ermittelt (tools/ki-training), AIP_EASY ist die absichtlich schwächere Stufe.
 const AIP_DEF={seaThr:0.7,seaThr2:0.72,landThrCap:0.6,landThr:0.72,retreat:0.2,garCap:0.25,garOther:0.4,navMul:1,trAdd:0,airProb:0.55,airMin:26,pat:0,valCap:12,valVc:4,valIc:4,resProb:0.3,ctrMax:1,capW:2,skip:0,garAll:0,reinf:0,tradeK:0,buyDef:0,dGR:3,dJ:3,dUS:4,dRG:4,focus:0,joint:0,jdem:0,jtrim:0}; // die letzten vier: neue Fähigkeiten, 0 = aus (Normal)
 const AIP_EASY={...AIP_DEF,seaThr:0.55,seaThr2:0.57,landThrCap:0.45,landThr:0.57,retreat:0.1,skip:0.25};
-const AIP_HARD={X:{...AIP_DEF,landThr:0.88,landThrCap:0.76},A:{...AIP_DEF,landThr:0.88,landThrCap:0.76}}; // „Schwer“: erst bei hoher Siegchance angreifen (Messung 12.12.2026: Achse +3,3 ± 1,0, Alliierte +1,3 ± 1,3 Punkte Einkommensanteil gegen Normal)
+const AIP_HARD={X:{...AIP_DEF,landThr:0.88,landThrCap:0.76},A:{...AIP_DEF,landThr:0.88,landThrCap:0.76,resProb:0}}; // „Schwer“: erst bei hoher Siegchance angreifen (12.12.2026: Achse +3,3 ± 1,0 Punkte Einkommensanteil gegen Normal); Alliierte zusätzlich ohne Forschung (15.12.2026: +3,1 statt +1,7 in 100 Partien)
 // Weg 3: Anpassung an den menschlichen Spieler während der Partie (nur „Schwer“)
 function aiObserve(kind){const p=cur();if(!G||G.diff!=='hard'||G.players[p]==='ai')return;
   const A=G.adapt||(G.adapt={turns:0,atk:0,bold:0,sea:0,air:0,land:0});
